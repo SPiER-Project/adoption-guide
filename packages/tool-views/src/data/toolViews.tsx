@@ -28,34 +28,36 @@
  * path to this key with `launchSlug` (`apps/guide/src/data/toolForms.ts`),
  * which is what makes one key serve both.
  *
- * ⚠️ **The lazy() calls live here, not in App.tsx, and that is deliberate.**
- * Moving the element definitions without moving the components would have made
- * App.tsx import them eagerly to build the map, collapsing the assessment chunk
- * into the main bundle — 391 KB gzip rather than 208 (see the shim note in
- * CLAUDE.md). Declaring them beside the map keeps every filler behind its own
- * dynamic import.
+ * ⚠️ **The lazy() calls live beside this map (`lazyViews.ts`), not in App.tsx,
+ * and that is deliberate.** Moving the element definitions without moving the
+ * components would have made App.tsx import them eagerly to build the map,
+ * collapsing the assessment chunk into the main bundle — 391 KB gzip rather
+ * than 208 (see the shim note in CLAUDE.md). Declaring them next to the map
+ * keeps every filler behind its own dynamic import; they are a separate file
+ * only so that each file is a Fast Refresh boundary (see its header).
  *
  * ⚠️ These are NOT demo-only. A demo-only page is simply absent from
  * `apps/clinical/src/App.tsx`'s own route table — no conditional import, since
  * each app is now its own file; these ship on both surfaces, because the
  * clinical build is exactly the one a clinician fills an instrument in.
  */
-import { lazy, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { QUESTIONNAIRE_URLS } from '@spier/fhir-artifacts/generated/questionnaire-urls.generated'
 import { CAREPLAN_MAPPER_BY_QUESTIONNAIRE_URL } from '@spier/core/lib/carePlanMappers'
-
-const QuestionnaireView = lazy(() => import('../components/QuestionnaireView').then(m => ({ default: m.QuestionnaireView })))
-const SafetyHandoffView = lazy(() => import('../components/SafetyHandoffView').then(m => ({ default: m.SafetyHandoffView })))
-const CrisisResourcesView = lazy(() => import('../components/CrisisResourcesView').then(m => ({ default: m.CrisisResourcesView })))
-const RiskEpisodeView = lazy(() => import('../components/RiskEpisodeView').then(m => ({ default: m.RiskEpisodeView })))
-const SafetyTaskView = lazy(() => import('../components/SafetyTaskView').then(m => ({ default: m.SafetyTaskView })))
-const DischargePacketView = lazy(() => import('../components/DischargePacketView').then(m => ({ default: m.DischargePacketView })))
-const SafetyReferralView = lazy(() => import('../components/SafetyReferralView').then(m => ({ default: m.SafetyReferralView })))
-const FollowUpAppointmentView = lazy(() => import('../components/FollowUpAppointmentView').then(m => ({ default: m.FollowUpAppointmentView })))
-const SharingConsentView = lazy(() => import('../components/SharingConsentView').then(m => ({ default: m.SharingConsentView })))
-const OutreachAttemptView = lazy(() => import('../components/OutreachAttemptView').then(m => ({ default: m.OutreachAttemptView })))
-const CaringContactView = lazy(() => import('../components/CaringContactView').then(m => ({ default: m.CaringContactView })))
-const LethalMeansCounselingView = lazy(() => import('../components/LethalMeansCounselingView').then(m => ({ default: m.LethalMeansCounselingView })))
+import {
+  CaringContactView,
+  CrisisResourcesView,
+  DischargePacketView,
+  FollowUpAppointmentView,
+  LethalMeansCounselingView,
+  OutreachAttemptView,
+  QuestionnaireView,
+  RiskEpisodeView,
+  SafetyHandoffView,
+  SafetyReferralView,
+  SafetyTaskView,
+  SharingConsentView,
+} from './lazyViews'
 
 /**
  * Slug → the view that records it.
@@ -139,10 +141,6 @@ export const TOOL_VIEWS = {
 export type ToolViewSlug = keyof typeof TOOL_VIEWS
 
 /** Is `slug` something the guide can offer a "try it" link for? */
-// react-refresh does not see through `satisfies`, so it takes the upper-case
-// `TOOL_VIEWS` for a component and this file for a mixed one. It was not mixed
-// before the `satisfies` and is not now: TOOL_VIEWS is an object of elements.
-// eslint-disable-next-line react-refresh/only-export-components -- see above
 export function isToolViewSlug(slug: string | undefined): slug is ToolViewSlug {
   return slug !== undefined && Object.prototype.hasOwnProperty.call(TOOL_VIEWS, slug)
 }

@@ -168,7 +168,10 @@ export default defineConfig({
         // its `fhirVersion` prop — always the literal "r4" here: 575KB raw /
         // 67KB gzip. See shims/fhirpath-r5-context.ts and
         // `npm run check:fhir-r5`.
-        find: /^fhirpath\/fhir-context\/r5$/,
+        // ⚠️ The exact spelling @formbox/renderer 0.4 imports, `/index.js`
+        // included. 0.2 imported the bare `fhirpath/fhir-context/r5`, and the
+        // upgrade missed this alias with the app working normally.
+        find: /^fhirpath\/fhir-context\/r5\/index\.js$/,
         replacement: fileURLToPath(
           new URL('./shims/fhirpath-r5-context.ts', import.meta.url),
         ),
