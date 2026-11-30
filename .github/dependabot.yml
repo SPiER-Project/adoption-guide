@@ -34,6 +34,13 @@ updates:
     groups:
       workers:
         patterns: ["*"]
+    ignore:
+      # The Workers' tests and scripts run on CI's Node (.github/.nvmrc, 22).
+      # A newer @types/node types APIs that Node does not have, and 26 also
+      # collides with workers-types over URL and Buffer in the mock EHR's
+      # tests (tried 2026-11-30). Move this with .nvmrc, not on its own.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
