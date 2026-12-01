@@ -85,6 +85,6 @@ line each:
 - **SBQ-R** (Suicide Behaviors Questionnaire-Revised) — a 4-item total score (3–18) with validated cutoffs (≥7 general population, ≥8 inpatient).
 - **CAMS** (Collaborative Assessment and Management of Suicidality) — a patient-completed Suicide Status Form (Section A: six vital ratings including self-rated overall risk) plus a clinician-completed driver assessment (Section B).
 - **CRP** (Crisis Response Plan) — a collaboratively completed crisis plan recorded as a CarePlan, an alternative to Stanley-Brown.
-- **Stanley-Brown Safety Plan** — a collaboratively completed seven-step safety plan recorded as a CarePlan.
+- **Stanley-Brown Safety Plan** — a collaboratively completed six-step safety plan recorded as a CarePlan.
 
 All of these map onto the common suicide-risk tier described above.

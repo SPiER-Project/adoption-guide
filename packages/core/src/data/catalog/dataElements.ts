@@ -808,15 +808,6 @@ export const BINDINGS: Binding[] = [
     description: 'Steps to make the environment safer by restricting access to lethal means.',
   },
   {
-    id: 'sb-reason-for-living',
-    name: 'Reason for Living',
-    code: { system: 'http://thespierproject.org/fhir/CodeSystem/safety-plan-section', code: 'reason-for-living', display: 'Reason for Living' },
-    fhirResource: 'CarePlan',
-    fhirPath: "CarePlan.activity.where(detail.code.coding.where(system='http://thespierproject.org/fhir/CodeSystem/safety-plan-section' and code='reason-for-living').exists()).detail.description",
-    usedBy: ['TL-007'],
-    description: 'The most important thing to the patient that is worth living for.',
-  },
-  {
     id: 'safety-plan-category',
     name: 'Safety Plan Category',
     // SNOMED FSN, matching what `carePlanMappers/shared.ts` actually emits.

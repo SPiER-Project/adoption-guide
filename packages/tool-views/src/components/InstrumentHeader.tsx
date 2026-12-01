@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 /**
  * InstrumentHeader — the formal identity of the instrument being filled in, and
  * the replacement for the one `@formbox/renderer` draws for itself.
@@ -51,6 +52,11 @@ interface InstrumentHeaderProps {
   name?: unknown
   /** `Questionnaire.description`. */
   description?: unknown
+  /**
+   * A control that acts on the whole instrument, set beside its name — the
+   * Stanley-Brown Safety Plan's Print. Absent for every other form.
+   */
+  action?: ReactNode
 }
 
 /** Only render what is really a non-empty string; these come off `[k: string]: unknown`. */
@@ -58,14 +64,21 @@ function text(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value : null
 }
 
-export function InstrumentHeader({ name, description }: InstrumentHeaderProps) {
+export function InstrumentHeader({ name, description, action }: InstrumentHeaderProps) {
   const formalName = text(name)
   const about = text(description)
   if (!formalName && !about) return null
 
   return (
     <div className="instrument-header">
-      {formalName && <p className="instrument-header__name">{formalName}</p>}
+      {action ? (
+        <div className="instrument-header__top">
+          {formalName && <p className="instrument-header__name">{formalName}</p>}
+          {action}
+        </div>
+      ) : (
+        formalName && <p className="instrument-header__name">{formalName}</p>
+      )}
       {about && (
         <details className="instrument-header__about">
           <summary>About this instrument</summary>

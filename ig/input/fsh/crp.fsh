@@ -11,8 +11,8 @@
 //
 // Section identity comes from the shared SPiER-local CodeSystem
 // http://thespierproject.org/fhir/CodeSystem/safety-plan-section, which the Stanley-Brown
-// Safety Plan also uses — the CRP's five sections are a subset of
-// Stanley-Brown's seven. There is no CRP-specific LOINC panel, and LOINC
+// Safety Plan also uses — four of the CRP's five sections are Stanley-Brown
+// steps; reason-for-living is the CRP's own. There is no CRP-specific LOINC panel, and LOINC
 // publishes nothing at safety-plan-section granularity at all; see
 // safety-plan-section.fsh for the search and for the withdrawn 766xx-x codes
 // this repo used to assert here (issue #220).

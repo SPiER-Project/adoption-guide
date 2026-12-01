@@ -114,9 +114,9 @@ describe('an opened record', () => {
     const headings = [...container.querySelectorAll('.record-answers__heading')].map(
       h => h.textContent ?? '',
     )
-    // Seven steps, not the repeating sub-groups inside three of them — a reader
+    // Six steps, not the repeating entry groups inside them — a reader
     // scanning for the lethal-means step finds it where the instrument put it.
-    expect(headings).toHaveLength(7)
+    expect(headings).toHaveLength(6)
     expect(headings[0]).toContain('STEP 1')
     expect(headings[5]).toContain('STEP 6')
     // Four warning signs are four answers to ONE question, joined as the plan
@@ -145,7 +145,11 @@ describe('an opened record', () => {
 
   it('shows a plan as its steps, and a handoff as the few facts it carries', () => {
     const plan = open('plan-p001-stanley-brown')
-    expect(plan.container.textContent).toContain('Step 6: Lethal Means Safety')
+    expect(plan.container.textContent).toContain('STEP 6: MAKING THE ENVIRONMENT SAFER (PLAN FOR LETHAL MEANS SAFETY)')
+    // The authors' notice travels with the plan.
+    expect(plan.container.querySelector('.record-plan__attribution')?.textContent).toContain(
+      'The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD & Gregory K. Brown, PhD',
+    )
     cleanup()
     const referral = open('referral-p001-referral')
     const text = referral.container.textContent ?? ''

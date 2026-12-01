@@ -1,132 +1,325 @@
 {
   "resourceType": "QuestionnaireResponse",
-  "id": "stanley-brown-conformant-example",
+  "id": "stanley-brown-parity-example",
   "status": "completed",
-  "questionnaire": "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan",
+  "questionnaire": "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan|2.0.0",
   "subject": {
     "reference": "Patient/example"
   },
   "authored": "2026-08-08T14:30:00Z",
   "item": [
     {
-      "linkId": "1-1-warning-sign",
-      "answer": [
-        {
-          "valueString": "Racing thoughts"
-        },
-        {
-          "valueString": "Isolating"
-        }
-      ]
-    },
-    {
-      "linkId": "2-1-coping-strategy",
-      "answer": [
-        {
-          "valueString": "Go for a walk"
-        }
-      ]
-    },
-    {
-      "linkId": "3-1-distraction-contact-group",
+      "linkId": "step-1-warning-signs",
       "item": [
         {
-          "linkId": "3-1-name-place",
-          "answer": [
+          "linkId": "1-warning-sign",
+          "item": [
             {
-              "valueString": "Local gym"
+              "linkId": "1-warning-sign-text",
+              "answer": [
+                {
+                  "valueString": "Sleep disruption"
+                }
+              ]
             }
           ]
         },
         {
-          "linkId": "3-2-contact-info",
-          "answer": [
+          "linkId": "1-warning-sign",
+          "item": [
             {
-              "valueString": "555-0100"
+              "linkId": "1-warning-sign-text",
+              "answer": [
+                {
+                  "valueString": "Isolation from friends"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "1-warning-sign",
+          "item": [
+            {
+              "linkId": "1-warning-sign-text",
+              "answer": [
+                {
+                  "valueString": "Thoughts of being a burden"
+                }
+              ]
             }
           ]
         }
       ]
     },
     {
-      "linkId": "4-1-support-person-group",
+      "linkId": "step-2-internal-coping",
       "item": [
         {
-          "linkId": "4-1-name",
-          "answer": [
+          "linkId": "2-coping-strategy",
+          "item": [
             {
-              "valueString": "Sister Jane"
+              "linkId": "2-coping-strategy-text",
+              "answer": [
+                {
+                  "valueString": "Long walk"
+                }
+              ]
             }
           ]
         },
         {
-          "linkId": "4-2-contact-info",
-          "answer": [
+          "linkId": "2-coping-strategy",
+          "item": [
             {
-              "valueString": "555-0111"
+              "linkId": "2-coping-strategy-text",
+              "answer": [
+                {
+                  "valueString": "Cold shower"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "2-coping-strategy",
+          "item": [
+            {
+              "linkId": "2-coping-strategy-text",
+              "answer": [
+                {
+                  "valueString": "Breathing exercise from app"
+                }
+              ]
             }
           ]
         }
       ]
     },
     {
-      "linkId": "5-1-clinician-agency-group",
+      "linkId": "step-3-social-distraction",
       "item": [
         {
-          "linkId": "5-1-name",
-          "answer": [
+          "linkId": "3-person",
+          "item": [
             {
-              "valueString": "Dr. Lee"
+              "linkId": "3-person-name",
+              "answer": [
+                {
+                  "valueString": "Brother"
+                }
+              ]
+            },
+            {
+              "linkId": "3-person-contact",
+              "answer": [
+                {
+                  "valueString": "555-0102"
+                }
+              ]
             }
           ]
         },
         {
-          "linkId": "5-2-contact-info",
-          "answer": [
+          "linkId": "3-person",
+          "item": [
             {
-              "valueString": "555-0122"
+              "linkId": "3-person-name",
+              "answer": [
+                {
+                  "valueString": "Neighbour Sam"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "3-place",
+          "item": [
+            {
+              "linkId": "3-place-name",
+              "answer": [
+                {
+                  "valueString": "Coffee shop on 2nd Ave"
+                }
+              ]
+            },
+            {
+              "linkId": "3-place-address",
+              "answer": [
+                {
+                  "valueString": "2nd Ave and Main St"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "3-place",
+          "item": [
+            {
+              "linkId": "3-place-name",
+              "answer": [
+                {
+                  "valueString": "Public library"
+                }
+              ]
             }
           ]
         }
       ]
     },
     {
-      "linkId": "5-3-name",
-      "answer": [
+      "linkId": "step-4-crisis-support",
+      "item": [
         {
-          "valueString": "General Hospital ED"
+          "linkId": "4-person",
+          "item": [
+            {
+              "linkId": "4-person-name",
+              "answer": [
+                {
+                  "valueString": "Best friend Maria"
+                }
+              ]
+            },
+            {
+              "linkId": "4-person-contact",
+              "answer": [
+                {
+                  "valueString": "555-0143"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "4-person",
+          "item": [
+            {
+              "linkId": "4-person-name",
+              "answer": [
+                {
+                  "valueString": "Aunt Carol"
+                }
+              ]
+            },
+            {
+              "linkId": "4-person-contact",
+              "answer": [
+                {
+                  "valueString": "555-0188"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
-      "linkId": "5-4-address",
-      "answer": [
+      "linkId": "step-5-professionals",
+      "item": [
         {
-          "valueString": "1 Main St"
+          "linkId": "5-professional",
+          "item": [
+            {
+              "linkId": "5-professional-name",
+              "answer": [
+                {
+                  "valueString": "Dr. Chen"
+                }
+              ]
+            },
+            {
+              "linkId": "5-professional-phone",
+              "answer": [
+                {
+                  "valueString": "555-0200"
+                }
+              ]
+            },
+            {
+              "linkId": "5-professional-emergency-contact",
+              "answer": [
+                {
+                  "valueString": "Clinic after-hours line 555-0201"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "5-emergency-department",
+          "item": [
+            {
+              "linkId": "5-emergency-department-name",
+              "answer": [
+                {
+                  "valueString": "Memorial ED"
+                }
+              ]
+            },
+            {
+              "linkId": "5-emergency-department-address",
+              "answer": [
+                {
+                  "valueString": "100 Hospital Dr"
+                }
+              ]
+            },
+            {
+              "linkId": "5-emergency-department-phone",
+              "answer": [
+                {
+                  "valueString": "555-0911"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "linkId": "5-crisis-line",
+          "item": [
+            {
+              "linkId": "5-crisis-line-phone",
+              "answer": [
+                {
+                  "valueString": "988"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
-      "linkId": "5-5-phone",
-      "answer": [
+      "linkId": "step-6-lethal-means",
+      "item": [
         {
-          "valueString": "555-0133"
-        }
-      ]
-    },
-    {
-      "linkId": "6-1-safety-action",
-      "answer": [
+          "linkId": "6-safety-step",
+          "item": [
+            {
+              "linkId": "6-safety-step-text",
+              "answer": [
+                {
+                  "valueString": "Roommate to hold medications until follow-up"
+                }
+              ]
+            }
+          ]
+        },
         {
-          "valueString": "Store medications with a friend"
-        }
-      ]
-    },
-    {
-      "linkId": "7-1-worth-living",
-      "answer": [
-        {
-          "valueString": "My children"
+          "linkId": "6-safety-step",
+          "item": [
+            {
+              "linkId": "6-safety-step-text",
+              "answer": [
+                {
+                  "valueString": "Gun-lock voucher accepted from clinic"
+                }
+              ]
+            }
+          ]
         }
       ]
     }

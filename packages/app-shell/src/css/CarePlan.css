@@ -77,6 +77,19 @@
     color: var(--text-strong);
     line-height: var(--line-height-normal);
     margin: 0;
+    /* A step's entries are one per line ("1. …\n2. …"), as the Stanley-Brown
+       form prints them. */
+    white-space: pre-line;
+}
+
+/* The source form's notice, under the plan — the Stanley-Brown authors require
+   it on every copy (CarePlan.description). */
+.careplan-attribution {
+    font: var(--type-caption);
+    font-style: italic;
+    font-synthesis: style;
+    color: var(--text-muted);
+    margin: var(--space-4) 0 0;
 }
 
 .careplan-step-empty {

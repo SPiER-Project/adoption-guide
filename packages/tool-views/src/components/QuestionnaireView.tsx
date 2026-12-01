@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Renderer from '@formbox/renderer'
 import { theme } from '@formbox/hs-theme'
@@ -15,6 +15,8 @@ import type { RendererProperties } from '@formbox/renderer'
  * call site actually is.
  */
 type RendererQuestionnaire = RendererProperties<'r4'>['questionnaire']
+/** The same narrowing for the starting response. */
+type RendererResponse = RendererProperties<'r4'>['defaultQuestionnaireResponse']
 import { usePatient } from '../context/PatientContext'
 import { usePageHeaderOwner } from '../context/PageHeaderOwnerContext'
 import { useTrail } from '../context/useTrail'
@@ -28,6 +30,7 @@ import { PatientChartHint } from './PatientChartHint'
 import { RiskPill } from './RiskPill'
 import { mapResponseToObservations } from '@spier/core/lib/observationMappers'
 import { makeId } from '@spier/core/lib/id'
+import { seedInitialRepeats } from '@spier/core/lib/initialRepeats'
 import { patientReference } from '@spier/core/lib/patientReference'
 import { QUESTIONNAIRE_BY_URL } from '@spier/core/data/questionnaires'
 import { stripCanonicalVersion } from '@spier/core/data/catalog'
@@ -35,7 +38,7 @@ import { stampLaunchStage } from '../lib/launchStage'
 import type { GeneratedCarePlan } from '@spier/core/lib/carePlanMappers'
 import type { RiskAlert } from '@spier/core/lib/observationMappers'
 import type { PathwayRecord } from '@spier/core/lib/pathwayEvaluation'
-import type { FhirResource, ObservationResource, QuestionnaireResponseResource } from '@spier/core/types/fhir'
+import type { FhirResource, ObservationResource, QuestionnaireResource, QuestionnaireResponseResource } from '@spier/core/types/fhir'
 import { Button } from '@spier/ui/Button'
 import { Disclosure } from '@spier/ui/Disclosure'
 import { EmptyState } from '@spier/ui/EmptyState'
@@ -69,6 +72,13 @@ interface QuestionnaireViewProps {
   questionnaireUrl: string
   persistName?: string
   carePlanMapper?: (response: QuestionnaireResponseResource) => GeneratedCarePlan
+  /**
+   * A print control for the form, handed the response as it stands — what has
+   * been filled in so far, or what was submitted. Only the Stanley-Brown Safety
+   * Plan has one (`StanleyBrownPrint`): its authors' form is a sheet the
+   * patient takes away.
+   */
+  PrintAction?: ComponentType<{ response: QuestionnaireResponseResource | null }>
 }
 
 /**
@@ -149,13 +159,19 @@ interface SubmitResult {
  * `NextStep` renders in `preview` mode on that screen: the recommendation in
  * words, and no button that leaves.
  */
-export function QuestionnaireView({ title, questionnaireUrl, persistName, carePlanMapper }: QuestionnaireViewProps) {
+export function QuestionnaireView({ title, questionnaireUrl, persistName, carePlanMapper, PrintAction }: QuestionnaireViewProps) {
   // Resolved here rather than passed in — see `questionnaireUrl` above. The
   // registry is the single owner of the hand-authored JSON imports, and this
   // module is the only eager-safe place to read it from.
   const questionnaire = QUESTIONNAIRE_BY_URL[stripCanonicalVersion(questionnaireUrl)] as
     | FhirResource
     | undefined
+  // The empty rows a paper form prints ("1. 2. 3.") — see `seedInitialRepeats`
+  // for why this is a starting response and not `questionnaire-minOccurs`.
+  const seed = useMemo(
+    () => (questionnaire ? seedInitialRepeats(questionnaire as QuestionnaireResource) : undefined),
+    [questionnaire],
+  )
   const [response, setResponse] = useState<QuestionnaireResponseResource | null>(null)
   const [phase, setPhase] = useState<Phase>('filling')
   const [result, setResult] = useState<SubmitResult | null>(null)
@@ -344,7 +360,11 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
 
       <div className="form-wrapper">
         <div className="form-card">
-          <InstrumentHeader name={questionnaire.title} description={questionnaire.description} />
+          <InstrumentHeader
+            name={questionnaire.title}
+            description={questionnaire.description}
+            action={PrintAction && <PrintAction response={phase === 'filling' ? response : result?.response ?? null} />}
+          />
           {phase === 'filling' ? (
             <Renderer
               fhirVersion="r4"
@@ -354,6 +374,7 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
               // the compiler, but this one still fails if formbox changes what the
               // prop accepts, and it does not launder an `any` into the render tree.
               questionnaire={questionnaire as unknown as RendererQuestionnaire}
+              defaultQuestionnaireResponse={seed as unknown as RendererResponse}
               // ⚠️ **`theme` is an error type, and the fault is upstream.**
               // `@formbox/hs-theme`'s shipped `dist/index.d.ts` imports from
               // `'../../../../packages/theme/lib'` — a path outside the published

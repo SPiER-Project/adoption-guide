@@ -360,12 +360,12 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     settings: ['all settings'],
     badge: { label: 'Safety Plan', variant: 'safety' },
     launchActions: [{ label: 'Launch Safety Plan', path: '/patient/assessments/stanley-and-brown' }],
-    tags: ['7-step plan', 'LOINC coded', 'CarePlan output'],
+    tags: ['6-step plan', 'CarePlan output'],
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'QuestionnaireResponse', description: '7-step safety plan responses', when: 'On submit' },
-        { type: 'CarePlan', description: 'FHIR CarePlan with LOINC-coded activities (hybrid model)', when: 'Generated from response' },
+        { type: 'QuestionnaireResponse', description: 'The six steps, one field per numbered line', when: 'On submit' },
+        { type: 'CarePlan', description: 'One activity per step, its lines numbered and labelled as on the form', when: 'Generated from response' },
       ],
       workflowTrigger: 'CarePlan persists on chart. Reviewed at follow-up encounters.',
     },

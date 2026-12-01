@@ -35,19 +35,16 @@ import type { QuestionnaireResponseResource } from '@spier/core/types/fhir'
 const GOLDEN_CARE_PLAN = 'scripts/fixtures/stanley-brown/careplan-expected.json'
 
 /**
- * Both QuestionnaireResponse shapes, against ONE golden — they carry identical
- * content, so any difference between them is a defect by definition.
+ * The response both sides are executed over: what SPiER's own form emits.
  *
- * ⚠️ Only the legacy shape was covered here, and that is what let #419 exist:
- * the repeating contact groups are declared `type: group, repeats: true`, so a
- * conforming filler emits `item.item`, while this fixture used `answer.item` —
- * the one shape the readers could handle. Fixture and reader agreed with each
- * other and both disagreed with the Questionnaire, so parity was green while a
- * real safety plan lost all three of its contact sections.
+ * ⚠️ There were two until Questionnaire 2.0.0 — the conformant `item.item` and
+ * the legacy `answer.item` shape, after #419, where a fixture that agreed with
+ * its reader and disagreed with the Questionnaire kept parity green while a real
+ * safety plan lost its contacts. 2.0.0 renamed every linkId, so no response in
+ * the legacy shape can answer it, and neither side reads that shape any more.
  */
 const FIXTURE_QRS = [
   ['conformant (item.item — what SPiER\'s form emits)', 'scripts/fixtures/stanley-brown/questionnaireresponse-conformant.json'],
-  ['legacy (answer.item — non-conformant, still accepted)', 'scripts/fixtures/stanley-brown/questionnaireresponse.json'],
 ] as const
 
 const FIXTURE_QR = FIXTURE_QRS[0][1]
@@ -103,10 +100,6 @@ describe('Stanley-Brown CarePlan parity with StanleyBrownQRToCarePlan.fml', () =
       expect(normalizeCarePlan(resource as unknown as Json)).toEqual(sortKeys(golden))
     })
   }
-
-  it('covers both response shapes — dropping one is how #419 happened', () => {
-    expect(FIXTURE_QRS).toHaveLength(2)
-  })
 
   it('still emits the two demo-only fields the map deliberately omits', () => {
     // If either of these ever disappears, the exclusion list in

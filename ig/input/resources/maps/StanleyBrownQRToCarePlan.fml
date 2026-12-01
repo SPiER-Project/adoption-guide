@@ -8,14 +8,16 @@ map "http://thespierproject.org/fhir/StructureMap/StanleyBrownQRToCarePlan" = "S
 // PlanDefinition.action.transform on its `administer-stanley-brown` action, so
 // an implementer can see not just that a safety plan yields a CarePlan but how.
 //
-// Each of the seven Stanley-Brown steps becomes one CarePlan.activity carrying
-// its SPiER-local safety-plan section code in detail.code, the human step label
-// in detail.code.text, and the patient-authored content in detail.description.
-// Repeating answers within a step are joined with ", "; the contact steps
-// render each entry as "name (contact info)"; step 5 appends the local
-// emergency department after the clinician list, separated by " / ". A step
-// with no content receives an explicit "No … provided." description rather
-// than being omitted, because the profile requires all seven activities.
+// Each of the form's six steps becomes one CarePlan.activity, in the form's
+// order, carrying its SPiER-local safety-plan section code in detail.code, the
+// form's step heading in detail.code.text, and the step's entries in
+// detail.description: one entry per line, numbered straight through the step
+// as the form numbers them (Step 3's places follow its people), each field
+// labelled as the form labels it ("Name: …; Contact: …"). An entry with no
+// field filled in is not an entry. A step with no entries receives an explicit
+// "No … provided." description rather than being omitted, because the profile
+// requires all six activities. The plan's title is the form's, and its
+// description is the authors' attribution, which they require on every copy.
 //
 // The patient-authored text is EMBEDDED in each activity's description rather
 // than the CarePlan simply referencing the QuestionnaireResponse. FHIR permits
@@ -50,38 +52,30 @@ uses "http://hl7.org/fhir/StructureDefinition/CarePlan" alias SafetyPlan as targ
 // `Patient/demo-patient` and began carrying the response's subject through, as
 // this map does; it is compared now.
 //
-// QUESTIONNAIRERESPONSE SHAPE
+// QUESTIONNAIRERESPONSE SHAPE (Questionnaire 2.0.0)
 //
-// The repeating pair groups (steps 3, 4 and 5) are read in BOTH shapes, because
-// two exist and only one of them is conformant:
+// Every numbered line on the form is a one-occurrence-per-entry repeating
+// group, nested in its step group, so every read is
+// `src.item.item.where(linkId = '<entry group>')` — step, then entry. The
+// fields of an entry are its own `item`s, read relatively inside `select()`.
 //
-//   - `item.item` — the Questionnaire declares these steps as
-//     `type: group, repeats: true`, so a conforming filler emits one repeated
-//     `item` per occurrence with the two fields nested under it. This is what
-//     SPiER's own form produces, verified in the browser (#419).
-//   - `answer.item` — what this map read for its whole life, and what
-//     `stanleyBrown.test.ts`'s `pairGroup` helper and the golden fixture build.
-//     The HL7 validator REJECTS it: "Items of type question should not have
-//     answers".
+// Until 2.0.0 the contact steps were also read in the non-conformant
+// `answer.item` shape, and every lookup reached any depth with
+// `(src.item | src.item.item | src.item.item.item)`. Both are gone: no response
+// to 2.0.0's linkIds was ever written in that shape, and the depth-agnostic
+// union could merge two identical entries (union removes duplicates). The
+// runtime mapper walks to any depth; a response that does not nest its entries
+// in their steps is not a response to this Questionnaire.
 //
-// Reading only `answer.item` meant a correctly-filled safety plan produced
-// "No distraction contacts provided.", "No crisis contacts provided." and
-// "No professional contacts provided." — a well-formed CarePlan with every
-// contact section empty, which is the most safety-critical content in the
-// document. Both shapes are accepted so existing consumers keep working.
+// THE NUMBERING
 //
-// The branch is a nested `iif`, deliberately not a `|` union: union removes
-// duplicates and does not guarantee order, which would silently merge two
-// contacts who share a name and number. Pair children are reached relatively,
-// inside `select()`, in both branches.
-//
-// Every other lookup goes through
-// `(src.item | src.item.item | src.item.item.item)`, which reaches an item at
-// any depth the Stanley-Brown Questionnaire actually nests to: a field at the
-// top level (the shape the demo emits), a field inside its step group, or the
-// local-ED fields inside `5-3-emergency-dept` inside `step-5-professionals`.
-// So these expressions do not care whether the step-level group items
-// (`step-1-warning-signs` etc.) are present.
+// A step's entry groups are concatenated with `combine()` — never `|`, which
+// removes duplicates and would merge two people who share a name and number —
+// and numbered with `$index` over the concatenation, so Step 5's emergency
+// department is numbered after its professionals as on the form. The label
+// parts of a line are combined the same way, one `iif` per field of every group
+// in the step: a field another group owns is absent from this entry and adds
+// nothing.
 //
 // TWO SPELLINGS THAT LOOK WRONG AND ARE NOT
 //
@@ -141,91 +135,81 @@ group qrToSafetyPlan(source src : QR, target tgt : SafetyPlan) {
     src -> addresses.display = 'Risk for suicide' "addresses-display";
   } "addresses";
 
-  // --- Step 1: Warning Signs ---
+  // The form's name, and the authors' notice word for word — fixed values on
+  // SPiERStanleyBrownSafetyPlan, because the authors require the notice on
+  // every copy of the plan.
+  src -> tgt.title = 'Stanley-Brown Safety Plan' "title";
+  src -> tgt.description = 'The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD & Gregory K. Brown, PhD (2008, 2021). Individual use of the Stanley-Brown Safety Plan form is permitted. Written permission from the authors is required for any changes to this form or use of this form in the electronic medical record. Additional resources are available from www.suicidesafetyplan.com.' "attribution";
+
+  // --- Step 1 ---
   src -> tgt.activity as activity then {
     src -> activity.detail as detail then {
       src -> detail.code = create('CodeableConcept') as code then {
         src -> code.coding = c('http://thespierproject.org/fhir/CodeSystem/safety-plan-section', 'warning-signs') "coding";
-        src -> code.text = 'Step 1: Warning Signs' "text";
+        src -> code.text = 'STEP 1: WARNING SIGNS' "text";
       } "code";
       src -> detail.status = 'in-progress' "status";
-      src -> detail.description = (iif((src.item | src.item.item | src.item.item.item).where(linkId = '1-1-warning-sign').answer.value.ofType(string).exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '1-1-warning-sign').answer.value.ofType(string).join(', '), 'No warning signs provided.')) "description";
+      src -> detail.description = (iif((src.item.item.where(linkId = '1-warning-sign').where(item.answer.value.ofType(string).exists())).exists(), (src.item.item.where(linkId = '1-warning-sign').where(item.answer.value.ofType(string).exists())).select(($index + 1).toString() + '. ' + item.where(linkId = '1-warning-sign-text').answer.value.ofType(string).first()).join('\n'), 'No warning signs provided.')) "description";
     } "detail";
   } "step-1";
 
-  // --- Step 2: Internal Coping Strategies ---
+  // --- Step 2 ---
   src -> tgt.activity as activity then {
     src -> activity.detail as detail then {
       src -> detail.code = create('CodeableConcept') as code then {
         src -> code.coding = c('http://thespierproject.org/fhir/CodeSystem/safety-plan-section', 'internal-coping') "coding";
-        src -> code.text = 'Step 2: Internal Coping Strategies' "text";
+        src -> code.text = 'STEP 2: INTERNAL COPING STRATEGIES – THINGS I CAN DO TO TAKE MY MIND OFF MY PROBLEMS WITHOUT CONTACTING ANOTHER PERSON' "text";
       } "code";
       src -> detail.status = 'in-progress' "status";
-      src -> detail.description = (iif((src.item | src.item.item | src.item.item.item).where(linkId = '2-1-coping-strategy').answer.value.ofType(string).exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '2-1-coping-strategy').answer.value.ofType(string).join(', '), 'No coping strategies provided.')) "description";
+      src -> detail.description = (iif((src.item.item.where(linkId = '2-coping-strategy').where(item.answer.value.ofType(string).exists())).exists(), (src.item.item.where(linkId = '2-coping-strategy').where(item.answer.value.ofType(string).exists())).select(($index + 1).toString() + '. ' + item.where(linkId = '2-coping-strategy-text').answer.value.ofType(string).first()).join('\n'), 'No coping strategies provided.')) "description";
     } "detail";
   } "step-2";
 
-  // --- Step 3: Social Distractions ---
-  // Pair group: "Name or Place (contact info)", contact info optional.
+  // --- Step 3 ---
   src -> tgt.activity as activity then {
     src -> activity.detail as detail then {
       src -> detail.code = create('CodeableConcept') as code then {
         src -> code.coding = c('http://thespierproject.org/fhir/CodeSystem/safety-plan-section', 'social-distraction') "coding";
-        src -> code.text = 'Step 3: Social Distractions' "text";
+        src -> code.text = 'STEP 3: PEOPLE AND SOCIAL SETTINGS THAT PROVIDE DISTRACTION' "text";
       } "code";
       src -> detail.status = 'in-progress' "status";
-      src -> detail.description = (iif((src.item | src.item.item | src.item.item.item).where(linkId = '3-1-distraction-contact-group').answer.exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '3-1-distraction-contact-group').answer.select(item.where(linkId = '3-1-name-place').answer.value.ofType(string) + iif(item.where(linkId = '3-2-contact-info').answer.value.ofType(string).exists(), ' (' + item.where(linkId = '3-2-contact-info').answer.value.ofType(string) + ')', '')).join(', '), iif((src.item | src.item.item | src.item.item.item).where(linkId = '3-1-distraction-contact-group').item.exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '3-1-distraction-contact-group').select(item.where(linkId = '3-1-name-place').answer.value.ofType(string) + iif(item.where(linkId = '3-2-contact-info').answer.value.ofType(string).exists(), ' (' + item.where(linkId = '3-2-contact-info').answer.value.ofType(string) + ')', '')).join(', '), 'No distraction contacts provided.'))) "description";
+      src -> detail.description = (iif((src.item.item.where(linkId = '3-person').where(item.answer.value.ofType(string).exists()).combine(src.item.item.where(linkId = '3-place').where(item.answer.value.ofType(string).exists()))).exists(), (src.item.item.where(linkId = '3-person').where(item.answer.value.ofType(string).exists()).combine(src.item.item.where(linkId = '3-place').where(item.answer.value.ofType(string).exists()))).select(($index + 1).toString() + '. ' + (iif(item.where(linkId = '3-person-name').answer.value.ofType(string).exists(), 'Name: ' + item.where(linkId = '3-person-name').answer.value.ofType(string).first(), {}).combine(iif(item.where(linkId = '3-person-contact').answer.value.ofType(string).exists(), 'Contact: ' + item.where(linkId = '3-person-contact').answer.value.ofType(string).first(), {})).combine(iif(item.where(linkId = '3-place-name').answer.value.ofType(string).exists(), 'Place: ' + item.where(linkId = '3-place-name').answer.value.ofType(string).first(), {})).combine(iif(item.where(linkId = '3-place-address').answer.value.ofType(string).exists(), 'Address: ' + item.where(linkId = '3-place-address').answer.value.ofType(string).first(), {}))).join('; ')).join('\n'), 'No people or social settings provided.')) "description";
     } "detail";
   } "step-3";
 
-  // --- Step 4: Crisis Support Contacts ---
+  // --- Step 4 ---
   src -> tgt.activity as activity then {
     src -> activity.detail as detail then {
       src -> detail.code = create('CodeableConcept') as code then {
         src -> code.coding = c('http://thespierproject.org/fhir/CodeSystem/safety-plan-section', 'crisis-support') "coding";
-        src -> code.text = 'Step 4: Crisis Support Contacts' "text";
+        src -> code.text = 'STEP 4: PEOPLE WHOM I CAN ASK FOR HELP DURING A CRISIS' "text";
       } "code";
       src -> detail.status = 'in-progress' "status";
-      src -> detail.description = (iif((src.item | src.item.item | src.item.item.item).where(linkId = '4-1-support-person-group').answer.exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '4-1-support-person-group').answer.select(item.where(linkId = '4-1-name').answer.value.ofType(string) + iif(item.where(linkId = '4-2-contact-info').answer.value.ofType(string).exists(), ' (' + item.where(linkId = '4-2-contact-info').answer.value.ofType(string) + ')', '')).join(', '), iif((src.item | src.item.item | src.item.item.item).where(linkId = '4-1-support-person-group').item.exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '4-1-support-person-group').select(item.where(linkId = '4-1-name').answer.value.ofType(string) + iif(item.where(linkId = '4-2-contact-info').answer.value.ofType(string).exists(), ' (' + item.where(linkId = '4-2-contact-info').answer.value.ofType(string) + ')', '')).join(', '), 'No crisis contacts provided.'))) "description";
+      src -> detail.description = (iif((src.item.item.where(linkId = '4-person').where(item.answer.value.ofType(string).exists())).exists(), (src.item.item.where(linkId = '4-person').where(item.answer.value.ofType(string).exists())).select(($index + 1).toString() + '. ' + (iif(item.where(linkId = '4-person-name').answer.value.ofType(string).exists(), 'Name: ' + item.where(linkId = '4-person-name').answer.value.ofType(string).first(), {}).combine(iif(item.where(linkId = '4-person-contact').answer.value.ofType(string).exists(), 'Contact: ' + item.where(linkId = '4-person-contact').answer.value.ofType(string).first(), {}))).join('; ')).join('\n'), 'No people to ask for help provided.')) "description";
     } "detail";
   } "step-4";
 
-  // --- Step 5: Professional Support ---
-  // Two sources merged with ' / ': the repeating clinician/agency pairs,
-  // then the single local-emergency-department block (name, address,
-  // phone) — matching extractStep5() in stanleyBrown.ts.
+  // --- Step 5 ---
   src -> tgt.activity as activity then {
     src -> activity.detail as detail then {
       src -> detail.code = create('CodeableConcept') as code then {
         src -> code.coding = c('http://thespierproject.org/fhir/CodeSystem/safety-plan-section', 'professional-support') "coding";
-        src -> code.text = 'Step 5: Professional Support' "text";
+        src -> code.text = 'STEP 5: PROFESSIONALS OR PROFESSIONAL SERVICES I CAN CONTACT DURING A CRISIS' "text";
       } "code";
       src -> detail.status = 'in-progress' "status";
-      src -> detail.description = (iif((src.item | src.item.item | src.item.item.item).where(linkId = '5-1-clinician-agency-group').answer.exists() or (src.item | src.item.item | src.item.item.item).where(linkId = '5-1-clinician-agency-group').item.exists() or (src.item | src.item.item | src.item.item.item).where(linkId = '5-3-name').answer.value.ofType(string).exists(), (iif((src.item | src.item.item | src.item.item.item).where(linkId = '5-1-clinician-agency-group').answer.exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '5-1-clinician-agency-group').answer.select(item.where(linkId = '5-1-name').answer.value.ofType(string) + iif(item.where(linkId = '5-2-contact-info').answer.value.ofType(string).exists(), ' (' + item.where(linkId = '5-2-contact-info').answer.value.ofType(string) + ')', '')).join(', '), (src.item | src.item.item | src.item.item.item).where(linkId = '5-1-clinician-agency-group').select(item.where(linkId = '5-1-name').answer.value.ofType(string) + iif(item.where(linkId = '5-2-contact-info').answer.value.ofType(string).exists(), ' (' + item.where(linkId = '5-2-contact-info').answer.value.ofType(string) + ')', '')).join(', ')) | iif((src.item | src.item.item | src.item.item.item).where(linkId = '5-3-name').answer.value.ofType(string).exists(), ((src.item | src.item.item | src.item.item.item).where(linkId = '5-3-name').answer.value.ofType(string).first() | (src.item | src.item.item | src.item.item.item).where(linkId = '5-4-address').answer.value.ofType(string).first() | (src.item | src.item.item | src.item.item.item).where(linkId = '5-5-phone').answer.value.ofType(string).first()).join(', '), {})).where($this != '').join(' / '), 'No professional contacts provided.')) "description";
+      src -> detail.description = (iif((src.item.item.where(linkId = '5-professional').where(item.answer.value.ofType(string).exists()).combine(src.item.item.where(linkId = '5-emergency-department').where(item.answer.value.ofType(string).exists())).combine(src.item.item.where(linkId = '5-crisis-line').where(item.answer.value.ofType(string).exists()))).exists(), (src.item.item.where(linkId = '5-professional').where(item.answer.value.ofType(string).exists()).combine(src.item.item.where(linkId = '5-emergency-department').where(item.answer.value.ofType(string).exists())).combine(src.item.item.where(linkId = '5-crisis-line').where(item.answer.value.ofType(string).exists()))).select(($index + 1).toString() + '. ' + (iif(item.where(linkId = '5-professional-name').answer.value.ofType(string).exists(), 'Professional/Services Name: ' + item.where(linkId = '5-professional-name').answer.value.ofType(string).first(), {}).combine(iif(item.where(linkId = '5-professional-phone').answer.value.ofType(string).exists(), 'Phone: ' + item.where(linkId = '5-professional-phone').answer.value.ofType(string).first(), {})).combine(iif(item.where(linkId = '5-professional-emergency-contact').answer.value.ofType(string).exists(), 'Emergency Contact: ' + item.where(linkId = '5-professional-emergency-contact').answer.value.ofType(string).first(), {})).combine(iif(item.where(linkId = '5-emergency-department-name').answer.value.ofType(string).exists(), 'Emergency Department: ' + item.where(linkId = '5-emergency-department-name').answer.value.ofType(string).first(), {})).combine(iif(item.where(linkId = '5-emergency-department-address').answer.value.ofType(string).exists(), 'Emergency Department Address: ' + item.where(linkId = '5-emergency-department-address').answer.value.ofType(string).first(), {})).combine(iif(item.where(linkId = '5-emergency-department-phone').answer.value.ofType(string).exists(), 'Emergency Department Phone: ' + item.where(linkId = '5-emergency-department-phone').answer.value.ofType(string).first(), {})).combine(iif(item.where(linkId = '5-crisis-line-phone').answer.value.ofType(string).exists(), 'Crisis Line Phone (e.g. 988): ' + item.where(linkId = '5-crisis-line-phone').answer.value.ofType(string).first(), {}))).join('; ')).join('\n'), 'No professionals or services provided.')) "description";
     } "detail";
   } "step-5";
 
-  // --- Step 6: Lethal Means Safety ---
+  // --- Step 6 ---
   src -> tgt.activity as activity then {
     src -> activity.detail as detail then {
       src -> detail.code = create('CodeableConcept') as code then {
         src -> code.coding = c('http://thespierproject.org/fhir/CodeSystem/safety-plan-section', 'lethal-means-safety') "coding";
-        src -> code.text = 'Step 6: Lethal Means Safety' "text";
+        src -> code.text = 'STEP 6: MAKING THE ENVIRONMENT SAFER (PLAN FOR LETHAL MEANS SAFETY)' "text";
       } "code";
       src -> detail.status = 'in-progress' "status";
-      src -> detail.description = (iif((src.item | src.item.item | src.item.item.item).where(linkId = '6-1-safety-action').answer.value.ofType(string).exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '6-1-safety-action').answer.value.ofType(string).join(', '), 'No lethal means plan provided.')) "description";
+      src -> detail.description = (iif((src.item.item.where(linkId = '6-safety-step').where(item.answer.value.ofType(string).exists())).exists(), (src.item.item.where(linkId = '6-safety-step').where(item.answer.value.ofType(string).exists())).select(($index + 1).toString() + '. ' + item.where(linkId = '6-safety-step-text').answer.value.ofType(string).first()).join('\n'), 'No lethal means safety plan provided.')) "description";
     } "detail";
   } "step-6";
-
-  // --- Step 7: Reason for Living ---
-  src -> tgt.activity as activity then {
-    src -> activity.detail as detail then {
-      src -> detail.code = create('CodeableConcept') as code then {
-        src -> code.coding = c('http://thespierproject.org/fhir/CodeSystem/safety-plan-section', 'reason-for-living') "coding";
-        src -> code.text = 'Step 7: Reason for Living' "text";
-      } "code";
-      src -> detail.status = 'in-progress' "status";
-      src -> detail.description = (iif((src.item | src.item.item | src.item.item.item).where(linkId = '7-1-worth-living').answer.value.ofType(string).exists(), (src.item | src.item.item | src.item.item.item).where(linkId = '7-1-worth-living').answer.value.ofType(string).join(', '), 'No reason for living provided.')) "description";
-    } "detail";
-  } "step-7";
 }

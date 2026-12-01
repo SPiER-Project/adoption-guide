@@ -148,6 +148,46 @@ export function extractPairs(
   return pairs
 }
 
+/**
+ * Read every occurrence of a repeating group as one record of its fields —
+ * e.g. Stanley-Brown's Step 5 professional: name, phone and emergency contact.
+ * The N-field generalisation of `extractPairs`, for forms whose every numbered
+ * line is its own group.
+ *
+ * Reads only the CONFORMANT nesting — one repeated `item` per occurrence, the
+ * fields nested under it — which is what FHIR defines for a `type: group,
+ * repeats: true` item and what `@formbox/renderer` emits. `extractPairs` also
+ * reads `answer[].item[]` for the sake of responses written before #419; no
+ * response to a form read by this function was ever written in that shape.
+ *
+ * An occurrence with every field blank is dropped: the filler opens with empty
+ * rows (`seedInitialRepeats`), and an untouched row is not an entry. A missing
+ * field reads as ''.
+ */
+export function extractEntries<F extends string>(
+  items: QuestionnaireResponseItem[],
+  groupLinkId: string,
+  fields: readonly F[],
+): Array<Record<F, string>> {
+  const entries: Array<Record<F, string>> = []
+  function walk(itemList: QuestionnaireResponseItem[]) {
+    for (const item of itemList) {
+      if (item.linkId === groupLinkId) {
+        const entry = Object.fromEntries(fields.map(f => [f, ''])) as Record<F, string>
+        for (const child of item.item ?? []) {
+          const value = child.answer?.[0]?.valueString
+          if (value && (fields as readonly string[]).includes(child.linkId ?? '')) entry[child.linkId as F] = value
+        }
+        if (fields.some(f => entry[f] !== '')) entries.push(entry)
+        continue // its children are this occurrence's fields, not further groups
+      }
+      if (item.item) walk(item.item)
+    }
+  }
+  walk(items)
+  return entries
+}
+
 // ─── CarePlan shell factory ───────────────────────────────────
 
 /**
@@ -188,6 +228,14 @@ export function makeSuicidePreventionCarePlan(options: {
    * would put the runtime output out of step with the published examples.
    */
   extraCategories?: Array<{ system: string; code: string; display: string }>
+  /**
+   * `CarePlan.title` and `CarePlan.description`, for a plan whose source form
+   * names itself and carries a notice that must travel with it — the
+   * Stanley-Brown Safety Plan's authors require their attribution on every
+   * copy of the plan. Omitted by the other plans.
+   */
+  title?: string
+  description?: string
 }): GeneratedCarePlan {
   const resource: CarePlanResource = {
     resourceType: 'CarePlan',
@@ -197,6 +245,8 @@ export function makeSuicidePreventionCarePlan(options: {
     },
     status: 'active',
     intent: 'plan',
+    ...(options.title ? { title: options.title } : {}),
+    ...(options.description ? { description: options.description } : {}),
     category: [
       {
         coding: [

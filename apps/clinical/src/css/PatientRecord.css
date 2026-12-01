@@ -73,6 +73,8 @@
   margin: var(--space-0-5) 0 0;
   font-weight: var(--font-weight-semibold);
   color: var(--text-strong);
+  /* A safety-plan step holds one entry per line, as the form prints them. */
+  white-space: pre-line;
 }
 
 .record-links {
@@ -98,5 +100,15 @@
 
 .record-link__note {
   font: var(--type-caption);
+  color: var(--text-muted);
+}
+
+/* The source form's notice under a plan's steps (the Stanley-Brown authors
+   require it on every copy). */
+.record-plan__attribution {
+  font: var(--type-caption);
+  margin: var(--space-3) 0 0;
+  font-style: italic;
+  font-synthesis: style;
   color: var(--text-muted);
 }

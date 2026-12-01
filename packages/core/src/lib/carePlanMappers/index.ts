@@ -2,7 +2,7 @@
  * carePlanMappers — per-tool QuestionnaireResponse → CarePlan logic.
  *
  * Three tools produce CarePlans rather than Observations:
- *   - Stanley-Brown Safety Plan (7-step canonical safety plan)
+ *   - Stanley-Brown Safety Plan (the form's six steps)
  *   - CAMS Stabilization Plan   (5-step CAMS-framework safety plan)
  *   - CAMS Therapeutic Worksheet (4-step drivers + crisis working model)
  *

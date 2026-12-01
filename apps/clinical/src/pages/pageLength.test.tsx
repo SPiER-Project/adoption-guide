@@ -350,7 +350,7 @@ const MEASURED_STAGE = 'document-safety-actions'
  *
  * ⚠️ **The LONGEST form on the fullest chart, chosen for that** — nine
  * questions, nine answers and the two results it produced. The C-SSRS asks more
- * and the Stanley-Brown plan is seven groups; neither is on this patient, and a
+ * and the Stanley-Brown plan is six groups; neither is on this patient, and a
  * cap measured on the CAMS section here (one question) would be a cap nothing
  * could breach. What the number below therefore cannot see is a longer
  * instrument's record, which is the same limit `MEASURED_STAGE` carries — and
