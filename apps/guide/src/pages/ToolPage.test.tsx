@@ -19,11 +19,11 @@
  *  5. **The shared form is honest about it.** A tool whose recorder four tools
  *     share names the other three.
  *
- * ⚠️ **The instrument fillers render `@formbox/renderer`, which does not load
- * under vitest** — its bundle imports a `fhirpath/fhir-context/r4` DIRECTORY,
- * which Node's ESM resolver refuses, and no test in this repo renders a filler
- * for that reason. The renderer is mocked to an empty element here, so the
- * CAMS case can assert the picker and wait for the form FRAME (`.form-view`,
+ * ⚠️ **The instrument fillers render `@formbox/renderer`, mocked here to an
+ * empty element** — this file is about the tool page, and the real renderer
+ * has its own test (`packages/tool-views/src/components/formRenderer.test.tsx`).
+ * With the mock, the CAMS case can assert the picker and wait for the form
+ * FRAME (`.form-view`,
  * which is `QuestionnaireView`'s and not the renderer's) without ever loading
  * the vendor component. A recorder needs no mock; the caring-contact cases
  * render the real one.

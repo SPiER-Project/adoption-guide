@@ -622,14 +622,28 @@ render beside the form instead of replacing it; *Start over* does not leave the
 review screen; the instrument-change reset removed) plus two over the artifact
 rule (the C-SSRS hidden extension removed; a clinician-assigned tier hidden).
 
-⚠️ **`@formbox/renderer` does not load under vitest** — its bundle imports a
-`fhirpath/fhir-context/r4` DIRECTORY, which Node's ESM resolver refuses — so
-every one of those cases runs against a mock. What that mock cannot see is
-anything about the real renderer: that it honours `questionnaire-hidden`, that a
-`calculatedExpression` still fires for a hidden item, and that its store is
-rebuilt rather than reset. All three were checked in the browser instead, and
-all three are the kind of thing that changes on a vendor upgrade with the suite
-still green.
+⚠️ **Every one of those cases runs against a mock of `@formbox/renderer`**,
+and the mock cannot see anything about the real renderer: that it honours
+`questionnaire-hidden`, that a `calculatedExpression` still fires for a hidden
+item, and that its store is rebuilt rather than reset. Until renderer 0.4 the
+real one could not even load under vitest (0.2 imported a
+`fhirpath/fhir-context/r4` DIRECTORY, which Node's ESM resolver refuses), so all
+three were checked in the browser only.
+
+⚠️ **That gap shipped a broken form.** fhirpath 4.9 renamed the field a host
+passes on each resource node (`__path__.model` → `__path__.ctx`); renderer 0.2.1
+and 0.4.1 still sent the old one. When the root install moved fhirpath to 4.11.0
+(2026-11-24), every expression failed with a console WARNING: the PHQ-9 and
+SBQ-R totals were never computed and Submit did nothing, on the deployed guide,
+with the suite green. `formRenderer.test.tsx` now renders the REAL renderer and
+theme, pre-answers the PHQ-9 and SBQ-R from the real Questionnaires, presses
+Submit and asserts the totals — it fails on renderer 0.4.1, and on a
+`@formbox/hs-theme` that resolves its own copy of `@formbox/theme` ("StringsContext.Provider
+is required"). **The renderer and hs-theme must share one `@formbox/theme`**:
+hs-theme is held on 0.4.x and handed the renderer's copy by an npm override,
+because hs-theme 0.5 ships a Tailwind stylesheet with a global reset (the
+reason is in `package.json`'s `//overrides`). The store-rebuild property is
+still browser-only.
 
 ⚠️ **The mock reports its mount**, deliberately. "A blank form" is not a
 property of any DOM the test can read — the answers live in formbox's store — so

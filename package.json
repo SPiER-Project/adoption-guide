@@ -67,8 +67,8 @@
     "check:dupes": "node scripts/check-duplicate-code.mjs"
   },
   "dependencies": {
-    "@formbox/hs-theme": "^0.2.1",
-    "@formbox/renderer": "^0.2.1",
+    "@formbox/hs-theme": "^0.4.1",
+    "@formbox/renderer": "^0.4.3",
     "fhirclient": "3.0.0",
     "lucide-react": "^1.39.0",
     "react": "^19.2.0",
@@ -88,7 +88,7 @@
     "cql-execution": "3.3.2",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.24",
+    "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
     "jsdom": "^30.0.1",
     "stylelint": "^17.12.0",
@@ -151,11 +151,24 @@
     "line. The override gives fhirpath the same ucum-lhc 7 the renderer and",
     "cql-execution already use. Neither library reaches the browser bundle: the",
     "build aliases @lhncbc/ucum-lhc to shims/ucum-lhc.ts (check:ucum). Delete this",
-    "when the renderer moves to a fhirpath that asks for ucum-lhc 7 itself."
+    "when the renderer moves to a fhirpath that asks for ucum-lhc 7 itself.",
+    "",
+    "@formbox/hs-theme stays on 0.4.x and is given the RENDERER's @formbox/theme.",
+    "The theme and the renderer must resolve ONE @formbox/theme, or the page",
+    "crashes with \"StringsContext.Provider is required\" (two contexts, one per",
+    "copy). hs-theme 0.4.1 pins theme 0.4.1; renderer 0.4.3 pins 0.4.3 (it is the",
+    "first renderer that works with fhirpath 4.9+). hs-theme 0.5 matches the",
+    "renderer but ships a Tailwind stylesheet with a global reset and eight",
+    "variables named like SPiER tokens, imported by both apps globally, so it is",
+    "not taken yet (Dependabot ignores it). Bump this pin with the renderer;",
+    "formRenderer.test.tsx fails if the two drift apart."
   ],
   "overrides": {
     "fhirpath": {
       "@lhncbc/ucum-lhc": "^7.1.10"
+    },
+    "@formbox/hs-theme": {
+      "@formbox/theme": "0.4.3"
     }
   },
   "//engines": [

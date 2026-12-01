@@ -1,5 +1,5 @@
 /**
- * Build-time replacement for `fhirpath/fhir-context/r5`, wired up by the
+ * Build-time replacement for `fhirpath/fhir-context/r5/index.js`, wired up by the
  * `resolve.alias` in vite.config.ts. Not imported by any app code — do not
  * import it.
  *
@@ -7,9 +7,10 @@
  *
  * `@formbox/renderer` statically imports *both* FHIR models —
  *
- *     import Cr from "fhirpath/fhir-context/r4";
- *     import Tr from "fhirpath/fhir-context/r5";
+ *     import Cr from "fhirpath/fhir-context/r4/index.js";
+ *     import Tr from "fhirpath/fhir-context/r5/index.js";
  *
+ * (`/index.js` since renderer 0.4; 0.2 imported the bare directory.)
  * — and picks one at render time from its `fhirVersion` prop. SPiER is R4-only:
  * its one call site (`QuestionnaireView`; `StanleyBrownView`, the second, was
  * folded into it on 2026-09-17) passes the literal `"r4"`, so the R5 model is
