@@ -4,7 +4,7 @@
  *
  * `@formbox/renderer` statically imports both FHIR models and selects one from
  * its `fhirVersion` prop. SPiER is R4-only, so vite.config.ts aliases
- * `fhirpath/fhir-context/r5` to an empty object (shims/fhirpath-r5-context.ts)
+ * `fhirpath/fhir-context/r5/index.js` to an empty object (shims/fhirpath-r5-context.ts)
  * and the chunk every assessment route loads drops 575KB raw / 67KB gzip.
  *
  * That rests on two claims, one rule each:
@@ -34,7 +34,10 @@ import ts from 'typescript'
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const VITE_CONFIG = join(REPO, 'vite.config.ts')
 const SHIM = join(REPO_ROOT, 'shims/fhirpath-r5-context.ts')
-const SPECIFIER = 'fhirpath/fhir-context/r5'
+// ⚠️ Exact, `/index.js` included: the spelling the renderer imports. It was
+// the bare `fhirpath/fhir-context/r5` until @formbox/renderer 0.4, and RULE 3
+// is what caught the change (2026-11-30).
+const SPECIFIER = 'fhirpath/fhir-context/r5/index.js'
 const RENDERER_DIST = join(REPO, 'node_modules/@formbox/renderer/dist')
 const SUPPORTED_VERSION = 'r4'
 

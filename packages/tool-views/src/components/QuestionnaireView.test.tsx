@@ -10,11 +10,11 @@
  * makes the review screen decorative, and a review screen that offers a way off
  * itself discards a completed suicide-risk instrument without saying so.
  *
- * ⚠️ **`@formbox/renderer` does not load under vitest** — its bundle imports a
- * `fhirpath/fhir-context/r4` DIRECTORY, which Node's ESM resolver refuses, and
- * no test in this repo renders a filler for that reason (see
- * `apps/guide/src/pages/ToolPage.test.tsx`). It is mocked here to the ONE thing
- * these tests need from it: a control that calls `onSubmit` with a response.
+ * ⚠️ **`@formbox/renderer` is mocked here** to the ONE thing these tests need
+ * from it: a control that calls `onSubmit` with a response. The mock cannot see
+ * whether the real renderer computes a total or reaches `onSubmit` at all — and
+ * on 2026-11-24 it stopped doing both, with this file green. That is
+ * `formRenderer.test.tsx`'s job, which renders the real one.
  *
  * ⚠️ **The response is built by `nativeQr` from the real Questionnaire JSON**,
  * never hand-written. Issue #327 is the standing reason: six mapper suites once

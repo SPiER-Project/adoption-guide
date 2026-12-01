@@ -54,7 +54,7 @@ and was false. See [`docs/internals/README.md`](README.md).
   Object aliases match by *prefix*, so a `fhirpath` entry also swallows
   `fhirpath/fhir-context/r4` and resolves it to `<shim>.ts/fhir-context/r4`.
   That mistake cost a debugging round; `$` is the fix.
-  - **`fhirpath/fhir-context/r5`** → an empty object (575KB raw / 67KB gzip). The
+  - **`fhirpath/fhir-context/r5/index.js`** → an empty object (575KB raw / 67KB gzip). The
     renderer statically imports both models and picks by its `fhirVersion` prop,
     which is the literal `"r4"` at both call sites. `npm run check:fhir-r5`
     fails on any other `fhirVersion` (including a computed one it cannot read)
@@ -62,7 +62,9 @@ and was false. See [`docs/internals/README.md`](README.md).
     failure being an upgrade that renames it, putting the 67KB back with the app
     behaving completely normally. That rule first shipped as a substring
     `includes()` and passed a planted rename to `…/r5-renamed`; it matches the
-    whole quoted specifier now.
+    whole quoted specifier now. It caught the real thing at renderer 0.4, which
+    added `/index.js` to the import: the gate went red and the assessment chunk
+    had grown by the 67KB.
   - **`@lhncbc/ucum-lhc`** → a throwing shim (557KB raw / 117KB gzip). The full
     UCUM units library, for a conversion nothing here performs: all 18
     Questionnaires are choice/group/string/text/integer/display, and their only

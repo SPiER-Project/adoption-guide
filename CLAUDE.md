@@ -196,7 +196,7 @@ One line each; the mechanism and the incident behind it are in
 - **SMART registrations live in `packages/app-shell/src/config/smart-registrations.json`**, a checked-in file and not an env var; a `client_id` is not a secret.
 - **Hosted origins live in `deploy-origins.json`** ([`workers.md`](docs/internals/workers.md)); append your own path, never a URL into the file.
 - **A huge `git status` in the ROOT checkout usually means the ref moved, not the files.** Diagnose from the reflogs before touching anything; `git reset --hard` and `git worktree remove` both destroy the evidence.
-- **Two of `@formbox/renderer`'s dependencies are aliased to shims** (`fhirpath/fhir-context/r5`, `@lhncbc/ucum-lhc`); `check:fhir-r5` and `check:ucum` guard them, and the alias reader throws on a form it cannot parse.
+- **Two of `@formbox/renderer`'s dependencies are aliased to shims** (`fhirpath/fhir-context/r5/index.js`, `@lhncbc/ucum-lhc`); `check:fhir-r5` and `check:ucum` guard them, and the alias reader throws on a form it cannot parse.
 
 ## Skills (`.claude/skills/`)
 
