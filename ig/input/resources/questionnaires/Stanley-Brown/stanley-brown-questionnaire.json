@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "StanleyBrownSafetyPlan",
   "url": "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "name": "StanleyBrownSafetyPlan",
   "title": "Stanley-Brown Safety Plan",
   "status": "draft",
@@ -10,9 +10,9 @@
   "subjectType": [
     "Patient"
   ],
-  "date": "2026-02-04",
+  "date": "2026-12-01",
   "publisher": "SPiER Project",
-  "description": "Digital translation of the Stanley-Brown Safety Plan. Includes Step 7: One thing worth living for.",
+  "description": "The six steps of the Stanley-Brown Safety Plan (form dated 05-02-2024), in the form's order and wording. Each numbered line on the form is its own field, grouped where the form groups them, and every list can take more entries than the form shows. Nothing is pre-filled.",
   "copyright": "The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD & Gregory K. Brown, PhD (2008, 2021). Individual use of the Stanley-Brown Safety Plan form is permitted. Written permission from the authors is required for any changes to this form or use of this form in the electronic medical record. Additional resources are available from www.suicidesafetyplan.com.",
   "item": [
     {
@@ -30,20 +30,36 @@
           ]
         }
       ],
-      "text": "STEP 1: WARNING SIGNS (Thoughts, Images, Mood, Behavior)",
+      "text": "STEP 1: WARNING SIGNS:",
       "type": "group",
       "item": [
         {
-          "linkId": "1-1-warning-sign",
-          "text": "List personal warning signs that a crisis may be developing (3 or more recommended):",
-          "type": "string",
+          "linkId": "1-warning-sign",
+          "type": "group",
           "repeats": true,
-          "required": true,
-          "maxLength": 100,
           "extension": [
             {
-              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-maxOccurs",
-              "valueInteger": 5
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 3
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "1-warning-sign-text",
+              "text": "Warning sign",
+              "type": "string"
             }
           ]
         }
@@ -64,27 +80,43 @@
           ]
         }
       ],
-      "text": "STEP 2: INTERNAL COPING STRATEGIES (Things I can do to take my mind off my problems without contacting another person)",
+      "text": "STEP 2: INTERNAL COPING STRATEGIES – THINGS I CAN DO TO TAKE MY MIND OFF MY PROBLEMS WITHOUT CONTACTING ANOTHER PERSON:",
       "type": "group",
       "item": [
         {
-          "linkId": "2-1-coping-strategy",
-          "text": "List specific distracting strategies the individual can do on their own (3 or more recommended):",
-          "type": "string",
+          "linkId": "2-coping-strategy",
+          "type": "group",
           "repeats": true,
-          "required": true,
-          "maxLength": 100,
           "extension": [
             {
-              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-maxOccurs",
-              "valueInteger": 5
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 3
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "2-coping-strategy-text",
+              "text": "Coping strategy",
+              "type": "string"
             }
           ]
         }
       ]
     },
     {
-      "linkId": "step-3-distraction-contacts",
+      "linkId": "step-3-social-distraction",
       "code": [
         {
           "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section",
@@ -98,24 +130,75 @@
           ]
         }
       ],
-      "text": "STEP 3: PEOPLE AND SOCIAL SETTINGS THAT PROVIDE DISTRACTION",
+      "text": "STEP 3: PEOPLE AND SOCIAL SETTINGS THAT PROVIDE DISTRACTION:",
       "type": "group",
       "item": [
         {
-          "linkId": "3-1-distraction-contact-group",
-          "text": "Person/Place for Distraction (List at least 2 people and 2 social settings)",
+          "linkId": "3-person",
           "type": "group",
           "repeats": true,
-          "required": true,
+          "extension": [
+            {
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 2
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
+            }
+          ],
           "item": [
             {
-              "linkId": "3-1-name-place",
-              "text": "Name or Place:",
+              "linkId": "3-person-name",
+              "text": "Name:",
               "type": "string"
             },
             {
-              "linkId": "3-2-contact-info",
-              "text": "Contact Info (Phone, Address, etc.):",
+              "linkId": "3-person-contact",
+              "text": "Contact:",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "linkId": "3-place",
+          "type": "group",
+          "repeats": true,
+          "extension": [
+            {
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 2
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "3-place-name",
+              "text": "Place:",
+              "type": "string"
+            },
+            {
+              "linkId": "3-place-address",
+              "text": "Address:",
               "type": "string"
             }
           ]
@@ -137,24 +220,40 @@
           ]
         }
       ],
-      "text": "STEP 4: PEOPLE WHOM I CAN ASK FOR HELP DURING A CRISIS",
+      "text": "STEP 4: PEOPLE WHOM I CAN ASK FOR HELP DURING A CRISIS:",
       "type": "group",
       "item": [
         {
-          "linkId": "4-1-support-person-group",
-          "text": "Person (List at least 3)",
+          "linkId": "4-person",
           "type": "group",
           "repeats": true,
-          "required": true,
+          "extension": [
+            {
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 3
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
+            }
+          ],
           "item": [
             {
-              "linkId": "4-1-name",
+              "linkId": "4-person-name",
               "text": "Name:",
               "type": "string"
             },
             {
-              "linkId": "4-2-contact-info",
-              "text": "Contact Info (Phone):",
+              "linkId": "4-person-contact",
+              "text": "Contact:",
               "type": "string"
             }
           ]
@@ -176,54 +275,118 @@
           ]
         }
       ],
-      "text": "STEP 5: PROFESSIONALS OR PROFESSIONAL SERVICES I CAN CONTACT DURING A CRISIS",
+      "text": "STEP 5: PROFESSIONALS OR PROFESSIONAL SERVICES I CAN CONTACT DURING A CRISIS:",
       "type": "group",
       "item": [
         {
-          "linkId": "5-1-clinician-agency-group",
-          "text": "Clinician/Agency Contact",
+          "linkId": "5-professional",
           "type": "group",
           "repeats": true,
-          "required": true,
-          "item": [
+          "extension": [
             {
-              "linkId": "5-1-name",
-              "text": "Clinician/Agency Name:",
-              "type": "string"
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 2
             },
             {
-              "linkId": "5-2-contact-info",
-              "text": "Emergency Contact/Phone:",
-              "type": "string"
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
             }
-          ]
-        },
-        {
-          "linkId": "5-3-emergency-dept",
-          "text": "Local Emergency Department:",
-          "type": "group",
+          ],
           "item": [
             {
-              "linkId": "5-3-name",
-              "text": "Name:",
+              "linkId": "5-professional-name",
+              "text": "Professional/Services Name:",
               "type": "string"
             },
             {
-              "linkId": "5-4-address",
-              "text": "Address:",
-              "type": "string"
-            },
-            {
-              "linkId": "5-5-phone",
+              "linkId": "5-professional-phone",
               "text": "Phone:",
               "type": "string"
+            },
+            {
+              "linkId": "5-professional-emergency-contact",
+              "text": "Emergency Contact:",
+              "type": "string"
             }
           ]
         },
         {
-          "linkId": "5-6-lifeline",
-          "text": "Crisis Line Phone (e.g., 988)",
-          "type": "display"
+          "linkId": "5-emergency-department",
+          "type": "group",
+          "repeats": true,
+          "extension": [
+            {
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 1
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "5-emergency-department-name",
+              "text": "Emergency Department:",
+              "type": "string"
+            },
+            {
+              "linkId": "5-emergency-department-address",
+              "text": "Emergency Department Address:",
+              "type": "string"
+            },
+            {
+              "linkId": "5-emergency-department-phone",
+              "text": "Emergency Department Phone:",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "linkId": "5-crisis-line",
+          "type": "group",
+          "repeats": true,
+          "extension": [
+            {
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 1
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "5-crisis-line-phone",
+              "text": "Crisis Line Phone (e.g. 988):",
+              "type": "string"
+            }
+          ]
         }
       ]
     },
@@ -242,44 +405,45 @@
           ]
         }
       ],
-      "text": "STEP 6: MAKING THE ENVIRONMENT SAFER (PLAN FOR LETHAL MEANS SAFETY)",
+      "text": "STEP 6: MAKING THE ENVIRONMENT SAFER (PLAN FOR LETHAL MEANS SAFETY):",
       "type": "group",
       "item": [
         {
-          "linkId": "6-1-safety-action",
-          "text": "Describe the action plan(s) that will be taken to reduce access to lethal means (2 or more recommended):",
-          "type": "string",
+          "linkId": "6-safety-step",
+          "type": "group",
           "repeats": true,
-          "required": true,
-          "maxLength": 100
+          "extension": [
+            {
+              "url": "http://thespierproject.org/fhir/StructureDefinition/questionnaire-initial-repeats",
+              "valueInteger": 2
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-itemControl",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/questionnaire-item-control",
+                    "code": "gtable",
+                    "display": "Group Table"
+                  }
+                ]
+              }
+            }
+          ],
+          "item": [
+            {
+              "linkId": "6-safety-step-text",
+              "text": "Safety step",
+              "type": "string"
+            }
+          ]
         }
       ]
     },
     {
-      "linkId": "step-7-reason-for-living",
-      "code": [
-        {
-          "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section",
-          "code": "reason-for-living",
-          "display": "Reason for Living",
-          "extension": [
-            {
-              "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-              "valueCode": "no-standard-binding"
-            }
-          ]
-        }
-      ],
-      "text": "STEP 7: THE ONE THING THAT IS MOST IMPORTANT TO ME AND WORTH LIVING FOR:",
-      "type": "group",
-      "item": [
-        {
-          "linkId": "7-1-worth-living",
-          "text": "Description:",
-          "type": "string",
-          "maxLength": 200
-        }
-      ]
+      "linkId": "attribution",
+      "text": "The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD & Gregory K. Brown, PhD (2008, 2021). Individual use of the Stanley-Brown Safety Plan form is permitted. Written permission from the authors is required for any changes to this form or use of this form in the electronic medical record. Additional resources are available from www.suicidesafetyplan.com.",
+      "type": "display"
     }
   ]
 }

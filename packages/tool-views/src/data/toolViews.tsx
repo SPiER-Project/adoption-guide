@@ -43,6 +43,9 @@
 import { lazy, type ReactNode } from 'react'
 import { QUESTIONNAIRE_URLS } from '@spier/fhir-artifacts/generated/questionnaire-urls.generated'
 import { CAREPLAN_MAPPER_BY_QUESTIONNAIRE_URL } from '@spier/core/lib/carePlanMappers'
+// Static, not lazy: it renders inside the filler's header, so a lazy one would
+// suspend the whole form for a button. It holds no Questionnaire JSON.
+import { StanleyBrownPrint } from '../components/StanleyBrownPrint'
 
 const QuestionnaireView = lazy(() => import('../components/QuestionnaireView').then(m => ({ default: m.QuestionnaireView })))
 const SafetyHandoffView = lazy(() => import('../components/SafetyHandoffView').then(m => ({ default: m.SafetyHandoffView })))
@@ -90,7 +93,7 @@ export const TOOL_VIEWS = {
   // plan's `isEmpty`. It also imported the Questionnaire JSON straight out of
   // `ig/input/resources/questionnaires/`, the only instrument to bypass the core registry. See
   // docs/internals/tool-views.md §2.
-  'stanley-and-brown': <QuestionnaireView title="Stanley-Brown Safety Plan" questionnaireUrl={QUESTIONNAIRE_URLS['StanleyBrownSafetyPlan']} persistName="Stanley-Brown Safety Plan" carePlanMapper={CAREPLAN_MAPPER_BY_QUESTIONNAIRE_URL[QUESTIONNAIRE_URLS['StanleyBrownSafetyPlan']]} />,
+  'stanley-and-brown': <QuestionnaireView title="Stanley-Brown Safety Plan" questionnaireUrl={QUESTIONNAIRE_URLS['StanleyBrownSafetyPlan']} persistName="Stanley-Brown Safety Plan" carePlanMapper={CAREPLAN_MAPPER_BY_QUESTIONNAIRE_URL[QUESTIONNAIRE_URLS['StanleyBrownSafetyPlan']]} PrintAction={StanleyBrownPrint} />,
   'cams-section-a': <QuestionnaireView title="CAMS SSF-5: Section A" questionnaireUrl={QUESTIONNAIRE_URLS['CAMS-SSF5-SectionA']} persistName="CAMS SSF-5: Section A" />,
   'cams-section-b': <QuestionnaireView title="CAMS SSF-5: Section B" questionnaireUrl={QUESTIONNAIRE_URLS['CAMS-SSF5-SectionB']} persistName="CAMS SSF-5: Section B" />,
   'cams-outcome-disposition': <QuestionnaireView title="CAMS SSF-5: Outcome / Disposition" questionnaireUrl={QUESTIONNAIRE_URLS['CAMS-SSF5-OutcomeDisposition']} persistName="CAMS SSF-5: Outcome/Disposition" />,

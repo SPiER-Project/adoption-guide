@@ -8,7 +8,7 @@
   },
   "text": {
     "status": "generated",
-    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h3>Stanley-Brown Safety Plan</h3><p><b>Step 1: Warning Signs:</b> [Embedded text here]</p></div>"
+    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h3>Stanley-Brown Safety Plan</h3><p><b>STEP 1: WARNING SIGNS</b></p><p><b>STEP 2: INTERNAL COPING STRATEGIES – THINGS I CAN DO TO TAKE MY MIND OFF MY PROBLEMS WITHOUT CONTACTING ANOTHER PERSON</b></p><p><b>STEP 3: PEOPLE AND SOCIAL SETTINGS THAT PROVIDE DISTRACTION</b></p><p><b>STEP 4: PEOPLE WHOM I CAN ASK FOR HELP DURING A CRISIS</b></p><p><b>STEP 5: PROFESSIONALS OR PROFESSIONAL SERVICES I CAN CONTACT DURING A CRISIS</b></p><p><b>STEP 6: MAKING THE ENVIRONMENT SAFER (PLAN FOR LETHAL MEANS SAFETY)</b></p><p><i>The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD &amp; Gregory K. Brown, PhD (2008, 2021). Individual use of the Stanley-Brown Safety Plan form is permitted. Written permission from the authors is required for any changes to this form or use of this form in the electronic medical record. Additional resources are available from www.suicidesafetyplan.com.</i></p></div>"
   },
   "status": "active",
   "intent": "plan",
@@ -41,7 +41,8 @@
       ]
     }
   ],
-  "description": "Example care plan recording a completed Stanley-Brown Safety Plan for an example patient: one activity for each of its seven steps, from warning signs to a reason for living.",
+  "title": "Stanley-Brown Safety Plan",
+  "description": "The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD & Gregory K. Brown, PhD (2008, 2021). Individual use of the Stanley-Brown Safety Plan form is permitted. Written permission from the authors is required for any changes to this form or use of this form in the electronic medical record. Additional resources are available from www.suicidesafetyplan.com.",
   "subject": {
     "reference": "Patient/example",
     "display": "Example Patient"
@@ -77,10 +78,10 @@
               ]
             }
           ],
-          "text": "Step 1: Warning Signs"
+          "text": "STEP 1: WARNING SIGNS"
         },
         "status": "in-progress",
-        "description": "Patient identified warning signs: [Placeholder for extracted text from Step 1]. This field ensures the plan is readable without following external links."
+        "description": "1. [Warning sign]\n2. [Warning sign]\n3. [Warning sign]"
       }
     },
     {
@@ -99,10 +100,10 @@
               ]
             }
           ],
-          "text": "Step 2: Internal Coping Strategies"
+          "text": "STEP 2: INTERNAL COPING STRATEGIES – THINGS I CAN DO TO TAKE MY MIND OFF MY PROBLEMS WITHOUT CONTACTING ANOTHER PERSON"
         },
         "status": "in-progress",
-        "description": "Patient identified coping strategies: [Placeholder for extracted text from Step 2]."
+        "description": "1. [Coping strategy]\n2. [Coping strategy]\n3. [Coping strategy]"
       }
     },
     {
@@ -121,10 +122,10 @@
               ]
             }
           ],
-          "text": "Step 3: Social Distractions"
+          "text": "STEP 3: PEOPLE AND SOCIAL SETTINGS THAT PROVIDE DISTRACTION"
         },
         "status": "in-progress",
-        "description": "Places or people that provide distraction: [Placeholder for extracted text from Step 3]."
+        "description": "1. Name: [Name]; Contact: [Contact]\n2. Name: [Name]; Contact: [Contact]\n3. Place: [Place]; Address: [Address]\n4. Place: [Place]; Address: [Address]"
       }
     },
     {
@@ -143,10 +144,10 @@
               ]
             }
           ],
-          "text": "Step 4: Crisis Support Contacts"
+          "text": "STEP 4: PEOPLE WHOM I CAN ASK FOR HELP DURING A CRISIS"
         },
         "status": "in-progress",
-        "description": "Primary Contacts: [Name/Phone]. Having these in the CarePlan activity ensures emergency access."
+        "description": "1. Name: [Name]; Contact: [Contact]\n2. Name: [Name]; Contact: [Contact]\n3. Name: [Name]; Contact: [Contact]"
       }
     },
     {
@@ -165,10 +166,10 @@
               ]
             }
           ],
-          "text": "Step 5: Professional Support"
+          "text": "STEP 5: PROFESSIONALS OR PROFESSIONAL SERVICES I CAN CONTACT DURING A CRISIS"
         },
         "status": "in-progress",
-        "description": "Clinicians and Agencies: [Placeholder for extracted text from Step 5]."
+        "description": "1. Professional/Services Name: [Name]; Phone: [Phone]; Emergency Contact: [Emergency contact]\n2. Professional/Services Name: [Name]; Phone: [Phone]; Emergency Contact: [Emergency contact]\n3. Emergency Department: [Emergency department]; Emergency Department Address: [Address]; Emergency Department Phone: [Phone]\n4. Crisis Line Phone (e.g. 988): [Phone]"
       }
     },
     {
@@ -187,32 +188,10 @@
               ]
             }
           ],
-          "text": "Step 6: Lethal Means Safety"
+          "text": "STEP 6: MAKING THE ENVIRONMENT SAFER (PLAN FOR LETHAL MEANS SAFETY)"
         },
         "status": "in-progress",
-        "description": "Lethal means plan: [Placeholder for extracted text from Step 6]."
-      }
-    },
-    {
-      "detail": {
-        "code": {
-          "coding": [
-            {
-              "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section",
-              "code": "reason-for-living",
-              "display": "Reason for Living",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "no-standard-binding"
-                }
-              ]
-            }
-          ],
-          "text": "Step 7: Reason for Living"
-        },
-        "status": "in-progress",
-        "description": "The one thing that is most important to me: [Placeholder for extracted text from Step 7]."
+        "description": "1. [Safety step]\n2. [Safety step]"
       }
     }
   ],

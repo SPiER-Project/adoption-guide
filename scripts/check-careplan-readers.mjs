@@ -45,7 +45,9 @@
  * ─── Rules ───────────────────────────────────────────────────────────────────
  *
  *   1. Every `extractPairs(items, GROUP, A, B)` — GROUP is a declared `group`;
- *      A and B are declared non-group items.
+ *      A and B are declared non-group items. The same for every
+ *      `extractEntries(items, GROUP, [A, B, …])`, its N-field generalisation,
+ *      whose field list must be an array literal of string literals.
  *   2. Every `extractAnswer(s)(items, LINK)` — LINK is a declared non-group item.
  *   3. Reading nothing is an error. Zero mappers, zero call sites, zero
  *      Questionnaires or an unresolvable linkId argument all fail rather than
@@ -161,6 +163,7 @@ function groupness(linkId, where, served) {
 // --- Mapper call sites ------------------------------------------------------
 
 const PAIR_READER = 'extractPairs'
+const ENTRIES_READER = 'extractEntries'
 const LEAF_READERS = new Set(['extractAnswer', 'extractAnswers'])
 
 const mapperFiles = readdirSync(mapperDir)
@@ -208,6 +211,13 @@ for (const file of mapperFiles) {
   }
 }
 
+/** The string literals of an array-literal argument, or null when it is anything else. */
+function literalListArg(call, argIndex) {
+  const arg = call.arguments[argIndex]
+  if (!arg || !ts.isArrayLiteralExpression(arg)) return null
+  return arg.elements.map(e => (ts.isStringLiteral(e) ? e.text : null))
+}
+
 /** The literal string at `argIndex`, or null when it cannot be resolved. */
 function literalArg(call, argIndex) {
   const arg = call.arguments[argIndex]
@@ -227,26 +237,27 @@ for (const file of mapperFiles) {
       const line = sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1
       const where = `${rel}:${line}`
 
-      if (name === PAIR_READER) {
+      if (name === PAIR_READER || name === ENTRIES_READER) {
         callSites += 1
-        const [group, fieldA, fieldB] = [1, 2, 3].map(i => literalArg(node, i))
-        if (!group || !fieldA || !fieldB) {
-          fail(`${where}: ${PAIR_READER}(…) has a non-literal linkId argument this gate cannot resolve — ` +
+        const group = literalArg(node, 1)
+        const fields = name === PAIR_READER ? [2, 3].map(i => literalArg(node, i)) : literalListArg(node, 2)
+        if (!group || !fields || fields.length === 0 || fields.some(f => !f)) {
+          fail(`${where}: ${name}(…) has a non-literal linkId argument this gate cannot resolve — ` +
             'teach the resolver rather than exempting the site [not skipped]')
         } else {
           const g = groupness(group, where, served)
           if (g === undefined) {
-            fail(`${where}: ${PAIR_READER} reads "${group}", which its form (${formsLabel}) does not declare`)
+            fail(`${where}: ${name} reads "${group}", which its form (${formsLabel}) does not declare`)
           } else if (!g) {
-            fail(`${where}: ${PAIR_READER} reads "${group}" as a repeating group, but the Questionnaire ` +
+            fail(`${where}: ${name} reads "${group}" as a repeating group, but the Questionnaire ` +
               'declares it a leaf question — the pair fields would never be found')
           }
-          for (const field of [fieldA, fieldB]) {
+          for (const field of fields) {
             const fg = groupness(field, where, served)
             if (fg === undefined) {
-              fail(`${where}: ${PAIR_READER} reads field "${field}", which its form (${formsLabel}) does not declare`)
+              fail(`${where}: ${name} reads field "${field}", which its form (${formsLabel}) does not declare`)
             } else if (fg) {
-              fail(`${where}: ${PAIR_READER} reads field "${field}", but it is declared a group, not a leaf`)
+              fail(`${where}: ${name} reads field "${field}", but it is declared a group, not a leaf`)
             }
           }
         }

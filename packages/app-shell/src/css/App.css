@@ -287,6 +287,16 @@
   margin-bottom: var(--space-4);
 }
 
+/* The name and a control that acts on the whole form (Print), on one row that
+   wraps when the panel is too narrow for both. */
+.instrument-header__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
 /* A <p>, not a heading: `PageHeader` above already owns the page's title level,
    and the template gate (check:template) is emphatic that a page renders one
    header. This is the instrument's formal name sitting above its own form —

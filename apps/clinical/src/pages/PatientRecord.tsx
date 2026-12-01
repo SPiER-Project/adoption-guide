@@ -258,6 +258,11 @@ export function PatientRecord() {
               </div>
             ))}
           </dl>
+          {/* The source form's notice, which its authors require on every copy
+              of the plan — the Stanley-Brown plan carries it in `description`. */}
+          {typeof resource.description === 'string' && (
+            <p className="record-plan__attribution">{resource.description}</p>
+          )}
         </Card>
       )}
 

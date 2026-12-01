@@ -369,7 +369,7 @@
         "resourceType": "QuestionnaireResponse",
         "id": "p001-sb",
         "status": "completed",
-        "questionnaire": "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan",
+        "questionnaire": "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan|2.0.0",
         "subject": {
           "reference": "Patient/patient-001"
         },
@@ -382,34 +382,54 @@
             "linkId": "step-1-warning-signs",
             "item": [
               {
-                "linkId": "1-1-warning-sign",
-                "answer": [
+                "linkId": "1-warning-sign",
+                "item": [
                   {
-                    "valueString": "Feeling trapped"
+                    "linkId": "1-warning-sign-text",
+                    "answer": [
+                      {
+                        "valueString": "Feeling trapped"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "linkId": "1-1-warning-sign",
-                "answer": [
+                "linkId": "1-warning-sign",
+                "item": [
                   {
-                    "valueString": "chest tightness"
+                    "linkId": "1-warning-sign-text",
+                    "answer": [
+                      {
+                        "valueString": "chest tightness"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "linkId": "1-1-warning-sign",
-                "answer": [
+                "linkId": "1-warning-sign",
+                "item": [
                   {
-                    "valueString": "racing thoughts at night"
+                    "linkId": "1-warning-sign-text",
+                    "answer": [
+                      {
+                        "valueString": "racing thoughts at night"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "linkId": "1-1-warning-sign",
-                "answer": [
+                "linkId": "1-warning-sign",
+                "item": [
                   {
-                    "valueString": "withdrawing from friends"
+                    "linkId": "1-warning-sign-text",
+                    "answer": [
+                      {
+                        "valueString": "withdrawing from friends"
+                      }
+                    ]
                   }
                 ]
               }
@@ -419,47 +439,67 @@
             "linkId": "step-2-internal-coping",
             "item": [
               {
-                "linkId": "2-1-coping-strategy",
-                "answer": [
+                "linkId": "2-coping-strategy",
+                "item": [
                   {
-                    "valueString": "Deep breathing exercises"
+                    "linkId": "2-coping-strategy-text",
+                    "answer": [
+                      {
+                        "valueString": "Deep breathing exercises"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "linkId": "2-1-coping-strategy",
-                "answer": [
+                "linkId": "2-coping-strategy",
+                "item": [
                   {
-                    "valueString": "going for a walk"
+                    "linkId": "2-coping-strategy-text",
+                    "answer": [
+                      {
+                        "valueString": "going for a walk"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "linkId": "2-1-coping-strategy",
-                "answer": [
+                "linkId": "2-coping-strategy",
+                "item": [
                   {
-                    "valueString": "listening to music"
+                    "linkId": "2-coping-strategy-text",
+                    "answer": [
+                      {
+                        "valueString": "listening to music"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "linkId": "2-1-coping-strategy",
-                "answer": [
+                "linkId": "2-coping-strategy",
+                "item": [
                   {
-                    "valueString": "journaling"
+                    "linkId": "2-coping-strategy-text",
+                    "answer": [
+                      {
+                        "valueString": "journaling"
+                      }
+                    ]
                   }
                 ]
               }
             ]
           },
           {
-            "linkId": "step-3-distraction-contacts",
+            "linkId": "step-3-social-distraction",
             "item": [
               {
-                "linkId": "3-1-distraction-contact-group",
+                "linkId": "3-person",
                 "item": [
                   {
-                    "linkId": "3-1-name-place",
+                    "linkId": "3-person-name",
                     "answer": [
                       {
                         "valueString": "Sister Maria"
@@ -469,10 +509,10 @@
                 ]
               },
               {
-                "linkId": "3-1-distraction-contact-group",
+                "linkId": "3-place",
                 "item": [
                   {
-                    "linkId": "3-1-name-place",
+                    "linkId": "3-place-name",
                     "answer": [
                       {
                         "valueString": "Coffee shop on Main St"
@@ -482,10 +522,10 @@
                 ]
               },
               {
-                "linkId": "3-1-distraction-contact-group",
+                "linkId": "3-place",
                 "item": [
                   {
-                    "linkId": "3-1-name-place",
+                    "linkId": "3-place-name",
                     "answer": [
                       {
                         "valueString": "The gym"
@@ -500,10 +540,10 @@
             "linkId": "step-4-crisis-support",
             "item": [
               {
-                "linkId": "4-1-support-person-group",
+                "linkId": "4-person",
                 "item": [
                   {
-                    "linkId": "4-1-name",
+                    "linkId": "4-person-name",
                     "answer": [
                       {
                         "valueString": "Maria Doe"
@@ -511,7 +551,7 @@
                     ]
                   },
                   {
-                    "linkId": "4-2-contact-info",
+                    "linkId": "4-person-contact",
                     "answer": [
                       {
                         "valueString": "555-0101"
@@ -521,10 +561,10 @@
                 ]
               },
               {
-                "linkId": "4-1-support-person-group",
+                "linkId": "4-person",
                 "item": [
                   {
-                    "linkId": "4-1-name",
+                    "linkId": "4-person-name",
                     "answer": [
                       {
                         "valueString": "Tom, best friend"
@@ -532,7 +572,7 @@
                     ]
                   },
                   {
-                    "linkId": "4-2-contact-info",
+                    "linkId": "4-person-contact",
                     "answer": [
                       {
                         "valueString": "555-0102"
@@ -547,10 +587,10 @@
             "linkId": "step-5-professionals",
             "item": [
               {
-                "linkId": "5-1-clinician-agency-group",
+                "linkId": "5-professional",
                 "item": [
                   {
-                    "linkId": "5-1-name",
+                    "linkId": "5-professional-name",
                     "answer": [
                       {
                         "valueString": "Dr. Sarah Chen"
@@ -558,7 +598,7 @@
                     ]
                   },
                   {
-                    "linkId": "5-2-contact-info",
+                    "linkId": "5-professional-phone",
                     "answer": [
                       {
                         "valueString": "555-0200"
@@ -568,10 +608,10 @@
                 ]
               },
               {
-                "linkId": "5-3-emergency-dept",
+                "linkId": "5-emergency-department",
                 "item": [
                   {
-                    "linkId": "5-3-name",
+                    "linkId": "5-emergency-department-name",
                     "answer": [
                       {
                         "valueString": "City General ED"
@@ -579,7 +619,7 @@
                     ]
                   },
                   {
-                    "linkId": "5-4-address",
+                    "linkId": "5-emergency-department-address",
                     "answer": [
                       {
                         "valueString": "100 Hospital Dr"
@@ -587,10 +627,23 @@
                     ]
                   },
                   {
-                    "linkId": "5-5-phone",
+                    "linkId": "5-emergency-department-phone",
                     "answer": [
                       {
                         "valueString": "555-0300"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "linkId": "5-crisis-line",
+                "item": [
+                  {
+                    "linkId": "5-crisis-line-phone",
+                    "answer": [
+                      {
+                        "valueString": "988"
                       }
                     ]
                   }
@@ -602,31 +655,28 @@
             "linkId": "step-6-lethal-means",
             "item": [
               {
-                "linkId": "6-1-safety-action",
-                "answer": [
+                "linkId": "6-safety-step",
+                "item": [
                   {
-                    "valueString": "Gave prescription medications to sister Maria for safekeeping"
+                    "linkId": "6-safety-step-text",
+                    "answer": [
+                      {
+                        "valueString": "Gave prescription medications to sister Maria for safekeeping"
+                      }
+                    ]
                   }
                 ]
               },
               {
-                "linkId": "6-1-safety-action",
-                "answer": [
+                "linkId": "6-safety-step",
+                "item": [
                   {
-                    "valueString": "removed sharp objects from bedroom"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "linkId": "step-7-reason-for-living",
-            "item": [
-              {
-                "linkId": "7-1-worth-living",
-                "answer": [
-                  {
-                    "valueString": "My niece Sofia — I want to see her grow up"
+                    "linkId": "6-safety-step-text",
+                    "answer": [
+                      {
+                        "valueString": "removed sharp objects from bedroom"
+                      }
+                    ]
                   }
                 ]
               }
@@ -1213,6 +1263,8 @@
       },
       "status": "active",
       "intent": "plan",
+      "title": "Stanley-Brown Safety Plan",
+      "description": "The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD & Gregory K. Brown, PhD (2008, 2021). Individual use of the Stanley-Brown Safety Plan form is permitted. Written permission from the authors is required for any changes to this form or use of this form in the electronic medical record. Additional resources are available from www.suicidesafetyplan.com.",
       "category": [
         {
           "coding": [
@@ -1267,10 +1319,10 @@
                   "code": "warning-signs"
                 }
               ],
-              "text": "Step 1: Warning Signs"
+              "text": "STEP 1: WARNING SIGNS"
             },
             "status": "in-progress",
-            "description": "Feeling trapped, chest tightness, racing thoughts at night, withdrawing from friends"
+            "description": "1. Feeling trapped\n2. chest tightness\n3. racing thoughts at night\n4. withdrawing from friends"
           }
         },
         {
@@ -1282,10 +1334,10 @@
                   "code": "internal-coping"
                 }
               ],
-              "text": "Step 2: Internal Coping Strategies"
+              "text": "STEP 2: INTERNAL COPING STRATEGIES – THINGS I CAN DO TO TAKE MY MIND OFF MY PROBLEMS WITHOUT CONTACTING ANOTHER PERSON"
             },
             "status": "in-progress",
-            "description": "Deep breathing exercises, going for a walk, listening to music, journaling"
+            "description": "1. Deep breathing exercises\n2. going for a walk\n3. listening to music\n4. journaling"
           }
         },
         {
@@ -1297,10 +1349,10 @@
                   "code": "social-distraction"
                 }
               ],
-              "text": "Step 3: Social Distractions"
+              "text": "STEP 3: PEOPLE AND SOCIAL SETTINGS THAT PROVIDE DISTRACTION"
             },
             "status": "in-progress",
-            "description": "Sister Maria, Coffee shop on Main St, The gym"
+            "description": "1. Name: Sister Maria\n2. Place: Coffee shop on Main St\n3. Place: The gym"
           }
         },
         {
@@ -1312,10 +1364,10 @@
                   "code": "crisis-support"
                 }
               ],
-              "text": "Step 4: Crisis Support Contacts"
+              "text": "STEP 4: PEOPLE WHOM I CAN ASK FOR HELP DURING A CRISIS"
             },
             "status": "in-progress",
-            "description": "Maria Doe (555-0101), Tom, best friend (555-0102)"
+            "description": "1. Name: Maria Doe; Contact: 555-0101\n2. Name: Tom, best friend; Contact: 555-0102"
           }
         },
         {
@@ -1327,10 +1379,10 @@
                   "code": "professional-support"
                 }
               ],
-              "text": "Step 5: Professional Support"
+              "text": "STEP 5: PROFESSIONALS OR PROFESSIONAL SERVICES I CAN CONTACT DURING A CRISIS"
             },
             "status": "in-progress",
-            "description": "Dr. Sarah Chen (555-0200) / City General ED, 100 Hospital Dr, 555-0300"
+            "description": "1. Professional/Services Name: Dr. Sarah Chen; Phone: 555-0200\n2. Emergency Department: City General ED; Emergency Department Address: 100 Hospital Dr; Emergency Department Phone: 555-0300\n3. Crisis Line Phone (e.g. 988): 988"
           }
         },
         {
@@ -1342,25 +1394,10 @@
                   "code": "lethal-means-safety"
                 }
               ],
-              "text": "Step 6: Lethal Means Safety"
+              "text": "STEP 6: MAKING THE ENVIRONMENT SAFER (PLAN FOR LETHAL MEANS SAFETY)"
             },
             "status": "in-progress",
-            "description": "Gave prescription medications to sister Maria for safekeeping, removed sharp objects from bedroom"
-          }
-        },
-        {
-          "detail": {
-            "code": {
-              "coding": [
-                {
-                  "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section",
-                  "code": "reason-for-living"
-                }
-              ],
-              "text": "Step 7: Reason for Living"
-            },
-            "status": "in-progress",
-            "description": "My niece Sofia — I want to see her grow up"
+            "description": "1. Gave prescription medications to sister Maria for safekeeping\n2. removed sharp objects from bedroom"
           }
         }
       ],

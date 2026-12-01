@@ -86,21 +86,19 @@ const GENERATED_DIR = join(root, 'ig/fsh-generated/resources')
 
 const FIXTURES_DIR = join(root, 'scripts/fixtures/stanley-brown')
 /**
- * Both QuestionnaireResponse shapes the map accepts, against ONE golden — they
- * carry identical content, so a difference between them is a defect by
- * definition.
+ * The response the map is executed over. ONE since Questionnaire 2.0.0
+ * (2026-12-01), which nests every entry as a conformant repeating group: the
+ * non-conformant `answer.item` shape a second fixture covered (#419) cannot
+ * occur under 2.0.0's linkIds, and the map no longer reads it.
  *
- * ⚠️ Testing only the legacy shape is what let #419 exist. The map read the
- * repeating contact groups as `answer.item`, the Questionnaire declares them as
- * `type: group, repeats: true` (so a conforming filler emits `item.item`), and
- * the single fixture happened to use the shape the map could read. The two
- * agreed with each other and both disagreed with the Questionnaire, so parity
- * was green while a real safety plan lost every contact section.
+ * ⚠️ Keep the fixture what SPiER's own form EMITS — the lesson of #419 is that
+ * a fixture agreeing with its reader proves nothing when both disagree with the
+ * Questionnaire. `check:scenarios` validates the demo responses against the
+ * Questionnaire; this one is validated by `validate-fhir.mjs`.
  */
 const PARITY_GOLDEN = join(FIXTURES_DIR, 'careplan-expected.json')
 const PARITY_SOURCES = [
   { label: 'conformant (item.item — what SPiER\'s form emits)', path: join(FIXTURES_DIR, 'questionnaireresponse-conformant.json') },
-  { label: 'legacy (answer.item — non-conformant, still accepted)', path: join(FIXTURES_DIR, 'questionnaireresponse.json') },
 ]
 const PARITY_MAP = 'http://thespierproject.org/fhir/StructureMap/StanleyBrownQRToCarePlan'
 
@@ -320,8 +318,8 @@ if (tx === 'n/a') {
     }
   }
 
-  if (PARITY_SOURCES.length < 2) {
-    problems.push('parity is covering fewer than both QuestionnaireResponse shapes — see PARITY_SOURCES')
+  if (PARITY_SOURCES.length === 0) {
+    problems.push('parity ran over no QuestionnaireResponse — see PARITY_SOURCES')
   }
 }
 

@@ -30,9 +30,9 @@ licensing, and the example CarePlan. The runtime mapper is
 
 Section identity comes from the SPiER-local
 `http://thespierproject.org/fhir/CodeSystem/safety-plan-section` CodeSystem,
-**shared with the Stanley-Brown Safety Plan** — the CRP's five sections are a
-subset of Stanley-Brown's seven, which is what makes the two templates
-interchangeable to a consumer. There is no CRP-specific LOINC panel, and LOINC
+**shared with the Stanley-Brown Safety Plan** — four of the CRP's five sections
+are Stanley-Brown steps, so a consumer reads those four the same way from
+either template; the fifth, reason for living, is the CRP's own. There is no CRP-specific LOINC panel, and LOINC
 publishes nothing at safety-plan-section granularity for either template;
 [`ig/input/fsh/safety-plan-section.fsh`](../../../ig/input/fsh/safety-plan-section.fsh)
 records the search performed against LOINC 2.82.

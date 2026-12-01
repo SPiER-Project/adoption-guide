@@ -505,6 +505,29 @@ items that are **not** hidden are the distinction the rule turns on: SAFE-T's
 and the full PSS's are `tier-derivation: clinician-assigned`, which is the
 clinician's own formulation and the point of those instruments.
 
+### 6.1b A form's blank lines are a starting response, not `minOccurs` — 2026-12-01
+
+The Stanley-Brown form prints three warning-sign lines; it does not require
+three warning signs. `questionnaire-minOccurs` is the standard extension and
+`@formbox/renderer` does open that many rows for it, but it is a VALIDATION
+rule: the form then refuses to submit until every row is filled, in formbox and
+in any conforming filler. So the count is SPiER's own extension,
+`questionnaire-initial-repeats` (`ig/input/fsh/questionnaire-initial-repeats.fsh`),
+and `QuestionnaireView` honours it by handing formbox a starting response with
+that many EMPTY occurrences (`seedInitialRepeats`, `packages/core/src/lib/initialRepeats.ts`).
+
+⚠️ **Groups only.** formbox builds a repeating group's rows from the response's
+items, so an occurrence with no answers is still a row; it builds a repeating
+QUESTION's rows from answer values and drops an empty one. That is why every
+numbered line on the safety plan is a one-field group, and why the readers
+(`extractEntries`) drop an occurrence whose fields are all blank — an untouched
+row is not an entry.
+
+The Stanley-Brown filler also takes a `PrintAction` (`StanleyBrownPrint`): a
+sheet laid out as the authors' PDF, mounted into `document.body` only for the
+length of one print, so it costs nothing against a page's word budget and is
+never read by a screen reader on screen.
+
 ### 6.2 Submit stopped meaning save
 
 The form wrote on submit and rendered its summary *under* the still-filled form,

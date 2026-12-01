@@ -37,7 +37,7 @@ describe('the demo safety plans are derived from their QuestionnaireResponses', 
       expect(wrapper, `${qrId} is missing from ${name}`).toBeDefined()
 
       const qr = wrapper!.resource as QuestionnaireResponseResource
-      expect(qr.item?.length, `${qrId} has no items — the capture layer is empty again`).toBe(7)
+      expect(qr.item?.length, `${qrId} has no items — the capture layer is empty again`).toBe(6)
 
       const plan = (scenario as { carePlans: { id: string; activity?: unknown[] }[] })
         .carePlans.find(c => c.id === planId)
@@ -45,6 +45,9 @@ describe('the demo safety plans are derived from their QuestionnaireResponses', 
 
       const derived = generateCarePlan(qr).resource
       expect(plan!.activity).toEqual(derived.activity)
+      // The authors' attribution travels with every copy of the plan.
+      expect((plan as { description?: unknown }).description).toEqual(derived.description)
+      expect((plan as { title?: unknown }).title).toEqual(derived.title)
       // The Stage-8 safety-plan measure dates a plan by `period.start`, so the
       // fixture's dates must be the derived ones too, not hand-typed.
       expect(derived.period, `${planId}: the mapper wrote no period`).toEqual({ start: qr.authored })
@@ -53,7 +56,7 @@ describe('the demo safety plans are derived from their QuestionnaireResponses', 
     })
 
     it(`${name}: every section carries real content, not a "not provided" placeholder`, () => {
-      // The bug this file exists for produced a full 7-activity plan whose
+      // The bug this file exists for produced a full plan whose
       // contact sections all read "No … provided." — structurally perfect and
       // clinically empty. Shape assertions alone would have passed it.
       const qr = (scenario as { responses: { id: string; resource: unknown }[] })
@@ -63,7 +66,7 @@ describe('the demo safety plans are derived from their QuestionnaireResponses', 
       const activities = (generateCarePlan(qr).resource.activity ?? []) as Array<{
         detail?: { description?: string }
       }>
-      expect(activities).toHaveLength(7)
+      expect(activities).toHaveLength(6)
       for (const a of activities) {
         const description = a.detail?.description ?? ''
         expect(description, `${planId} section is empty`).not.toMatch(/^No .* provided\.$/)

@@ -141,7 +141,7 @@ export function answerSections(response: QuestionnaireResponseResource): AnswerS
         else section.lines.push({ linkId, question: label, answers })
       }
       // A group with no answers of its own is a heading for what is under it —
-      // the OUTERMOST such group, so the safety plan's sections are the seven
+      // the OUTERMOST such group, so the safety plan's sections are the six
       // steps it publishes rather than the repeating sub-group inside one of
       // them. A group that answered as well keeps the heading it was already
       // under, so a question never becomes the title of its own answer.

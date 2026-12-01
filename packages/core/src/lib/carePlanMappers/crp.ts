@@ -10,8 +10,8 @@ import {
 /**
  * Transform a Crisis Response Plan (Bryan & Rudd) QuestionnaireResponse into a
  * 5-activity CarePlan. Section codes come from the SPiER-local safety-plan
- * section CodeSystem shared with Stanley-Brown — the CRP's five sections are a
- * subset of Stanley-Brown's seven, and LOINC publishes nothing at this
+ * section CodeSystem shared with Stanley-Brown — four of the CRP's five sections
+ * are Stanley-Brown steps (reason-for-living is the CRP's own), and LOINC publishes nothing at this
  * granularity for either instrument.
  */
 export function generateCrisisResponseCarePlan(questionnaireResponse: QuestionnaireResponseResource): GeneratedCarePlan {

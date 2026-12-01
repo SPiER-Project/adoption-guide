@@ -191,6 +191,7 @@ groups:
       - ActivityDefinition/AdministerPSSFull
       - ActivityDefinition/AdministerSAFET
       - ActivityDefinition/AdministerSBQR
+      - StructureDefinition/questionnaire-initial-repeats
       - StructureDefinition/spier-asq-result
       - StructureDefinition/spier-bssa-disposition-result
       - StructureDefinition/spier-cams-outcome-disposition

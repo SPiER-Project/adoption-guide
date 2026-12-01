@@ -1,0 +1,151 @@
+/* ===========================
+   The Stanley-Brown Safety Plan, printed (StanleyBrownPrint)
+
+   A reproduction of the authors' form (dated 05-02-2024) on one letter page:
+   a centred blue title over a light rule, a full-width blue band per step,
+   numbered lines each a label and a rule, the notice in small italics at the
+   foot. In the form's colours (`--print-form-*`), not SPiER's, on purpose.
+
+   The sheet exists only while the browser prints (see the component), so it is
+   never laid out on screen; this file is print rules and nothing else.
+   =========================== */
+
+@media screen {
+  .sb-print {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: var(--space-6) var(--space-8);
+  }
+
+  /* Print the sheet and nothing else while it is mounted. */
+  body:has(> .sb-print) > :not(.sb-print) {
+    display: none;
+  }
+
+  .sb-print {
+    display: block;
+    font: var(--type-caption);
+    color: var(--text-strong);
+    background: var(--surface-card);
+    print-color-adjust: exact;
+  }
+
+  .sb-print__title {
+    width: fit-content;
+    margin: 0 auto var(--space-3);
+    padding: 0 var(--space-2) var(--space-0-5);
+    border-bottom: 2px solid var(--print-form-rule);
+    font: var(--type-heading);
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-bold);
+    color: var(--print-form-ink);
+    text-align: center;
+  }
+
+  .sb-print__step {
+    break-inside: avoid;
+  }
+
+  .sb-print__heading {
+    margin: var(--space-2) 0 var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    font: var(--type-label);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-on-brand);
+    background: var(--print-form-ink);
+  }
+
+  .sb-print__lines {
+    margin: 0;
+    padding: 0 var(--space-4);
+    list-style: none;
+  }
+
+  /* number | first column | second column. A field says which column it sits
+     in by the line's layout; see the modifiers below. Fields are counted by
+     `nth-child` from 2, because the number is the line's first child. */
+  .sb-print__line {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    align-items: end;
+    padding: var(--space-1) 0;
+  }
+
+  .sb-print__number {
+    grid-column: 1;
+    font-weight: var(--font-weight-bold);
+    color: var(--print-form-ink);
+  }
+
+  .sb-print__field {
+    display: flex;
+    gap: var(--space-1);
+    align-items: end;
+    min-width: 0;
+  }
+
+  .sb-print__label {
+    flex: none;
+    font-weight: var(--font-weight-bold);
+    color: var(--print-form-ink);
+  }
+
+  /* The rule a patient writes on. Its minimum height is one line of the
+     caption role, so a blank rule sits where a written one would. */
+  .sb-print__value {
+    flex: 1;
+    min-height: calc(var(--space-4) + var(--space-0-5));
+    padding: 0 var(--space-1);
+    border-bottom: 1px solid var(--text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  /* One rule across the page — a warning sign, a coping strategy, a safety step. */
+  .sb-print__line--single .sb-print__field,
+  .sb-print__line--stacked .sb-print__field {
+    grid-column: 2 / -1;
+  }
+
+  /* Name | Contact, Place | Address. */
+  .sb-print__line--pair .sb-print__field:nth-child(2) {
+    grid-column: 2;
+  }
+
+  .sb-print__line--pair .sb-print__field:nth-child(3) {
+    grid-column: 3;
+  }
+
+  /* Professional/Services Name | Phone, then Emergency Contact beneath the name. */
+  .sb-print__line--professional .sb-print__field:nth-child(2),
+  .sb-print__line--professional .sb-print__field:nth-child(4) {
+    grid-column: 2;
+  }
+
+  .sb-print__line--professional .sb-print__field:nth-child(3) {
+    grid-column: 3;
+  }
+
+  /* The crisis line: one short rule. */
+  .sb-print__line--short .sb-print__field {
+    grid-column: 2;
+  }
+
+  .sb-print__attribution {
+    margin: var(--space-4) auto 0;
+    font: var(--type-caption);
+    font-style: italic;
+    /* Poppins' italic is not loaded and the app turns synthesis off; the
+       form sets this notice in italics, so let the browser slant it. */
+    font-synthesis: style;
+    color: var(--text-muted);
+    text-align: center;
+  }
+}

@@ -110,29 +110,32 @@ not a verbatim-administered instrument, so nothing was changed in the form;
 the notice now cites the edition and SAMHSA's no-sale condition.
 
 **Stanley-Brown** — against the form dated 05-02-2024 on the authors' site.
-⚠️ **SPiER's form is not the current form.** Differences:
+On 2026-11-23 SPiER's form was not the current form; the differences were:
 
-| | Current form | SPiER |
+| | Current form | SPiER until 2026-12-01 |
 |---|---|---|
-| Number of steps | Six | Seven: a "STEP 7: THE ONE THING THAT IS MOST IMPORTANT TO ME AND WORTH LIVING FOR" follows step 6 |
-| Step 1 heading | "STEP 1: WARNING SIGNS:" | adds "(Thoughts, Images, Mood, Behavior)" |
-| Step 2 heading | the gloss follows a dash | the gloss is in parentheses |
+| Number of steps | Six | Seven: a "STEP 7: THE ONE THING THAT IS MOST IMPORTANT TO ME AND WORTH LIVING FOR" followed step 6 |
+| Step 1 heading | "STEP 1: WARNING SIGNS:" | added "(Thoughts, Images, Mood, Behavior)" |
+| Step 2 heading | the gloss follows a dash | the gloss was in parentheses |
 | Prompts under each step | numbered blank lines | SPiER-written instructions ("List personal warning signs … (3 or more recommended)") |
 | Step 5 | "Professional/Services Name", "Phone" and "Emergency Contact" as three fields, twice; then the emergency department's name, address and phone; then "Crisis Line Phone (e.g. 988)" | "Clinician/Agency Name" and a combined "Emergency Contact/Phone"; "Local Emergency Department"; the crisis line as display text |
 
-The authors require written permission for any change to the form, and the
-seven-step shape runs through the whole guide: the section code system, the
-CarePlan profile (which requires all seven), the mapper, the mapping-language
-transform and its golden file, and the narrative. **Nothing was changed.**
-Whether the permission SPiER holds covers this adapted layout, and whether to
-rebuild the form on the six-step 2024 version, are decisions for whoever holds
-that permission.
+**Resolved 2026-12-01: the form was rebuilt on the 05-02-2024 version**, to
+an EHR field structure prepared for the authors' review: six steps in the
+form's order and words, each numbered line its own field (grouped where the
+form groups them: name and contact, place and address, the professional's
+name, phone and emergency contact, the emergency department's three fields),
+an "add another" under every list, nothing pre-filled, and the authors' notice
+at the foot of the form, on the CarePlan, and on a print view laid out like
+the PDF. The Questionnaire is version 2.0.0. The authors' permission is still
+required for use in an EHR; the rebuild is what SPiER will show them in asking
+for it.
 
 What this check leaves owed, in the order it matters:
 
 1. **Stanley-Brown** — file the written grant behind the maintainer-stated permission to show the form, and record who granted it and when. The published notice already says what it covers: display by SPiER, with use in practice requiring the authors' permission for each adopter.
 2. **PSS-3 and PSS-Full** — both are now coded `unknown`. Find a permission statement from UMass or the ED-SAFE investigators before raising either.
-3. **Stanley-Brown, again** — decide whether to rebuild the form on the current six-step version; see the wording check above. (SAFE-T is closed as far as a source check can close it: the notice now cites the 2024 edition.)
+3. ~~**Stanley-Brown, again** — decide whether to rebuild the form on the current six-step version.~~ Done 2026-12-01; see the wording check above. (SAFE-T is closed as far as a source check can close it: the notice now cites the 2024 edition.)
 4. **C-SSRS** — ask the Lighthouse Project whether a third party may publish the forms as FHIR Questionnaires, then correct the notice in whichever direction the answer points.
 5. **CRP** and **SBQ-R** — reach the developers directly.
 

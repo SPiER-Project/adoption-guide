@@ -7,10 +7,10 @@ stale against three things at once.
 
 | | |
 |---|---|
-| **The declaration** | [`ig/input/resources/maps/StanleyBrownQRToCarePlan.fml`](../../../../ig/input/resources/maps/StanleyBrownQRToCarePlan.fml) — every step's `linkId`, its target activity, and the exact string formatting, including how repeating answers are joined and how step 5 appends the local emergency department. It is what the Document Safety Actions stage names in `PlanDefinition.action.transform`. |
+| **The declaration** | [`ig/input/resources/maps/StanleyBrownQRToCarePlan.fml`](../../../../ig/input/resources/maps/StanleyBrownQRToCarePlan.fml) — every step's entry groups, its target activity, and the exact string formatting: one entry per line, numbered straight through the step and labelled as the form labels it (Step 3's places follow its people; Step 5's emergency department and crisis line follow its professionals). It is what the Document Safety Actions stage names in `PlanDefinition.action.transform`. |
 | **The runtime** | `packages/core/src/lib/carePlanMappers/stanleyBrown.ts` — the executable implementation the demo runs |
 | **The golden file** | `scripts/fixtures/stanley-brown/careplan-expected.json` — both sides are compared against it: the FML by `node scripts/check-fml.mjs --tx https://tx.fhir.org`, the TypeScript by `stanleyBrown.parity.test.ts` |
-| **The conformance target** | The `SPiERStanleyBrownSafetyPlan` profile in [`ig/input/fsh/stanley-brown.fsh`](../../../../ig/input/fsh/stanley-brown.fsh), which declares all seven steps as named slices |
+| **The conformance target** | The `SPiERStanleyBrownSafetyPlan` profile in [`ig/input/fsh/stanley-brown.fsh`](../../../../ig/input/fsh/stanley-brown.fsh), which declares all six steps as named slices and fixes the plan's title and the authors' notice in `CarePlan.description` |
 
 ⚠️ **Change the transformation and you change both sides.** They exist twice on
 purpose; `CLAUDE.md` states the rule, and
@@ -37,5 +37,5 @@ meant to be read.
 
 A related consequence, declared in the map: a step with no content still gets an
 activity, carrying an explicit *"No … provided."* description rather than being
-omitted. The profile requires all seven, and an absent activity would otherwise
+omitted. The profile requires all six, and an absent activity would otherwise
 be indistinguishable from an unanswered one.

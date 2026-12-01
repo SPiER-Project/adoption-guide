@@ -96,6 +96,14 @@
   --brand-link:            #2f7d94; /* deeper than the design's sky-teal for AA on white (4.69:1) */
   --brand-link-hover:      #256478;
 
+  /* A printed third-party form, in its own colours, not SPiER's. The
+     Stanley-Brown Safety Plan prints its step bands, labels and title in this
+     blue, and its authors are asked to approve a print that looks like their
+     form — so the print sheet (StanleyBrownPrint) reproduces it. Sampled from
+     the 05-02-2024 PDF. Not for any screen surface. */
+  --print-form-ink:  #1756a6; /* sampled — step bands, labels, title */
+  --print-form-rule: #56a0c1; /* sampled — the rule under the title */
+
   /* The four tints, each in a tile weight (icon squares, category tags) and a
      soft weight (selected rows, tinted cards). Plum on every one of the eight
      clears 9:1, so text on a tint is always plum. */

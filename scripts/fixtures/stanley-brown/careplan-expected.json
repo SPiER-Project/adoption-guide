@@ -9,9 +9,9 @@
               "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section"
             }
           ],
-          "text": "Step 1: Warning Signs"
+          "text": "STEP 1: WARNING SIGNS"
         },
-        "description": "Racing thoughts, Isolating",
+        "description": "1. Sleep disruption\n2. Isolation from friends\n3. Thoughts of being a burden",
         "status": "in-progress"
       }
     },
@@ -24,9 +24,9 @@
               "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section"
             }
           ],
-          "text": "Step 2: Internal Coping Strategies"
+          "text": "STEP 2: INTERNAL COPING STRATEGIES – THINGS I CAN DO TO TAKE MY MIND OFF MY PROBLEMS WITHOUT CONTACTING ANOTHER PERSON"
         },
-        "description": "Go for a walk",
+        "description": "1. Long walk\n2. Cold shower\n3. Breathing exercise from app",
         "status": "in-progress"
       }
     },
@@ -39,9 +39,9 @@
               "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section"
             }
           ],
-          "text": "Step 3: Social Distractions"
+          "text": "STEP 3: PEOPLE AND SOCIAL SETTINGS THAT PROVIDE DISTRACTION"
         },
-        "description": "Local gym (555-0100)",
+        "description": "1. Name: Brother; Contact: 555-0102\n2. Name: Neighbour Sam\n3. Place: Coffee shop on 2nd Ave; Address: 2nd Ave and Main St\n4. Place: Public library",
         "status": "in-progress"
       }
     },
@@ -54,9 +54,9 @@
               "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section"
             }
           ],
-          "text": "Step 4: Crisis Support Contacts"
+          "text": "STEP 4: PEOPLE WHOM I CAN ASK FOR HELP DURING A CRISIS"
         },
-        "description": "Sister Jane (555-0111)",
+        "description": "1. Name: Best friend Maria; Contact: 555-0143\n2. Name: Aunt Carol; Contact: 555-0188",
         "status": "in-progress"
       }
     },
@@ -69,9 +69,9 @@
               "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section"
             }
           ],
-          "text": "Step 5: Professional Support"
+          "text": "STEP 5: PROFESSIONALS OR PROFESSIONAL SERVICES I CAN CONTACT DURING A CRISIS"
         },
-        "description": "Dr. Lee (555-0122) / General Hospital ED, 1 Main St, 555-0133",
+        "description": "1. Professional/Services Name: Dr. Chen; Phone: 555-0200; Emergency Contact: Clinic after-hours line 555-0201\n2. Emergency Department: Memorial ED; Emergency Department Address: 100 Hospital Dr; Emergency Department Phone: 555-0911\n3. Crisis Line Phone (e.g. 988): 988",
         "status": "in-progress"
       }
     },
@@ -84,24 +84,9 @@
               "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section"
             }
           ],
-          "text": "Step 6: Lethal Means Safety"
+          "text": "STEP 6: MAKING THE ENVIRONMENT SAFER (PLAN FOR LETHAL MEANS SAFETY)"
         },
-        "description": "Store medications with a friend",
-        "status": "in-progress"
-      }
-    },
-    {
-      "detail": {
-        "code": {
-          "coding": [
-            {
-              "code": "reason-for-living",
-              "system": "http://thespierproject.org/fhir/CodeSystem/safety-plan-section"
-            }
-          ],
-          "text": "Step 7: Reason for Living"
-        },
-        "description": "My children",
+        "description": "1. Roommate to hold medications until follow-up\n2. Gun-lock voucher accepted from clinic",
         "status": "in-progress"
       }
     }
@@ -138,6 +123,7 @@
     }
   ],
   "created": "2026-08-08T14:30:00Z",
+  "description": "The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD & Gregory K. Brown, PhD (2008, 2021). Individual use of the Stanley-Brown Safety Plan form is permitted. Written permission from the authors is required for any changes to this form or use of this form in the electronic medical record. Additional resources are available from www.suicidesafetyplan.com.",
   "intent": "plan",
   "meta": {
     "profile": [
@@ -151,5 +137,6 @@
   "status": "active",
   "subject": {
     "reference": "Patient/example"
-  }
+  },
+  "title": "Stanley-Brown Safety Plan"
 }

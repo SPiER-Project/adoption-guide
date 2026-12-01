@@ -101,6 +101,10 @@ export function CarePlanDisplay({ carePlan }: { carePlan: GeneratedCarePlan }) {
         ))}
       </div>
 
+      {typeof carePlan.resource.description === 'string' && (
+        <p className="careplan-attribution">{carePlan.resource.description}</p>
+      )}
+
       {inspect && (
         <div className="careplan-actions">
           <button className="careplan-download-btn" onClick={downloadJson}>

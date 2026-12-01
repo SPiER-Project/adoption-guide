@@ -167,6 +167,7 @@ const RULES = {
   'safet.fsh': 'instruments',
   'sbqr.fsh': 'instruments',
   'questionnaire-answer-codesystems.fsh': 'instruments',
+  'questionnaire-initial-repeats.fsh': 'instruments',
   'ig/input/resources/questionnaires/ASQ': 'instruments',
   'ig/input/resources/questionnaires/BSSA': 'instruments',
   'ig/input/resources/questionnaires/C-SSRS': 'instruments',
