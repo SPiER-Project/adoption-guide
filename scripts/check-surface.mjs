@@ -109,6 +109,25 @@ const bundle = (dir) => {
 const demo = bundle(DEMO_DIST)
 const clinical = bundle(CLINICAL_DIST)
 
+// ⚠️ **A marker is a string literal in ANY quote style, never `"…"` alone.**
+// Until 2026-12-01 every search below was `text.includes(`"${marker}"`)`,
+// which was a statement about the minifier and not about the bundle: vite 7
+// (esbuild) wrote double quotes, vite 8 (rolldown) writes backticks. The two
+// route roots stopped matching in the DEMO build and rule 1 said so — but
+// rules 3 and 3b assert ABSENCE, so a leaked patient or scenario id in
+// backticks would have passed them. The closing quote may be escaped, which is
+// how a literal looks inside a JSON string the bundler kept as text.
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+const hasLiteral = (text, s) => new RegExp('["\'`]' + escapeRe(s) + '\\\\?["\'`]').test(text)
+// One alternation for a large marker set: a couple of hundred ids, one pass per bundle.
+const literalsIn = (text, list) => {
+  const found = new Set()
+  if (!list.length) return found
+  const re = new RegExp('["\'`](' + list.map(escapeRe).join('|') + ')\\\\?["\'`]', 'g')
+  for (const m of text.matchAll(re)) found.add(m[1])
+  return found
+}
+
 // Floors: a dist with a handful of files is a broken build, not a small one.
 const FLOOR_FILES = 20
 if (demo.files.length < FLOOR_FILES) fail(`demo build has only ${demo.files.length} js/html file(s) (floor ${FLOOR_FILES}) — the build is broken, not clean`)
@@ -187,7 +206,7 @@ for (const page of demoOnlyPages) {
   bothWays(`demo-only page chunk ${page}-*.js`, chunk(demo), chunk(clinical), 'DEMO', 'CLINICAL')
 }
 for (const r of guideRoots) {
-  const lit = (b) => b.text.includes(`"${r}"`)
+  const lit = (b) => hasLiteral(b.text, r)
   bothWays(`demo-only route root "${r}"`, lit(demo), lit(clinical), 'DEMO', 'CLINICAL')
 }
 
@@ -245,7 +264,7 @@ const NAMED_IN_GUIDE_PROSE = new Map([
   ['Maria Alvarez', 'DEMO_CHART_PICKS — the "finished pathway" scenario: a complete ED episode'],
 ])
 for (const name of patientNames) {
-  const lit = (b) => b.text.includes(`"${name}"`)
+  const lit = (b) => hasLiteral(b.text, name)
   if (lit(demo) && !NAMED_IN_GUIDE_PROSE.has(name)) {
     fail(`demo patient "${name}": present in the DEMO build — the adoption guide must carry no patient data`)
   }
@@ -275,7 +294,7 @@ for (const f of readdirSync(scenarioDir).filter((f) => f.endsWith('.json'))) {
 }
 if (scenarioIds.size < 100) fail(`only ${scenarioIds.size} scenario resource id(s) read from ${rel(scenarioDir)} (floor 100) — the marker set has collapsed`)
 for (const [label, b] of [['DEMO', demo], ['CLINICAL', clinical]]) {
-  const leaked = [...scenarioIds].filter((id) => b.text.includes(`"${id}"`))
+  const leaked = [...literalsIn(b.text, [...scenarioIds])]
   if (leaked.length) {
     fail(`${leaked.length} demo scenario resource(s) present in the ${label} build — e.g. ${leaked.slice(0, 3).map((i) => `"${i}"`).join(', ')}. Neither build may carry a patient's record.`)
   }
