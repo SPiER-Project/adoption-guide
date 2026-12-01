@@ -28,7 +28,16 @@ export default defineConfig({
     minify: false,
     sourcemap: false,
     rollupOptions: {
-      output: { entryFileNames: '[name].js', chunkFileNames: '[name]-[hash].js' },
+      output: {
+        entryFileNames: '[name].js',
+        chunkFileNames: '[name]-[hash].js',
+        // ⚠️ Code only. Vite 8 bundles with Rolldown, which KEEPS JSDoc comments
+        // unless told otherwise; Vite 7 dropped them. The tests count what the
+        // page runs (`embed: false` twice in home.ts), and a header comment
+        // quoting that code doubled the count. Unminified is for reading the
+        // code, not for shipping its commentary to the browser.
+        comments: false,
+      },
     },
   },
 })

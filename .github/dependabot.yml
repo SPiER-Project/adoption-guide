@@ -24,6 +24,11 @@ updates:
       # "//overrides". Patches on 0.4 still arrive.
       - dependency-name: "@formbox/hs-theme"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # typescript-eslint (8.74, the latest) peers typescript >=4.8.4 <6.1.0, so a
+      # TypeScript major is an ERESOLVE in the install (7.0.2, tried 2026-12-01).
+      # Take it when typescript-eslint widens that range.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   # The four Workers, in ONE block and ONE group. check-service-toolchain.mjs
   # fails any pull request that moves one service's devDependencies or
@@ -45,6 +50,11 @@ updates:
       # collides with workers-types over URL and Buffer in the mock EHR's
       # tests (tried 2026-11-30). Move this with .nvmrc, not on its own.
       - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint (8.74, the latest) peers typescript >=4.8.4 <6.1.0, so a
+      # TypeScript major is an ERESOLVE in the install (7.0.2, tried 2026-12-01).
+      # Take it when typescript-eslint widens that range.
+      - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
