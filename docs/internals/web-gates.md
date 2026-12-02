@@ -824,6 +824,17 @@ it read output from the previous run. Closed 2026-10-06: each build's
 `packages/*/src`, `vite.config.ts`) — the mtime comparison `check:outputs`
 makes for its corpus.
 
+⚠️ **`check:surface` searched for `"marker"` in double quotes, which is a fact
+about the minifier and not about the bundle.** Vite 7 (esbuild) wrote double
+quotes; Vite 8 (rolldown) writes backticks. On the Vite 8 upgrade (2026-12-01)
+the two route roots and the three allowed prose names stopped matching in the
+guide build, and the both-ways rule said so. The rules that assert ABSENCE — no
+patient name and no scenario id in either build — said nothing, and would have
+passed a leak. Every marker is now matched in any quote style, with the closing
+quote optionally escaped. Proven red after the change by planting one patient
+name and one scenario id in the clinical app and rebuilding. **A minifier
+change is a reason to re-plant, not only to re-run.**
+
 ⚠️ **The resolver was then rebuilt again (2026-10-06), for the same class of
 hole.** "Derived from the filesystem" meant `@spier/<pkg>/` → `packages/<pkg>/src`,
 which resolved nothing for the two aliases of a different shape
