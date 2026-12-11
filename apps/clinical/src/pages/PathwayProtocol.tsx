@@ -76,7 +76,7 @@ export function PathwayProtocol() {
       <PageHeader
         eyebrow={[{ label: 'Care pathway', to: '/patient/record' }]}
         title="Published Care Pathway"
-        lede="The Suicide Safer Care protocol SPiER carries, rendered from the artifact it publishes."
+        lede="The established suicide-safer care pathway, rendered from the artifact SPiER publishes."
       />
 
       {!loaded.model ? (
@@ -84,8 +84,8 @@ export function PathwayProtocol() {
       ) : (
         <>
           <p className="pathway-protocol__scope">
-            <strong>This is what the protocol says for anyone, not where this patient
-            is.</strong> SPiER brings this protocol with it rather than reading it from this
+            <strong>This is what the pathway says for anyone, not where this patient
+            is.</strong> SPiER carries this pathway with it rather than reading it from this
             EHR, so it is the same here as it is anywhere else SPiER runs. For what has been
             recorded for the patient in front of you, and what is due next, go back to{' '}
             <Link to="/patient/record">where this patient is</Link>.
@@ -102,7 +102,7 @@ export function PathwayProtocol() {
           {inspect && (
             <PathwayProvenance model={loaded.model} variant="lead">
               <p className="pathway-provenance__lede">
-                SPiER does not fetch this protocol from the EHR it is connected to. It bundles the
+                SPiER does not fetch this pathway from the EHR it is connected to. It bundles the
                 compiled Implementation Guide at build time and carries it wherever it runs, so what
                 is above is a rendering of the published artifact named here &mdash; inspectable,
                 versioned, and the same in a host chart as in the Adoption Guide.
