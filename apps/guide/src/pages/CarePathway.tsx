@@ -206,8 +206,8 @@ export function CarePathway() {
   return (
     <div className="care-pathway">
       <p className="care-pathway__lede">
-        If you are deciding whether to adopt SPiER, this is the protocol it implements, in plain words,
-        with a way to try it. A suicide-safer care pathway does five things.
+        Use the guide to put suicide-safer care into practice. This page lays out the established care
+        pathway in plain words, with a way to try it. A suicide-safer care pathway does five things.
       </p>
 
       {/* ── The five things, in the protocol's own order ──────────── */}

@@ -124,7 +124,7 @@ export function WhySpier() {
         <p>
           This is the frontier of SPiER&rsquo;s work, and notably an <em>encoding</em> problem
           rather than a <em>consensus</em> problem, because the protocol content is already
-          settled. Throughout, <strong>SPiER recommends; the clinician, or the
+          settled. Throughout, <strong>SPiER surfaces the next step. The care team, or the
           institution&rsquo;s configured policy, decides.</strong>
         </p>
       </section>

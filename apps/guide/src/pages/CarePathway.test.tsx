@@ -94,7 +94,10 @@ describe('CarePathway — the explainer', () => {
   it('names its reader first and tells the five things in the protocol\'s order', () => {
     renderPage()
     const lede = document.querySelector('.care-pathway__lede')?.textContent ?? ''
-    expect(lede.startsWith('If you are deciding whether to adopt')).toBe(true)
+    // The project's own framing: established practice, put into practice. Not
+    // "deciding whether to adopt SPiER", which read as a new intervention.
+    expect(lede.startsWith('Use the guide to put suicide-safer care into practice.')).toBe(true)
+    expect(lede).not.toMatch(/\badopt/i)
     const leads = [...document.querySelectorAll('.care-pathway__para > strong')].map(s => s.textContent)
     expect(leads).toEqual([
       'Screen everyone.',

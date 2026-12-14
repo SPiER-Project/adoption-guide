@@ -225,7 +225,7 @@
 }
 
 /* ── Inclusion badge ───────────────────────────────────────────────────────
-   How strongly SPiER recommends a tool: core / optional / future.
+   How central a tool is to the pathway: core / optional / future.
 
    ⚠️ These rules were `.roadmap-tool-inclusion*` in AdoptionGuide.css — the one
    part of that stylesheet's roadmap block this page used. The Roadmap page is

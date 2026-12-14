@@ -185,7 +185,7 @@ export function AdoptionReadiness() {
     <div className="adoption-readiness">
       <p className="ar-description">
         Every catalogued instrument, scored on how ready it is to adopt. For each tool: where it sits in
-        the build lifecycle, how strongly SPiER recommends it, what its licensing requires, and how deeply
+        the build lifecycle, how central it is to the pathway, what its licensing requires, and how deeply
         its target design integrates into a workflow — captured electronically, written back as discrete
         data, and triggering the next step. This is the spec-side companion to the{' '}
         <Link to="/guide/adoption-rubric">EHR Adoption Rubric</Link>, where you score your

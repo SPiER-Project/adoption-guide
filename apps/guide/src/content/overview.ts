@@ -106,7 +106,7 @@ export const OVERVIEW_LEDE =
   'and most of them live on paper and in PDFs that software cannot act on. SPiER encodes them, so ' +
   'an electronic health record can capture a result the same way everywhere, read a result some ' +
   'other tool produced, and put the right next step in front of the clinician. Everything SPiER ' +
-  'publishes is free to adopt.'
+  'publishes is free to use.'
 
 /**
  * Three readers, three first destinations.
@@ -123,7 +123,14 @@ export const OVERVIEW_LEDE =
  */
 export interface OverviewDoor {
   key: string
-  /** Names the reader, in their own words: "If you are …". */
+  /**
+   * Names the reader, in their own words: "If you are …", or what they came
+   * to do. ⚠️ The first door's line is the project's own wording, settled in
+   * stakeholder review 2026-12: SPiER shows teams how to run established
+   * care practices in the EHR they have, and the line it replaced ("If you
+   * are deciding whether to adopt") framed SPiER as a new intervention to take
+   * on. Do not restore the "adopt" framing.
+   */
   reader: string
   /** One sentence, carrying the links. */
   text: string
@@ -131,10 +138,10 @@ export interface OverviewDoor {
 
 export const OVERVIEW_DOORS: OverviewDoor[] = [
   {
-    key: 'adopt',
-    reader: 'If you are deciding whether to adopt',
+    key: 'practice',
+    reader: 'Use the guide to put suicide-safer care into practice',
     text:
-      'Read the [Care Pathway](/guide/pathway) for the protocol SPiER implements, then ' +
+      'Read the [Care Pathway](/guide/pathway) for the established care practices, step by step, then ' +
       '[Adoption Readiness](/guide/tools/readiness) for where each instrument stands today.',
   },
   {
@@ -178,7 +185,7 @@ export const OVERVIEW_STEPS = [
     key: 'act',
     name: 'Act',
     lead: 'The response protocols already exist, but cannot fire on their own.',
-    body: 'SPiER encodes them as executable logic so the right next step surfaces at the right moment. SPiER recommends; the clinician decides.',
+    body: 'SPiER encodes them as executable logic, so the right next step surfaces at the right moment. The care team decides.',
   },
 ] as const
 
