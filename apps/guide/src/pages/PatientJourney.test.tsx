@@ -86,7 +86,7 @@ describe('Tools — the list', () => {
 
   it('links the two related sections as route literals', () => {
     renderPage()
-    expect(screen.getByRole('link', { name: 'Adoption Readiness' }).getAttribute('href')).toBe('/guide/tools/readiness')
+    expect(screen.getByRole('link', { name: 'Tool Readiness' }).getAttribute('href')).toBe('/guide/tools/readiness')
     expect(screen.getByRole('link', { name: 'Care Pathway' }).getAttribute('href')).toBe('/guide/pathway')
   })
 

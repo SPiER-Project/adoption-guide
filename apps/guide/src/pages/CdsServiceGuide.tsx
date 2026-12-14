@@ -99,7 +99,7 @@ export function CdsServiceGuide() {
           whatever cards come back, and no decision logic is built into the EHR.
         </p>
         <p>
-          It runs the <strong>same derivation as the Provider App</strong>, so the wire response and
+          It runs the <strong>same derivation as the Care Team App</strong>, so the wire response and
           the panel emit identical cards rather than two implementations that drift.
         </p>
       </section>
@@ -120,7 +120,7 @@ export function CdsServiceGuide() {
           <li>
             <strong>A launch on the card</strong> &mdash; each card carries a link of{' '}
             <code>type: &quot;smart&quot;</code> naming the instrument the pathway calls for, which
-            is how a host opens the Provider App already scoped to that tool.
+            is how a host opens the Care Team App already scoped to that tool.
           </li>
           <li>
             <strong>Feedback</strong> &mdash; the feedback endpoint accepts what a host sends when a
@@ -206,7 +206,7 @@ export function CdsServiceGuide() {
           </p>
           <p>
             Either way the rule is the pathway&rsquo;s, not the endpoint&rsquo;s &mdash; the same
-            four inputs the <Link to="/guide/provider-app">Provider App</Link> uses, from one shared
+            four inputs the <Link to="/guide/provider-app">Care Team App</Link> uses, from one shared
             implementation.
           </p>
         </Disclosure>

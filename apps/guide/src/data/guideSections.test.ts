@@ -97,7 +97,7 @@ describe('resolveGuidePath', () => {
     // exactly what a reader cannot diagnose.
     const r = resolveGuidePath('/guide/tools/readiness')
     expect(r?.section.path).toBe('tools/readiness')
-    expect(r?.section.label).toBe('Adoption Readiness')
+    expect(r?.section.label).toBe('Tool Readiness')
     expect(r?.section.group).toBe('reference')
     expect(r?.subsection).toBeUndefined()
   })

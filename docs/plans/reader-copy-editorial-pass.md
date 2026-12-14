@@ -1,6 +1,6 @@
 # Reader copy against the editorial standards: plan
 
-**Status:** proposal. Nothing implemented; five decisions below are open.
+**Status:** proposal. PR 1 merged; PR 2 settles D1 and D4 (2026-12-14). D2, D3 and D5 are open.
 
 ## Why
 
@@ -57,10 +57,10 @@ frames the reader's choice as adopting SPiER.
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | What the guide calls itself, in place of "Adoption Guide" (page eyebrow, sidebar name, home page eyebrow) | **"Guide"** in the interface and "the guide" in prose. "Implementation Guide" would collide with the FHIR IG, which the site also links to. |
+| D1 | What the guide calls itself, in place of "Adoption Guide" (page eyebrow, sidebar name, home page eyebrow) | **Settled: "Guide"** in the interface and "the guide" in prose. "Implementation Guide" would collide with the FHIR IG, which the site also links to. |
 | D2 | Whether the published IG's prose changes too: the stage titles ("SPiER Pathway — Clarify Risk Stage") and the purpose sentence on six tools ("Belongs to the … stage of the SPiER pathway") | **Yes, prose only.** "Suicide-Safer Care Pathway: Clarify Risk Stage" and "…stage of the suicide-safer care pathway". Titles and purposes are not identifiers; the IG is a 0.1.0 draft. |
 | D3 | What to call the people at the chart | **"Care team" or "people delivering care" when the guide speaks broadly; keep "clinician" where it means the one person using the app.** The manual allows "clinicians" selectively. |
-| D4 | The "Provider App" page name | **Rename the label** (for example "Care Team App"); keep the `provider-app` path so links do not break. |
+| D4 | The "Provider App" page name | **Settled: "Care Team App"**; the `provider-app` path stays so links do not break. |
 | D5 | Whether the home page uses the manual's website tagline, which must be used exactly as written | Ask the communications lead. The current headline is not a tagline and can stay. |
 
 ## The work, as four PRs
@@ -88,6 +88,10 @@ lede's opening words). Update the assertion to the new opening, not to a looser
 match.
 
 ### PR 2: the guide's name and section names (needs D1, D4)
+
+Settled names: "Guide", "Care Team App", "Tool Readiness" and "EHR Readiness
+Rubric". The IG's `conformance.md` links to the readiness page by its old
+name; that line is published prose and moves with PR 3.
 
 - "Adoption Guide" as the eyebrow (`overview.ts`, `AdoptionGuide.tsx`) and the
   sidebar's accessible name (`Sidebar.tsx`); "this adoption guide" in

@@ -24,9 +24,9 @@ describe('PageHeader — the trail', () => {
   it('draws the trail it is given', () => {
     const { container } = render(
       <MemoryRouter>
-        <PageHeader eyebrow={['Adoption Guide', 'Learn']} title="Tools" />
+        <PageHeader eyebrow={['Guide', 'Learn']} title="Tools" />
       </MemoryRouter>,
     )
-    expect(container.querySelector('.page-header__eyebrow')?.textContent).toContain('Adoption Guide')
+    expect(container.querySelector('.page-header__eyebrow')?.textContent).toContain('Guide')
   })
 })

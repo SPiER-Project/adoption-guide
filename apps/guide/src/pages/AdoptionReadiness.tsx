@@ -53,7 +53,7 @@ const READINESS_LABELS: Record<ReadinessTier, string> = {
 }
 
 const READINESS_BLURB: Record<ReadinessTier, string> = {
-  built: 'Implemented as FHIR artifacts and demoable in the provider app; pilot plan not yet written.',
+  built: 'Implemented as FHIR artifacts and demoable in the care team app; pilot plan not yet written.',
   'in-progress': 'Catalogued and scoped; not yet launchable from the app.',
 }
 
@@ -184,11 +184,11 @@ export function AdoptionReadiness() {
   return (
     <div className="adoption-readiness">
       <p className="ar-description">
-        Every catalogued instrument, scored on how ready it is to adopt. For each tool: where it sits in
+        Every catalogued instrument, scored on how ready it is to use. For each tool: where it sits in
         the build lifecycle, how central it is to the pathway, what its licensing requires, and how deeply
         its target design integrates into a workflow — captured electronically, written back as discrete
         data, and triggering the next step. This is the spec-side companion to the{' '}
-        <Link to="/guide/adoption-rubric">EHR Adoption Rubric</Link>, where you score your
+        <Link to="/guide/adoption-rubric">EHR Readiness Rubric</Link>, where you score your
         own system.
       </p>
 
@@ -220,7 +220,7 @@ export function AdoptionReadiness() {
       <div className="ar-legend">
         <Disclosure
           variant="boxed"
-          summary={<><strong>Readiness tiers</strong> — build lifecycle + available adoption assets</>}
+          summary={<><strong>Readiness tiers</strong> — build lifecycle + available implementation assets</>}
         >
           <>
             {(Object.keys(READINESS_LABELS) as ReadinessTier[]).map((tier) => (
@@ -345,7 +345,7 @@ export function AdoptionReadiness() {
             does, tier by tier, with a simulator to try it.
           </li>
           <li>
-            <Link to="/guide/adoption-rubric">EHR Adoption Rubric</Link> — score your own
+            <Link to="/guide/adoption-rubric">EHR Readiness Rubric</Link> — score your own
             system's maturity against these same dimensions.
           </li>
         </ul>

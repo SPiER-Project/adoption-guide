@@ -468,7 +468,7 @@ describe('an opened record explains nothing', () => {
       `${own} words on the opened record are SPiER's own, over the ${RECORD_CHROME_CAP} this page allows.\n` +
         '        The page frames what was recorded and explains nothing: an eyebrow, a title that is the\n' +
         '        record\u2019s own name, and one heading per section. An explanation of what a record is,\n' +
-        '        or of where it came from, belongs on the Adoption Guide.',
+        '        or of where it came from, belongs in the guide.',
     ).toBeLessThanOrEqual(RECORD_CHROME_CAP)
   })
 })

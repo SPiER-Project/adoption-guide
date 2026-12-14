@@ -72,7 +72,7 @@ export function SavingToEhrGuide() {
     <div className="surface-guide">
       <section className="surface-guide__intro">
         <p>
-          When a clinician presses <strong>Save to the chart</strong>, the Provider App writes the
+          When a clinician presses <strong>Save to the chart</strong>, the Care Team App writes the
           result back on a <strong>ladder</strong>: the most useful form the EHR accepts, falling
           back to one any EHR can hold. A site can start on day one and climb.
         </p>
@@ -131,8 +131,8 @@ export function SavingToEhrGuide() {
           </p>
           <p>
             A rung that did not land is shown, never hidden or retried into looking complete. It is
-            the useful signal: it says what this EHR cannot yet accept, which is the conversation an
-            adopting site needs to have with its vendor.
+            the useful signal: it says what this EHR cannot yet accept, which is the conversation a
+            site needs to have with its vendor.
           </p>
         </Disclosure>
 

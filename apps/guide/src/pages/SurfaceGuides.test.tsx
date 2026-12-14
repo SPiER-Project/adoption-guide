@@ -47,7 +47,7 @@ beforeEach(() => {
 })
 
 const PAGES = [
-  { name: 'Provider App', el: <ProviderAppGuide />, decides: 'How it decides what to recommend' },
+  { name: 'Care Team App', el: <ProviderAppGuide />, decides: 'How it decides what to recommend' },
   { name: 'Population Dashboard', el: <PopulationDashboardGuide />, decides: 'How it decides an action is owed' },
   { name: 'CDS Service', el: <CdsServiceGuide />, decides: 'How it decides' },
 ] as const
@@ -102,7 +102,7 @@ describe.each(PAGES)('$name — the "see it running" pattern', ({ el, decides })
 })
 
 describe('the caveats survive the move into the drawers', () => {
-  it('Provider App keeps all four of its Notices, as drawer content', () => {
+  it('Care Team App keeps all four of its Notices, as drawer content', () => {
     renderPage(<ProviderAppGuide />)
     const proves = within(
       document.querySelectorAll('.disclosure__body')[1] as HTMLElement,
@@ -159,7 +159,7 @@ describe('CDS Service — what §1.2 and §1.3 took off this page', () => {
       expect(text).not.toContain(jargon)
     }
     // The CLAIM those names used to carry is still made.
-    expect(text).toMatch(/same derivation as the Provider App/)
+    expect(text).toMatch(/same derivation as the Care Team App/)
   })
 
   it('states enforcement once, and says require rather than warn (§1.2)', () => {
