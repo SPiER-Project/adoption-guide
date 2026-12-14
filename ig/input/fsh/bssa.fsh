@@ -188,7 +188,7 @@ Usage: #definition
 * experimental = true
 * publisher = "SPiER"
 * description = "Conduct the NIMH Brief Suicide Safety Assessment (BSSA), a disposition-oriented assessment used after a positive brief screen (e.g. ASQ). Persist responses as a QuestionnaireResponse and derive a disposition Observation conformant to the SPiER BSSA Disposition Result profile."
-* purpose = "Gather enough information to determine a clinical disposition after a positive suicide-risk screen. Belongs to the Clarify Risk stage of the SPiER pathway."
+* purpose = "Gather enough information to determine a clinical disposition after a positive suicide-risk screen. Belongs to the Clarify Risk stage of the suicide-safer care pathway."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * code = http://loinc.org#93374-7 "Suicide risk level"

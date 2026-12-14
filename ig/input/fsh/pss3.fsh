@@ -179,7 +179,7 @@ Usage: #definition
 * experimental = true
 * publisher = "SPiER"
 * description = "Capture the Patient Safety Screener 3 (PSS-3), a brief universal suicide-risk screen for acute-care settings, and derive a binary suicide-risk result Observation conformant to the SPiER PSS-3 Result profile. A positive result triggers the Clarify Risk stage."
-* purpose = "Provide a rapid universal suicide-risk screen in acute-care settings such as the emergency department. Belongs to the Identify Possible Risk stage of the SPiER pathway."
+* purpose = "Provide a rapid universal suicide-risk screen in acute-care settings such as the emergency department. Belongs to the Identify Possible Risk stage of the suicide-safer care pathway."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * code = http://loinc.org#93374-7 "Suicide risk level"

@@ -46,13 +46,13 @@ Description: "SPiER-local EpisodeOfCare.type for the suicide-safer care episode.
 * ^experimental = true
 * ^caseSensitive = true
 * ^content = #complete
-* #suicide-safer-care "Suicide-safer care episode" "An active episode of suicide-safer care being tracked along the SPiER pathway."
+* #suicide-safer-care "Suicide-safer care episode" "An active episode of suicide-safer care being tracked along the suicide-safer care pathway."
 
 
 CodeSystem: EpisodeEntryReasonCodes
 Id: spier-episode-entry-reason
 Title: "Suicide-Risk Episode Entry Reason Codes"
-Description: "SPiER-local reasons a patient enters an active suicide-safer care episode. Mirrors the SSC 'reason for entry' / registry-inclusion options (Stage Tile 7, tools 1–2)."
+Description: "SPiER-local reasons a patient enters an active suicide-safer care episode. Mirrors the SSC 'reason for entry' options (Stage Tile 7, tools 1–2)."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -135,7 +135,7 @@ Description: "SPiER-local Flag.code for the active suicide-safer care chart bann
 * ^experimental = true
 * ^caseSensitive = true
 * ^content = #complete
-* #active-suicide-risk-episode "Active suicide-safer care episode" "The patient has an open suicide-safer care episode being tracked on the SPiER pathway."
+* #active-suicide-risk-episode "Active suicide-safer care episode" "The patient has an open suicide-safer care episode being tracked on the suicide-safer care pathway."
 
 
 // ─── ValueSets ───────────────────────────────────────────────
@@ -226,7 +226,7 @@ Description: "Why the active suicide-safer care episode was closed. Populated wh
 Extension: EpisodeCurrentRiskTierExtension
 Id: episode-current-risk-tier
 Title: "Suicide-Risk Episode Current Risk Tier"
-Description: "The episode's CURRENT suicide-risk tier, on the shared instrument-agnostic vocabulary (concept-layer.fsh). This is a denormalized cache of the most recent SPiERSuicideRiskConcept Observation, carried on the episode so a registry/work-queue query can filter and sort by tier without joining the observation history. The Observation history remains the source of truth; producers MUST refresh this when a newer risk Observation is recorded."
+Description: "The episode's CURRENT suicide-risk tier, on the shared instrument-agnostic vocabulary (concept-layer.fsh). This is a denormalized cache of the most recent SPiERSuicideRiskConcept Observation, carried on the episode so a work-queue query can filter and sort by tier without joining the observation history. The Observation history remains the source of truth; producers MUST refresh this when a newer risk Observation is recorded."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element
@@ -296,7 +296,7 @@ Profile: SPiERSuicideRiskEpisode
 Parent: EpisodeOfCare
 Id: spier-suicide-risk-episode
 Title: "SPiER Suicide-Risk Episode"
-Description: "An active episode of suicide-safer care, tracked from entry to resolution. This is the anchor resource for Stage 7: the registry/work queue (TL-037) is a query over these, the episode/pathway status tool (TL-038) IS this resource, and every Stage-7 Task hangs off it via Task.basedOn. Instances SHOULD carry meta.tag = SPiERPathwayStage#track-risk-over-time so the SPiER pathway resolver stages them."
+Description: "An active episode of suicide-safer care, tracked from entry to resolution. This is the anchor resource for Stage 7: the work queue (TL-037) is a query over these, the episode/pathway status tool (TL-038) IS this resource, and every Stage-7 Task hangs off it via Task.basedOn. Instances SHOULD carry meta.tag = SPiERPathwayStage#track-risk-over-time so a pathway resolver stages them."
 * ^status = #draft
 * ^experimental = true
 // Lifecycle: active = open episode, finished/cancelled = closed.
@@ -467,19 +467,19 @@ Description: "One piece of open suicide-safety work with an owner and a due date
 
 Instance: MaintainRiskRegistry
 InstanceOf: ActivityDefinition
-Title: "Maintain Active Suicide-Safer Care Registry / Work Queue"
-Description: "Present every open suicide-safer care episode in one work queue with risk tier, owner, due dates, and escalation state. Produces no resource of its own: the registry is a QUERY over open SPiERSuicideRiskEpisode resources and their SPiERSafetyTask children."
+Title: "Maintain Active Suicide-Safer Care Work Queue"
+Description: "Present every open suicide-safer care episode in one work queue with risk tier, owner, due dates, and escalation state. Produces no resource of its own: the work queue is a QUERY over open SPiERSuicideRiskEpisode resources and their SPiERSafetyTask children."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/MaintainRiskRegistry"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-037"
 * name = "MaintainRiskRegistry"
 * version = "1.0.0"
-* title = "Maintain Active Suicide-Safer Care Registry / Work Queue"
+* title = "Maintain Active Suicide-Safer Care Work Queue"
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Maintain an active suicide-safer care registry / work queue. This activity stores nothing — it reads. The canonical query is `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`, sorted/filtered by the episode's current-risk-tier extension and each task's restriction.period.end. Every column the SSC asks for (risk status, last assessment, next reassessment due, safety-plan status, open tasks, owner, escalation status) is derivable from that one query."
+* description = "Maintain an active suicide-safer care work queue. This activity stores nothing — it reads. The canonical query is `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`, sorted/filtered by the episode's current-risk-tier extension and each task's restriction.period.end. Every column the SSC asks for (risk status, last assessment, next reassessment due, safety-plan status, open tasks, owner, escalation status) is derivable from that one query."
 * purpose = "Keep every active suicide-risk patient visible in one place with clear ownership and due dates. Belongs to the Track Risk Over Time stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"

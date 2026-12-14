@@ -95,7 +95,7 @@ export function ToolConfiguration() {
           between this setting and the EHR's own capability, a three-count meta
           line, a chrome-dependent effect note, four preset descriptions, eight
           stage descriptions written to an EHR vendor and forty published tool
-          purposes each ending "Belongs to the … stage of the SPiER pathway".
+          purposes each ending "Belongs to the … stage of the suicide-safer care pathway".
           Its reader sets a deployment up once; what they need is the picker,
           the list and what flipping a switch does. */}
       <Card as="aside" padding="compact" tone="muted" className="tool-config-effect">

@@ -147,7 +147,7 @@ Usage: #definition
 * experimental = true
 * publisher = "SPiER"
 * description = "Conduct the SAMHSA SAFE-T (Suicide Assessment Five-Step Evaluation and Triage) structured formulation and derive a suicide-risk-level Observation conformant to the SPiER SAFE-T Risk Level profile. The risk level binds directly to the shared suicide-risk tier."
-* purpose = "Support structured clinical formulation of suicide risk, the documented risk level with rationale, and corresponding triage/disposition. Belongs to the Define the Risk Picture stage of the SPiER pathway."
+* purpose = "Support structured clinical formulation of suicide risk, the documented risk level with rationale, and corresponding triage/disposition. Belongs to the Define the Risk Picture stage of the suicide-safer care pathway."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * code = http://loinc.org#93374-7 "Suicide risk level"

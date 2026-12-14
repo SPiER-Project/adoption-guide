@@ -25,14 +25,14 @@
 
 Instance: SPiERIdentifyPossibleRiskStage
 InstanceOf: PlanDefinition
-Title: "SPiER Pathway — Identify Possible Risk Stage"
+Title: "Suicide Safer Care Pathway: Identify Possible Risk Stage"
 Description: "Stage 1 of 8: find a suicide-risk signal and determine whether more review is needed. ASQ is the flagship action; PHQ-9 Item 9, SBQ-R and PSS-3 are alternates a site can enable in any combination."
 Usage: #definition
 * purpose = "The C-SSRS Screener with Triage Points belongs to the Clarify Risk stage as the pathway's demonstrated realization of assessing after a positive screen; its result also crosswalks into the concept layer, so a site that leads with it satisfies this stage too."
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERIdentifyPossibleRiskStage"
 * name = "SPiERIdentifyPossibleRiskStage"
 * version = "0.1.0"
-* title = "SPiER Pathway — Identify Possible Risk Stage"
+* title = "Suicide Safer Care Pathway: Identify Possible Risk Stage"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -99,14 +99,14 @@ Usage: #definition
 
 Instance: SPiERClarifyRiskStage
 InstanceOf: PlanDefinition
-Title: "SPiER Pathway — Clarify Risk Stage"
+Title: "Suicide Safer Care Pathway: Clarify Risk Stage"
 Description: "Stage 2 of 8: after a suicide-risk signal is identified, capture what is going on clinically — suicidal thoughts, plan, intent, behavior history, access to means, risk and protective factors — and whether further action is needed. Triggered by any positive screen: a harmonized suicide-risk concept with a positive interpretation, derived from an Identify Possible Risk screen."
 Usage: #definition
 * purpose = "The fully modelled clarify-risk activities are the C-SSRS Screener with Triage Points — the Suicide Safer Care Pathway's demonstrated realization of this step — the C-SSRS Full, and the CAMS SSF-5 (Sections A and B, interim re-ratings and the outcome/disposition)."
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERClarifyRiskStage"
 * name = "SPiERClarifyRiskStage"
 * version = "0.1.0"
-* title = "SPiER Pathway — Clarify Risk Stage"
+* title = "Suicide Safer Care Pathway: Clarify Risk Stage"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -309,13 +309,13 @@ Usage: #definition
 
 Instance: SPiERDefineRiskPictureStage
 InstanceOf: PlanDefinition
-Title: "SPiER Pathway — Define the Risk Picture Stage"
-Description: "Stage 3 of 8 in the SPiER suicide-safer care pathway: document the current risk status and the clinical reasoning that guides next steps. The CAMS Therapeutic Worksheet is the first concrete action; SAFE-T remains a catalogued placeholder."
+Title: "Suicide Safer Care Pathway: Define the Risk Picture Stage"
+Description: "Stage 3 of 8 in the suicide-safer care pathway: document the current risk status and the clinical reasoning that guides next steps. The CAMS Therapeutic Worksheet is the first concrete action; SAFE-T remains a catalogued placeholder."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERDefineRiskPictureStage"
 * name = "SPiERDefineRiskPictureStage"
 * version = "0.1.0"
-* title = "SPiER Pathway — Define the Risk Picture Stage"
+* title = "Suicide Safer Care Pathway: Define the Risk Picture Stage"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -343,13 +343,13 @@ Usage: #definition
 
 Instance: SPiERDocumentSafetyActionsStage
 InstanceOf: PlanDefinition
-Title: "SPiER Pathway — Document Safety Actions Stage"
-Description: "Stage 4 of 8 in the SPiER suicide-safer care pathway: document concrete actions used to reduce risk and support safety. Stanley-Brown and the CAMS Stabilization Support Plan are the two safety-plan actions an implementation can enable; lethal means safety counseling, crisis response planning, and patient-facing crisis resources complete the tile."
+Title: "Suicide Safer Care Pathway: Document Safety Actions Stage"
+Description: "Stage 4 of 8 in the suicide-safer care pathway: document concrete actions used to reduce risk and support safety. Stanley-Brown and the CAMS Stabilization Support Plan are the two safety-plan actions an implementation can enable; lethal means safety counseling, crisis response planning, and patient-facing crisis resources complete the tile."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERDocumentSafetyActionsStage"
 * name = "SPiERDocumentSafetyActionsStage"
 * version = "0.1.0"
-* title = "SPiER Pathway — Document Safety Actions Stage"
+* title = "Suicide Safer Care Pathway: Document Safety Actions Stage"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -419,13 +419,13 @@ Usage: #definition
 
 Instance: SPiERCoordinateHandoffsStage
 InstanceOf: PlanDefinition
-Title: "SPiER Pathway — Coordinate Handoffs Stage"
-Description: "Stage 5 of 8 in the SPiER suicide-safer care pathway: transfer essential suicide-safety information, responsibility, and follow-up details across people, settings, and time points. Actions here are catalogued placeholder tools pending full FHIR modelling."
+Title: "Suicide Safer Care Pathway: Coordinate Handoffs Stage"
+Description: "Stage 5 of 8 in the suicide-safer care pathway: transfer essential suicide-safety information, responsibility, and follow-up details across people, settings, and time points. Actions here are catalogued placeholder tools pending full FHIR modelling."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERCoordinateHandoffsStage"
 * name = "SPiERCoordinateHandoffsStage"
 * version = "0.1.0"
-* title = "SPiER Pathway — Coordinate Handoffs Stage"
+* title = "Suicide Safer Care Pathway: Coordinate Handoffs Stage"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -480,13 +480,13 @@ Usage: #definition
 
 Instance: SPiERTrackFollowUpStage
 InstanceOf: PlanDefinition
-Title: "SPiER Pathway — Track Follow-Up Stage"
-Description: "Stage 6 of 8 in the SPiER suicide-safer care pathway: track whether outreach and follow-up steps occur after the immediate encounter. Actions here are catalogued placeholder tools pending full FHIR modelling."
+Title: "Suicide Safer Care Pathway: Track Follow-Up Stage"
+Description: "Stage 6 of 8 in the suicide-safer care pathway: track whether outreach and follow-up steps occur after the immediate encounter. Actions here are catalogued placeholder tools pending full FHIR modelling."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERTrackFollowUpStage"
 * name = "SPiERTrackFollowUpStage"
 * version = "0.1.0"
-* title = "SPiER Pathway — Track Follow-Up Stage"
+* title = "Suicide Safer Care Pathway: Track Follow-Up Stage"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -541,13 +541,13 @@ Usage: #definition
 
 Instance: SPiERTrackRiskOverTimeStage
 InstanceOf: PlanDefinition
-Title: "SPiER Pathway — Track Risk Over Time Stage"
-Description: "Stage 7 of 8 in the SPiER suicide-safer care pathway: keep active suicide-safer care episodes visible, trackable, and escalated when needed — registry/work queue, episode status, reassessment schedules, open safety actions, and overdue-risk escalation."
+Title: "Suicide Safer Care Pathway: Track Risk Over Time Stage"
+Description: "Stage 7 of 8 in the suicide-safer care pathway: keep active suicide-safer care episodes visible, trackable, and escalated when needed — work queue, episode status, reassessment schedules, open safety actions, and overdue-risk escalation."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERTrackRiskOverTimeStage"
 * name = "SPiERTrackRiskOverTimeStage"
 * version = "0.1.0"
-* title = "SPiER Pathway — Track Risk Over Time Stage"
+* title = "Suicide Safer Care Pathway: Track Risk Over Time Stage"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -557,7 +557,7 @@ Usage: #definition
 // + their tasks), so it deliberately declares no output profile of its own.
 * action[+]
   * id = "maintain-risk-registry"
-  * title = "Maintain Active Suicide-Safer Care Registry / Work Queue"
+  * title = "Maintain Active Suicide-Safer Care Work Queue"
   * description = "Keep active suicide-risk patients visible in one place with status, owner, and due dates. Produces no resource — reads open SPiERSuicideRiskEpisode resources and their SPiERSafetyTask children."
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/MaintainRiskRegistry"
 * action[+]
@@ -609,13 +609,13 @@ Usage: #definition
 
 Instance: SPiERMeasureAndShareStage
 InstanceOf: PlanDefinition
-Title: "SPiER Pathway — Measure and Share the Data Stage"
-Description: "Stage 8 of 8 in the SPiER suicide-safer care pathway: make pathway activity usable for reporting, quality improvement, accountability, and information sharing — KPI/measure reporting, dashboards, analytics extracts, and interoperability output."
+Title: "Suicide Safer Care Pathway: Measure and Share the Data Stage"
+Description: "Stage 8 of 8 in the suicide-safer care pathway: make pathway activity usable for reporting, quality improvement, accountability, and information sharing — KPI/measure reporting, dashboards, analytics extracts, and interoperability output."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERMeasureAndShareStage"
 * name = "SPiERMeasureAndShareStage"
 * version = "0.1.0"
-* title = "SPiER Pathway — Measure and Share the Data Stage"
+* title = "Suicide Safer Care Pathway: Measure and Share the Data Stage"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -631,7 +631,7 @@ Usage: #definition
 * action[+]
   * id = "provide-reporting-dashboard"
   * title = "Provide Reporting Dashboard / Aggregate View"
-  * description = "Aggregate view of pathway activity for clinicians, supervisors, and QI teams. Produces no resource: the measure tiles read summary MeasureReports and the operational counts read the TL-037 registry query."
+  * description = "Aggregate view of pathway activity for clinicians, supervisors, and QI teams. Produces no resource: the measure tiles read summary MeasureReports and the operational counts read the TL-037 work-queue query."
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ProvideReportingDashboard"
 * action[+]
   * id = "export-suicide-safer-care-data"

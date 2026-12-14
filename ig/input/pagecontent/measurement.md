@@ -1,4 +1,4 @@
-Stage 8 of the SPiER pathway makes pathway activity usable for reporting,
+Stage 8 of the suicide-safer care pathway makes pathway activity usable for reporting,
 quality improvement, accountability and information sharing. Every measure
 below is a **query over artifacts the previous seven stages already produce**;
 nothing asks a site to capture anything new. If you encoded stages 1–7,
@@ -84,8 +84,8 @@ none is a new kind of data:
 
 - **[The reporting dashboard](ActivityDefinition-ProvideReportingDashboard.html)**
   is a *rendering*: measure tiles read summary MeasureReports, and operational
-  counts read the registry query the
-  [active-registry activity](ActivityDefinition-MaintainRiskRegistry.html)
+  counts read the work-queue query the
+  [work queue activity](ActivityDefinition-MaintainRiskRegistry.html)
   defines (`EpisodeOfCare?type=suicide-safer-care&status=active`, plus the
   open Tasks — see *Do not assume `_revinclude`* on
   [Quick Starts](quick-starts.html)).

@@ -78,13 +78,13 @@
 
 Instance: SPiERSuicideSaferCarePathway
 InstanceOf: PlanDefinition
-Title: "SPiER Suicide Safer Care Pathway"
+Title: "Suicide Safer Care Pathway"
 Description: "The SPiER suicide-safer care clinical protocol: universal depression screening with a suicidality item, a positive-screen gate, a clarifying suicide-risk assessment, and the obligations that follow from the resulting risk tier."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERSuicideSaferCarePathway"
 * name = "SPiERSuicideSaferCarePathway"
 * version = "0.1.0"
-* title = "SPiER Suicide Safer Care Pathway"
+* title = "Suicide Safer Care Pathway"
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
