@@ -157,7 +157,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     <>
       {isOpen && <div className="sidebar-overlay" onClick={onClose} />}
       <aside className={cx('sidebar', isOpen && 'sidebar--open')}>
-        <nav className="sidebar-nav" aria-label="Adoption Guide">
+        <nav className="sidebar-nav" aria-label="Guide">
           <NavLink
             to="/overview"
             className={({ isActive }) => `sidebar-link sidebar-link--lens ${isActive ? 'active' : ''}`}

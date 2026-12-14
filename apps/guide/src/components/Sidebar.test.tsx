@@ -17,7 +17,8 @@
  * sections: `Patient View` beside the `Patient App` page that explains it, and
  * `Population View` beside `Population Dashboard`. Four entries for two things,
  * named inconsistently, with no way to tell which of a pair you were opening.
- * (That page is `Provider App` since 2026-09-17 — the history below keeps the
+ * (That page is `Provider App` since 2026-09-17 and `Care Team App` since
+ * 2026-12-14 — the history below keeps the
  * labels as they stood when the defect was fixed.)
  * The de-duplication is what the tests below pin, along with the ordering
  * decision that the mock EHR comes FIRST in the "Try it" zone — it is where the
@@ -143,20 +144,20 @@ describe('the sidebar says each thing once', () => {
     // "Patient App". A pointer inside a sentence is not that, any more than the
     // explainer pages' links to Tools are; and the rule still holds exactly where
     // it bites.
-    const guideNav = within(screen.getByRole('navigation', { name: 'Adoption Guide' }))
+    const guideNav = within(screen.getByRole('navigation', { name: 'Guide' }))
     for (const section of GUIDE_SECTIONS) {
       expect(guideNav.getAllByRole('link', { name: section.label })).toHaveLength(1)
     }
-    // The collapsible "Adoption Guide" row is gone: it was always expanded on
+    // The collapsible guide row (then "Adoption Guide") is gone: it was always expanded on
     // every guide page, so it cost a row and a click-target to say nothing.
-    expect(screen.queryByRole('link', { name: 'Adoption Guide' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Guide' })).toBeNull()
   })
 
   it('has ONE entry per app, not a lens beside its explainer', () => {
     renderSidebar()
     // The explainers are guide sections; the demos are in "Try it". Neither
     // name may appear twice, and the old lens labels must not come back.
-    expect(screen.getAllByRole('link', { name: 'Provider App' })).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: 'Care Team App' })).toHaveLength(1)
     expect(screen.getAllByRole('link', { name: 'Population Dashboard' })).toHaveLength(1)
     for (const gone of ['Patient View', 'Population View']) {
       expect(screen.queryByRole('link', { name: gone })).toBeNull()
@@ -225,18 +226,18 @@ describe('the sidebar groups the guide by the reader’s question', () => {
   it('heads the guide nav with exactly the three groups, in reading order', async () => {
     const { GUIDE_GROUPS } = await import('../data/guideSections')
     renderAt('/overview')
-    const guideNav = screen.getByRole('navigation', { name: 'Adoption Guide' })
+    const guideNav = screen.getByRole('navigation', { name: 'Guide' })
     const headings = [...guideNav.querySelectorAll('.sidebar-group-heading')].map(h => h.textContent)
     expect(headings).toEqual(['Understand', 'See it running', 'Reference'])
     // Derived, not a second copy: the headings ARE the group labels, in order.
     expect(headings).toEqual(GUIDE_GROUPS.map(g => g.label))
   })
 
-  it('offers Adoption Readiness as a row under Reference', async () => {
+  it('offers Tool Readiness as a row under Reference', async () => {
     const { GUIDE_SECTIONS } = await import('../data/guideSections')
     renderAt('/overview')
-    const row = within(screen.getByRole('navigation', { name: 'Adoption Guide' }))
-      .getByRole('link', { name: 'Adoption Readiness' })
+    const row = within(screen.getByRole('navigation', { name: 'Guide' }))
+      .getByRole('link', { name: 'Tool Readiness' })
     expect(row.getAttribute('href')).toBe('/guide/tools/readiness')
     // It was reachable only from inside Tools between 2026-09-17 and 2026-09-20.
     expect(GUIDE_SECTIONS.find(s => s.path === 'tools/readiness')?.group).toBe('reference')
@@ -244,7 +245,7 @@ describe('the sidebar groups the guide by the reader’s question', () => {
 
   it.each([
     ['/guide/tools', 'Tools'],
-    ['/guide/tools/readiness', 'Adoption Readiness'],
+    ['/guide/tools/readiness', 'Tool Readiness'],
     ['/guide/pathway', 'Care Pathway'],
     // A subsection borrows its section's row, and a deep link its section's too.
     ['/guide/pathway/protocol', 'Care Pathway'],
@@ -254,7 +255,7 @@ describe('the sidebar groups the guide by the reader’s question', () => {
     ['/guide/pathway/inpatient', 'Inpatient'],
   ])('lights exactly one row on %s, and it is %s', (path, label) => {
     renderAt(path)
-    const guideNav = screen.getByRole('navigation', { name: 'Adoption Guide' })
+    const guideNav = screen.getByRole('navigation', { name: 'Guide' })
     // `.sidebar-link.active`, not `--child.active`: a nested row is a
     // `--grandchild`, and counting only children would pass two lit rows.
     const lit = [...guideNav.querySelectorAll('.sidebar-link.active')].map(a => a.textContent)
@@ -285,14 +286,14 @@ describe('the sidebar groups the guide by the reader’s question', () => {
 
   it('marks Care Pathway open, not current, when a nested page is the one shown', () => {
     renderAt('/guide/pathway/emergency-department')
-    const row = within(screen.getByRole('navigation', { name: 'Adoption Guide' })).getByRole('link', { name: 'Care Pathway' })
+    const row = within(screen.getByRole('navigation', { name: 'Guide' })).getByRole('link', { name: 'Care Pathway' })
     expect(row.classList.contains('sidebar-link--open')).toBe(true)
     expect(row.getAttribute('aria-current')).toBeNull()
   })
 
   it('lights no guide row outside the guide', () => {
     renderAt('/overview')
-    const guideNav = screen.getByRole('navigation', { name: 'Adoption Guide' })
+    const guideNav = screen.getByRole('navigation', { name: 'Guide' })
     // Guide rows only: on /overview the Overview lens row above them is lit.
     expect(guideNav.querySelectorAll('.sidebar-link--child.active, .sidebar-link--grandchild.active')).toHaveLength(0)
     expect(screen.queryByRole('group', { name: 'Care Pathway pages' })).toBeNull()

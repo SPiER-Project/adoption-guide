@@ -89,7 +89,7 @@ export interface OverviewSection {
 }
 
 /** Its sidebar peers' first crumb, not the project: the logo is directly above. */
-export const OVERVIEW_EYEBROW = 'Adoption Guide'
+export const OVERVIEW_EYEBROW = 'Guide'
 export const OVERVIEW_TITLE = 'Setting priorities for technology-enabled suicide-safer care'
 
 /**
@@ -142,7 +142,7 @@ export const OVERVIEW_DOORS: OverviewDoor[] = [
     reader: 'Use the guide to put suicide-safer care into practice',
     text:
       'Read the [Care Pathway](/guide/pathway) for the established care practices, step by step, then ' +
-      '[Adoption Readiness](/guide/tools/readiness) for where each instrument stands today.',
+      '[Tool Readiness](/guide/tools/readiness) for where each instrument stands today.',
   },
   {
     key: 'implement',

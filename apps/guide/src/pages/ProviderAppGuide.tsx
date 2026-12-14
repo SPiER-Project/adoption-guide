@@ -72,7 +72,7 @@ export function ProviderAppGuide() {
     <div className="surface-guide">
       <section className="surface-guide__intro">
         <p>
-          The Provider App is a <strong>SMART on FHIR app a clinician launches from a
+          The Care Team App is a <strong>SMART on FHIR app a clinician launches from a
           patient&rsquo;s chart</strong> &mdash; from a chart activity, or from a CDS Hooks card
           that names the instrument, so the panel opens already scoped to the tool the pathway
           called for.
@@ -203,7 +203,7 @@ export function ProviderAppGuide() {
               <strong>You will not see any FHIR in it, deliberately.</strong> A clinician filling in
               a C-SSRS has no use for the wire format, so the app shows none of it &mdash; not
               beside an instrument, not on a recorder, not under a document in the chart. That is
-              what makes it something a health system could adopt rather than a demo with the
+              what makes it something a health system could put into practice rather than a demo with the
               scaffolding left up. The wire format lives here instead: each tool&rsquo;s page under{' '}
               <Link to="/guide/tools">Tools</Link> opens the same form with its Questionnaire, its
               QuestionnaireResponse and its writeback report beside it, and the{' '}

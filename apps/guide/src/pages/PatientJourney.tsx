@@ -105,7 +105,7 @@ export function PatientJourney() {
       </p>
       <p className="tools-index__aside">
         For the same catalogue scored &mdash; where each tool is in the build, and how deeply it integrates
-        &mdash; see <Link to="/guide/tools/readiness">Adoption Readiness</Link>. For the protocol these tools
+        &mdash; see <Link to="/guide/tools/readiness">Tool Readiness</Link>. For the pathway these tools
         serve, see the <Link to="/guide/pathway">Care Pathway</Link>.
       </p>
 

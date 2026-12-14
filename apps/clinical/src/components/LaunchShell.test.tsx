@@ -75,7 +75,7 @@ describe('what the clinical chrome does NOT carry', () => {
 
   it('offers no guide navigation and no demo host', () => {
     renderShell()
-    expect(screen.queryByRole('link', { name: /Adoption Rubric/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Readiness Rubric/ })).toBeNull()
     expect(screen.queryByRole('link', { name: /Demo EHR/ })).toBeNull()
   })
 })

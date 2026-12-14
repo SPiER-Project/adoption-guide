@@ -142,7 +142,7 @@ export function WhySpier() {
           <em>artifacts</em>. It is not what you navigate by. Everything here is organized around
           the thing a clinician actually moves through &mdash; the{' '}
           <strong>eight-stage Suicide Safer Care Pathway</strong>, which is the common entry point
-          for every partner conversation and the vocabulary the provider app, the caseload and the
+          for every partner conversation and the vocabulary the care team app, the caseload and the
           measure dashboard all use:
         </p>
         <PathwayStages />
@@ -168,11 +168,11 @@ export function WhySpier() {
           every page.
         </p>
         <p>
-          <strong>This adoption guide explains the tools and hosts the apps.</strong> When you
+          <strong>This guide explains the tools and hosts the apps.</strong> When you
           press <em>Launch SPiER</em> over there, the panel that docks on the right is served from
           here. The guide holds no patient data of its own: what the panel renders, it read from
           that server. What each app does once launched is described under{' '}
-          <Link to="/guide/provider-app">Provider App</Link> and{' '}
+          <Link to="/guide/provider-app">Care Team App</Link> and{' '}
           <Link to="/guide/dashboard">Population Dashboard</Link>.
         </p>
         <p>

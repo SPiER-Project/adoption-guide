@@ -57,7 +57,7 @@ export function AdoptionGuide() {
           title={subsection.label}
         />
       ) : (
-        <PageHeader eyebrow={['Adoption Guide', guideGroupLabel(active.group)]} title={active.label} />
+        <PageHeader eyebrow={['Guide', guideGroupLabel(active.group)]} title={active.label} />
       )}
 
       {/* A `<div>`, not a `<main>`: AppShell already renders the document's one

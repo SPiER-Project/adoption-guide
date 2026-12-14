@@ -87,7 +87,7 @@ export function PopulationDashboardGuide() {
           </li>
           <li>
             <strong>A next step per patient</strong> &mdash; the same recommendation the{' '}
-            <Link to="/guide/provider-app">Provider App</Link> would show in that person&rsquo;s
+            <Link to="/guide/provider-app">Care Team App</Link> would show in that person&rsquo;s
             chart, from the same derivation, so a caseload and a chart cannot disagree.
           </li>
           <li>

@@ -94,7 +94,7 @@ export function EhrAdoptionRubric() {
   return (
     <div className="ehr-rubric">
       <p className="rubric-description">
-        Assess your EHR&rsquo;s adoption of suicide safer care tools. Check which tools your system
+        Assess your EHR&rsquo;s support for suicide-safer care tools. Check which tools your system
         supports (at least one per stage is needed), then rate each stage across three maturity criteria.
         This scores the <em>technical</em> layer only &mdash; pair it with the Zero Suicide{' '}
         <a

@@ -298,7 +298,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   // rather than an eighth sidebar row.
   {
     path: 'provider-app',
-    label: 'Provider App',
+    label: 'Care Team App',
     group: 'running',
     width: 'prose',
     subsections: [{ path: 'provider-app/saving-to-the-ehr', label: 'Saving to the EHR' }],
@@ -336,10 +336,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   // lookup was written against, one level up.
   //
   // `wide`: eight tables, one per pathway stage.
-  { path: 'tools/readiness', label: 'Adoption Readiness', group: 'reference', width: 'wide' },
+  { path: 'tools/readiness', label: 'Tool Readiness', group: 'reference', width: 'wide' },
   // `wide`: the rubric is an auto-fit grid of stage columns, and more columns
   // visible at once is the point of scoring against it.
-  { path: 'adoption-rubric', label: 'Adoption Rubric', group: 'reference', width: 'wide' },
+  { path: 'adoption-rubric', label: 'EHR Readiness Rubric', group: 'reference', width: 'wide' },
   // ⚠️ **This page is where the Overview's essays went, not new writing.** The
   // front door stated Capture → Translate → Act three times, gave the four
   // surfaces five paragraphs and then four cards repeating them, and ran 1,716
