@@ -62,6 +62,7 @@ const ALLOWED = new Map(Object.entries({
   'docs/plans/repo-and-package-boundaries.md::apps/adoption-guide': 'the plan\'s §6 proposed layout; the split shipped as apps/guide + apps/clinical and the plan\'s status table says so',
   'docs/plans/repo-and-package-boundaries.md::apps/cds-hooks': 'same proposed layout; the Worker became services/cds',
   'docs/plans/repo-and-package-boundaries.md::apps/web': 'same proposed layout, in the section arguing for it',
+  'docs/plans/repo-and-package-boundaries.md::docs/outreach/': 'the plan\'s reasoning when written; the outreach drafts were removed 2026-12-15 as outside the guide',
 
   // -- history: the sentence around each of these says the file is gone.
   //
@@ -75,13 +76,6 @@ const ALLOWED = new Map(Object.entries({
   'services/guide/README.md::.github/workflows/deploy-cloudflare.yml': 'reads "the collision that deleted ... in #143"',
   'packages/demo-population/src/patients/README.md::ig/input/fsh/population-patients.fsh': 'reads "They were ... until step E2"; the file left the IG in #399',
   'docs/internals/docs-gates.md::ig/input/resources/questionnaires/README.md': 'recounts a defect the links gate once found in that README, which has since gone',
-
-  // -- the outreach one-pager pipeline, deleted whole. The README narrates it
-  //    in the past tense ("were the outreach handout").
-  'docs/outreach/README.md::public/SPiER-Overview-Care-Pathway.html': 'one-pager pipeline deleted; README is past tense',
-  'docs/outreach/README.md::docs/one-pager.md': 'same',
-  'docs/outreach/README.md::scripts/build-onepager.mjs': 'same',
-  'docs/outreach/README.md::.github/workflows/onepager.yml': 'same',
 
   // -- the 14 demo patients left the IG in #399 (step E2a). Three plan docs
   //    narrate that move and name the file it moved from.
