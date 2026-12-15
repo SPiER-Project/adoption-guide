@@ -1,6 +1,6 @@
 # Reader copy against the editorial standards: plan
 
-**Status:** proposal. PRs 1–3 merged (D1, D2 and D4 settled 2026-12-14); PR 4 settles D3. D5 is open.
+**Status:** PRs 1–5 merged (D1, D2 and D4 settled 2026-12-14, D3 on 2026-12-15). D5 is open, and so are the items under *What is left*.
 
 ## Why
 
@@ -63,7 +63,7 @@ frames the reader's choice as adopting SPiER.
 | D4 | The "Provider App" page name | **Settled: "Care Team App"**; the `provider-app` path stays so links do not break. |
 | D5 | Whether the home page uses the manual's website tagline, which must be used exactly as written | Ask the communications lead. The current headline is not a tagline and can stay. |
 
-## The work, as four PRs
+## The work, as five PRs
 
 ### PR 1: the framing (ships first, needs no decision)
 
@@ -170,6 +170,36 @@ Per-string judgment, not find-and-replace:
   concept displays and designations, answer displays, Questionnaire item text,
   element values in example instances, quoted rights-holder notices, comments,
   CQL and the `.fml` maps.
+
+PR 4 merged with its first commit only (#729). The IG commit went in with PR 5.
+
+### PR 5: record-bound labels (#730)
+
+Carries the IG commit above, plus the em dashes in labels that are written
+into records. Each label changed in every copy at once (CodeSystem, ConceptMap,
+Questionnaire answer, mapper, example, demo patient and test), so each still
+matches its code list. Codes are unchanged, and results already saved keep
+their old wording.
+
+- CAMS: the "resolved" disposition and the five self-rating answers.
+- Tool licensing: the "SPiER-authored" and "Unknown" statuses.
+- BSSA's emergency disposition and SAFE-T's three risk-level answers.
+- C-SSRS risk-level texts and PHQ-9 item 9 interpretations.
+- The completed-assessment note's type text, now "Completed assessment:"
+  followed by the form title.
+
+Held: Questionnaire item text (the instrument's own wording), the crisis-line
+text sent to patients, "DEMO ONLY" notes (the Stanley-Brown one is
+golden-file tested against its `.fml`), example narrative values, and
+archived docs.
+
+## What is left
+
+- **D5**, the website tagline.
+- Semicolons and parenthetical asides the manual asks to avoid, which these
+  passes did not target.
+- "Registry" wording in the clinical app.
+- Tool names on first reference (see *Out of scope*).
 
 ## Out of scope
 
