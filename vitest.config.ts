@@ -19,7 +19,7 @@ import { defineConfig } from 'vitest/config'
 // (22.23.2 in CI today) and satisfies it, but pinning `.nvmrc` to an exact older
 // 22.x breaks every one of those 18 suites. npm will not stop you —
 // `engine-strict` is off by default, so a violating install only *warns* and the
-// failure surfaces later, at test time. Also in `.github/README.md`, where
+// failure surfaces later, at test time. Also in `.github/NODE-VERSION.md`, where
 // someone editing the pin will be looking.
 //
 // Verified rather than assumed, on jsdom 30.0.1: Node 20.17.0 fails, 22.22.2

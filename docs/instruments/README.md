@@ -1,8 +1,6 @@
-# ig/input/resources/questionnaires
+# Instruments
 
-Hand-authored FHIR Questionnaires and a couple of historical CarePlan templates, organized by **tool**. Each tool's folder holds the FHIR resource(s) the React app loads at runtime, plus reference material — training transcripts, original forms, dashboard data dictionaries — where any exists.
-
-For the **canonical, machine-readable** SPiER artifacts — Profiles, ValueSets, CodeSystems, ActivityDefinitions, PlanDefinitions and example Instances — see [`ig/input/fsh/`](../../ig/input/fsh). Each tool's README is deliberately thin: it carries provenance and folder contents, and links to the FSH for anything the FSH already states, so there is one copy of each fact rather than two.
+Reference material for each instrument SPiER models, one folder per tool: original forms, training transcripts, data dictionaries, and licensing memos where they exist. The FHIR resources themselves are elsewhere. The hand-authored Questionnaire JSON is in [`ig/input/resources/questionnaires/`](../../ig/input/resources/questionnaires/), and the canonical artifacts (profiles, value sets, code systems, ActivityDefinitions, PlanDefinitions, and examples) are in [`ig/input/fsh/`](../../ig/input/fsh). Each tool's README here is deliberately thin. It carries provenance and folder contents and links to the FSH for anything the FSH already states.
 
 ## Tools
 
@@ -30,7 +28,7 @@ Stages 5–8 (Coordinate Handoffs, Track Follow-Up, Track Risk Over Time, Measur
 ```
 ig/input/resources/questionnaires/<Tool>/*.json
     ↑
-    │  imported directly by apps/guide/src/App.tsx (rendered by @formbox/renderer)
+    │  loaded by packages/core/src/data/questionnaires.ts (rendered by @formbox/renderer)
     │
 ig/input/fsh/<tool>.fsh
     │  declares Profile / ActivityDefinition / ValueSet / CodeSystem / examples
@@ -42,7 +40,7 @@ packages/fhir-artifacts/generated/*.json   (copied by scripts/copy-fhir.mjs, git
 imported via packages/core/src/data/catalog/ as ActivityDefinitions, PlanDefinitions, etc.
 ```
 
-When the FSH and a hand-authored Questionnaire refer to the same logical instrument, the FSH `ActivityDefinition` carries a versioned canonical URL in its `sdc-questionnaire` extension matching the `Questionnaire.url` + `version` in this directory. That canonical is how the app's catalog links a stored `QuestionnaireResponse.questionnaire` back to its `Tool`.
+When the FSH and a hand-authored Questionnaire refer to the same logical instrument, the FSH `ActivityDefinition` carries a versioned canonical URL in its `sdc-questionnaire` extension matching the `Questionnaire.url` + `version` of the JSON in `ig/input/resources/questionnaires/`. That canonical is how the app's catalog links a stored `QuestionnaireResponse.questionnaire` back to its `Tool`.
 
 ## Licensing
 
