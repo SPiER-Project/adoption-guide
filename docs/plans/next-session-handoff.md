@@ -269,7 +269,7 @@ one-pager and that workflow are gone.)
 - **#93 — SME sign-off on all six risk-tier crosswalks.** Not a code task. #264
   (#665) now *shows* each route's fidelity and a "Proposed" marker read from
   each ConceptMap's `status: draft`, so sign-off clears the marker by changing
-  the FSH status — no TypeScript edit. It still blocks #588's option 1.
+  the FSH status — no TypeScript edit.
 - **One correction from the #355 audit remains** (the "transitional" comment is
   fixed and its history recorded in §4): `surfaces-and-distribution.md` §8's
   phase table still lists phases B–D as deferred "because no client ship is
@@ -278,8 +278,8 @@ one-pager and that workflow are gone.)
 
 ## Blocked
 
-- **#588 option 1 and #77** on #93's sign-off. (#588 option 2 is not blocked —
-  see the actionable table.)
+- **#77** on #93's sign-off. (#588 closed on option 2: patient-013 is recorded
+  as a true miss, so it no longer waits on the ASQ row.)
 - ✅ ~~**#479** on tx.fhir.org serving LOINC 2.83~~ **DONE** — the server
   caught up 2026-10-26, the terminology run went red naming the stale entries,
   and both `PENDING_TX` maps and the ASQ `no-validate` were deleted.
@@ -666,7 +666,6 @@ was deleted rather than relabelled. The host launches the dashboard.
 
 | Issue | What | Milestone |
 |---|---|---|
-| #588 | Option 2 only: patient-013's walkthrough narrates a derived risk tier with no assessment behind it — fix the narration or record a true miss. ⚠️ The comment beside its `EXPLAINED_MISSES` entry (`measures.narration.test.ts`) says the scenario has no risk concept; it has had one since #600 — correct that too | — |
 | #670 | Schedule the post-discharge follow-up calls (ED-SAFE) the way #668 scheduled caring contacts. **First find a published source** — the repo has none for the call timing | — |
 | #128 | Export a configured pathway as a FHIR Bundle (Preset → PlanDefinition subset); wants a short design note first | — |
 | #339 | "BHP bridge" demo — the one upstream-BH-IG issue that is real code | — |
