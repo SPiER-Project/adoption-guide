@@ -136,18 +136,17 @@ const EXPLAINED_MISSES: Array<{ patientId: string; group: string; because: strin
   {
     patientId: 'patient-013',
     group: 'screen-to-assessment',
-    // ⚠️ **A DATA gap wearing a clinical answer's clothes, and it is written
-    // down rather than fixed for a reason.** The walkthrough narrates "Derived
-    // risk tier — acute positive" as completed, but the scenario carries no
-    // `clarify-risk` artifact for it — so the numerator, which counts a
-    // risk-concept Observation at that stage, finds nothing. Materialising one
-    // means choosing the tier an acute positive ASQ maps to, and the only
-    // published answer is `crosswalk-asq.fsh` → `imminent`, which the IG itself
-    // marks "PENDING SME sign-off" (epic #77). Authoring clinical content for a
-    // demo shown to a working group on an unratified crosswalk is not a
-    // refactor, so the miss is recorded as it stands and the decision is left
-    // where it belongs.
-    because: 'no assessment is recorded before placement — the narrated risk tier has no artifact, pending the ASQ crosswalk sign-off (#77)',
+    // The care did not happen, and the walkthrough does not claim it did. The
+    // derived tier it narrates ("Derived risk tier — acute positive") is the
+    // SCREEN's concept, at `identify-possible-risk`, and the scenario carries it
+    // (`p013-asq-result-concept`). What the numerator counts is a risk concept
+    // at `clarify-risk`, an ED assessment, and there is none: the patient goes
+    // from an acute positive screen to precautions, boarding and transfer with
+    // no assessment documented in this ED. That is the realistic failure mode
+    // this course exists to show, so it stays a miss. Do not "fix" it by adding
+    // a `clarify-risk` Observation: choosing its tier would rest on the ASQ
+    // crosswalk row the IG still marks pending clinical sign-off.
+    because: 'the acute positive screen went to precautions and transfer with no assessment documented in the ED',
   },
 ]
 
