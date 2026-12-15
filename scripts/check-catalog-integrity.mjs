@@ -239,7 +239,7 @@ for (const ad of activityDefs) {
   if (!TOOL_ID_SHAPE.test(toolId)) {
     fail(
       `ActivityDefinition ${ad.id}: tool id "${toolId}" is not shaped TL-NNN. The app's UI metadata ` +
-        `and the use-case workbook both key on that literal form.`,
+        `keys on that literal form.`,
     )
     continue
   }

@@ -223,10 +223,7 @@ not there — so match it explicitly when a plain-node gate misbehaves only in C
 
 The two workarounds above were **kept**, not modernised. Both are correct, both are
 covered by gates, and rewriting a tested line to use the API that once broke it
-buys nothing. `scripts/lib/crc32.mjs` likewise keeps its twelve hand-rolled lines
-over `zlib.crc32`: the version argument expired, but the real reason did not —
-`build-use-case-workbook.mjs --check` byte-diffs the `.xlsx`, so the checksum has
-to be ours rather than whatever the runtime ships.
+buys nothing.
 
 
 ## Notes moved from `CLAUDE.md`'s gotchas (2026-09-20)

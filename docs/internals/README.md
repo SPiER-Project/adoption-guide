@@ -22,7 +22,7 @@ Read the file for the area you are changing **before** you change it.
 | [`ig-build.md`](ig-build.md) | changing `ig/input/`, `sushi-config.yaml`, an IG page, the CQL, or `deploy.yml` |
 | [`fhir-conformance.md`](fhir-conformance.md) | editing a scenario fixture, a mapper, an `.fml` map, or a validation rule shared with the mock EHR |
 | [`measures.md`](measures.md) | changing a measure criterion, a population, or the dashboard's scoring |
-| [`docs-gates.md`](docs-gates.md) | editing `docs/**`, the root `README.md`, or the HL7 use-case workbook |
+| [`docs-gates.md`](docs-gates.md) | editing `docs/**` or the root `README.md` |
 | [`workers.md`](workers.md) | changing any `services/*` Worker, `packages/worker-http`, `packages/worker-tooling`, or `deploy-origins.json` |
 | [`css-and-page-template.md`](css-and-page-template.md) | adding a page, a width, a design token, or a run of prose |
 | [`tool-views.md`](tool-views.md) | adding or merging an instrument filler or workflow recorder, or putting a resource on screen |

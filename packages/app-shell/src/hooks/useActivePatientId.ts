@@ -17,7 +17,7 @@ const ACTIVE_ID_KEY = 'spier-active-patient-id'
 
 // The patient shown when the chart is opened in "demo mode" (?demo=1) — the
 // ED suicide-care Scenario 11 walkthrough used for the federal-regulator
-// briefing. See issue #51 and docs/use-cases/ed-scenario-11.md.
+// briefing. See issue #51.
 export const DEMO_PATIENT_ID = 'patient-011'
 
 // URL like /patient/record/patient-005 → 'patient-005'. Returns null for any

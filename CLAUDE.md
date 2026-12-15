@@ -121,12 +121,10 @@ node scripts/check-worker-csp.mjs            # ONE frame-ancestors policy across
 node scripts/check-service-toolchain.mjs     # ONE Worker toolchain: identical devDependencies, every config consumes worker-tooling
 node scripts/validate-fhir.mjs               # HL7 validator_cli over the generated tree, the Questionnaires and the scenarios (Java 17+)
 node scripts/check-fml.mjs --tx https://tx.fhir.org   # FHIR Mapping Language gate (Java + network)
-node scripts/build-use-case-workbook.mjs [--check]    # docs/use-cases/<id>.json → dist/*.xlsx + *.csv + <id>.md
 ```
 
 - The IG and docs gates, and the traps behind them: [`ig-build.md`](docs/internals/ig-build.md), [`docs-gates.md`](docs/internals/docs-gates.md).
 - **A validator warning can mean "nothing was checked"**; read [`fhir-conformance.md`](docs/internals/fhir-conformance.md) before editing a scenario fixture, a mapper or an `.fml` map.
-- **Edit `docs/use-cases/ed-scenario-11.json`, never `docs/use-cases/dist/` and never `ed-scenario-11.md`** — all three are outputs, and a gap claim in that workbook is a statement to the HL7 working group ([`docs-gates.md`](docs/internals/docs-gates.md)).
 
 ### The four Workers — easy to forget, and CI gates all four
 
@@ -176,7 +174,7 @@ Each is a rule; its history and the limits of its gate are in the file linked.
 - **The guide explains and hosts; the mock EHR holds and launches** ([`surfaces-and-routing.md`](docs/internals/surfaces-and-routing.md)). `/patient/chart` and `/population` redirect to the guide's explainers; the apps answer on `/patient/record` and `/population/caseload`. The guide does not configure — Tool Configuration is `/settings` in the SMART app. The guide's sidebar has four groups (`GUIDE_GROUPS`) and `GUIDE_SECTIONS` stays grouped-contiguous; a `/guide` page not in that file is checked by nothing, so a non-sidebar page is a `subsections` entry with its FULL sub-path. Renaming an app route needs its redirects too.
 - **Two build surfaces, two route tables — no flag folds either way.** `VITE_SURFACE` is a build target read only by `vite.config.ts`; a demo-only page is simply absent from the clinical table. **Neither build carries the demo population**; `check:surface` reads both bundles. **Routing is `HashRouter`**; the Vite base is env-driven — never hardcode an absolute asset path.
 - **`ehr-` names the EHR, not the app's chrome.** The standalone chrome is `AppShell` / `.app-shell__*`; `.ehr-rubric`, `context-ehr-patient` and the `ehr` strings under `services/mock-ehr/` keep the prefix because they really are about EHRs.
-- **Never hand-edit generated output** — `packages/fhir-artifacts/generated/`, `ig/fsh-generated/`, `docs/use-cases/dist/`, `.runtime-fhir/`, `services/mock-ehr/src/client/dist/`, and `public/favicon.*` + `public/apple-touch-icon.png`. To change FHIR shapes, edit FSH in `ig/input/fsh/`; to change a Questionnaire, edit the JSON in `ig/input/resources/questionnaires/`.
+- **Never hand-edit generated output** — `packages/fhir-artifacts/generated/`, `ig/fsh-generated/`, `.runtime-fhir/`, `services/mock-ehr/src/client/dist/`, and `public/favicon.*` + `public/apple-touch-icon.png`. To change FHIR shapes, edit FSH in `ig/input/fsh/`; to change a Questionnaire, edit the JSON in `ig/input/resources/questionnaires/`.
 
 ## Gotchas
 

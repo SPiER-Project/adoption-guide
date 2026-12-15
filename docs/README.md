@@ -45,7 +45,7 @@ A new doc goes in `reference/` if it transcribes an external source, `plans/` if
 * [`internals/ig-build.md`](internals/ig-build.md): SUSHI's warning shape, the IG menu and narrative checks, the IG Publisher, and the CQL compile.
 * [`internals/fhir-conformance.md`](internals/fhir-conformance.md): the HL7 validator, the FML maps, the scenario checks, and the mapper-reader rule.
 * [`internals/measures.md`](internals/measures.md): the four homes of a measure criterion, and exclusion versus exception.
-* [`internals/docs-gates.md`](internals/docs-gates.md): the markdown link and path checks and the generated HL7 use-case workbook.
+* [`internals/docs-gates.md`](internals/docs-gates.md): the markdown link, path and plan-status checks.
 * [`internals/workers.md`](internals/workers.md): the four Cloudflare Workers, none of which the root `verify` covers.
 * [`internals/build-gotchas.md`](internals/build-gotchas.md): stale worktrees, the two aliased shims, and the hand-duplicated values.
 
@@ -87,10 +87,6 @@ Each plan carries its own status table, which is the source of truth for what ha
 
 * [`research/2026-07-terminology-crosswalk-research.md`](research/2026-07-terminology-crosswalk-research.md): terminology, crosswalk evidence, licensing, and prior art. ⚠️ Read its verification annex first. Several codes in the body were checked against live terminology servers and found to be fabricated, and the annex overrides the body.
 * [`research/2026-08-us-behavioral-health-profiles-ig.md`](research/2026-08-us-behavioral-health-profiles-ig.md): a direct inspection of the HL7 US Behavioral Health Profiles IG build, its C-SSRS and PHQ-9 alignment with SPiER, and its defects.
-
-## Use cases
-
-* [`use-cases/README.md`](use-cases/README.md): the HL7 behavioral health use-case workbook. ⚠️ The `.json` files are the source. The `.md` files and everything in `dist/` are generated. Read that README before editing anything in the folder.
 
 ## Where the artifacts live
 

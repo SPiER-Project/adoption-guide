@@ -722,9 +722,8 @@ references it cannot resolve.
 9. [`fhircast-two-way-sync.md`](archive/fhircast-two-way-sync.md) — the original
    `BroadcastChannel` demo, now superseded by the real hub for cross-origin.
 10. [`../best-practices/licensing-verification-backlog.md`](../best-practices/licensing-verification-backlog.md)
-    and [`../use-cases/README.md`](../use-cases/README.md) — read before making
-    claims outside the repo. ⚠️ **`ed-scenario-11.json` is the source; the `.md`
-    and everything in `dist/` are generated.**
+    — read before making claims outside the repo. (The HL7 use-case workbook
+    that was listed here left the repo on 2026-12-15; git history has it.)
 
 [`../README.md`](../README.md) indexes the wider doc set, this folder included.
 
