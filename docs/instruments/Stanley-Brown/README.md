@@ -107,9 +107,7 @@ that no published concept exists at this granularity — is
 ## Informational — not stated by any artifact
 
 **Sharing the plan across settings needs a Consent.** The safety plan is exactly
-the kind of content a receiving organization may not be entitled to by default;
-see [`docs/best-practices/strategy-consent.md`](../../best-practices/strategy-consent.md)
-and [`docs/best-practices/consent-vs-ds4p.md`](../../best-practices/consent-vs-ds4p.md).
+the kind of content a receiving organization may not be entitled to by default.
 
 **Alignment with US Core and HL7 eCarePlan is an aim, not a claim.** The profile
 does not declare a dependency on either. ⚠️ An earlier revision of the CarePlan

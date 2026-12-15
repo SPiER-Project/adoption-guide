@@ -22,14 +22,9 @@ A new doc goes in `reference/` if it transcribes an external source, `plans/` if
 
 ⚠️ **Docs are checked for links and paths, not claims.** `docs-links.yml` runs `check-md-links.mjs` and `check-md-paths.mjs` over every tracked `.md`: every relative link must resolve, and every backticked repo path must exist or be allowlisted with a reason. Neither can see a sentence that is simply wrong about what the code does. Verify before you write, and prefer a link to a restatement.
 
-## Strategy and guidance
+## Guidance
 
-* [`engagement-strategy.md`](engagement-strategy.md): the three-tier engagement model (health information exchange, mid-range aggregator, direct EHR) plus the standards-body and federal layer that cuts across them.
-* [`standards-landscape.md`](standards-landscape.md): the standards SPiER sits inside, including US Core, SDC, Gravity, USCDI+ Behavioral Health, and the federal behavioral health IT initiatives.
 * [`best-practices/concept-harmonization.md`](best-practices/concept-harmonization.md): conformance rules for the cross-instrument concept layer, which maps ASQ, C-SSRS, PHQ-9, and the rest into one suicide-risk tier. Pairs with the `concept-harmonization` skill.
-* [`best-practices/validation-guide.md`](best-practices/validation-guide.md): how to validate the artifacts, technically and clinically.
-* [`best-practices/consent-vs-ds4p.md`](best-practices/consent-vs-ds4p.md): FHIR Consent and data-segmentation standards, explained.
-* [`best-practices/strategy-consent.md`](best-practices/strategy-consent.md): an architecture for sharing data across practices.
 * [`best-practices/licensing-audit-template.md`](best-practices/licensing-audit-template.md): the per-tool licensing memo template.
 * [`best-practices/licensing-verification-backlog.md`](best-practices/licensing-verification-backlog.md): what is still owed on instrument licensing. ⚠️ No status is verified against the rights holder's current terms yet. Tracked under epic [#64](https://github.com/SPiER-Project/adoption-guide/issues/64).
 
@@ -93,11 +88,9 @@ Each plan carries its own status table, which is the source of truth for what ha
 * [`research/2026-07-terminology-crosswalk-research.md`](research/2026-07-terminology-crosswalk-research.md): terminology, crosswalk evidence, licensing, and prior art. ⚠️ Read its verification annex first. Several codes in the body were checked against live terminology servers and found to be fabricated, and the annex overrides the body.
 * [`research/2026-08-us-behavioral-health-profiles-ig.md`](research/2026-08-us-behavioral-health-profiles-ig.md): a direct inspection of the HL7 US Behavioral Health Profiles IG build, its C-SSRS and PHQ-9 alignment with SPiER, and its defects.
 
-## Pilots and use cases
+## Use cases
 
-* [`pilot-plans/hie-asq-portability.md`](pilot-plans/hie-asq-portability.md): a two-phase pilot plan for ASQ portability across EHRs through a state health information exchange. Anchors epic [#60](https://github.com/SPiER-Project/adoption-guide/issues/60).
 * [`use-cases/README.md`](use-cases/README.md): the HL7 behavioral health use-case workbook. ⚠️ The `.json` files are the source. The `.md` files and everything in `dist/` are generated. Read that README before editing anything in the folder.
-* [`outreach/README.md`](outreach/README.md): standing question lists for the dashboard author and the Zero Suicide Institute.
 
 ## Where the artifacts live
 
