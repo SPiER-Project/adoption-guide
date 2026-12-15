@@ -106,7 +106,7 @@ Description: "SPiER-local Task.code values for open suicide-safety work tracked 
 CodeSystem: EscalationTriggerCodes
 Id: spier-escalation-trigger
 Title: "Risk Escalation Trigger Codes"
-Description: "SPiER-local reasons an episode or a failing follow-up is escalated. Lifted from the SSC 'What can trigger risk escalation?' multiselects — Stage Tile 7 tool 5 question 3, plus the Stage Tile 6 tool 5 additions (new safety concern, missed outreach window, failed contact sequence). One vocabulary serves both stages so escalations converge on one work queue."
+Description: "SPiER-local reasons an episode or a failing follow-up is escalated. Lifted from the SSC 'What can trigger risk escalation?' multiselects: Stage Tile 7 tool 5 question 3, plus the Stage Tile 6 tool 5 additions (new safety concern, missed outreach window, failed contact sequence). One vocabulary serves both stages so escalations converge on one work queue."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -130,7 +130,7 @@ Description: "SPiER-local reasons an episode or a failing follow-up is escalated
 CodeSystem: SuicideRiskFlagCodes
 Id: spier-risk-flag
 Title: "Suicide-Risk Flag Codes"
-Description: "SPiER-local Flag.code for the active suicide-safer care chart banner. A SNOMED CT binding is a follow-up: candidate concept 'At risk for suicide' must be validated against a real SNOMED release before it is asserted here (earlier SPiER artifacts carried codes with invalid check digits — see stanley-brown.fsh)."
+Description: "SPiER-local Flag.code for the active suicide-safer care chart banner. A SNOMED CT binding is a follow-up: candidate concept 'At risk for suicide' must be validated against a real SNOMED release before it is asserted here (earlier SPiER artifacts carried codes with invalid check digits: see stanley-brown.fsh)."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -252,7 +252,7 @@ Description: "The episode's CURRENT suicide-risk tier, on the shared instrument-
 Extension: EpisodeTriggerExtension
 Id: episode-trigger
 Title: "Suicide-Risk Episode Trigger"
-Description: "The artifact whose result caused this episode to be opened — a screening/assessment Observation, or the QuestionnaireResponse it was derived from. Read with episode-entry-reason: that records why the patient entered, this records what evidenced it. Screening-level: it identifies the triggering record, not a confirmed clinical finding."
+Description: "The artifact whose result caused this episode to be opened: a screening/assessment Observation, or the QuestionnaireResponse it was derived from. Read with episode-entry-reason: that records why the patient entered, this records what evidenced it. Screening-level: it identifies the triggering record, not a confirmed clinical finding."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element
@@ -398,7 +398,7 @@ Profile: SPiERSuicideRiskFlag
 Parent: Flag
 Id: spier-suicide-risk-flag
 Title: "SPiER Suicide-Risk Flag"
-Description: "The chart banner announcing an open suicide-safer care episode. Deliberately carries NO clinical detail beyond the fact of an active episode — risk tier and history live on the episode and its Observations, so the banner cannot leak assessment detail to every viewer of the chart. Flag.period.start matches the episode start; the flag is set inactive when the episode closes."
+Description: "The chart banner announcing an open suicide-safer care episode. Deliberately carries NO clinical detail beyond the fact of an active episode. Risk tier and history live on the episode and its Observations, so the banner cannot leak assessment detail to every viewer of the chart. Flag.period.start matches the episode start; the flag is set inactive when the episode closes."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -479,7 +479,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Maintain an active suicide-safer care work queue. This activity stores nothing — it reads. The canonical query is `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`, sorted/filtered by the episode's current-risk-tier extension and each task's restriction.period.end. Every column the SSC asks for (risk status, last assessment, next reassessment due, safety-plan status, open tasks, owner, escalation status) is derivable from that one query."
+* description = "Maintain an active suicide-safer care work queue. This activity stores nothing: it reads. The canonical query is `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`, sorted/filtered by the episode's current-risk-tier extension and each task's restriction.period.end. Every column the SSC asks for (risk status, last assessment, next reassessment due, safety-plan status, open tasks, owner, escalation status) is derivable from that one query."
 * purpose = "Keep every active suicide-risk patient visible in one place with clear ownership and due dates. Belongs to the Track Risk Over Time stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -501,7 +501,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Track suicide-risk episode / pathway status over time as a SPiERSuicideRiskEpisode: entry reason, current risk tier, assigned owner/team, and an open→closed lifecycle whose closure records both a reason and a final status. Raises a SPiERSuicideRiskFlag while the episode is open. This is the anchor resource for the whole Track Risk Over Time stage — reassessment, care-gap, and escalation Tasks all reference the episode via Task.basedOn."
+* description = "Track suicide-risk episode / pathway status over time as a SPiERSuicideRiskEpisode: entry reason, current risk tier, assigned owner/team, and an open→closed lifecycle whose closure records both a reason and a final status. Raises a SPiERSuicideRiskFlag while the episode is open. This is the anchor resource for the whole Track Risk Over Time stage: reassessment, care-gap, and escalation Tasks all reference the episode via Task.basedOn."
 * purpose = "Give the active suicide-safer care episode a structured, reportable lifecycle from entry to resolution. Belongs to the Track Risk Over Time stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -584,7 +584,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "The reassessment interval for each suicide-risk tier, so that a reassessment due date is derived from the patient's tier rather than typed by hand. Each action names its tier twice on purpose: as `condition[applicability]` FHIRPath for a CDS engine, and as `action.code` for consumers that read the schedule as data. Tiers with no action have no routine cadence — imminent risk is handled by escalation rather than a schedule, and no-risk patients are not on the pathway."
+* description = "The reassessment interval for each suicide-risk tier, so that a reassessment due date is derived from the patient's tier rather than typed by hand. Each action names its tier twice on purpose: as `condition[applicability]` FHIRPath for a CDS engine, and as `action.code` for consumers that read the schedule as data. Tiers with no action have no routine cadence. Imminent risk is handled by escalation rather than a schedule, and no-risk patients are not on the pathway."
 * purpose = "Make the reassessment interval machine-readable. Before this existed the interval was implicit, so SPiER could not tell a clinician when a reassessment was due, could not alert on one coming due, and could not measure whether reassessments happened on time."
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
 * useContext[+].code = http://terminology.hl7.org/CodeSystem/usage-context-type#focus
@@ -618,7 +618,7 @@ Usage: #definition
 Instance: TrackOpenSafetyActions
 InstanceOf: ActivityDefinition
 Title: "Track Open Safety Actions / Care Gaps"
-Description: "Track unfinished suicide-safety work as SPiERSafetyTask resources — safety plan needed, lethal-means action open, referral incomplete, appointment missing, and the rest of the SSC care-gap list."
+Description: "Track unfinished suicide-safety work as SPiERSafetyTask resources: safety plan needed, lethal-means action open, referral incomplete, appointment missing, and the rest of the SSC care-gap list."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/TrackOpenSafetyActions"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -651,7 +651,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Run the risk escalation / overdue workflow as a SPiERSafetyTask coded `escalation`. The repeating escalation-trigger extension records why (high-risk status, worsening or missed reassessment, missed follow-up or appointment, overdue safety action, unable to reach, or manual clinician escalation — the SSC allows several at once); Task.owner routes it; Task.businessStatus records the outcome."
+* description = "Run the risk escalation / overdue workflow as a SPiERSafetyTask coded `escalation`. The repeating escalation-trigger extension records why (high-risk status, worsening or missed reassessment, missed follow-up or appointment, overdue safety action, unable to reach, or manual clinician escalation, and the SSC allows several at once); Task.owner routes it; Task.businessStatus records the outcome."
 * purpose = "Ensure worsening or stalled episodes are surfaced and acted on, not silently aged out. Belongs to the Track Risk Over Time stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -663,7 +663,7 @@ Usage: #definition
 
 Instance: ExampleActiveSuicideRiskEpisode
 InstanceOf: SPiERSuicideRiskEpisode
-Title: "Example — Active suicide-safer care episode"
+Title: "Example: Active suicide-safer care episode"
 Description: "An open episode entered from a positive screen, currently at the moderate tier, owned by a care manager. Tagged to the Track Risk Over Time stage."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
@@ -680,8 +680,8 @@ Usage: #example
 
 Instance: ExampleClosedSuicideRiskEpisode
 InstanceOf: SPiERSuicideRiskEpisode
-Title: "Example — Closed suicide-safer care episode"
-Description: "The same episode after resolution: status finished, an end date, and a closure reason — the reason-plus-final-status combination the SSC scores highest."
+Title: "Example: Closed suicide-safer care episode"
+Description: "The same episode after resolution: status finished, an end date, and a closure reason. That reason-plus-final-status combination is the one the SSC scores highest."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
 * status = #finished
@@ -702,7 +702,7 @@ Usage: #example
 
 Instance: ExampleEdEncounter
 InstanceOf: SPiEREncounter
-Title: "Example — ED contact where the risk episode began"
+Title: "Example: ED contact where the risk episode began"
 Description: "The emergency-department visit at which the positive screen happened, referencing the episode it belongs to. Artifacts produced during this visit (the QuestionnaireResponse, its Observations, the safety plan) set `.encounter` to this resource, which is how they are retrieved as one episode's record without a SPiER-specific extension."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#identify-possible-risk
@@ -717,7 +717,7 @@ Usage: #example
 
 Instance: ExampleFollowUpEncounter
 InstanceOf: SPiEREncounter
-Title: "Example — Post-discharge follow-up contact"
+Title: "Example: Post-discharge follow-up contact"
 Description: "A telephone follow-up during the same episode, showing that a second contact correlates to the same EpisodeOfCare. This is what makes two episodes six months apart distinguishable: membership is carried by reference, not inferred from resource ids or dates."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
@@ -732,7 +732,7 @@ Usage: #example
 
 Instance: ExampleSuicideRiskFlag
 InstanceOf: SPiERSuicideRiskFlag
-Title: "Example — Active suicide-risk chart banner"
+Title: "Example: Active suicide-risk chart banner"
 Description: "The chart banner for an open episode. Carries no clinical detail beyond the existence of the episode."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
@@ -745,7 +745,7 @@ Usage: #example
 
 Instance: ExampleReassessmentDueTask
 InstanceOf: SPiERSafetyTask
-Title: "Example — Reassessment due (TL-039)"
+Title: "Example: Reassessment due (TL-039)"
 Description: "A scheduled risk review with an owner and a due date, linked to its episode. 'Overdue' is computed from restriction.period.end, not stored."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
@@ -761,7 +761,7 @@ Usage: #example
 
 Instance: ExampleCareGapTask
 InstanceOf: SPiERSafetyTask
-Title: "Example — Open care gap: safety plan needed (TL-040)"
+Title: "Example open care gap: safety plan needed (TL-040)"
 Description: "An open safety action: the patient has no safety plan on file yet."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
@@ -776,7 +776,7 @@ Usage: #example
 
 Instance: ExampleEscalationTask
 InstanceOf: SPiERSafetyTask
-Title: "Example — Risk escalation (TL-041)"
+Title: "Example: Risk escalation (TL-041)"
 Description: "An escalation raised by two triggers (missed reassessment plus unable to reach the patient), routed to the crisis team with the outcome carried in businessStatus."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time

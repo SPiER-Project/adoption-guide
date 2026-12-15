@@ -50,7 +50,7 @@ describe('mapCSSRSSinceLastContact', () => {
     const r = mapCSSRSSinceLastContact(slvResponse({ q1: false, q2: false, q6: true }))
     expect(riskObs(r)?.valueCodeableConcept?.coding?.[0]?.code).toBe('high')
     expect(r.riskAlert.level).toBe('high')
-    expect(riskObs(r)?.valueCodeableConcept?.text).toBe('High Risk — suicidal behavior since last contact')
+    expect(riskObs(r)?.valueCodeableConcept?.text).toBe('High Risk: suicidal behavior since last contact')
     const note = (riskObs(r) as { note?: Array<{ text?: string }> } | undefined)?.note?.[0]?.text ?? ''
     expect(note).toContain('Behavior: Yes (since last contact)')
   })

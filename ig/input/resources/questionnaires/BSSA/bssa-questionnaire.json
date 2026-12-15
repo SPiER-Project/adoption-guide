@@ -4,7 +4,7 @@
   "url": "http://thespierproject.org/fhir/Questionnaire/BSSA",
   "version": "1.0.0",
   "name": "BSSA",
-  "title": "BSSA — Brief Suicide Safety Assessment (NIMH)",
+  "title": "BSSA: Brief Suicide Safety Assessment (NIMH)",
   "status": "draft",
   "experimental": true,
   "subjectType": [
@@ -12,7 +12,7 @@
   ],
   "date": "2026-07-15",
   "publisher": "SPiER Project (FHIR translation of the NIMH ASQ Toolkit Brief Suicide Safety Assessment)",
-  "description": "FHIR Questionnaire representation of the NIMH Brief Suicide Safety Assessment (BSSA), the clinician assessment guide used after a patient screens positive for suicide risk on the ASQ. The BSSA is a guide — not a scored survey. It prompts a structured interview (frequency of suicidal thoughts, plan/intent, past behavior, symptoms, social support and stressors, reasons for living), a collaborative safety plan, and a clinician disposition. Source: NIMH ASQ Toolkit (Adult Outpatient BSSA worksheet, www.nimh.nih.gov/research/research-conducted-at-nimh/asq-toolkit-materials). Item wording follows the Adult Outpatient worksheet; other settings (ED, inpatient, youth) differ only in disposition detail.",
+  "description": "FHIR Questionnaire representation of the NIMH Brief Suicide Safety Assessment (BSSA), the clinician assessment guide used after a patient screens positive for suicide risk on the ASQ. The BSSA is a guide, not a scored survey. It prompts a structured interview (frequency of suicidal thoughts, plan/intent, past behavior, symptoms, social support and stressors, reasons for living), a collaborative safety plan, and a clinician disposition. Source: NIMH ASQ Toolkit (Adult Outpatient BSSA worksheet, www.nimh.nih.gov/research/research-conducted-at-nimh/asq-toolkit-materials). Item wording follows the Adult Outpatient worksheet; other settings (ED, inpatient, youth) differ only in disposition detail.",
   "purpose": "Structure the post-positive-screen suicide safety assessment and record the resulting disposition as machine-actionable FHIR. The four dispositions (emergency psychiatric evaluation / further evaluation necessary / non-urgent follow-up / no further intervention) map onto the SPiER common suicide-risk tier for cross-instrument comparability. PILOT STATUS: the BSSA has no published panel or per-item LOINC codes; the root panel code and the discrete assessment items use SPiER-local CodeSystems marked 'no-standard-binding'. The disposition item carries the generic LOINC 93374-7 ('Suicide risk level'), consistent with the ASQ screening-result and the harmonized concept layer.",
   "copyright": "The Brief Suicide Safety Assessment is part of the Ask Suicide-Screening Questions (ASQ) Toolkit, a public domain resource developed by the National Institute of Mental Health (NIMH). No permission is required for use.",
   "useContext": [
@@ -404,7 +404,7 @@
             }
           ],
           "answerOption": [
-            { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/bssa-disposition", "code": "emergency-psychiatric-evaluation", "display": "Emergency psychiatric evaluation (imminent risk — send to ED for evaluation)" } },
+            { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/bssa-disposition", "code": "emergency-psychiatric-evaluation", "display": "Emergency psychiatric evaluation (imminent risk: send to ED for evaluation)" } },
             { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/bssa-disposition", "code": "further-evaluation-necessary", "display": "Further evaluation of risk is necessary (safety plan + mental health referral, preferably within 72 hours)" } },
             { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/bssa-disposition", "code": "non-urgent-followup", "display": "Non-urgent mental health follow-up (safety plan + mental health referral)" } },
             { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/bssa-disposition", "code": "no-intervention", "display": "No further intervention necessary at this time" } }

@@ -117,14 +117,14 @@ Usage: #definition
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #registration
-* copyright = "The Crisis Response Plan (CRP) is a published clinical intervention described by Craig J. Bryan and M. David Rudd. It is freely used in practice with attribution to Bryan & Rudd; there is no per-use instrument fee. SPiER publishes these artifacts under the permission/license held by the SPiER project — that permission covers SPiER, and does NOT transfer to an adopting system, which should confirm its own position and must attribute the CRP to Bryan & Rudd. Coded `registration` rather than `public-domain` for that reason. Basis: docs/instruments/CRP/licensing/MEMO.md (issue #64), maintainer-confirmed 2026-07-15."
+* copyright = "The Crisis Response Plan (CRP) is a published clinical intervention described by Craig J. Bryan and M. David Rudd. It is freely used in practice with attribution to Bryan & Rudd; there is no per-use instrument fee. SPiER publishes these artifacts under the permission/license held by the SPiER project. That permission covers SPiER, and does NOT transfer to an adopting system, which should confirm its own position and must attribute the CRP to Bryan & Rudd. Coded `registration` rather than `public-domain` for that reason. Basis: docs/instruments/CRP/licensing/MEMO.md (issue #64), maintainer-confirmed 2026-07-15."
 
 
 // ─── Example ─────────────────────────────────────────────────
 
 Instance: ExampleCrisisResponsePlan
 InstanceOf: SPiERCrisisResponsePlan
-Title: "Example — Completed Crisis Response Plan"
+Title: "Example: Completed Crisis Response Plan"
 Description: "Sample CarePlan showing all five CRP sections populated for an example patient. Each activity carries its SPiER-local section code, with the human label retained in detail.code.text and the patient-authored content in detail.description."
 Usage: #example
 * status = #active
@@ -164,7 +164,7 @@ Usage: #example
 
 Instance: ExampleCrisisResponsePlanResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — Crisis Response Plan QuestionnaireResponse"
+Title: "Example: Crisis Response Plan QuestionnaireResponse"
 Description: "Source Crisis Response Plan QuestionnaireResponse carrying the same content as the ExampleCrisisResponsePlan CarePlan, one answer per entry in each of the five sections."
 Usage: #example
 * status = #completed

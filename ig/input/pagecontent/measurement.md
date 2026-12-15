@@ -20,7 +20,7 @@ measurement is a read.
 Each `Measure.group.population.criteria` names one definition, and every
 `Measure.library` points at
 [Library/SPiERSuicideSaferCareMeasures](Library-SPiERSuicideSaferCareMeasures.html),
-which carries the CQL and the ELM compiled from it — so the measures can be
+which carries the CQL and the ELM compiled from it, so the measures can be
 evaluated without reimplementing the criteria. See *What is and isn't
 verified* for what that does and does not prove.
 
@@ -36,18 +36,18 @@ numerator artifact has to fall inside the episode to count.
 **Post-discharge measures index on the transition.** You cannot measure 7-day
 follow-up without a discharge, so the follow-up, caring-contact and
 safety-plan measures use a narrower denominator: patients with a documented
-care transition — a
+care transition, meaning a
 [SPiERSafetyHandoff](StructureDefinition-spier-safety-handoff.html) or a
-[SPiERDischargeSafetyPacket](StructureDefinition-spier-discharge-safety-packet.html)
-— with that artifact's date as the index (the most recent, where there are
+[SPiERDischargeSafetyPacket](StructureDefinition-spier-discharge-safety-packet.html),
+with that artifact's date as the index (the most recent, where there are
 several). The consequence is deliberate: **a site that has not documented a
 handoff or a discharge packet cannot compute the follow-up measures at all.**
 That is a true finding about the site's pathway, not a gap in the measure.
 
 **Lethal-means counseling carries an exception, not an exclusion.** A patient
 who went to a higher level of care (`psy`, `hosp`, `long`, `rehab`) or left
-before disposition (`aadvice`) — read from
-`Encounter.hospitalization.dischargeDisposition` — is a *denominator
+before disposition (`aadvice`), as read from
+`Encounter.hospitalization.dischargeDisposition`, is a *denominator
 exception*: removed only if the numerator is not met, so a patient counseled
 before transfer still counts as a pass and a site cannot lift its score by
 transferring people. It is the only exception in the set; everything else
@@ -87,8 +87,8 @@ none is a new kind of data:
   counts read the work-queue query the
   [work queue activity](ActivityDefinition-MaintainRiskRegistry.html)
   defines (`EpisodeOfCare?type=suicide-safer-care&status=active`, plus the
-  open Tasks — see *Do not assume `_revinclude`* on
-  [Quick Starts](quick-starts.html)).
+  open Tasks, as *Do not assume `_revinclude`* on
+  [Quick Starts](quick-starts.html) explains).
 - **[Data export](ActivityDefinition-ExportSuicideSaferCareData.html)** is a
   *serialization*: a Bulk Data `$export` of the profiled types, every one of
   which already mandates the discrete date measurement needs.
@@ -98,18 +98,18 @@ none is a new kind of data:
   [SPiERSuicideRiskConcept](StructureDefinition-spier-suicide-risk-concept.html)
   is the minimum viable payload, and restrictions are enforced from the
   [SPiERInformationSharingConsent](StructureDefinition-spier-information-sharing-consent.html)
-  at assembly time — the
+  at assembly time. The
   [discharge safety packet](StructureDefinition-spier-discharge-safety-packet.html)
   is the worked example, recording anything withheld and its basis.
 
 What these three require is that the workflow resources are readable,
-searchable and movable — a conformance requirement, stated by the
+searchable, and movable: a conformance requirement, stated by the
 [Quality Reporter](CapabilityStatement-quality-reporter.html)
 CapabilityStatement, whose access pattern is population-wide.
 
 ### What is and isn't verified
 
-The `Measure` resources are validated, and the **CQL is compiled** — the
+The `Measure` resources are validated, and the **CQL is compiled**: the
 publisher translates it to ELM on every build and fails on a translation
 error. Translation proves the logic is well-formed and its definitions
 resolve; it does not execute the CQL against data. A reference implementation

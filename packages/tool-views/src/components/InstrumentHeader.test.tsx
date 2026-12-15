@@ -17,7 +17,7 @@ import { InstrumentHeader } from './InstrumentHeader'
 
 afterEach(cleanup)
 
-const NAME = 'Columbia-Suicide Severity Rating Scale — Screener (Recent)'
+const NAME = 'Columbia-Suicide Severity Rating Scale: Screener (Recent)'
 const ABOUT = 'FHIR Questionnaire representation of the C-SSRS Screen Version (Recent).'
 
 describe('InstrumentHeader', () => {

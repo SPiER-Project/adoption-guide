@@ -1,7 +1,7 @@
 [Zero Suicide](https://zerosuicide.edc.org/) is a framework for systematic
 suicide-safer care organized around seven elements. SPiER is a FHIR
-implementation of the framework's **clinical workflow layers** — the ones an
-EHR can execute, store and exchange. This page states which elements SPiER
+implementation of the framework's **clinical workflow layers**, the ones an
+EHR can execute, store, and exchange. This page states which elements SPiER
 models and which are organizational concerns it deliberately does not encode.
 
 > **Draft for Zero Suicide Institute review.** This is SPiER's interpretation
@@ -12,8 +12,8 @@ models and which are organizational concerns it deliberately does not encode.
 
 | # | Element | What it means | SPiER scope |
 |---|---|---|---|
-| 1 | **Lead** | A leadership-driven, safety-oriented culture committed to reducing suicide | Out of scope — organizational, above the EHR |
-| 2 | **Train** | A competent, confident and caring workforce | Out of scope — organizational, above the EHR |
+| 1 | **Lead** | A leadership-driven, safety-oriented culture committed to reducing suicide | Out of scope: organizational, above the EHR |
+| 2 | **Train** | A competent, confident and caring workforce | Out of scope: organizational, above the EHR |
 | 3 | **Identify** | Systematically identify and assess suicide risk among all people receiving care | In scope |
 | 4 | **Engage** | Ensure every individual has a timely, adequate pathway to care | In scope |
 | 5 | **Treat** | Use effective, evidence-based treatments that target suicidality directly | In scope (the pathway view of treatment) |

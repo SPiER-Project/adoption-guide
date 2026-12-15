@@ -73,7 +73,7 @@ Description: "Outcomes of a follow-up outreach attempt."
 CodeSystem: OutreachPromptCodes
 Id: spier-outreach-prompt
 Title: "Follow-Up Outreach Prompt Codes"
-Description: "What prompted an outreach attempt. This is the ONLY thing distinguishing a routine follow-up contact (TL-033) from a no-show follow-up (TL-035) — the artifact and its outcome vocabulary are identical, so one profile serves both tools."
+Description: "What prompted an outreach attempt. This is the ONLY thing distinguishing a routine follow-up contact (TL-033) from a no-show follow-up (TL-035). The artifact and its outcome vocabulary are identical, so one profile serves both tools."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -99,7 +99,7 @@ Description: "Reasons a follow-up outreach attempt was made."
 Extension: OutreachOutcomeExtension
 Id: outreach-outcome
 Title: "Follow-Up Outreach Outcome"
-Description: "The result of this outreach attempt. Communication has no native outcome element — `status` only says whether the message was sent, not whether anyone answered."
+Description: "The result of this outreach attempt. Communication has no native outcome element: `status` only says whether the message was sent, not whether anyone answered."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element
@@ -123,7 +123,7 @@ Description: "What prompted this outreach attempt. Distinguishes a routine follo
 Extension: SafetyConcernIdentified
 Id: safety-concern-identified
 Title: "Safety Concern Identified"
-Description: "Whether the contact surfaced a new suicide-safety concern. Deliberately SEPARATE from the outcome: a concern can be identified on a reached call, and 'unable to reach' can itself be the concern — the two axes are orthogonal, so collapsing them into one code list would lose information."
+Description: "Whether the contact surfaced a new suicide-safety concern. Deliberately SEPARATE from the outcome: a concern can be identified on a reached call, and 'unable to reach' can itself be the concern. The two axes are orthogonal, so collapsing them into one code list would lose information."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element
@@ -174,7 +174,7 @@ Profile: SPiERCaringContact
 Parent: Communication
 Id: spier-caring-contact
 Title: "SPiER Caring Contact"
-Description: "A caring contact: a brief, non-demanding supportive message sent on a schedule after an episode of risk — an intervention in its own right, not an outreach attempt. Records that it was sent, by what method, and whether the patient has opted out; it asks nothing of the patient and has no outcome."
+Description: "A caring contact: a brief, non-demanding supportive message sent on a schedule after an episode of risk. It is an intervention in its own right, not an outreach attempt. Records that it was sent, by what method, and whether the patient has opted out; it asks nothing of the patient and has no outcome."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -220,7 +220,7 @@ Usage: #definition
 Instance: SendCaringContact
 InstanceOf: ActivityDefinition
 Title: "Send Caring Contact"
-Description: "Send a scheduled caring contact — a brief supportive, non-demanding message — as a SPiERCaringContact."
+Description: "Send a scheduled caring contact as a SPiERCaringContact. A caring contact is a brief supportive, non-demanding message."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/SendCaringContact"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -231,8 +231,8 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Send and record a caring contact: a brief, non-demanding supportive message on a defined schedule after an episode of risk. Captures method, sent date, and opt-out status. Distinct from outreach — a caring contact asks nothing of the patient, so it has no reached/unreached outcome."
-* purpose = "Sustain low-burden supportive contact after an episode of risk — one of the few interventions with direct evidence for reducing repeat attempts. Belongs to the Track Follow-Up stage."
+* description = "Send and record a caring contact: a brief, non-demanding supportive message on a defined schedule after an episode of risk. Captures method, sent date, and opt-out status. Distinct from outreach: a caring contact asks nothing of the patient, so it has no reached/unreached outcome."
+* purpose = "Sustain low-burden supportive contact after an episode of risk. It is one of the few interventions with direct evidence for reducing repeat attempts. Belongs to the Track Follow-Up stage."
 * kind = #CommunicationRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
@@ -325,7 +325,7 @@ Usage: #definition
 Instance: TrackFollowUpAppointment
 InstanceOf: ActivityDefinition
 Title: "Track Follow-Up Appointment"
-Description: "Track whether the follow-up appointment actually happened. Produces NO new resource — reads the SPiERFollowUpAppointment created at handoff."
+Description: "Track whether the follow-up appointment actually happened. Produces NO new resource: it reads the SPiERFollowUpAppointment created at handoff."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/TrackFollowUpAppointment"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -358,7 +358,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Re-engage a patient after a missed or no-showed appointment. The attempt is a SPiEROutreachAttempt whose outreach-prompt is missed-appointment or no-show — the same artifact as routine outreach, differing only in what triggered it. The remaining SSC details compose from existing resources: a rescheduled visit is a new SPiERFollowUpAppointment, and escalation is a SPiERSafetyTask."
+* description = "Re-engage a patient after a missed or no-showed appointment. The attempt is a SPiEROutreachAttempt whose outreach-prompt is missed-appointment or no-show. It is the same artifact as routine outreach, differing only in what triggered it. The remaining SSC details compose from existing resources: a rescheduled visit is a new SPiERFollowUpAppointment, and escalation is a SPiERSafetyTask."
 * purpose = "Treat a missed appointment by a patient at high risk as a safety event rather than an empty slot. Belongs to the Track Follow-Up stage."
 * kind = #CommunicationRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -369,7 +369,7 @@ Usage: #definition
 Instance: EscalateFollowUp
 InstanceOf: ActivityDefinition
 Title: "Run Follow-Up Escalation Workflow"
-Description: "Escalate when follow-up fails, as a SPiERSafetyTask coded escalation — the same escalation resource Stage 7 uses."
+Description: "Escalate when follow-up fails, as a SPiERSafetyTask coded escalation, the same escalation resource Stage 7 uses."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/EscalateFollowUp"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -380,7 +380,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Escalate when follow-up fails — missed follow-up, no-show, unable to reach, a new safety concern, a missed outreach window, or a failed contact sequence. Deliberately reuses the Stage-7 SPiERSafetyTask (code = escalation) with its repeating escalation-trigger extension rather than defining a parallel escalation resource, so a case escalated from follow-up and one escalated from risk tracking land in the same work queue."
+* description = "Escalate when follow-up fails: missed follow-up, no-show, unable to reach, a new safety concern, a missed outreach window, or a failed contact sequence. Deliberately reuses the Stage-7 SPiERSafetyTask (code = escalation) with its repeating escalation-trigger extension rather than defining a parallel escalation resource, so a case escalated from follow-up and one escalated from risk tracking land in the same work queue."
 * purpose = "Ensure failed follow-up is surfaced and acted on rather than quietly aging out. Belongs to the Track Follow-Up stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -392,7 +392,7 @@ Usage: #definition
 
 Instance: ExampleOutreachAttemptReached
 InstanceOf: SPiEROutreachAttempt
-Title: "Example — Routine follow-up outreach, patient reached"
+Title: "Example: Routine follow-up outreach, patient reached"
 Description: "A scheduled 7-day follow-up call where the patient was reached and no new concern surfaced."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-follow-up
@@ -409,7 +409,7 @@ Usage: #example
 
 Instance: ExampleOutreachAttemptNoShow
 InstanceOf: SPiEROutreachAttempt
-Title: "Example — No-show follow-up, unable to reach"
+Title: "Example: No-show follow-up, unable to reach"
 Description: "The TL-035 case: the same outreach artifact, prompted by a no-show, where contact failed and a safety concern was flagged. This is what would trigger the escalation task below."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-follow-up
@@ -427,7 +427,7 @@ Usage: #example
 
 Instance: ExampleCaringContact
 InstanceOf: SPiERCaringContact
-Title: "Example — Caring contact sent"
+Title: "Example: Caring contact sent"
 Description: "A scheduled supportive card, asking nothing of the patient; the patient has not opted out."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-follow-up

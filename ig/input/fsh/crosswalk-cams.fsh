@@ -47,35 +47,35 @@ Usage: #definition
 * group[0].target = "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier"
 
 * group[0].element[0].code = #1
-* group[0].element[0].display = "1 — Extremely low risk"
+* group[0].element[0].display = "1: Extremely low risk"
 * group[0].element[0].target[0].code = #low
 * group[0].element[0].target[0].display = "Low risk"
 * group[0].element[0].target[0].equivalence = #wider
 * group[0].element[0].target[0].comment = "Lowest self-rated overall risk (extremely low; will not kill self). Mapped to the low tier; `wider` because a single 1–5 self-rating is coarser than the tier band and cannot resolve no-risk vs. low. PENDING SME sign-off; clinician-overridable."
 
 * group[0].element[1].code = #2
-* group[0].element[1].display = "2 — Low risk"
+* group[0].element[1].display = "2: Low risk"
 * group[0].element[1].target[0].code = #low
 * group[0].element[1].target[0].display = "Low risk"
 * group[0].element[1].target[0].equivalence = #wider
 * group[0].element[1].target[0].comment = "Low self-rated overall risk. Mapped to the low tier; `wider` (lossy) because the self-rating cannot distinguish low from moderate features a clinician might elicit. PENDING SME sign-off; clinician-overridable."
 
 * group[0].element[2].code = #3
-* group[0].element[2].display = "3 — Moderate risk"
+* group[0].element[2].display = "3: Moderate risk"
 * group[0].element[2].target[0].code = #moderate
 * group[0].element[2].target[0].display = "Moderate risk"
 * group[0].element[2].target[0].equivalence = #wider
 * group[0].element[2].target[0].comment = "Mid-scale self-rated overall risk. Mapped to the moderate tier; `wider` because the single self-rating is coarser than the tier band. Brief suicide safety assessment indicated. PENDING SME sign-off; clinician-overridable."
 
 * group[0].element[3].code = #4
-* group[0].element[3].display = "4 — High risk"
+* group[0].element[3].display = "4: High risk"
 * group[0].element[3].target[0].code = #high
 * group[0].element[3].target[0].display = "High risk"
 * group[0].element[3].target[0].equivalence = #wider
 * group[0].element[3].target[0].comment = "Elevated self-rated overall risk. Mapped to the high tier; `wider` (lossy). Deliberately NOT mapped to `imminent`: escalation requires separate clinical triage (active intent + means right now), which a self-rating alone cannot establish. PENDING SME sign-off; clinician-overridable."
 
 * group[0].element[4].code = #5
-* group[0].element[4].display = "5 — Extremely high risk"
+* group[0].element[4].display = "5: Extremely high risk"
 * group[0].element[4].target[0].code = #high
 * group[0].element[4].target[0].display = "High risk"
 * group[0].element[4].target[0].equivalence = #wider

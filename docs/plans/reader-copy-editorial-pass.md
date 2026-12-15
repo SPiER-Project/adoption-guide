@@ -160,6 +160,16 @@ Per-string judgment, not find-and-replace:
   the guide and clinical copy; leave the IG narrative for a separate decision.
   Whether to add a gate is also separate: a new rule needs a planted defect
   that turns it red before it can be trusted.
+- **Em dashes in the IG** (decided after the first commit: do them too, in the
+  same PR; about 400 strings). Changed: resource titles and descriptions,
+  purposes, copyright prose, concept definitions, `^short`, documentation
+  displays, ConceptMap comments, the IG pages, and the Questionnaires'
+  top-level title, description, purpose and copyright. "Example — X" becomes
+  "Example: X", or "Example X: Y" where the title already has a colon. Held,
+  because the text is written into records or is the instrument's own wording:
+  concept displays and designations, answer displays, Questionnaire item text,
+  element values in example instances, quoted rights-holder notices, comments,
+  CQL and the `.fml` maps.
 
 ## Out of scope
 

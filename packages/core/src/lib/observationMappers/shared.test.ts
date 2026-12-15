@@ -298,7 +298,7 @@ describe('interpretationOf', () => {
       code: { system: 'http://loinc.org', code: '44260-8', display: 'Thoughts that you would be better off dead, or of hurting yourself in some way in last 2 weeks [Reported.PHQ]' },
       value: 12,
       valueType: 'integer',
-      interpretation: interpretationOf('A', 'Positive — suicide risk screening indicated'),
+      interpretation: interpretationOf('A', 'Positive: suicide risk screening indicated'),
       questionnaireName: 'PHQ-9',
     })
     const coding = obs.interpretation?.[0]?.coding?.[0]
@@ -306,7 +306,7 @@ describe('interpretationOf', () => {
     expect(coding?.display).toBe('Abnormal')
     // A Coding has no `text` element; the phrase belongs to the CodeableConcept.
     expect(coding).not.toHaveProperty('text')
-    expect(obs.interpretation?.[0]?.text).toBe('Positive — suicide risk screening indicated')
+    expect(obs.interpretation?.[0]?.text).toBe('Positive: suicide risk screening indicated')
   })
 
   it('carries a code-level text override into CodeableConcept.text, not the coding', () => {

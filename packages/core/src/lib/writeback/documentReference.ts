@@ -119,7 +119,7 @@ export function buildDocumentReference(params: {
     // document code we can assert without risk, so we describe it in text.
     type: {
       text: params.title
-        ? `${params.title} — completed assessment`
+        ? `Completed assessment: ${params.title}`
         : 'Completed assessment questionnaire response',
     },
     category: [

@@ -32,7 +32,7 @@ export const CSSRS_RISK_LEVEL_SYSTEM = 'http://thespierproject.org/fhir/CodeSyst
 /**
  * `Coding.display` on a SPiER-local system must match the CodeSystem — the
  * validator checks it, and #302's gate caught both C-SSRS mappers putting a
- * narrative label ("No risk identified", "High Risk — specific plan with intent")
+ * narrative label ("No risk identified", "High Risk: specific plan with intent")
  * here instead. That is the #220 mistake in a different place: a human sentence
  * where a coded display belongs.
  *
@@ -203,7 +203,7 @@ export function getYesNoBoolean(item: QuestionnaireResponseItem | undefined): bo
  *
  * Until #236 every mapper wrote its own instrument-specific phrase into
  * `Coding.display` — `H "Moderate depression (score 12/27)"`, `N "Negative
- * screen"`, `A "Positive — suicide risk screening indicated"` — across ~33
+ * screen"`, `A "Positive: suicide risk screening indicated"` — across ~33
  * sites. A `display` the publishing authority does not allow is the #220 defect
  * exactly, and it was invisible for the same reason: no gate read TypeScript for
  * anything but LOINC and SNOMED. The phrase itself is worth keeping, so it moved

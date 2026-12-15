@@ -111,7 +111,7 @@ Every instrument produces a harmonized **suicide-risk concept** Observation on
 the generic LOINC code, tagged with the suicide-risk domain category. Code and
 category alone do **not** isolate it: seven instrument results carry the same
 code and categories (see *Results that share LOINC `93374-7`* above). Filter on the
-value's code system instead — the tier is always valued from
+value's code system instead: the tier is always valued from
 [SPiERSuicideRiskTier](CodeSystem-spier-suicide-risk-tier.html), and a token
 search on `system|` with no code matches any code in that system:
 

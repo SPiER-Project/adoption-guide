@@ -17,7 +17,7 @@ the problem list as a `SPiERCAMSSuicideDriver` Condition, which the profile
 says is tracked "until resolved at CAMS disposition".
 
 When a **CAMS SSF-5 Outcome/Disposition** form is saved with disposition
-**`resolved`** ("CAMS resolved — episode complete"), every **active** CAMS
+**`resolved`** ("CAMS resolved: episode complete"), every **active** CAMS
 driver on the patient's chart is updated in place:
 
 - `clinicalStatus` becomes `resolved`;

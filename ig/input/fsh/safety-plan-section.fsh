@@ -27,7 +27,7 @@ Description: "Section codes identifying which section of a narrative safety-plan
 
 * #warning-signs "Warning Signs" "Thoughts, images, mood, situations or behaviours the patient identifies as signalling that a crisis may be developing. Step 1 of the Stanley-Brown Safety Plan; section 1 of the Crisis Response Plan."
 * #internal-coping "Internal Coping Strategies" "Things the patient can do alone, without contacting another person, to take their mind off their problems. Step 2 of the Stanley-Brown Safety Plan; section 2 of the Crisis Response Plan."
-* #social-distraction "Social Distractions" "People and social settings that help take the patient's mind off their problems — distraction rather than disclosure. Step 3 of the Stanley-Brown Safety Plan."
+* #social-distraction "Social Distractions" "People and social settings that help take the patient's mind off their problems: distraction rather than disclosure. Step 3 of the Stanley-Brown Safety Plan."
 * #crisis-support "Crisis Support Contacts" "Family members or friends the patient can ask directly for help during a crisis. Step 4 of the Stanley-Brown Safety Plan; the 'social support' section of the Crisis Response Plan."
 * #professional-support "Professional Support" "Clinicians, agencies, crisis lines (988) and local emergency-department contact details the patient can reach during a crisis. Step 5 of the Stanley-Brown Safety Plan; the 'professional and crisis support' section of the Crisis Response Plan."
 * #lethal-means-safety "Lethal Means Safety" "Steps agreed to make the patient's environment safer by restricting access to lethal means. Step 6 of the Stanley-Brown Safety Plan."

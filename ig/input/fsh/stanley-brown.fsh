@@ -124,7 +124,7 @@ Usage: #definition
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #registration
-* copyright = "The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD and Gregory K. Brown, PhD (2008, 2021). Individual use of the form is permitted. **Written permission from the authors is required to change or translate the form, or to reproduce or program it in an electronic medical record or other digital application** — which is exactly what an EHR integration built from this ActivityDefinition would be. For-profit use is by separate discussion with the authors. SPiER has permission to show the form. That permission does NOT cover using it in practice and does NOT transfer to an adopting system, so an adopting system must obtain its own from the authors before using the form with patients. See www.suicidesafetyplan.com. Basis: the notice recorded on the SPiER Stanley-Brown Questionnaire (ig/input/resources/questionnaires/Stanley-Brown/), the authors' published terms as retrieved 2026-11-23, and maintainer confirmation of SPiER's permission on 2026-11-23. No written grant is on file under issue #64."
+* copyright = "The Stanley-Brown Safety Plan is copyrighted by Barbara Stanley, PhD and Gregory K. Brown, PhD (2008, 2021). Individual use of the form is permitted. **Written permission from the authors is required to change or translate the form, or to reproduce or program it in an electronic medical record or other digital application**, which is exactly what an EHR integration built from this ActivityDefinition would be. For-profit use is by separate discussion with the authors. SPiER has permission to show the form. That permission does NOT cover using it in practice and does NOT transfer to an adopting system, so an adopting system must obtain its own from the authors before using the form with patients. See www.suicidesafetyplan.com. Basis: the notice recorded on the SPiER Stanley-Brown Questionnaire (ig/input/resources/questionnaires/Stanley-Brown/), the authors' published terms as retrieved 2026-11-23, and maintainer confirmation of SPiER's permission on 2026-11-23. No written grant is on file under issue #64."
 
 
 
@@ -132,7 +132,7 @@ Usage: #definition
 
 Instance: ExampleStanleyBrownSafetyPlan
 InstanceOf: SPiERStanleyBrownSafetyPlan
-Title: "Example — Completed Stanley-Brown Safety Plan"
+Title: "Example: Completed Stanley-Brown Safety Plan"
 Description: "Sample CarePlan showing all six Stanley-Brown steps populated for an example patient. Each activity carries its SPiER-local section code and the form's step heading, and lists the step's entries one per line, numbered and labelled as the form prints them. The authors' attribution is the plan's description."
 Usage: #example
 * status = #active
@@ -177,7 +177,7 @@ Usage: #example
 
 Instance: ExampleStanleyBrownSafetyPlanResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — Stanley-Brown Safety Plan QuestionnaireResponse"
+Title: "Example: Stanley-Brown Safety Plan QuestionnaireResponse"
 Description: "Source Stanley-Brown Safety Plan QuestionnaireResponse carrying the same content as the ExampleStanleyBrownSafetyPlan CarePlan. Each numbered line of the form is one occurrence of a repeating group nested in its step. It is the input the StanleyBrownQRToCarePlan StructureMap transforms into a safety-plan CarePlan."
 Usage: #example
 * status = #completed

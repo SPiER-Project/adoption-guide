@@ -196,7 +196,7 @@ Usage: #definition
 
 Instance: ExamplePSS3Positive
 InstanceOf: SPiERPSS3Result
-Title: "Example — PSS-3 Result: Positive"
+Title: "Example PSS-3 Result: Positive"
 Description: "Sample Observation showing a positive PSS-3 suicide-risk screen for an example patient. Used as a conformance fixture and for human reviewers."
 Usage: #example
 * status = #final
@@ -211,7 +211,7 @@ Usage: #example
 
 Instance: ExamplePSS3ResponsePositive
 InstanceOf: QuestionnaireResponse
-Title: "Example — PSS-3 QuestionnaireResponse (positive)"
+Title: "Example: PSS-3 QuestionnaireResponse (positive)"
 Description: "Source PSS-3 QuestionnaireResponse: depression 'yes', active ideation in the past two weeks 'yes' (→ positive), and no lifetime attempt. The derived SPiERPSS3Result references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed

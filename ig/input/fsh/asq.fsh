@@ -211,14 +211,14 @@ Usage: #definition
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #public-domain
-* copyright = "The ASQ (Ask Suicide-Screening Questions) is a public domain instrument developed by the National Institute of Mental Health (NIMH). No permission is required for use. The audit memo asks that use attribute the instrument to NIMH and cite the canonical publication. Basis: docs/instruments/ASQ/licensing/MEMO.md (issue #64). Open items recorded there: the permission letter it references is still to be filed in-repo, and whether item wording may be modified is not yet settled — the SPiER Questionnaire reproduces the five core items verbatim."
+* copyright = "The ASQ (Ask Suicide-Screening Questions) is a public domain instrument developed by the National Institute of Mental Health (NIMH). No permission is required for use. The audit memo asks that use attribute the instrument to NIMH and cite the canonical publication. Basis: docs/instruments/ASQ/licensing/MEMO.md (issue #64). Open items recorded there: the permission letter it references is still to be filed in-repo, and whether item wording may be modified is not yet settled. The SPiER Questionnaire reproduces the five core items verbatim."
 
 
 // ─── Examples ────────────────────────────────────────────────
 
 Instance: ExampleASQResultNonAcutePositive
 InstanceOf: SPiERASQResult
-Title: "Example — ASQ Result: Non-Acute Positive"
+Title: "Example ASQ Result: Non-Acute Positive"
 Description: "Sample Observation showing a non-acute positive ASQ outcome for an example patient. Used as a conformance fixture and for human reviewers."
 Usage: #example
 * status = #final
@@ -232,7 +232,7 @@ Usage: #example
 
 Instance: ExampleASQResultAcutePositive
 InstanceOf: SPiERASQResult
-Title: "Example — ASQ Result: Acute Positive"
+Title: "Example ASQ Result: Acute Positive"
 Description: "Sample Observation showing an acute positive ASQ outcome. Triggers the most urgent disposition (do-not-leave-alone, initiate emergency safety procedures)."
 Usage: #example
 * status = #final
@@ -246,8 +246,8 @@ Usage: #example
 
 Instance: ExampleASQResponseNonAcute
 InstanceOf: QuestionnaireResponse
-Title: "Example — ASQ QuestionnaireResponse (non-acute positive)"
-Description: "Source ASQ QuestionnaireResponse: a baseline item is 'yes' and the acuity item is 'no' — a non-acute positive screen. The derived SPiERASQResult and the harmonized concept Observation reference this via Observation.derivedFrom."
+Title: "Example: ASQ QuestionnaireResponse (non-acute positive)"
+Description: "Source ASQ QuestionnaireResponse: a baseline item is 'yes' and the acuity item is 'no', making it a non-acute positive screen. The derived SPiERASQResult and the harmonized concept Observation reference this via Observation.derivedFrom."
 Usage: #example
 * status = #completed
 * questionnaire = "http://thespierproject.org/fhir/Questionnaire/ASQ-Screening-Tool"

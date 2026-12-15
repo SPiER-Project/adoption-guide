@@ -120,11 +120,11 @@ export function mapCSSRSScreenerCore(
   let riskDisplay = 'No risk identified'
   let highestIdeation = 0
 
-  if (q5) { ideationTier = 'high'; riskDisplay = 'High Risk — specific plan with intent'; highestIdeation = 5 }
-  else if (q4) { ideationTier = 'high'; riskDisplay = 'High Risk — ideation with some intent'; highestIdeation = 4 }
-  else if (q3) { ideationTier = 'moderate'; riskDisplay = 'Moderate Risk — ideation with method'; highestIdeation = 3 }
-  else if (q2) { ideationTier = 'low'; riskDisplay = 'Low Risk — active suicidal thoughts'; highestIdeation = 2 }
-  else if (q1) { ideationTier = 'low'; riskDisplay = 'Low Risk — wish to be dead'; highestIdeation = 1 }
+  if (q5) { ideationTier = 'high'; riskDisplay = 'High Risk: specific plan with intent'; highestIdeation = 5 }
+  else if (q4) { ideationTier = 'high'; riskDisplay = 'High Risk: ideation with some intent'; highestIdeation = 4 }
+  else if (q3) { ideationTier = 'moderate'; riskDisplay = 'Moderate Risk: ideation with method'; highestIdeation = 3 }
+  else if (q2) { ideationTier = 'low'; riskDisplay = 'Low Risk: active suicidal thoughts'; highestIdeation = 2 }
+  else if (q1) { ideationTier = 'low'; riskDisplay = 'Low Risk: wish to be dead'; highestIdeation = 1 }
 
   const behaviorIsRecent = behaviorRecency === 'interval' ? q6 === true : q6Recent === true
   let behaviorTier: CSSRSTier = 'none'
@@ -132,10 +132,10 @@ export function mapCSSRSScreenerCore(
   if (q6) {
     behaviorTier = behaviorIsRecent ? 'high' : 'moderate'
     behaviorDisplay = behaviorRecency === 'interval'
-      ? 'High Risk — suicidal behavior since last contact'
+      ? 'High Risk: suicidal behavior since last contact'
       : behaviorIsRecent
-      ? 'High Risk — suicidal behavior within past 3 months'
-      : 'Moderate Risk — lifetime-only suicidal behavior'
+      ? 'High Risk: suicidal behavior within past 3 months'
+      : 'Moderate Risk: lifetime-only suicidal behavior'
   }
 
   const riskCode: CSSRSTier =

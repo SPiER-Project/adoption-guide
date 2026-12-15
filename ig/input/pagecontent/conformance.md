@@ -10,16 +10,16 @@ SPiER defines conformance per **system role**, the approach of the HL7
 [Gravity Project](https://hl7.org/fhir/us/sdoh-clinicalcare/). Each role has a
 `CapabilityStatement` declaring the resources and interactions it supports:
 
-- [Screening-Source EHR](CapabilityStatement-screening-source-ehr.html) —
+- [Screening-Source EHR](CapabilityStatement-screening-source-ehr.html)
   captures an instrument as a `QuestionnaireResponse` and produces the derived
   instrument Observation(s) and the harmonized suicide-risk concept Observation.
-- [HIE Intermediary](CapabilityStatement-hie-intermediary.html) — stores and
+- [HIE Intermediary](CapabilityStatement-hie-intermediary.html) stores and
   forwards those resources across organizations without losing fidelity or
   provenance.
-- [Risk Consumer](CapabilityStatement-risk-consumer.html) — reads the
+- [Risk Consumer](CapabilityStatement-risk-consumer.html) reads the
   harmonized concept (and, optionally, the underlying capture data) to surface
   actionable suicide-risk information at the point of care.
-- [Quality Reporter](CapabilityStatement-quality-reporter.html) — evaluates the
+- [Quality Reporter](CapabilityStatement-quality-reporter.html) evaluates the
   Stage-8 Measures over a population; its access pattern is population-wide
   rather than per patient.
 
@@ -32,14 +32,14 @@ Must-Support is defined **operationally, by role**:
   Must-Support element of each profile it supports;
   [the minimum](#source-minimum) says which profiles those must include.
 - An **HIE Intermediary** *SHALL be capable of storing and returning* every
-  Must-Support element it receives, unchanged — including `derivedFrom`, every
-  `category` and `meta.profile` — so a downstream consumer receives what the
+  Must-Support element it receives, unchanged, including `derivedFrom`, every
+  `category`, and `meta.profile`, so a downstream consumer receives what the
   producer sent. It SHALL NOT drop a coding it does not recognize.
 - A **Risk Consumer** *SHALL be capable of processing* instances containing
   those elements *without erroring or failing*.
-- A **Quality Reporter** *SHALL be capable of processing* the Must-Support
-  elements the [Measures](measurement.html) read — status, code, category, the
-  resource's date and its subject — across a population.
+- A **Quality Reporter** *SHALL be capable of processing*, across a
+  population, the Must-Support elements the [Measures](measurement.html) read:
+  status, code, category, the resource's date, and its subject.
 - **Missing data:** when an element is optional and its value is unknown, a
   producer SHALL omit it. When the element is required (minimum cardinality 1
   or more) and its value is unknown, the producer SHALL populate it with the
@@ -115,8 +115,8 @@ See [Reading the artifacts](how-to-read.html#two-layer-model).
 
 Every instrument's `risk-level` item carries a
 [Tier Derivation](StructureDefinition-tier-derivation.html) extension valued
-`computed` (the tier is derived from the other answers — the C-SSRS forms) or
-`clinician-assigned` (the tier is the clinician's judgment — SAFE-T, PSS-Full).
+`computed` (the tier is derived from the other answers, as in the C-SSRS forms) or
+`clinician-assigned` (the tier is the clinician's judgment, as in SAFE-T and PSS-Full).
 A `computed` item SHALL be `readOnly` and SHALL NOT be `required`: no filler
 produces its value, so a QuestionnaireResponse that omits it is conformant. A
 `clinician-assigned` item SHALL be `required`, and a consumer reads the tier
@@ -136,9 +136,9 @@ Observation belongs to.
 ### The problem list
 
 **A screen never becomes a `Condition`.** A positive ASQ, C-SSRS, PHQ-9 item 9
-or SBQ-R produces Observations — the instrument's own result and a
-[SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html)
-— and never a `Condition`. Systems implementing this guide SHALL NOT derive
+or SBQ-R produces Observations, never a `Condition`: the instrument's own result and a
+[SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html).
+Systems implementing this guide SHALL NOT derive
 a problem-list `Condition` from a screening or assessment result; a problem-list
 entry is a clinician's assertion, and a screen is a signal that one may be
 warranted.
@@ -171,9 +171,9 @@ clinician-identified problem and carries the `problem-list-item` category.
   further categories. [Quick Starts](quick-starts.html) has the queries this
   enables, including why `Appointment` uses `service-category`.
 - **`87626-8` in `CarePlan.category` is not a document claim.** The two
-  narrative safety plans —
+  narrative safety plans,
   [Stanley-Brown](StructureDefinition-spier-stanley-brown-safety-plan.html) and
-  [Crisis Response Plan](StructureDefinition-spier-crisis-response-plan.html) —
+  [Crisis Response Plan](StructureDefinition-spier-crisis-response-plan.html),
   carry LOINC `87626-8` "Suicide prevention note" in `category` for
   discoverability. It is a document-type concept placed in an `example`-bound
   element; a consumer SHALL NOT read it as a claim that the CarePlan is a
@@ -193,9 +193,9 @@ clinician-identified problem and carries the `problem-list-item` category.
   adopter SHALL contact SPiER about licensing and SHALL verify the rights
   holder's current terms; see [Licensing](index.html#licensing).
 - **A code-less ActivityDefinition is a catalogue entry, not a modelled
-  instrument.** A few pathway steps are published with structural metadata only
-  — no LOINC or SNOMED codes, no Questionnaire binding, no derived-Observation
-  profile — because inventing those would assert things nothing verified. Each
+  instrument.** A few pathway steps are published with structural metadata only:
+  no LOINC or SNOMED codes, no Questionnaire binding, and no derived-Observation
+  profile. Inventing those would assert things nothing verified. Each
   is still referenced by exactly one stage PlanDefinition action.
 
 ### Status and known limits

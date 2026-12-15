@@ -24,7 +24,7 @@
 ValueSet: SPiERSuicideRelatedProblem
 Id: spier-suicide-related-problem-vs
 Title: "SPiER Suicide-Related Problem"
-Description: "Nine SNOMED CT concepts for suicide-related findings on a problem list — risk status, ideation through attempt, history of attempt, self-harm — each verified against the publishing authority and ordered as the clinical progression a pathway walks. Enumerated rather than intensional, and extensible. Depression is verified but deliberately not a member; the reasoning is at https://github.com/SPiER-Project/adoption-guide/blob/main/docs/decisions/suicide-related-problem-set.md."
+Description: "Nine SNOMED CT concepts for suicide-related findings on a problem list: risk status, ideation through attempt, history of attempt, and self-harm. Each is verified against the publishing authority and ordered as the clinical progression a pathway walks. Enumerated rather than intensional, and extensible. Depression is verified but deliberately not a member; the reasoning is at https://github.com/SPiER-Project/adoption-guide/blob/main/docs/decisions/suicide-related-problem-set.md."
 * ^status = #draft
 * ^experimental = true
 
@@ -80,8 +80,8 @@ Description: "A suicide-related finding asserted by a clinician and carried on t
 
 Instance: ExampleSuicidalIdeationProblem
 InstanceOf: SPiERSuicideRelatedCondition
-Title: "Example — Suicidal Ideation on the Problem List"
-Description: "A clinician-asserted, confirmed suicidal-ideation problem. Note what is NOT here: no derivedFrom, no link to a screening result. This is an assertion in its own right, made after assessment — not a transformation of the ASQ that prompted it."
+Title: "Example: Suicidal Ideation on the Problem List"
+Description: "A clinician-asserted, confirmed suicidal-ideation problem. Note what is NOT here: no derivedFrom, no link to a screening result. This is an assertion in its own right, made after assessment, not a transformation of the ASQ that prompted it."
 Usage: #example
 * clinicalStatus = http://terminology.hl7.org/CodeSystem/condition-clinical#active "Active"
 * verificationStatus = http://terminology.hl7.org/CodeSystem/condition-ver-status#confirmed "Confirmed"
@@ -94,8 +94,8 @@ Usage: #example
 
 Instance: ExamplePreviousSuicideAttemptProblem
 InstanceOf: SPiERSuicideRelatedCondition
-Title: "Example — History of Suicide Attempt on the Problem List"
-Description: "A history-of finding, active as a standing risk factor. Carried as `Previous known suicide attempt` with clinicalStatus active, rather than as a resolved `Suicide attempt` — the attempt is over, the history is not."
+Title: "Example: History of Suicide Attempt on the Problem List"
+Description: "A history-of finding, active as a standing risk factor. Carried as `Previous known suicide attempt` with clinicalStatus active, rather than as a resolved `Suicide attempt`. The attempt is over, the history is not."
 Usage: #example
 * clinicalStatus = http://terminology.hl7.org/CodeSystem/condition-clinical#active "Active"
 * verificationStatus = http://terminology.hl7.org/CodeSystem/condition-ver-status#confirmed "Confirmed"

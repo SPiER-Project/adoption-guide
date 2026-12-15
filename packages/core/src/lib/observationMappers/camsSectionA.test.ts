@@ -60,7 +60,7 @@ describe('mapCAMSSectionA', () => {
     expect(riskObs?.valueCodeableConcept?.coding?.[0]).toEqual({
       system: CAMS_OVERALL_RISK_SYSTEM,
       code: '5',
-      display: '5 — Extremely high risk',
+      display: '5: Extremely high risk',
     })
     expect(riskObs?.interpretation?.[0]?.coding?.[0]?.code).toBe('H')
   })
