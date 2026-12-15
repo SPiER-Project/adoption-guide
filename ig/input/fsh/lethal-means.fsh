@@ -150,7 +150,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Provide lethal-means safety counseling (e.g., CALM — Counseling on Access to Lethal Means) and document it as a SPiERLethalMeansCounseling Procedure plus one SPiERMeansSafetyAction Observation per lethal means addressed."
+* description = "Provide lethal-means safety counseling (e.g., CALM: Counseling on Access to Lethal Means) and document it as a SPiERLethalMeansCounseling Procedure plus one SPiERMeansSafetyAction Observation per lethal means addressed."
 * purpose = "Reduce the patient's access to lethal means as a concrete, documented, reportable safety action. Belongs to the Document Safety Actions stage."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -158,14 +158,14 @@ Usage: #definition
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #spier-authored
-* copyright = "SPiER-authored workflow content: this activity records THAT lethal-means safety counseling happened and which per-method actions were agreed, using SPiER-local code systems. It reproduces no third-party curriculum or script, and is published with the SPiER Implementation Guide under the guide's own license (CC0-1.0). A site that delivers the counseling using a named protocol — CALM (Counseling on Access to Lethal Means) or similar — takes that protocol training materials under the protocol's own terms, which SPiER has not audited."
+* copyright = "SPiER-authored workflow content: this activity records THAT lethal-means safety counseling happened and which per-method actions were agreed, using SPiER-local code systems. It reproduces no third-party curriculum or script, and is published with the SPiER Implementation Guide under the guide's own license (CC0-1.0). A site that delivers the counseling using a named protocol, such as CALM (Counseling on Access to Lethal Means), takes that protocol training materials under the protocol's own terms, which SPiER has not audited."
 
 
 // ─── Examples ────────────────────────────────────────────────
 
 Instance: ExampleLethalMeansCounseling
 InstanceOf: SPiERLethalMeansCounseling
-Title: "Example — Lethal Means Safety Counseling Procedure"
+Title: "Example: Lethal Means Safety Counseling Procedure"
 Description: "Sample Procedure recording that means-safety counseling was provided."
 Usage: #example
 * category = SPiERConceptDomain#suicide-risk
@@ -178,7 +178,7 @@ Usage: #example
 
 Instance: ExampleMeansSafetyActionFirearm
 InstanceOf: SPiERMeansSafetyAction
-Title: "Example — Means Safety Action: Firearm secured"
+Title: "Example Means Safety Action: Firearm secured"
 Description: "Sample means-safety action Observation: the patient's firearm was transferred to a trusted party for safekeeping."
 Usage: #example
 * status = #final
@@ -193,7 +193,7 @@ Usage: #example
 
 Instance: ExampleMeansSafetyActionMedication
 InstanceOf: SPiERMeansSafetyAction
-Title: "Example — Means Safety Action: Medication locked"
+Title: "Example Means Safety Action: Medication locked"
 Description: "Sample means-safety action Observation: medications locked in a lockbox held by a family member."
 Usage: #example
 * status = #final

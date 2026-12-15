@@ -63,7 +63,7 @@
 Instance: SPiERToolIdNamingSystem
 InstanceOf: NamingSystem
 Title: "SPiER Tool Id"
-Description: "Identifier system for SPiER tool ids (TL-0NN) — SPiER's own id for one catalogued entry on a Suicide Safer Care stage tile, carried as an ActivityDefinition.identifier."
+Description: "Identifier system for SPiER tool ids (TL-0NN): SPiER's own id for one catalogued entry on a Suicide Safer Care stage tile, carried as an ActivityDefinition.identifier."
 Usage: #definition
 * name = "SPiERToolId"
 * status = #draft
@@ -71,7 +71,7 @@ Usage: #definition
 * date = "2026-09-03"
 * publisher = "SPiER"
 * responsible = "SPiER"
-* description = "Identifier system for SPiER tool ids. A tool id (`TL-0NN`) names one catalogued entry on a Suicide Safer Care stage tile, and is carried as an `identifier` on every ActivityDefinition that realises that tool. The mapping is many-to-one: a tool whose workflow spans several activities (the CAMS SSF-5, whose four session forms are four ActivityDefinitions) carries the same tool id on each. Tool ids are SPiER-local and non-clinical: they are not codes, they carry no binding, and no external system should key on them. They are stable within a release but not across a renumbering of the stage tiles — resolve a tool through its ActivityDefinition canonical URL if you need a durable reference."
+* description = "Identifier system for SPiER tool ids. A tool id (`TL-0NN`) names one catalogued entry on a Suicide Safer Care stage tile, and is carried as an `identifier` on every ActivityDefinition that realises that tool. The mapping is many-to-one: a tool whose workflow spans several activities (the CAMS SSF-5, whose four session forms are four ActivityDefinitions) carries the same tool id on each. Tool ids are SPiER-local and non-clinical: they are not codes, they carry no binding, and no external system should key on them. They are stable within a release but not across a renumbering of the stage tiles. Resolve a tool through its ActivityDefinition canonical URL if you need a durable reference."
 * usage = "Assigned by SPiER. Populated on ActivityDefinition.identifier for every activity the SPiER tool catalog wires to a stage tile; validated in both directions by the repo's `check:catalog` gate."
 * uniqueId[+].type = #uri
 * uniqueId[=].value = "http://thespierproject.org/fhir/identifier/tool-id"

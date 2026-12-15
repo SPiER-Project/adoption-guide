@@ -48,10 +48,10 @@ Description: "SPiER-local codes for the clinically-decisive BSSA interview findi
 * ^experimental = true
 * ^caseSensitive = true
 * ^content = #complete
-* #current-ideation "Current suicidal ideation (right now)" "Whether the patient reports thoughts of killing themselves right now — the acuity signal driving urgent evaluation."
+* #current-ideation "Current suicidal ideation (right now)" "Whether the patient reports thoughts of killing themselves right now. This is the acuity signal driving urgent evaluation."
 * #suicide-plan "Has a suicide plan" "Whether the patient reports a plan to kill themselves."
 * #intent-scale "Intent to die (0–10 self-rating)" "Patient self-rating of how serious they are about killing themselves, 0 (no chance) to 10 (absolutely certain)."
-* #past-suicide-attempt "History of suicide attempt" "Whether the patient reports ever having tried to kill themselves — the strongest risk factor for future attempts."
+* #past-suicide-attempt "History of suicide attempt" "Whether the patient reports ever having tried to kill themselves. This is the strongest risk factor for future attempts."
 * #needs-help-to-be-safe "Reports needing help to stay safe" "Patient response to 'Do you think you need help to keep yourself safe?' A 'yes' is a reason to act immediately."
 
 
@@ -205,7 +205,7 @@ Usage: #definition
 
 Instance: ExampleBSSADispositionFurtherEval
 InstanceOf: SPiERBSSADispositionResult
-Title: "Example — BSSA Disposition: Further Evaluation Necessary"
+Title: "Example BSSA Disposition: Further Evaluation Necessary"
 Description: "Sample Observation showing a 'further evaluation of risk is necessary' BSSA disposition for an example patient. Used as a conformance fixture and for human reviewers."
 Usage: #example
 * status = #final
@@ -220,8 +220,8 @@ Usage: #example
 
 Instance: ExampleBSSADispositionEmergency
 InstanceOf: SPiERBSSADispositionResult
-Title: "Example — BSSA Disposition: Emergency Psychiatric Evaluation"
-Description: "Sample Observation showing an 'emergency psychiatric evaluation' BSSA disposition — the most urgent tier (imminent risk; send to ED, do not leave alone)."
+Title: "Example BSSA Disposition: Emergency Psychiatric Evaluation"
+Description: "Sample Observation showing an 'emergency psychiatric evaluation' BSSA disposition: the most urgent tier (imminent risk; send to ED, do not leave alone)."
 Usage: #example
 * status = #final
 * category[suicideRisk] = SPiERConceptDomain#suicide-risk
@@ -234,7 +234,7 @@ Usage: #example
 
 Instance: ExampleBSSAResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — BSSA QuestionnaireResponse (further evaluation necessary)"
+Title: "Example: BSSA QuestionnaireResponse (further evaluation necessary)"
 Description: "Source BSSA QuestionnaireResponse: past-few-weeks ideation present, no current ideation, has no plan, a prior attempt, intent 3/10, and a 'further evaluation necessary' disposition. The derived SPiERBSSADispositionResult references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed

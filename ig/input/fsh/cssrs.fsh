@@ -40,7 +40,7 @@ Description: "The risk level derived from a C-SSRS screener or full assessment: 
 // so a positive item 6 there is recent by construction and scores High.
 * #none "None" "No C-SSRS items endorsed. No risk identified."
 * #low "Low" "Wish to be dead or non-specific active suicidal thoughts (items 1–2 positive) without method, intent, plan, or behavior."
-* #moderate "Moderate" "Active ideation with a method but no intent (item 3 positive), and/or lifetime-only suicidal behavior — item 6 positive without the past-three-months recency follow-up."
+* #moderate "Moderate" "Active ideation with a method but no intent (item 3 positive), and/or lifetime-only suicidal behavior: item 6 positive without the past-three-months recency follow-up."
 * #high "High" "Active ideation with some intent to act (item 4) or with a specific plan and intent (item 5), and/or suicidal behavior within the past three months (item 6)."
 
 // The C-SSRS Questionnaires label the risk-level answerOptions "Low Risk" /
@@ -98,12 +98,12 @@ Description: "SPiER-local per-item codes for the C-SSRS Since Last Visit / Since
 * ^caseSensitive = true
 * ^content = #complete
 
-* #wish-to-be-dead "Wish to be dead (since last contact)" "Item 1 — wished to be dead or to go to sleep and not wake up, during the interval since the patient's last visit or contact."
-* #non-specific-active-thoughts "Non-specific active suicidal thoughts (since last contact)" "Item 2 — had any thoughts of killing oneself, during the interval since the patient's last visit or contact."
-* #active-ideation-any-methods "Active suicidal ideation with any methods, without intent to act (since last contact)" "Item 3 — thought about how one might do it, without intent to act, during the interval since the patient's last visit or contact."
-* #active-ideation-some-intent "Active suicidal ideation with some intent to act, without specific plan (since last contact)" "Item 4 — had such thoughts with some intention of acting on them, during the interval since the patient's last visit or contact."
-* #active-ideation-plan-and-intent "Active suicidal ideation with specific plan and intent (since last contact)" "Item 5 — worked out details of a plan and intends to carry it out, during the interval since the patient's last visit or contact."
-* #suicidal-behavior "Suicidal behavior (since last contact)" "Item 6 — did anything, started to do anything, or prepared to do anything to end one's life, during the interval since the patient's last visit or contact. Covers the composite of actual, interrupted and aborted attempts and preparatory acts, as the screener's item 6 does."
+* #wish-to-be-dead "Wish to be dead (since last contact)" "Item 1: wished to be dead or to go to sleep and not wake up, during the interval since the patient's last visit or contact."
+* #non-specific-active-thoughts "Non-specific active suicidal thoughts (since last contact)" "Item 2: had any thoughts of killing oneself, during the interval since the patient's last visit or contact."
+* #active-ideation-any-methods "Active suicidal ideation with any methods, without intent to act (since last contact)" "Item 3: thought about how one might do it, without intent to act, during the interval since the patient's last visit or contact."
+* #active-ideation-some-intent "Active suicidal ideation with some intent to act, without specific plan (since last contact)" "Item 4: had such thoughts with some intention of acting on them, during the interval since the patient's last visit or contact."
+* #active-ideation-plan-and-intent "Active suicidal ideation with specific plan and intent (since last contact)" "Item 5: worked out details of a plan and intends to carry it out, during the interval since the patient's last visit or contact."
+* #suicidal-behavior "Suicidal behavior (since last contact)" "Item 6: did anything, started to do anything, or prepared to do anything to end one's life, during the interval since the patient's last visit or contact. Covers the composite of actual, interrupted and aborted attempts and preparatory acts, as the screener's item 6 does."
 
 
 ValueSet: CSSRSIntervalItem
@@ -229,7 +229,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Capture the C-SSRS Since Last Visit / Since Last Contact version — the same 6-item C-SSRS assessment scoped to the interval since the patient's prior contact — and derive a suicide-risk-level Observation conformant to the shared SPiER C-SSRS Risk Level profile."
+* description = "Capture the C-SSRS Since Last Visit / Since Last Contact version, the same 6-item C-SSRS assessment scoped to the interval since the patient's prior contact, and derive a suicide-risk-level Observation conformant to the shared SPiER C-SSRS Risk Level profile."
 * purpose = "Reassess suicide risk over the interval since the patient's prior contact and update the current risk workflow. Belongs to the Clarify Risk stage as a repeat assessment."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -280,7 +280,7 @@ Usage: #definition
 
 Instance: ExampleCSSRSScreenerHighRisk
 InstanceOf: SPiERCSSRSRiskLevel
-Title: "Example — C-SSRS Screener: High Risk"
+Title: "Example C-SSRS Screener: High Risk"
 Description: "Sample risk-level Observation from a C-SSRS screener with item 5 (active ideation with specific plan and intent) endorsed."
 Usage: #example
 * status = #final
@@ -298,7 +298,7 @@ Usage: #example
 
 Instance: ExampleCSSRSFullModerateRisk
 InstanceOf: SPiERCSSRSRiskLevel
-Title: "Example — C-SSRS Full: Moderate Risk"
+Title: "Example C-SSRS Full: Moderate Risk"
 Description: "Sample risk-level Observation from a full C-SSRS with item 3 (active ideation with methods, no intent) endorsed in the recent timeframe."
 Usage: #example
 * status = #final
@@ -317,7 +317,7 @@ Usage: #example
 
 Instance: ExampleCSSRSScreenerResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — C-SSRS Screener QuestionnaireResponse (high risk)"
+Title: "Example: C-SSRS Screener QuestionnaireResponse (high risk)"
 Description: "Source C-SSRS Screener QuestionnaireResponse with high-risk ideation endorsed. The derived SPiERCSSRSRiskLevel and the harmonized concept Observation reference this via Observation.derivedFrom."
 Usage: #example
 * status = #completed
@@ -347,7 +347,7 @@ Usage: #example
 
 Instance: ExampleCSSRSSinceLastContactModerateRisk
 InstanceOf: SPiERCSSRSRiskLevel
-Title: "Example — C-SSRS Since Last Visit: Moderate Risk"
+Title: "Example C-SSRS Since Last Visit: Moderate Risk"
 Description: "Sample risk-level Observation from a C-SSRS Since Last Visit assessment with item 3 (active ideation with methods, no intent) endorsed over the interval since the prior contact."
 Usage: #example
 * status = #final
@@ -366,7 +366,7 @@ Usage: #example
 
 Instance: ExampleCSSRSSinceLastContactResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — C-SSRS Since Last Visit QuestionnaireResponse (moderate risk)"
+Title: "Example: C-SSRS Since Last Visit QuestionnaireResponse (moderate risk)"
 Description: "Source C-SSRS Since Last Visit QuestionnaireResponse: active suicidal thoughts (q2) with a method (q3) endorsed over the interval, no intent. The derived SPiERCSSRSRiskLevel references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed
@@ -393,7 +393,7 @@ Usage: #example
 
 Instance: ExampleCSSRSPediatricLowRisk
 InstanceOf: SPiERCSSRSRiskLevel
-Title: "Example — C-SSRS Pediatric: Low Risk"
+Title: "Example C-SSRS Pediatric: Low Risk"
 Description: "Sample risk-level Observation from a pediatric/adolescent C-SSRS screener with only item 1 (wish to be dead) endorsed."
 Usage: #example
 * status = #final
@@ -412,7 +412,7 @@ Usage: #example
 
 Instance: ExampleCSSRSPediatricResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — C-SSRS Pediatric QuestionnaireResponse (low risk)"
+Title: "Example: C-SSRS Pediatric QuestionnaireResponse (low risk)"
 Description: "Source pediatric/adolescent C-SSRS Screener QuestionnaireResponse: wish to be dead (q1) endorsed, no active thoughts. The derived SPiERCSSRSRiskLevel references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed
@@ -436,7 +436,7 @@ Usage: #example
 
 Instance: ExampleCSSRSFullResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — C-SSRS Full Lifetime/Recent QuestionnaireResponse (moderate risk)"
+Title: "Example: C-SSRS Full Lifetime/Recent QuestionnaireResponse (moderate risk)"
 Description: "Source full C-SSRS QuestionnaireResponse: wish to be dead, active thoughts and a method (item 3) endorsed in the recent timeframe, no intent or plan, no suicidal behavior. The derived SPiERCSSRSRiskLevel (ExampleCSSRSFullModerateRisk) references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed

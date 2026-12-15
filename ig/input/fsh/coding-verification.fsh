@@ -24,7 +24,7 @@ Description: "Whether a coding used in a SPiER artifact has been checked against
 
 * #verified "Verified" "The code and its display were checked against the publishing authority (e.g. looked up in LOINC or SNOMED CT) and are correct as written."
 * #unverified "Unverified" "The code is believed correct but has not been checked against the publishing authority. Blocks the artifact from leaving draft status."
-* #no-standard-binding "No Standard Binding" "No published code exists for this concept in any standard terminology, so a SPiER-local code is used deliberately. Terminal state — this does not block leaving draft status."
+* #no-standard-binding "No Standard Binding" "No published code exists for this concept in any standard terminology, so a SPiER-local code is used deliberately. Terminal state: this does not block leaving draft status."
 
 
 ValueSet: SPiERCodingVerificationStatus

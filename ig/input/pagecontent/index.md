@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Standards status** | Draft (continuous build) — *not yet balloted or published* |
+| **Standards status** | Draft (continuous build), *not yet balloted or published* |
 | **Maturity** | FMM 0–1 (pre–Trial-Use) |
 | **Version** | 0.1.0 |
 | **FHIR version** | R4 (4.0.1) |
@@ -16,7 +16,7 @@ executable logic. The artifacts are free and open, and no vendor owns the
 canonical shape. The project story behind them is in the
 [repository README](https://github.com/SPiER-Project/adoption-guide#readme).
 
-Written for **software developers and integrators** — EHR vendors, HIE teams
+Written for **software developers and integrators**: EHR vendors, HIE teams
 moving suicide-risk data between organizations, and HL7 work groups evaluating
 the artifacts.
 
@@ -35,7 +35,7 @@ the artifacts.
 
 | You want to… | Go to |
 |---|---|
-| Find an instrument's form, result profile and worked example (ASQ, PHQ-9, C-SSRS, …) | [Instruments](instruments.html) — each Questionnaire is downloadable as JSON |
+| Find an instrument's form, result profile and worked example (ASQ, PHQ-9, C-SSRS, …) | [Instruments](instruments.html), where each Questionnaire is downloadable as JSON |
 | Get the package and validate your own resources | [Getting Started](getting-started.html) |
 | Know what conforming to SPiER means | [Conformance](conformance.html) |
 | Run the pathway as a protocol | [Care Pathway](care-pathway.html) |
@@ -59,8 +59,8 @@ that code alone mixes them. Both are explained on
 The CC0 license covers what SPiER wrote: the profiles, extensions, value sets,
 code systems, maps, pathways, measures and narrative. **It does not cover the
 instruments.** Several Questionnaires reproduce instruments whose developers
-hold the copyright — among them the C-SSRS, CAMS, the Stanley-Brown Safety Plan
-and the SBQ-R — and their terms of use are the developers' to set, not SPiER's.
+hold the copyright, among them the C-SSRS, CAMS, the Stanley-Brown Safety Plan,
+and the SBQ-R. Their terms of use are the developers' to set, not SPiER's.
 Each Questionnaire states its copyright, and each instrument's
 ActivityDefinition carries a coded
 [licensing status](StructureDefinition-instrument-licensing-status.html), which

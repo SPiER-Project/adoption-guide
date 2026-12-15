@@ -8,7 +8,7 @@
 
 Instance: example
 InstanceOf: USCorePatientProfile
-Title: "Example — Synthetic patient"
+Title: "Example: Synthetic patient"
 Description: "The synthetic patient every example in this guide refers to. Not a real person."
 Usage: #example
 * identifier.system = "http://thespierproject.org/fhir/identifier/mrn"
@@ -21,7 +21,7 @@ Usage: #example
 
 Instance: practitioner-1
 InstanceOf: USCorePractitionerProfile
-Title: "Example — Synthetic practitioner"
+Title: "Example: Synthetic practitioner"
 Description: "The synthetic clinician every example in this guide refers to as performer or author. Not a real person."
 Usage: #example
 * identifier.system = "http://thespierproject.org/fhir/identifier/practitioner"
@@ -36,7 +36,7 @@ Usage: #example
 // deny naming one could not be enforced.
 Instance: receiving-organization
 InstanceOf: USCoreOrganizationProfile
-Title: "Example — Synthetic receiving organization"
+Title: "Example: Synthetic receiving organization"
 Description: "The synthetic behavioral-health organization the handoff examples transfer care to, and the recipient the example sharing consent permits. Not a real organization."
 Usage: #example
 * identifier.system = "http://thespierproject.org/fhir/identifier/organization"
@@ -47,7 +47,7 @@ Usage: #example
 
 Instance: support-person
 InstanceOf: USCoreRelatedPersonProfile
-Title: "Example — Synthetic support person"
+Title: "Example: Synthetic support person"
 Description: "A synthetic support person of the example patient, whom the example sharing consent excludes as a recipient. Not a real person."
 Usage: #example
 * active = true

@@ -181,7 +181,7 @@ Usage: #definition
     * type = #ServiceRequest
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
-    * documentation = "The suicide-safety referral (Stage 5). SHALL support update — tracking a referral past `sent` through to `completed` is the whole reason this is a ServiceRequest, and is what makes referral loop closure measurable."
+    * documentation = "The suicide-safety referral (Stage 5). SHALL support update. Tracking a referral past `sent` through to `completed` is the whole reason this is a ServiceRequest, and is what makes referral loop closure measurable."
     * supportedProfile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-safety-referral"
     * supportedProfile[=].extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * supportedProfile[=].extension[=].valueCode = #MAY
@@ -228,7 +228,7 @@ Usage: #definition
     * type = #EpisodeOfCare
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
-    * documentation = "The suicide-safer care episode (Stage 7) — the cohort anchor for every Stage-8 measure. SHALL support update so the episode can be closed with a reason."
+    * documentation = "The suicide-safer care episode (Stage 7), the cohort anchor for every Stage-8 measure. SHALL support update so the episode can be closed with a reason."
     * supportedProfile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-suicide-risk-episode"
     * supportedProfile[=].extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * supportedProfile[=].extension[=].valueCode = #MAY
@@ -251,7 +251,7 @@ Usage: #definition
     * type = #Task
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
-    * documentation = "Open safety work — reassessment, care gaps, escalation (Stage 7)."
+    * documentation = "Open safety work: reassessment, care gaps, and escalation (Stage 7)."
     * supportedProfile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-safety-task"
     * supportedProfile[=].extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * supportedProfile[=].extension[=].valueCode = #MAY
@@ -599,7 +599,7 @@ Usage: #definition
     * type = #Flag
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
-    * documentation = "MAY read the chart banner. Note it deliberately carries no clinical detail — a consumer needing tier must read the episode or the concept Observation."
+    * documentation = "MAY read the chart banner. Note it deliberately carries no clinical detail: a consumer needing tier must read the episode or the concept Observation."
     * interaction[+].code = #read
   * resource[+]
     * type = #Communication
@@ -653,12 +653,12 @@ Usage: #definition
 * format[+] = #xml
 * rest[+]
   * mode = #server
-  * documentation = "Computes the SPiER measures over the pathway data and makes both the measure results and the source data available for analysis. Every numerator and denominator reads resource types the Screening-Source EHR role already produces — this role adds no new capture requirement, only the ability to read across patients. A reporter claims the role for the measures it computes; it need not compute all eight, since several read stages a minimum source does not write."
+  * documentation = "Computes the SPiER measures over the pathway data and makes both the measure results and the source data available for analysis. Every numerator and denominator reads resource types the Screening-Source EHR role already produces. This role adds no new capture requirement, only the ability to read across patients. A reporter claims the role for the measures it computes; it need not compute all eight, since several read stages a minimum source does not write."
   * resource[+]
     * type = #Measure
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #SHALL
-    * documentation = "The eight SPiER suicide-safer care measures — screen-to-assessment, risk status documented, safety plan before discharge, lethal means counseling, follow-up timeliness, caring-contact adherence, referral loop closure, reassessment on time. A reporter SHALL be able to resolve the Measure and its referenced Library in order to know what it is computing. (No supportedProfile is listed: SPiER constrains no Measure profile, it publishes Measure instances.)"
+    * documentation = "The eight SPiER suicide-safer care measures: screen-to-assessment, risk status documented, safety plan before discharge, lethal means counseling, follow-up timeliness, caring-contact adherence, referral loop closure, and reassessment on time. A reporter SHALL be able to resolve the Measure and its referenced Library in order to know what it is computing. (No supportedProfile is listed: SPiER constrains no Measure profile, it publishes Measure instances.)"
     * interaction[+].code = #read
     * interaction[+].code = #search-type
   // No #Library requirement entry of its own. SPiER DOES publish the measure
@@ -671,7 +671,7 @@ Usage: #definition
     * type = #MeasureReport
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #SHALL
-    * documentation = "Summary reports answer 'how is the program doing'. Individual reports SHALL populate `evaluatedResource` so a result can be traced back to the artifacts that produced it — an unauditable quality measure does not survive contact with a QI committee."
+    * documentation = "Summary reports answer 'how is the program doing'. Individual reports SHALL populate `evaluatedResource` so a result can be traced back to the artifacts that produced it. An unauditable quality measure does not survive contact with a QI committee."
     * interaction[+].code = #create
     * interaction[+].code = #read
     * interaction[+].code = #search-type

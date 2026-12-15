@@ -27,7 +27,7 @@ Profile: SPiERPSSFullRiskLevel
 Parent: USCoreObservationScreeningAssessmentProfile
 Id: spier-pss-full-risk-level
 Title: "SPiER PSS Full Risk Level Observation"
-Description: "The site-stratified suicide-risk level from the full Patient Safety Screener / Suicide Risk Screener. Value is a common suicide-risk tier (low / moderate / high) bound directly to the shared SPiER Suicide Risk Tier ValueSet — the combined screen lands on the concept layer without a per-instrument crosswalk."
+Description: "The site-stratified suicide-risk level from the full Patient Safety Screener / Suicide Risk Screener. Value is a common suicide-risk tier (low / moderate / high) bound directly to the shared SPiER Suicide Risk Tier ValueSet, so the combined screen lands on the concept layer without a per-instrument crosswalk."
 * ^status = #draft
 * ^experimental = true
 * status = #final (exactly)
@@ -60,7 +60,7 @@ Description: "The site-stratified suicide-risk level from the full Patient Safet
 Instance: AdministerPSSFull
 InstanceOf: ActivityDefinition
 Title: "Administer Patient Safety Screener / Suicide Risk Screener (Full)"
-Description: "Capture the full Patient Safety Screener / Suicide Risk Screener — the ED-SAFE PSS-3 universal screen plus a site-defined risk-stratification step — and derive a suicide-risk-level Observation conformant to the SPiER PSS Full Risk Level profile (value on the shared tier)."
+Description: "Capture the full Patient Safety Screener / Suicide Risk Screener, the ED-SAFE PSS-3 universal screen plus a site-defined risk-stratification step, and derive a suicide-risk-level Observation conformant to the SPiER PSS Full Risk Level profile (value on the shared tier)."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/AdministerPSSFull"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -71,7 +71,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Capture the full Patient Safety Screener / Suicide Risk Screener — a combined acute-care screen (public ED-SAFE PSS-3 items) with a site-defined risk-stratification step — and derive a suicide-risk-level Observation whose value is a common suicide-risk tier."
+* description = "Capture the full Patient Safety Screener / Suicide Risk Screener, a combined acute-care screen (public ED-SAFE PSS-3 items) with a site-defined risk-stratification step, and derive a suicide-risk-level Observation whose value is a common suicide-risk tier."
 * purpose = "Clarify suicide risk in acute care with a combined screen and a site-defined risk-stratification step. Belongs to the Clarify Risk stage."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -89,7 +89,7 @@ Usage: #definition
 
 Instance: ExamplePSSFullModerateRisk
 InstanceOf: SPiERPSSFullRiskLevel
-Title: "Example — PSS Full Risk Level: Moderate"
+Title: "Example PSS Full Risk Level: Moderate"
 Description: "Sample risk-level Observation from a full PSS combined screen where the site protocol stratified the patient to moderate risk. Value is the shared-tier code, so it is directly comparable across instruments."
 Usage: #example
 * status = #final
@@ -105,7 +105,7 @@ Usage: #example
 
 Instance: ExamplePSSFullResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — PSS Full QuestionnaireResponse (moderate risk)"
+Title: "Example: PSS Full QuestionnaireResponse (moderate risk)"
 Description: "Source PSS Full QuestionnaireResponse: positive active ideation on the universal screen, stratified to moderate risk by the site protocol. The derived SPiERPSSFullRiskLevel references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed

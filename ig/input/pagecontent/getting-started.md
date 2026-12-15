@@ -2,23 +2,23 @@ From zero to validating your own resources against SPiER.
 
 ### 1. Get the artifacts
 
-- **Browse** — [Instruments](instruments.html) has one section per instrument:
+- **Browse**: [Instruments](instruments.html) has one section per instrument:
   the Questionnaire to load into an SDC-capable form filler (for example the
   [ASQ](Questionnaire-ASQ-Screening-Tool.html) and the
   [PHQ-9](Questionnaire-PHQ-9.html)), the ActivityDefinition that administers
   it and the profile its result lands in. The [Artifacts](artifacts.html) page
   lists everything else in eight groups. Every artifact is downloadable as
   JSON.
-- **IG package** — every definition at once, as the FHIR NPM package
+- **IG package**: every definition at once, as the FHIR NPM package
   `thespierproject.fhir` (canonical `http://thespierproject.org/fhir`).
   Download it as [package.tgz](package.tgz) and load that file into your FHIR
   tooling (SUSHI, the HL7 validator, a Firely or HAPI server). The package is
   not yet in the FHIR package registry, so tooling cannot fetch it by name.
   The whole rendered guide is also downloadable, as [full-ig.zip](full-ig.zip).
-- **Licensing** — the package is CC0, but several instruments in it are
+- **Licensing**: the package is CC0, but several instruments in it are
   copyrighted by their developers. Contact SPiER about licensing before you
   deploy any instrument; see [Licensing](index.html#licensing).
-- **Build locally** — clone [the repository](https://github.com/SPiER-Project/adoption-guide),
+- **Build locally**: clone [the repository](https://github.com/SPiER-Project/adoption-guide),
   then from `ig/` run [SUSHI](https://fshschool.org/docs/sushi/) to compile the
   FSH sources to FHIR JSON and the HL7 IG Publisher to render this site.
 
@@ -39,22 +39,22 @@ java -jar validator_cli.jar my-observation.json \
 A public FHIR R4 test server with `$validate` works only once the SPiER
 package has been loaded into it; most public servers carry the base spec and
 US Core alone, so the local `validator_cli.jar` route is the reliable one. A
-good first instance is one of the published examples — the ASQ result
-Observation, say — edited to your own data.
+good first instance is one of the published examples, such as the ASQ result
+Observation, edited to your own data.
 
 ### 3. Decide which role you are
 
 SPiER states conformance per system role, each with a CapabilityStatement:
 
-- [Screening-Source EHR](CapabilityStatement-screening-source-ehr.html) —
+- [Screening-Source EHR](CapabilityStatement-screening-source-ehr.html)
   captures an instrument and produces the derived Observations. Start with
   [Implementing a Screening-Source EHR](implement-screening-source-ehr.html).
-- [HIE Intermediary](CapabilityStatement-hie-intermediary.html) — stores and
+- [HIE Intermediary](CapabilityStatement-hie-intermediary.html) stores and
   forwards them across organizations. Start with
   [Exchanging SPiER Data](exchange.html).
-- [Risk Consumer](CapabilityStatement-risk-consumer.html) — reads the
+- [Risk Consumer](CapabilityStatement-risk-consumer.html) reads the
   harmonized risk tier at the point of care.
-- [Quality Reporter](CapabilityStatement-quality-reporter.html) — evaluates
+- [Quality Reporter](CapabilityStatement-quality-reporter.html) evaluates
   the measures over a population.
 
 [Conformance](conformance.html) defines what Must-Support means for each.

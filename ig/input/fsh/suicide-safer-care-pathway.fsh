@@ -88,8 +88,8 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "One ordered course of suicide-safer care: screen every patient with an instrument carrying a suicidality item, proceed on a positive result, clarify the risk with a suicide-risk assessment, and then apply the obligations that the resulting harmonized risk tier carries — crisis resources at every tier, collaborative safety planning at moderate and high, and reassessment on the published per-tier cadence. Steps are coded by what they accomplish and gated on the instrument-agnostic concept layer, so a site using different instruments satisfies the same protocol; the PHQ-9 and C-SSRS Screener referenced here are the demonstrated realization, not the requirement."
-* purpose = "Make an organization's suicide-safer care protocol machine-readable, so that the step a patient is owed can be derived from their record rather than remembered — and so that the same protocol can be rendered, evaluated by a CDS engine, and measured against the same published definition."
+* description = "One ordered course of suicide-safer care: screen every patient with an instrument carrying a suicidality item, proceed on a positive result, clarify the risk with a suicide-risk assessment, and then apply the obligations that the resulting harmonized risk tier carries. Those obligations are crisis resources at every tier, collaborative safety planning at moderate and high, and reassessment on the published per-tier cadence. Steps are coded by what they accomplish and gated on the instrument-agnostic concept layer, so a site using different instruments satisfies the same protocol; the PHQ-9 and C-SSRS Screener referenced here are the demonstrated realization, not the requirement."
+* purpose = "Make an organization's suicide-safer care protocol machine-readable, so that the step a patient is owed can be derived from their record rather than remembered, and so that the same protocol can be rendered, evaluated by a CDS engine, and measured against the same published definition."
 // A protocol, not a menu of stage capabilities — see the header. The stage PDs
 // in pathway-stages.fsh are #workflow-definition; this one is the course of care
 // that draws on them.
@@ -112,11 +112,11 @@ Usage: #definition
 * relatedArtifact[=].resource = "http://thespierproject.org/fhir/Measure/SPiERScreenToAssessment"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].label = "KPI 2 (in part)"
-* relatedArtifact[=].display = "Percentage of patients with a positive assessment whose risk status is documented as discrete data. This Measure covers the risk-status half of the diagram's KPI 2; the problem-list half is not measured, because SPiER never writes a Condition from a screen and so has no numerator it can compute — see the Care Pathway page."
+* relatedArtifact[=].display = "Percentage of patients with a positive assessment whose risk status is documented as discrete data. This Measure covers the risk-status half of the diagram's KPI 2; the problem-list half is not measured, because SPiER never writes a Condition from a screen and so has no numerator it can compute. See the Care Pathway page."
 * relatedArtifact[=].resource = "http://thespierproject.org/fhir/Measure/SPiERRiskStatusDocumented"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].label = "KPI 3 (in part)"
-* relatedArtifact[=].display = "Percentage of patients whose safety plan is in place, and whose own copy is documented, at a care transition. The diagram's KPI 3 asks the question per risk tier and includes crisis resources; this Measure is transition-anchored and not tier-stratified, so it answers part of it — see the Care Pathway page."
+* relatedArtifact[=].display = "Percentage of patients whose safety plan is in place, and whose own copy is documented, at a care transition. The diagram's KPI 3 asks the question per risk tier and includes crisis resources; this Measure is transition-anchored and not tier-stratified, so it answers part of it. See the Care Pathway page."
 * relatedArtifact[=].resource = "http://thespierproject.org/fhir/Measure/SPiERSafetyPlanBeforeDischarge"
 // ─── The setting pathways that apply this protocol ───────────
 //
@@ -152,7 +152,7 @@ Usage: #definition
   // guide, because a partner reads the artifact.
   * documentation[+].type = #documentation
   * documentation[=].label = "Transportability"
-  * documentation[=].display = "This step is satisfied by ANY instrument that feeds the SPiER concept layer — a suicide-risk result on LOINC 93374-7 valued from SPiERSuicideRiskTier, or a screen whose result crosswalks into it (ASQ, PSS-3, SBQ-R, the C-SSRS screener itself). The PHQ-9 named below is the realization SPiER demonstrates end to end, not the requirement."
+  * documentation[=].display = "This step is satisfied by ANY instrument that feeds the SPiER concept layer: a suicide-risk result on LOINC 93374-7 valued from SPiERSuicideRiskTier, or a screen whose result crosswalks into it (ASQ, PSS-3, SBQ-R, the C-SSRS screener itself). The PHQ-9 named below is the realization SPiER demonstrates end to end, not the requirement."
   * documentation[=].resource = "http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs"
   // The diagram shows three parallel entry points feeding one gate. Only the
   // universal screen is a machine-detectable event, so the other two are
@@ -221,7 +221,7 @@ Usage: #definition
   * action[+]
     * id = "administer-cssrs-screener"
     * title = "Administer the C-SSRS Screener with Triage Points (demonstrated realization)"
-    * description = "Capture the 6-item Columbia Suicide Severity Rating Scale Screener with Triage Points — the variant whose published triage colouring assigns each item to a risk level — and derive the harmonized suicide-risk tier from it."
+    * description = "Capture the 6-item Columbia Suicide Severity Rating Scale Screener with Triage Points, the variant whose published triage colouring assigns each item to a risk level, and derive the harmonized suicide-risk tier from it."
     * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCSSRSScreener"
     // Naming the variant explicitly is not pedantry: the C-SSRS ships in several
     // forms and only the Screener WITH TRIAGE POINTS publishes the item→tier
@@ -286,7 +286,7 @@ Usage: #definition
       * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ShareCrisisResources"
       * documentation[+].type = #documentation
       * documentation[=].label = "Every tier"
-      * documentation[=].display = "Crisis resources are owed at EVERY tier — the diagram states this as one row spanning all of them. Kept a standalone, composable step so a future non-suicide care path can include the same segment unchanged."
+      * documentation[=].display = "Crisis resources are owed at EVERY tier. The diagram states this as one row spanning all of them. Kept a standalone, composable step so a future non-suicide care path can include the same segment unchanged."
       * documentation[+].type = #documentation
       * documentation[=].label = "Emotional Fire Safety Plan"
       * documentation[=].url = "https://www.nowmattersnow.org/wp-content/uploads/2018/10/0.-NowMattersNow.org-Safety-Plan-Website-Version.pdf"
@@ -322,7 +322,7 @@ Usage: #definition
       * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ShareCrisisResources"
       * documentation[+].type = #documentation
       * documentation[=].label = "Every tier"
-      * documentation[=].display = "Crisis resources are owed at EVERY tier — the diagram states this as one row spanning all of them. Kept a standalone, composable step so a future non-suicide care path can include the same segment unchanged."
+      * documentation[=].display = "Crisis resources are owed at EVERY tier. The diagram states this as one row spanning all of them. Kept a standalone, composable step so a future non-suicide care path can include the same segment unchanged."
       * documentation[+].type = #documentation
       * documentation[=].label = "Emotional Fire Safety Plan"
       * documentation[=].url = "https://www.nowmattersnow.org/wp-content/uploads/2018/10/0.-NowMattersNow.org-Safety-Plan-Website-Version.pdf"
@@ -370,7 +370,7 @@ Usage: #definition
       * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ShareCrisisResources"
       * documentation[+].type = #documentation
       * documentation[=].label = "Every tier"
-      * documentation[=].display = "Crisis resources are owed at EVERY tier — the diagram states this as one row spanning all of them. Kept a standalone, composable step so a future non-suicide care path can include the same segment unchanged."
+      * documentation[=].display = "Crisis resources are owed at EVERY tier. The diagram states this as one row spanning all of them. Kept a standalone, composable step so a future non-suicide care path can include the same segment unchanged."
       * documentation[+].type = #documentation
       * documentation[=].label = "Emotional Fire Safety Plan"
       * documentation[=].url = "https://www.nowmattersnow.org/wp-content/uploads/2018/10/0.-NowMattersNow.org-Safety-Plan-Website-Version.pdf"
@@ -468,7 +468,7 @@ Usage: #definition
     * documentation[=].extension[ClinicianFacing].valueBoolean = true
     * documentation[+].type = #documentation
     * documentation[=].label = "SNOMED CT is primary"
-    * documentation[=].display = "US problem lists store SNOMED CT, so the primary coding comes from the SPiER Suicide-Related Problem value set — every member of which was verified against the publishing authority. \"Suicidal thoughts\" is SNOMED CT 6471006 and \"At increased risk for suicide\" is SNOMED CT 225444004."
+    * documentation[=].display = "US problem lists store SNOMED CT, so the primary coding comes from the SPiER Suicide-Related Problem value set, every member of which was verified against the publishing authority. \"Suicidal thoughts\" is SNOMED CT 6471006 and \"At increased risk for suicide\" is SNOMED CT 225444004."
     * documentation[=].resource = "http://thespierproject.org/fhir/ValueSet/spier-suicide-related-problem-vs"
     // ⚠️ ICD-10-CM literals. NO GATE CHECKS THESE — the nightly terminology
     // check covers LOINC, SNOMED and terminology.hl7.org only — so the
@@ -574,7 +574,7 @@ Usage: #definition
 Extension: ClinicianFacing
 Id: clinician-facing
 Title: "Clinician-Facing"
-Description: "On a note a protocol attaches to a step: true when the note is written for the clinician carrying out the step — what to do, or what to know in order to do it. A note without it is written for the implementer: why the protocol is shaped as it is, how a site satisfies a step, or the codes behind a guidance prompt. A view of the protocol shown to a clinician shows only the notes marked true."
+Description: "On a note a protocol attaches to a step: true when the note is written for the clinician carrying out the step: what to do, or what to know in order to do it. A note without it is written for the implementer: why the protocol is shaped as it is, how a site satisfies a step, or the codes behind a guidance prompt. A view of the protocol shown to a clinician shows only the notes marked true."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element

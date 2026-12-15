@@ -14,10 +14,10 @@ capable of storing and returning every Must-Support element it receives,
 unchanged, and SHALL NOT drop a coding it does not recognize. Three things are
 named because they are the easiest to lose:
 
-- **`derivedFrom`** — the link from a result to what it was derived from.
-- **Every `category`** — the SPiER `suicide-risk` domain category is how the
+- **`derivedFrom`**: the link from a result to what it was derived from.
+- **Every `category`**: the SPiER `suicide-risk` domain category is how the
   whole record is found, alongside the standard clinical category.
-- **`meta.profile`** — several results can only be told apart by profile.
+- **`meta.profile`**: several results can only be told apart by profile.
 
 The role's CapabilityStatement lists every profile a source can send, so an
 intermediary can validate what it receives against the profile it claims.

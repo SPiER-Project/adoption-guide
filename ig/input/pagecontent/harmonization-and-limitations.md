@@ -10,13 +10,13 @@ sign-off yet**. Those are two different facts, and only the first is complete.
 
 | Instrument | Tier-mapping artifact | Kind | Status |
 |---|---|---|---|
-| ASQ | [ConceptMap: ASQ Disposition → Risk Tier](ConceptMap-ASQDispositionToRiskTier.html) · [StructureMap: ASQ Result → Concept](StructureMap-ASQResultToSuicideRiskConcept.html) | Coded disposition | Published — pending clinical sign-off |
-| PSS-3 | [ConceptMap: PSS-3 Result → Risk Tier](ConceptMap-PSS3ResultToRiskTier.html) | Coded disposition | Published — pending clinical sign-off |
-| C-SSRS | [ConceptMap: C-SSRS Risk Level → Risk Tier](ConceptMap-CSSRSRiskLevelToRiskTier.html) · [StructureMap: C-SSRS Risk Level → Concept](StructureMap-CSSRSRiskLevelToSuicideRiskConcept.html) | Coded disposition | Published — pending clinical sign-off |
-| BSSA | [ConceptMap: BSSA Disposition → Risk Tier](ConceptMap-BSSADispositionToRiskTier.html) | Coded disposition | Published — pending clinical sign-off |
-| CAMS (SSF overall risk) | [ConceptMap: CAMS SSF Overall Risk → Risk Tier](ConceptMap-CAMSOverallRiskToRiskTier.html) | Coded disposition | Published — pending clinical sign-off; clinician-overridable |
-| PHQ-9 (Item 9) | [StructureMap: PHQ-9 Item 9 → Concept](StructureMap-PHQ9Item9ToSuicideRiskConcept.html) | Ordinal threshold | Published — pending clinical sign-off |
-| SBQ-R (total score) | [StructureMap: SBQ-R Total Score → Concept](StructureMap-SBQRTotalScoreToSuicideRiskConcept.html) | Numeric cutoff | Published — pending clinical sign-off |
+| ASQ | [ConceptMap: ASQ Disposition → Risk Tier](ConceptMap-ASQDispositionToRiskTier.html) · [StructureMap: ASQ Result → Concept](StructureMap-ASQResultToSuicideRiskConcept.html) | Coded disposition | Published, pending clinical sign-off |
+| PSS-3 | [ConceptMap: PSS-3 Result → Risk Tier](ConceptMap-PSS3ResultToRiskTier.html) | Coded disposition | Published, pending clinical sign-off |
+| C-SSRS | [ConceptMap: C-SSRS Risk Level → Risk Tier](ConceptMap-CSSRSRiskLevelToRiskTier.html) · [StructureMap: C-SSRS Risk Level → Concept](StructureMap-CSSRSRiskLevelToSuicideRiskConcept.html) | Coded disposition | Published, pending clinical sign-off |
+| BSSA | [ConceptMap: BSSA Disposition → Risk Tier](ConceptMap-BSSADispositionToRiskTier.html) | Coded disposition | Published, pending clinical sign-off |
+| CAMS (SSF overall risk) | [ConceptMap: CAMS SSF Overall Risk → Risk Tier](ConceptMap-CAMSOverallRiskToRiskTier.html) | Coded disposition | Published, pending clinical sign-off; clinician-overridable |
+| PHQ-9 (Item 9) | [StructureMap: PHQ-9 Item 9 → Concept](StructureMap-PHQ9Item9ToSuicideRiskConcept.html) | Ordinal threshold | Published, pending clinical sign-off |
+| SBQ-R (total score) | [StructureMap: SBQ-R Total Score → Concept](StructureMap-SBQRTotalScoreToSuicideRiskConcept.html) | Numeric cutoff | Published, pending clinical sign-off |
 
 A coded disposition maps code to code, hence a ConceptMap; an ordinal or
 numeric result is keyed on the value, hence a StructureMap; the ASQ and C-SSRS
@@ -52,8 +52,8 @@ harmonized tier to drive care decisions.
 ### Known limitations {#known-limitations}
 
 **Instrument results and the harmonized tier share one code.** Seven
-instrument result profiles — ASQ, BSSA, C-SSRS, CAMS Outcome/Disposition,
-PSS-3, PSS-Full and SAFE-T — are coded LOINC `93374-7` "Suicide risk level" and
+instrument result profiles, for ASQ, BSSA, C-SSRS, CAMS Outcome/Disposition,
+PSS-3, PSS-Full, and SAFE-T, are coded LOINC `93374-7` "Suicide risk level" and
 carry the same `survey` and `suicide-risk` categories as the
 [SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html).
 A search on code and category returns all of them together, and nothing in the

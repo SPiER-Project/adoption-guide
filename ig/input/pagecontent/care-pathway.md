@@ -2,7 +2,7 @@ The **Suicide Safer Care Pathway** is SPiER's clinical protocol published as a
 FHIR artifact:
 [PlanDefinition/SPiERSuicideSaferCarePathway](PlanDefinition-SPiERSuicideSaferCarePathway.html).
 It is the *Act* layer of the
-[Capture → Translate → Act model](how-to-read.html#capture-translate-act) — a
+[Capture → Translate → Act model](how-to-read.html#capture-translate-act): a
 course of care a machine can read, a CDS engine can evaluate, and a quality
 measure can be scored against.
 
@@ -10,18 +10,18 @@ measure can be scored against.
 
 Four steps, in order:
 
-1. **Screen** (*Identify Possible Risk*) — administer a universal screen that
+1. **Screen** (*Identify Possible Risk*): administer a universal screen that
    carries a suicidality item, as part of ongoing depression screening.
-2. **Gate, then assess** (*Clarify Risk*) — on a positive screen, administer a
+2. **Gate, then assess** (*Clarify Risk*): on a positive screen, administer a
    suicide-risk assessment that yields a harmonized risk tier. A negative
    assessment exits the pathway: none of the obligations below apply.
-3. **Branch by tier** (*Define the Risk Picture*) — one action group per risk
+3. **Branch by tier** (*Define the Risk Picture*): one action group per risk
    tier carrying that tier's obligations: crisis resources at every tier, a
    collaborative safety plan from moderate upward, reassessment on the
    published per-tier cadence, and the high-risk-only protocol (the direct
    question at every contact, the STAT safety evaluation, the
    missed-appointment outreach protocol).
-4. **Clinician guidance** — steps the pathway *prompts* and a clinician
+4. **Clinician guidance**: steps the pathway *prompts* and a clinician
    performs: the problem-list entry, and the tier's frequency of patient
    contact.
 
@@ -30,7 +30,7 @@ Four steps, in order:
 Each tier group is gated on an applicability condition over the episode's
 `episode-current-risk-tier` extension, which caches the most recent
 [SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html)
-Observation — LOINC `93374-7` valued from
+Observation, LOINC `93374-7` valued from
 [SPiERSuicideRiskTier](CodeSystem-spier-suicide-risk-tier.html). It is the same
 expression shape, over the same extension and code system, that
 [PlanDefinition/SPiERReassessmentSchedule](PlanDefinition-SPiERReassessmentSchedule.html)
@@ -41,9 +41,9 @@ patients who reach `moderate` by different instruments are owed the same
 things, and a site can change instruments without rewriting the protocol.
 
 **Transportability.** Every clinical step is coded by *what it accomplishes*.
-The instruments named on the steps by `definitionCanonical` —
+The instruments named on the steps by `definitionCanonical`,
 [AdministerPHQ9](ActivityDefinition-AdministerPHQ9.html) and
-[AdministerCSSRSScreener](ActivityDefinition-AdministerCSSRSScreener.html) —
+[AdministerCSSRSScreener](ActivityDefinition-AdministerCSSRSScreener.html),
 are the **demonstrated realization**, the pair SPiER ships end to end, not the
 requirement: any instrument with a published crosswalk into
 `SPiERSuicideRiskTier` satisfies the same step, and each step says so in its
@@ -78,7 +78,7 @@ pathway at all.
 
 ### SPiER never writes a diagnosis code
 
-The problem-list step carries no `definition[x]` — the FHIR shape for "the
+The problem-list step carries no `definition[x]`. That is the FHIR shape for "the
 clinician does this and SPiER prompts". A problem-list entry is a clinician's
 assertion; a screen is a signal that one may be warranted
 ([Conformance](conformance.html) states the SHALL NOT). What the step *does*
@@ -96,14 +96,14 @@ the list look complete**:
 |---|---|---|
 | Positive screen → clarifying assessment | [SPiERScreenToAssessment](Measure-SPiERScreenToAssessment.html) | **Full.** Generalized to the pathway-stage tags, so substituting an instrument does not break it. |
 | Positive assessment → problem-list entry / risk flag | [SPiERRiskStatusDocumented](Measure-SPiERRiskStatusDocumented.html) | **Partial.** The risk-status half is measured; the problem-list half cannot be, because SPiER never writes a `Condition` from a screen and so has no numerator. |
-| Safety plan / resources provided, per tier | [SPiERSafetyPlanBeforeDischarge](Measure-SPiERSafetyPlanBeforeDischarge.html) | **Partial.** Anchored on a care transition, not stratified by tier, and not counting crisis-resource sharing — the two gaps. |
+| Safety plan / resources provided, per tier | [SPiERSafetyPlanBeforeDischarge](Measure-SPiERSafetyPlanBeforeDischarge.html) | **Partial.** Anchored on a care transition. Its two gaps: not stratified by tier and not counting crisis-resource sharing. |
 
 ### The pathway in specific settings
 
 This pathway is written for ongoing care and names no setting. A care setting
-changes who does each step, when, and what surrounds it — precautions,
-observation, admission, discharge — but not what a positive screen or a risk
-tier means. So each setting is its own `clinical-protocol` PlanDefinition that
+changes who does each step, when, and what surrounds it: precautions,
+observation, admission, and discharge. It does not change what a positive screen
+or a risk tier means. So each setting is its own `clinical-protocol` PlanDefinition that
 applies this one:
 
 | Setting | PlanDefinition | Status |
@@ -114,17 +114,17 @@ applies this one:
 The two directions are both on the artifacts: this pathway lists each setting
 as `relatedArtifact` `composed-of`, and each setting names this pathway as
 `derived-from`. A setting declares where it applies as `useContext` **venue**,
-never `focus`, and carries **no tier branch** — what each tier is owed is
+never `focus`, and carries **no tier branch**: what each tier is owed is
 stated once, here. The emergency department pathway reaches the inpatient one
 as a step: its admission action's `definitionCanonical` is the inpatient
 PlanDefinition, which is how an engine applies one protocol from inside another.
 
 ### Related artifacts
 
-- [SPiERReassessmentSchedule](PlanDefinition-SPiERReassessmentSchedule.html) —
+- [SPiERReassessmentSchedule](PlanDefinition-SPiERReassessmentSchedule.html):
   the per-tier reassessment cadence this pathway references.
 - The eight stage PlanDefinitions (under *The care pathway (Act)* on the
-  [Artifacts](artifacts.html) page) — each a `workflow-definition` cataloguing what a stage *can*
+  [Artifacts](artifacts.html) page), each a `workflow-definition` cataloguing what a stage *can*
   contain. This pathway is a `clinical-protocol`: one course of care drawn from
   that catalogue, which is what the stage codes on its action groups tie back to.
-- [Measures](measurement.html) — how the Measures above are scored.
+- [Measures](measurement.html): how the Measures above are scored.

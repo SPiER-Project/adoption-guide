@@ -142,7 +142,7 @@ Description: "Population groups within the SPiER suicide-safer care measures."
 
 Instance: SPiERSuicideSaferCareMeasures
 InstanceOf: Library
-Title: "Library — SPiER Suicide-Safer Care Measure Logic"
+Title: "Library: SPiER Suicide-Safer Care Measure Logic"
 Description: "The population criteria for all eight SPiER suicide-safer care measures, in CQL. Every `Measure.criteria.expression` in this file names a definition from this library."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
@@ -154,7 +154,7 @@ Usage: #definition
 * publisher = "SPiER"
 * type = http://terminology.hl7.org/CodeSystem/library-type#logic-library "Logic Library"
 * description = "CQL implementing every population criterion referenced by the eight SPiER suicide-safer care Measures. Retrieves filter on SPiER profiles rather than codes, because the stage-5/6/7 workflow artifacts are distinguished by conformance claim rather than by a code in a value set; the risk-concept Observations are the exception and match on LOINC 93374-7. Each definition returns a boolean, because every measure is patient-based."
-* purpose = "Makes the measures portable. Without a published library a consumer can read what each population means but must reimplement it, and two sites that reimplement independently produce numbers that are not comparable — the exact failure quality measurement exists to prevent."
+* purpose = "Makes the measures portable. Without a published library a consumer can read what each population means but must reimplement it, and two sites that reimplement independently produce numbers that are not comparable: the exact failure quality measurement exists to prevent."
 * content.id = "ig-loader-SPiERSuicideSaferCareMeasures.cql"
 
 
@@ -168,7 +168,7 @@ Usage: #definition
 
 Instance: SPiERScreenToAssessment
 InstanceOf: Measure
-Title: "Measure — Positive Screen Followed by Suicide-Risk Assessment"
+Title: "Measure: Positive Screen Followed by Suicide-Risk Assessment"
 Description: "Proportion of patients with a positive suicide-risk screen who received a clarifying assessment within 24 hours."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERScreenToAssessment"
@@ -180,7 +180,7 @@ Usage: #definition
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
 * description = "The proportion of patients with a positive suicide-risk screen who received a clarifying suicide-risk assessment within 24 hours. Both the screen and the assessment are SPiERSuicideRiskConcept Observations; they are distinguished by the pathway-stage tag (identify-possible-risk vs clarify-risk) rather than by instrument, so substituting one screening tool for another does not break the measure."
-* purpose = "A positive screen with no follow-up assessment is the single most consequential gap in a suicide-safer care pathway — the patient has been identified and then dropped. This measures that gap directly."
+* purpose = "A positive screen with no follow-up assessment is the single most consequential gap in a suicide-safer care pathway: the patient has been identified and then dropped. This measures that gap directly."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
 * improvementNotation = http://terminology.hl7.org/CodeSystem/measure-improvement-notation#increase "Increased score indicates improvement"
@@ -191,12 +191,12 @@ Usage: #definition
   * description = "Patients whose positive screen was clarified within 24 hours."
   * population[+]
     * code = http://terminology.hl7.org/CodeSystem/measure-population#initial-population "Initial Population"
-    * description = "Patients with a suicide-risk screen during the measurement period — a SPiERSuicideRiskConcept Observation tagged identify-possible-risk."
+    * description = "Patients with a suicide-risk screen during the measurement period: a SPiERSuicideRiskConcept Observation tagged identify-possible-risk."
     * criteria.language = #text/cql-identifier
     * criteria.expression = "Has A Suicide Risk Screen"
   * population[+]
     * code = http://terminology.hl7.org/CodeSystem/measure-population#denominator "Denominator"
-    * description = "Patients whose screen was POSITIVE — interpretation POS, i.e. any tier above no-risk. Where a patient screened positive more than once, the measure indexes on the most recent positive screen in the period."
+    * description = "Patients whose screen was POSITIVE: interpretation POS, i.e. any tier above no-risk. Where a patient screened positive more than once, the measure indexes on the most recent positive screen in the period."
     * criteria.language = #text/cql-identifier
     * criteria.expression = "Has A Positive Screen"
   * population[+]
@@ -210,7 +210,7 @@ Usage: #definition
 
 Instance: SPiERRiskStatusDocumented
 InstanceOf: Measure
-Title: "Measure — Current Risk Level Documented"
+Title: "Measure: Current Risk Level Documented"
 Description: "Proportion of patients in a suicide-safer care episode carrying a documented current risk level."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERRiskStatusDocumented"
@@ -221,7 +221,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "The proportion of patients in a suicide-safer care episode for whom a current suicide-risk level is documented as discrete, coded data. The numerator requires a SPiERSuicideRiskConcept Observation dated inside the episode — NOT merely the episode-current-risk-tier extension, which is a denormalized cache and could be stale or hand-set. Measuring the Observation measures the source of truth."
+* description = "The proportion of patients in a suicide-safer care episode for whom a current suicide-risk level is documented as discrete, coded data. The numerator requires a SPiERSuicideRiskConcept Observation dated inside the episode, NOT merely the episode-current-risk-tier extension, which is a denormalized cache and could be stale or hand-set. Measuring the Observation measures the source of truth."
 * purpose = "Risk level recorded only in narrative cannot drive a work queue, a CDS card, or a handoff. This measures whether it exists as data."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -243,7 +243,7 @@ Usage: #definition
     * criteria.expression = "Has An Active Suicide Safer Care Episode"
   * population[+]
     * code = http://terminology.hl7.org/CodeSystem/measure-population#denominator-exclusion "Denominator Exclusion"
-    * description = "Patients whose episode was closed for administrative reasons — duplicate or entered-in-error records should not count against a site."
+    * description = "Patients whose episode was closed for administrative reasons. Duplicate or entered-in-error records should not count against a site."
     * criteria.language = #text/cql-identifier
     * criteria.expression = "Episode Closed Administratively"
   * population[+]
@@ -264,7 +264,7 @@ Usage: #definition
 
 Instance: SPiERSafetyPlanBeforeDischarge
 InstanceOf: Measure
-Title: "Measure — Safety Plan Completed Before Discharge"
+Title: "Measure: Safety Plan Completed Before Discharge"
 Description: "Proportion of patients whose care transition was preceded by a completed safety plan, and the proportion whose own copy is documented."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERSafetyPlanBeforeDischarge"
@@ -275,7 +275,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "Two related proportions over the same denominator of patients with a documented care transition: (1) a safety plan — Stanley-Brown or Crisis Response Plan — existed and was active at or before the transition; (2) the patient's own copy is documented, evidenced by a discharge packet carrying the handoff-content item `safety-plan-copy`. They are separate groups because a completed plan the patient leaves without is a distinct and well-documented failure."
+* description = "Two related proportions over the same denominator of patients with a documented care transition: (1) a safety plan, Stanley-Brown or Crisis Response Plan, existed and was active at or before the transition; (2) the patient's own copy is documented, evidenced by a discharge packet carrying the handoff-content item `safety-plan-copy`. They are separate groups because a completed plan the patient leaves without is a distinct and well-documented failure."
 * purpose = "Safety planning is only protective if the plan exists before the patient leaves and travels with them. This measures both halves."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -335,7 +335,7 @@ Usage: #definition
 
 Instance: SPiERLethalMeansCounselingCompleted
 InstanceOf: Measure
-Title: "Measure — Lethal Means Counseling Completed"
+Title: "Measure: Lethal Means Counseling Completed"
 Description: "Proportion of patients in a suicide-safer care episode who received lethal-means safety counseling."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERLethalMeansCounselingCompleted"
@@ -413,7 +413,7 @@ Usage: #definition
 
 Instance: SPiERFollowUpTimeliness
 InstanceOf: Measure
-Title: "Measure — Follow-Up Timeliness After a Care Transition"
+Title: "Measure: Follow-Up Timeliness After a Care Transition"
 Description: "Proportion of patients with outreach within 48 hours, and an attended follow-up within 7 and 30 days, after a documented care transition."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERFollowUpTimeliness"
@@ -424,7 +424,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "Three timeliness proportions over one denominator of patients with a documented care transition: outreach attempted within 48 hours, and a follow-up visit COMPLETED within 7 days and within 30 days. The appointment groups require Appointment.status = fulfilled rather than booked — a scheduled visit the patient did not attend is not follow-up, and distinguishing the two is precisely what TL-034 (Follow-Up Appointment Tracking) exists to do. The 48-hour group counts an attempt rather than a successful contact, because the attempt is what the care team controls; a stricter reached-only variant is a one-line change to the CQL and is described on the measurement page."
+* description = "Three timeliness proportions over one denominator of patients with a documented care transition: outreach attempted within 48 hours, and a follow-up visit COMPLETED within 7 days and within 30 days. The appointment groups require Appointment.status = fulfilled rather than booked. A scheduled visit the patient did not attend is not follow-up, and distinguishing the two is precisely what TL-034 (Follow-Up Appointment Tracking) exists to do. The 48-hour group counts an attempt rather than a successful contact, because the attempt is what the care team controls; a stricter reached-only variant is a one-line change to the CQL and is described on the measurement page."
 * purpose = "The days immediately after discharge carry the highest suicide risk of any period in the pathway. These three windows are the standard Zero Suicide follow-up expectations."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -511,7 +511,7 @@ Usage: #definition
 
 Instance: SPiERCaringContactAdherence
 InstanceOf: Measure
-Title: "Measure — Caring Contact Adherence"
+Title: "Measure: Caring Contact Adherence"
 Description: "Proportion of patients sent a caring contact within 30 days of a care transition, excluding those who opted out."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERCaringContactAdherence"
@@ -522,7 +522,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "The proportion of patients with a documented care transition who were sent at least one SPiERCaringContact within 30 days. Patients who have opted out of the caring-contacts series are a DENOMINATOR EXCLUSION rather than a numerator failure — honoring an opt-out is correct behavior, and a measure that punished it would push sites to ignore the patient's wish. This is the reason the caring-contact-opt-out extension exists on the contact resource."
+* description = "The proportion of patients with a documented care transition who were sent at least one SPiERCaringContact within 30 days. Patients who have opted out of the caring-contacts series are a DENOMINATOR EXCLUSION rather than a numerator failure. Honoring an opt-out is correct behavior, and a measure that punished it would push sites to ignore the patient's wish. This is the reason the caring-contact-opt-out extension exists on the contact resource."
 * purpose = "Caring contacts are one of the few interventions with direct randomized evidence for reducing repeat suicide attempts, and adherence to the sending schedule is the whole intervention."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -562,7 +562,7 @@ Usage: #definition
 
 Instance: SPiERReferralCompletion
 InstanceOf: Measure
-Title: "Measure — Suicide-Safety Referral Loop Closure"
+Title: "Measure: Suicide-Safety Referral Loop Closure"
 Description: "Proportion of patients whose suicide-safety referrals were tracked through to completion rather than left at sent."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERReferralCompletion"
@@ -600,7 +600,7 @@ Usage: #definition
     * criteria.expression = "Referral Entered In Error"
   * population[+]
     * code = http://terminology.hl7.org/CodeSystem/measure-population#numerator "Numerator"
-    * description = "Patients with no referral left incomplete — every non-erroneous referral authored in the period reached status completed."
+    * description = "Patients with no referral left incomplete: every non-erroneous referral authored in the period reached status completed."
     * criteria.language = #text/cql-identifier
     * criteria.expression = "All Referrals Completed"
 
@@ -644,7 +644,7 @@ Usage: #definition
 
 Instance: SPiERReassessmentOnTime
 InstanceOf: Measure
-Title: "Measure — Risk Reassessment On Time"
+Title: "Measure: Risk Reassessment On Time"
 Description: "Proportion of patients whose most recent suicide-risk reassessment happened within the interval published for the risk tier they were in."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERReassessmentOnTime"
@@ -655,7 +655,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "The proportion of patients with at least two SPiERSuicideRiskConcept Observations in the measurement period whose most recent interval between assessments was no longer than the cadence published for the tier recorded on the EARLIER of the two — high 7 days, moderate 14 days, low 30 days, per PlanDefinition/SPiERReassessmentSchedule. Reading the tier off the earlier assessment is deliberate: the interval a site owed is the one that applied when the clock started, not the patient's tier today. Patients whose earlier assessment records a tier with no published cadence (imminent, no-risk) are a denominator exclusion rather than a failure — imminent risk is handled by escalation, and a no-risk patient is not on the pathway."
+* description = "The proportion of patients with at least two SPiERSuicideRiskConcept Observations in the measurement period whose most recent interval between assessments was no longer than the cadence published for the tier recorded on the EARLIER of the two: high 7 days, moderate 14 days, low 30 days, per PlanDefinition/SPiERReassessmentSchedule. Reading the tier off the earlier assessment is deliberate: the interval a site owed is the one that applied when the clock started, not the patient's tier today. Patients whose earlier assessment records a tier with no published cadence (imminent, no-risk) are a denominator exclusion rather than a failure. Imminent risk is handled by escalation, and a no-risk patient is not on the pathway."
 * purpose = "Reassessment cadence is the one pathway obligation that is invisible without a schedule: nothing about a patient's chart says a review was late. This measure makes lateness reportable, and is the reason PlanDefinition/SPiERReassessmentSchedule exists as data rather than as documentation."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -712,7 +712,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Calculate the eight SPiER suicide-safer care Measures — screen-to-assessment, risk status documented, safety plan before discharge (plus patient copy), lethal means counseling, follow-up timeliness at 48 hours / 7 days / 30 days, caring-contact adherence, referral loop closure, and reassessment on time — and emit MeasureReports. Every numerator and denominator reads resources stages 1–7 already produce; the activity captures nothing new. Summary reports answer 'how is the program doing', individual reports answer 'why is this patient in or out of the numerator' and carry evaluatedResource links back to the underlying artifacts."
+* description = "Calculate and emit MeasureReports for the eight SPiER suicide-safer care Measures: screen-to-assessment, risk status documented, safety plan before discharge (plus patient copy), lethal means counseling, follow-up timeliness at 48 hours / 7 days / 30 days, caring-contact adherence, referral loop closure, and reassessment on time. Every numerator and denominator reads resources stages 1–7 already produce; the activity captures nothing new. Summary reports answer 'how is the program doing', individual reports answer 'why is this patient in or out of the numerator' and carry evaluatedResource links back to the underlying artifacts."
 * purpose = "Turn pathway activity into numerators and denominators that quality improvement can act on. Belongs to the Measure and Share the Data stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -723,7 +723,7 @@ Usage: #definition
 Instance: ProvideReportingDashboard
 InstanceOf: ActivityDefinition
 Title: "Provide Reporting Dashboard / Aggregate View"
-Description: "Render the suicide-safer care measures and pathway activity as a filterable aggregate view. Produces no FHIR resource — it is a rendering of MeasureReports and the work-queue query."
+Description: "Render the suicide-safer care measures and pathway activity as a filterable aggregate view. Produces no FHIR resource. It is a rendering of MeasureReports and the work-queue query."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/ProvideReportingDashboard"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -734,7 +734,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Present suicide-safer care activity as an aggregate view for clinicians, supervisors, care managers, QI teams, and administrators. This activity stores nothing: the measure tiles read summary MeasureReports produced by ReportSuicideSaferCareMeasures, and the operational counts (screening volume, positive screens, active episodes, overdue items) read the same work-queue query TL-037 defines — `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`. The SSC's filter list (date range, site, setting, provider/team, tool, risk level, completion status) maps onto search parameters over those two reads rather than onto a stored report definition."
+* description = "Present suicide-safer care activity as an aggregate view for clinicians, supervisors, care managers, QI teams, and administrators. This activity stores nothing: the measure tiles read summary MeasureReports produced by ReportSuicideSaferCareMeasures, and the operational counts (screening volume, positive screens, active episodes, overdue items) read the same work-queue query TL-037 defines: `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`. The SSC's filter list (date range, site, setting, provider/team, tool, risk level, completion status) maps onto search parameters over those two reads rather than onto a stored report definition."
 * purpose = "Give clinicians, supervisors, and QI teams a routinely refreshed aggregate view of pathway performance. Belongs to the Measure and Share the Data stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -756,7 +756,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Export suicide-safer care data for analytics. SPiER defines no export-specific artifact deliberately: the SSC's requirement is that the extract carry STRUCTURED FIELDS AND TIMESTAMPS rather than narrative, and every SPiER profile already mandates a discrete date — Observation.effective, Procedure.performed, Communication.sent, Appointment.start, ServiceRequest.authoredOn, EpisodeOfCare.period, Task.authoredOn and restriction.period.end. The conforming export is therefore the FHIR Bulk Data `$export` of those resource types, and CSV or warehouse extracts are flattenings of the same set. The expected capability is declared on the SPiERQualityReporter CapabilityStatement."
+* description = "Export suicide-safer care data for analytics. SPiER defines no export-specific artifact deliberately: the SSC's requirement is that the extract carry STRUCTURED FIELDS AND TIMESTAMPS rather than narrative, and every SPiER profile already mandates a discrete date: Observation.effective, Procedure.performed, Communication.sent, Appointment.start, ServiceRequest.authoredOn, EpisodeOfCare.period, Task.authoredOn and restriction.period.end. The conforming export is therefore the FHIR Bulk Data `$export` of those resource types, and CSV or warehouse extracts are flattenings of the same set. The expected capability is declared on the SPiERQualityReporter CapabilityStatement."
 * purpose = "Make the structured pathway data available to analytics and evaluation without manual chart abstraction. Belongs to the Measure and Share the Data stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -778,7 +778,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Share suicide-safer care data outside the EHR — current risk status, assessment summary, safety-plan status and document, lethal-means status, the handoff bundle, follow-up plan and completion, and measure results. Every item on the SSC's shareable list is already a SPiER profile, so sharing needs no new shape: the harmonized SPiERSuicideRiskConcept is the minimum viable payload for a receiving system that does not know the originating instrument, and the role CapabilityStatements define what each actor must support. Consent restrictions are enforced from the SPiERInformationSharingConsent recorded at TL-032 — a deny provision naming a recipient is what withholds data from that recipient."
+* description = "Share suicide-safer care data outside the EHR: current risk status, assessment summary, safety-plan status and document, lethal-means status, the handoff bundle, follow-up plan and completion, and measure results. Every item on the SSC's shareable list is already a SPiER profile, so sharing needs no new shape: the harmonized SPiERSuicideRiskConcept is the minimum viable payload for a receiving system that does not know the originating instrument, and the role CapabilityStatements define what each actor must support. Consent restrictions are enforced from the SPiERInformationSharingConsent recorded at TL-032. A deny provision naming a recipient is what withholds data from that recipient."
 * purpose = "Let a patient's suicide-risk signal follow them across facilities and platforms, within consent. Belongs to the Measure and Share the Data stage."
 * kind = #CommunicationRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -804,8 +804,8 @@ Usage: #definition
 
 Instance: ExampleMeasuredOutreachAttempt
 InstanceOf: SPiEROutreachAttempt
-Title: "Example — Post-discharge outreach inside the 48-hour window"
-Description: "An outreach attempt 19 hours after the transition documented by ExampleSafetyHandoff — the artifact that satisfies the 48-hour numerator."
+Title: "Example: Post-discharge outreach inside the 48-hour window"
+Description: "An outreach attempt 19 hours after the transition documented by ExampleSafetyHandoff, the artifact that satisfies the 48-hour numerator."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-follow-up
 * status = #completed
@@ -821,8 +821,8 @@ Usage: #example
 
 Instance: ExampleMeasuredFollowUpAppointment
 InstanceOf: SPiERFollowUpAppointment
-Title: "Example — Follow-up visit attended inside the 7-day window"
-Description: "The follow-up appointment ATTENDED four days after the transition. Status fulfilled rather than booked is what puts it in the numerator — the distinction TL-034 exists to make."
+Title: "Example: Follow-up visit attended inside the 7-day window"
+Description: "The follow-up appointment ATTENDED four days after the transition. Status fulfilled rather than booked is what puts it in the numerator. That is the distinction TL-034 exists to make."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-follow-up
 * status = #fulfilled
@@ -837,8 +837,8 @@ Usage: #example
 
 Instance: ExampleFollowUpTimelinessReportIndividual
 InstanceOf: MeasureReport
-Title: "Example — Follow-up timeliness, individual report"
-Description: "One patient's follow-up timeliness, with evaluatedResource pointing at the exact artifacts that placed them in each numerator. Every population the Measure defines is reported — including initial-population and a zero denominator-exclusion — because a MeasureReport that omits one cannot be checked against its Measure. Index event: the handoff on 2026-07-20T15:00Z. Outreach at +19h clears the 48-hour window; the attended visit at +4d clears both the 7- and 30-day windows."
+Title: "Example: Follow-up timeliness, individual report"
+Description: "One patient's follow-up timeliness, with evaluatedResource pointing at the exact artifacts that placed them in each numerator. Every population the Measure defines is reported, including initial-population and a zero denominator-exclusion, because a MeasureReport that omits one cannot be checked against its Measure. Index event: the handoff on 2026-07-20T15:00Z. Outreach at +19h clears the 48-hour window; the attended visit at +4d clears both the 7- and 30-day windows."
 Usage: #example
 * status = #complete
 * type = #individual
@@ -907,7 +907,7 @@ Usage: #example
 
 Instance: ExampleFollowUpTimelinessReportSummary
 InstanceOf: MeasureReport
-Title: "Example — Follow-up timeliness, summary report"
+Title: "Example: Follow-up timeliness, summary report"
 Description: "A program-level summary across a cohort of transitions, showing the characteristic shape of these measures: outreach is strong, 7-day completion is the weak link, and 30-day recovers."
 Usage: #example
 * status = #complete
@@ -970,7 +970,7 @@ Usage: #example
 
 Instance: ExampleCaringContactAdherenceReportSummary
 InstanceOf: MeasureReport
-Title: "Example — Caring contact adherence, summary report"
+Title: "Example: Caring contact adherence, summary report"
 Description: "Shows the opt-out exclusion doing its job. 9 of the 64 patients in the denominator opted out of the caring-contacts series, so the score is computed over the remaining 55 (49/55 = 0.891) and the site is not penalised for honoring them. Note the denominator is reported PRE-exclusion, per the proportion-scoring convention: measureScore = numerator / (denominator − denominator-exclusion)."
 Usage: #example
 * status = #complete

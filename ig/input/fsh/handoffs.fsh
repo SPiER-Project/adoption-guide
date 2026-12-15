@@ -35,7 +35,7 @@
 CodeSystem: HandoffContentCodes
 Id: spier-handoff-content
 Title: "Suicide-Safety Handoff Content Codes"
-Description: "What a suicide-safety handoff or discharge packet includes. One vocabulary serves both the transition checklist (TL-009) and the discharge safety packet (TL-030) — the SSC asks nearly the same 'what is included?' multiselect for each (Stage Tile 5, tools 1 and 2)."
+Description: "What a suicide-safety handoff or discharge packet includes. One vocabulary serves both the transition checklist (TL-009) and the discharge safety packet (TL-030). The SSC asks nearly the same 'what is included?' multiselect for each (Stage Tile 5, tools 1 and 2)."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -112,7 +112,7 @@ Description: "Reasons an item was withheld from a suicide-safety discharge packe
 Extension: HandoffWithheldItem
 Id: handoff-withheld-item
 Title: "Handoff Withheld Item"
-Description: "One item deliberately left out of a suicide-safety discharge packet, paired with the basis for leaving it out — the counterpart to handoff-content-item, so a packet states both what it carries and what it does not. Contexted on DocumentReference only."
+Description: "One item deliberately left out of a suicide-safety discharge packet, paired with the basis for leaving it out. It is the counterpart to handoff-content-item, so a packet states both what it carries and what it does not. Contexted on DocumentReference only."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element
@@ -184,7 +184,7 @@ Profile: SPiERSafetyHandoff
 Parent: Communication
 Id: spier-safety-handoff
 Title: "SPiER Suicide-Safety Handoff Communication"
-Description: "A documented suicide-safety handoff at a transition of care: who it went to, when, and what suicide-safety context travelled with it. The content checklist rides as repeating handoff-content-item extensions. The content checklist is deliberately 0..* — a transition recorded with nothing itemised is still a transition, and it still starts the follow-up clock. Everything this profile does REQUIRE is either native to the act (status, subject, sent) or the concept-domain category every SPiER resource carries, so claiming it costs a recorder nothing it was not already writing. This is one of the two resources the post-transition measures index on; the other is SPiERDischargeSafetyPacket."
+Description: "A documented suicide-safety handoff at a transition of care: who it went to, when, and what suicide-safety context travelled with it. The content checklist rides as repeating handoff-content-item extensions. The content checklist is deliberately 0..*: a transition recorded with nothing itemised is still a transition, and it still starts the follow-up clock. Everything this profile does REQUIRE is either native to the act (status, subject, sent) or the concept-domain category every SPiER resource carries, so claiming it costs a recorder nothing it was not already writing. This is one of the two resources the post-transition measures index on; the other is SPiERDischargeSafetyPacket."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -243,7 +243,7 @@ Profile: SPiERSafetyReferral
 Parent: USCoreServiceRequestProfile
 Id: spier-safety-referral
 Title: "SPiER Suicide-Safety Referral ServiceRequest"
-Description: "A referral or handoff to the next provider/team for suicide-safety care. ServiceRequest because the SSC requires tracking whether the referral was accepted or completed — ServiceRequest.status models draft → active → completed (or revoked) natively, which a Communication cannot. `performer` is the receiving provider/team, `reasonCode` the suicide-safety reason."
+Description: "A referral or handoff to the next provider/team for suicide-safety care. ServiceRequest because the SSC requires tracking whether the referral was accepted or completed. ServiceRequest.status models draft → active → completed (or revoked) natively, which a Communication cannot. `performer` is the receiving provider/team, `reasonCode` the suicide-safety reason."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -269,7 +269,7 @@ Description: "A referral or handoff to the next provider/team for suicide-safety
 // "Referral to mental health team", or 183524004 "Referral to psychiatry
 // service" for a transfer to inpatient psychiatric care.
 * code.coding 1..*
-* code ^short = "What the referral is to — a SNOMED CT referral procedure, with the service named in text"
+* code ^short = "What the referral is to: a SNOMED CT referral procedure, with the service named in text"
 
 
 // ─── TL-031 — Next Appointment / Follow-Up Scheduling ────────
@@ -278,7 +278,7 @@ Profile: SPiERFollowUpAppointment
 Parent: Appointment
 Id: spier-follow-up-appointment
 Title: "SPiER Follow-Up Appointment"
-Description: "The next follow-up visit scheduled before transition or discharge. Appointment.status carries the lifecycle the SSC asks about (booked → fulfilled, or noshow / cancelled — which is what makes the Stage-6 no-show workflow possible without a second resource type)."
+Description: "The next follow-up visit scheduled before transition or discharge. Appointment.status carries the lifecycle the SSC asks about (booked → fulfilled, or noshow / cancelled, which is what makes the Stage-6 no-show workflow possible without a second resource type)."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -303,7 +303,7 @@ Profile: SPiERInformationSharingConsent
 Parent: Consent
 Id: spier-information-sharing-consent
 Title: "SPiER Suicide-Safety Information-Sharing Consent"
-Description: "Whether suicide-safety information may be shared with another provider, team or support person — with whom, and for how long. `provision.type` permit/deny is the decision (a declined share is a deny provision, not a status), `provision.actor` the recipient, `provision.period` any expiry; nested deny provisions carry an excluded recipient or excluded handoff-content categories. The discharge safety packet reads this record before asserting what it carries."
+Description: "Whether suicide-safety information may be shared with another provider, team or support person, and if so with whom and for how long. `provision.type` permit/deny is the decision (a declined share is a deny provision, not a status), `provision.actor` the recipient, `provision.period` any expiry; nested deny provisions carry an excluded recipient or excluded handoff-content categories. The discharge safety packet reads this record before asserting what it carries."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -459,7 +459,7 @@ Usage: #definition
 
 Instance: ExampleSafetyHandoff
 InstanceOf: SPiERSafetyHandoff
-Title: "Example — Suicide-safety handoff at discharge"
+Title: "Example: Suicide-safety handoff at discharge"
 Description: "A handoff Communication recording which safety context travelled with the patient to the receiving team."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#coordinate-handoffs
@@ -477,8 +477,8 @@ Usage: #example
 
 Instance: ExampleDischargeSafetyPacket
 InstanceOf: SPiERDischargeSafetyPacket
-Title: "Example — Discharge safety packet assembled under a sharing consent"
-Description: "The packet given to the patient at discharge: what it contains, the live safety plan it was built from, and — because the patient's consent excluded that category — the one thing it deliberately does not contain."
+Title: "Example: Discharge safety packet assembled under a sharing consent"
+Description: "The packet given to the patient at discharge: what it contains, the live safety plan it was built from, and the one thing it deliberately does not contain because the patient's consent excluded that category."
 Usage: #example
 * category[suicideRisk] = SPiERConceptDomain#suicide-risk
 * meta.tag[+] = SPiERPathwayStage#coordinate-handoffs
@@ -505,7 +505,7 @@ Usage: #example
 
 Instance: ExampleSafetyReferral
 InstanceOf: SPiERSafetyReferral
-Title: "Example — Referral accepted by the receiving team"
+Title: "Example: Referral accepted by the receiving team"
 Description: "A suicide-safety referral tracked past 'sent': status active means the receiving team has taken it up."
 Usage: #example
 * category[suicideRisk] = SPiERConceptDomain#suicide-risk
@@ -523,7 +523,7 @@ Usage: #example
 
 Instance: ExampleFollowUpAppointment
 InstanceOf: SPiERFollowUpAppointment
-Title: "Example — Follow-up visit booked before discharge"
+Title: "Example: Follow-up visit booked before discharge"
 Description: "A booked follow-up appointment with the receiving behavioral-health team."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#coordinate-handoffs
@@ -539,8 +539,8 @@ Usage: #example
 
 Instance: ExampleInformationSharingConsent
 InstanceOf: SPiERInformationSharingConsent
-Title: "Example — Consent to share safety information with a support person"
-Description: "Permit sharing with the receiving team, with two explicit denies: one named support person, and one content category the patient did not want forwarded. The SSC's 'patient declined' case, modelled as deny provisions rather than a separate status — and read by the discharge packet above, which withheld the excluded category and said so."
+Title: "Example: Consent to share safety information with a support person"
+Description: "Permit sharing with the receiving team, with two explicit denies: one named support person, and one content category the patient did not want forwarded. The SSC's 'patient declined' case, modelled as deny provisions rather than a separate status, and read by the discharge packet above, which withheld the excluded category and said so."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#coordinate-handoffs
 * status = #active

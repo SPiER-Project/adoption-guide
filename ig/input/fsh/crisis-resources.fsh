@@ -21,8 +21,8 @@ Description: "SPiER-local codes for patient-facing crisis resources and coping s
 * ^caseSensitive = true
 * ^content = #complete
 * #lifeline-988 "988 Suicide & Crisis Lifeline" "The 988 Suicide & Crisis Lifeline (call/text/chat)."
-* #crisis-text-line "Crisis Text Line" "Crisis Text Line — text HOME to 741741."
-* #now-matters-now "Now Matters Now" "Now Matters Now — coping-skills resource (nowmattersnow.org)."
+* #crisis-text-line "Crisis Text Line" "Crisis Text Line: text HOME to 741741."
+* #now-matters-now "Now Matters Now" "Now Matters Now: coping-skills resource (nowmattersnow.org)."
 * #safety-plan-copy "Safety plan copy" "A copy of the patient's completed safety/crisis response plan."
 * #local-crisis-line "Local crisis line" "A local/regional crisis or warm line."
 * #warmline "Peer warmline" "A peer-support warmline."
@@ -100,14 +100,14 @@ Usage: #definition
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #spier-authored
-* copyright = "SPiER-authored workflow content: this activity records which patient-facing crisis resources were shared, using a SPiER-local code system. It is published with the SPiER Implementation Guide under the guide's own license (CC0-1.0). The resources the codes NAME — the 988 Suicide & Crisis Lifeline, Crisis Text Line, Now Matters Now, local crisis and warm lines — are third-party services whose names, branding and materials belong to their operators and are not licensed by SPiER. Naming a service in a code display is not a grant to reproduce its content."
+* copyright = "SPiER-authored workflow content: this activity records which patient-facing crisis resources were shared, using a SPiER-local code system. It is published with the SPiER Implementation Guide under the guide's own license (CC0-1.0). The resources the codes NAME are third-party services: the 988 Suicide & Crisis Lifeline, Crisis Text Line, Now Matters Now, and local crisis and warm lines. Their names, branding, and materials belong to their operators and are not licensed by SPiER. Naming a service in a code display is not a grant to reproduce its content."
 
 
 // ─── Example ─────────────────────────────────────────────────
 
 Instance: ExampleCrisisResourcesShared
 InstanceOf: SPiERCrisisResourcesShared
-Title: "Example — Crisis Resources Shared"
+Title: "Example: Crisis Resources Shared"
 Description: "Sample Communication recording that the 988 Lifeline, Crisis Text Line, and a copy of the safety plan were shared with the patient."
 Usage: #example
 // The profile's description says this resource is "tagged to the Document

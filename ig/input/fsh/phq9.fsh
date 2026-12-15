@@ -97,7 +97,7 @@ Usage: #definition
 
 Instance: ExamplePHQ9TotalScore18
 InstanceOf: SPiERPHQ9TotalScore
-Title: "Example — PHQ-9 Total Score 18 (Moderately Severe)"
+Title: "Example: PHQ-9 Total Score 18 (Moderately Severe)"
 Description: "Sample total-score Observation showing a Moderately Severe PHQ-9 result for an example patient."
 Usage: #example
 * status = #final
@@ -114,7 +114,7 @@ Usage: #example
 
 Instance: ExamplePHQ9Item9Positive
 InstanceOf: SPiERPHQ9Item9
-Title: "Example — PHQ-9 Item 9 Positive"
+Title: "Example: PHQ-9 Item 9 Positive"
 Description: "Sample item-9 Observation showing endorsement of suicide-related thoughts (score 2 = 'More than half the days')."
 Usage: #example
 * status = #final
@@ -134,7 +134,7 @@ Usage: #example
 // that the SPiER app stamps when it extracts Observations on submit.
 Instance: ExamplePHQ9Response
 InstanceOf: QuestionnaireResponse
-Title: "Example — PHQ-9 QuestionnaireResponse"
+Title: "Example: PHQ-9 QuestionnaireResponse"
 Description: "Sample completed PHQ-9 QuestionnaireResponse that the example total-score and item-9 Observations reference via Observation.derivedFrom."
 Usage: #example
 * status = #completed

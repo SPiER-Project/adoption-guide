@@ -101,7 +101,7 @@ Profile: SPiERSAFETRiskLevel
 Parent: USCoreObservationScreeningAssessmentProfile
 Id: spier-safet-risk-level
 Title: "SPiER SAFE-T Risk Level Observation"
-Description: "An Observation representing the clinician-determined suicide-risk level from a SAFE-T formulation. The value is a common suicide-risk tier (low / moderate / high) bound directly to the shared SPiER Suicide Risk Tier ValueSet — SAFE-T lands on the concept layer without a per-instrument crosswalk."
+Description: "An Observation representing the clinician-determined suicide-risk level from a SAFE-T formulation. The value is a common suicide-risk tier (low / moderate / high) bound directly to the shared SPiER Suicide Risk Tier ValueSet, so SAFE-T lands on the concept layer without a per-instrument crosswalk."
 * ^status = #draft
 * ^experimental = true
 * status = #final (exactly)
@@ -164,7 +164,7 @@ Usage: #definition
 
 Instance: ExampleSAFETRiskLevelModerate
 InstanceOf: SPiERSAFETRiskLevel
-Title: "Example — SAFE-T Risk Level: Moderate"
+Title: "Example SAFE-T Risk Level: Moderate"
 Description: "Sample Observation showing a moderate SAFE-T risk-level determination for an example patient. The value is the shared-tier code, so this Observation is directly comparable across instruments."
 Usage: #example
 * status = #final
@@ -180,7 +180,7 @@ Usage: #example
 
 Instance: ExampleSAFETResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — SAFE-T QuestionnaireResponse (moderate risk)"
+Title: "Example: SAFE-T QuestionnaireResponse (moderate risk)"
 Description: "Source SAFE-T QuestionnaireResponse: two risk factors, one protective factor, ideation and plan present without intent, and a moderate risk-level determination. The derived SPiERSAFETRiskLevel references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed

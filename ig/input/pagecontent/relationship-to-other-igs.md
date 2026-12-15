@@ -1,10 +1,10 @@
 SPiER is **narrow and deep**: it specifies the suicide-safer-care pathway end
-to end — Capture, Translate, Act — and sits *on top of* the US-realm baselines
+to end, through Capture, Translate, and Act, and sits *on top of* the US-realm baselines
 rather than restating them.
 
 ### Shared foundation
 
-- **[US Core 9.0.0](https://hl7.org/fhir/us/core/)** — the parent of every
+- **[US Core 9.0.0](https://hl7.org/fhir/us/core/)**: the parent of every
   SPiER profile whose resource type US Core profiles, so an instance that
   conforms to SPiER also conforms to US Core:
 
@@ -28,14 +28,14 @@ rather than restating them.
   psychiatry service for a transfer to inpatient psychiatric care, with the
   service named in `code.text`.
 
-  The remaining profiles — the Communications, Consent, Flag, Task, Appointment
-  and EpisodeOfCare — constrain types US Core does not profile, and build on
-  the base resources.
-- **[SDC 4.0.0](https://hl7.org/fhir/uv/sdc/)** — `Questionnaire` authoring
+  The remaining profiles cover the Communications, Consent, Flag, Task,
+  Appointment, and EpisodeOfCare. They constrain types US Core does not
+  profile, and build on the base resources.
+- **[SDC 4.0.0](https://hl7.org/fhir/uv/sdc/)**: `Questionnaire` authoring
   plus the `observationExtract` / `calculatedExpression` mechanics SPiER uses
   to derive Observations from a completed `QuestionnaireResponse`.
-- **[Gravity / SDOH Clinical Care](https://hl7.org/fhir/us/sdoh-clinicalcare/)**
-  — the per-role conformance pattern ([Conformance](conformance.html)) and the
+- **[Gravity / SDOH Clinical Care](https://hl7.org/fhir/us/sdoh-clinicalcare/)**:
+  the per-role conformance pattern ([Conformance](conformance.html)) and the
   domain category on every resource. SPiER departs from Gravity in one place:
   Gravity gives each derived result its own code, while SPiER's instrument
   results and harmonized tier share one (see
@@ -43,28 +43,28 @@ rather than restating them.
 
 ### Other standards SPiER uses
 
-- **[CDS Hooks](https://cds-hooks.hl7.org/)** — SPiER's reference decision
+- **[CDS Hooks](https://cds-hooks.hl7.org/)**: SPiER's reference decision
   support service answers the `patient-view` hook with cards for the patient's
   next pathway step and any active risk alerts, derived from their completed
   assessments. The service is one implementation of the Act layer, not part of
   the conformance contract.
-- **[SMART App Launch](https://hl7.org/fhir/smart-app-launch/)** — the
+- **[SMART App Launch](https://hl7.org/fhir/smart-app-launch/)**: the
   reference apps launch from an EHR with SMART, read the patient's record, and
   write results back. SPiER defines no scopes or launch context of its own.
-- **[Bulk Data Access](https://hl7.org/fhir/uv/bulkdata/)** — the
+- **[Bulk Data Access](https://hl7.org/fhir/uv/bulkdata/)**: the
   [Quality Reporter](CapabilityStatement-quality-reporter.html) exports the
   SPiER resource types with a group-level `$export`.
-- **[CRMI](https://hl7.org/fhir/uv/crmi/) and CQF Common** — dependencies of
+- **[CRMI](https://hl7.org/fhir/uv/crmi/) and CQF Common**: dependencies of
   the measures. When the guide is published, the measure CQL is compiled and
   each Measure's data requirements are worked out from it, which uses both.
   SPiER does not hand-author any CRMI artifact.
-- **[Clinical Practice Guidelines (CPG)](https://hl7.org/fhir/uv/cpg/)** — the
+- **[Clinical Practice Guidelines (CPG)](https://hl7.org/fhir/uv/cpg/)**: the
   pathway is written as base R4 PlanDefinitions and ActivityDefinitions in the
   shape CPG describes (a protocol that applies setting pathways, steps that
   reference activity definitions), but no SPiER artifact claims a CPG profile
   yet, and SPiER does not depend on the CPG package.
 - **Quality measure IGs ([QI-Core](https://hl7.org/fhir/us/qicore/),
-  [DEQM](https://hl7.org/fhir/us/davinci-deqm/), CQF Measures)** — not used.
+  [DEQM](https://hl7.org/fhir/us/davinci-deqm/), CQF Measures)**: not used.
   The measures read SPiER's own profiles rather than QI-Core, and are
   patient-based base R4 Measures, which needs nothing from CQF Measures; see
   [Measures](measurement.html).
@@ -89,13 +89,13 @@ system can conform to both from the same capture event:
 uses the same codes so a system implementing both never sees two codings for
 one concept:
 
-- **PHQ-9** — total score `44261-6`, item 9 `44260-8` and the LOINC answer
+- **PHQ-9**: total score `44261-6`, item 9 `44260-8` and the LOINC answer
   codes match that guide's PHQ-9 example.
-- **C-SSRS** — item for item: SPiER's Screener carries all eight LOINC codes
+- **C-SSRS**: item for item, SPiER's Screener carries all eight LOINC codes
   that guide's example uses (`93246-7`, `93247-5`, `93248-3`, `93249-1`,
   `93250-9`, `93267-3`, `93269-9`, `93374-7`), in the same order with the same
   meaning.
-- **Risk level** — `93374-7` has a normative answer list
+- **Risk level**: `93374-7` has a normative answer list
   ([`LL465-6`](https://loinc.org/93374-7)); SPiER's finer-grained tier maps
   onto it through the [egress ConceptMap](ConceptMap-SPiERRiskTierToLOINC.html).
 

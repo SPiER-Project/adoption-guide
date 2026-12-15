@@ -153,7 +153,7 @@ RuleSet: SuicideRiskDomainSliceOn(element)
 * {element} contains suicideRisk 1..1
 * {element}[suicideRisk] = SPiERConceptDomain#suicide-risk
 * {element}[suicideRisk] MS
-* {element}[suicideRisk] ^short = "SPiER concept domain — suicide risk"
+* {element}[suicideRisk] ^short = "SPiER concept domain: suicide risk"
 * {element}[suicideRisk] ^definition = "Marks this resource as part of the suicide-safer care record, so a consumer can retrieve the whole chain by domain without knowing which instrument or workflow step produced it. Screening-level: it indicates the domain addressed, not a confirmed clinical finding."
 
 RuleSet: SuicideRiskDomainSlicing
@@ -211,7 +211,7 @@ RuleSet: ProcedureAndSuicideRiskCategory
 * category[us-core] 1..1
 * category[us-core] = http://terminology.hl7.org/CodeSystem/observation-category#procedure
 * category[us-core] MS
-* category[us-core] ^short = "Standard HL7 observation category — procedure"
+* category[us-core] ^short = "Standard HL7 observation category: procedure"
 * insert SuicideRiskDomainSlice
 
 // For a Condition whose Parent is US Core Condition Problems and Health
@@ -220,7 +220,7 @@ RuleSet: ProcedureAndSuicideRiskCategory
 // there rather than in a slice of SPiER's own that the same coding would match.
 RuleSet: ProblemListAndSuicideRiskCategory
 * category[us-core] = http://terminology.hl7.org/CodeSystem/condition-category#problem-list-item "Problem List Item"
-* category[us-core] ^short = "Problem list item — the US Core problem/health-concern category"
+* category[us-core] ^short = "Problem list item: the US Core problem/health-concern category"
 * insert SuicideRiskDomainSlice
 
 // The safety-plan CarePlans. The two NARRATIVE plans additionally carry the
@@ -228,7 +228,7 @@ RuleSet: ProblemListAndSuicideRiskCategory
 RuleSet: TreatmentEscalationPlanSlice
 * category contains treatmentEscalationPlan 1..1
 * category[treatmentEscalationPlan] = http://snomed.info/sct#735324008 "Treatment escalation plan (record artifact)"
-* category[treatmentEscalationPlan] ^short = "SNOMED CT record-artifact type — treatment escalation plan"
+* category[treatmentEscalationPlan] ^short = "SNOMED CT record-artifact type: treatment escalation plan"
 
 RuleSet: SafetyPlanAndSuicideRiskCategory
 * insert SuicideRiskDomainSlicing
@@ -258,7 +258,7 @@ RuleSet: SafetyPlanNoteAndSuicideRiskCategory
 * insert TreatmentEscalationPlanSlice
 * category contains suicidePreventionNote 1..1
 * category[suicidePreventionNote] = http://loinc.org#87626-8 "Suicide prevention note"
-* category[suicidePreventionNote] ^short = "LOINC document type — suicide prevention note"
+* category[suicidePreventionNote] ^short = "LOINC document type: suicide prevention note"
 * insert SuicideRiskDomainSlice
 
 // `Appointment` only. `serviceCategory` is 0..* with an `example` binding, so a
@@ -273,7 +273,7 @@ Profile: SPiERSuicideRiskConcept
 Parent: USCoreObservationScreeningAssessmentProfile
 Id: spier-suicide-risk-concept
 Title: "SPiER Suicide Risk Concept Observation"
-Description: "The instrument-agnostic suicide-risk concept derived from a completed screening or assessment: LOINC 93374-7, a common risk-tier value, an interpretation flag, the domain category, and a derivedFrom link to the source QuestionnaireResponse or instrument Observations. A screening-level, unconfirmed signal that flags a need for follow-up — not a diagnosis, and to be verified by a care team member."
+Description: "The instrument-agnostic suicide-risk concept derived from a completed screening or assessment: LOINC 93374-7, a common risk-tier value, an interpretation flag, the domain category, and a derivedFrom link to the source QuestionnaireResponse or instrument Observations. A screening-level, unconfirmed signal that flags a need for follow-up. It is not a diagnosis, and is to be verified by a care team member."
 * ^status = #draft
 * ^experimental = true
 * status = #final (exactly)
@@ -313,7 +313,7 @@ Description: "The instrument-agnostic suicide-risk concept derived from a comple
 
 Instance: ExampleSuicideRiskConceptFromASQ
 InstanceOf: SPiERSuicideRiskConcept
-Title: "Example — Suicide Risk Concept derived from a non-acute positive ASQ"
+Title: "Example: Suicide Risk Concept derived from a non-acute positive ASQ"
 Description: "Illustrative harmonized concept Observation: a non-acute positive ASQ screen mapped to the moderate tier, derived from the ASQ result Observation. Crosswalk pending clinical sign-off."
 Usage: #example
 * status = #final
@@ -330,7 +330,7 @@ Usage: #example
 
 Instance: ExampleSuicideRiskConceptFromCSSRS
 InstanceOf: SPiERSuicideRiskConcept
-Title: "Example — Suicide Risk Concept derived from a high-risk C-SSRS"
+Title: "Example: Suicide Risk Concept derived from a high-risk C-SSRS"
 Description: "Harmonized concept Observation: a high-risk C-SSRS screener mapped to the high tier, derived from the C-SSRS risk-level Observation. Illustrative; pending clinical sign-off."
 Usage: #example
 * status = #final
@@ -346,7 +346,7 @@ Usage: #example
 
 Instance: ExampleSuicideRiskConceptFromPHQ9
 InstanceOf: SPiERSuicideRiskConcept
-Title: "Example — Suicide Risk Concept derived from PHQ-9 Item 9"
+Title: "Example: Suicide Risk Concept derived from PHQ-9 Item 9"
 Description: "Harmonized concept Observation: a PHQ-9 Item 9 score of 2 mapped to the moderate tier, derived from the PHQ-9 Item 9 Observation. Illustrative; pending clinical sign-off."
 Usage: #example
 * status = #final
@@ -362,7 +362,7 @@ Usage: #example
 
 Instance: ExampleSuicideRiskConceptFromSBQR
 InstanceOf: SPiERSuicideRiskConcept
-Title: "Example — Suicide Risk Concept derived from SBQ-R"
+Title: "Example: Suicide Risk Concept derived from SBQ-R"
 Description: "Harmonized concept Observation: an SBQ-R total of 9 (above the inpatient cutoff) mapped to the high tier, derived from the SBQ-R total-score Observation. Illustrative; pending clinical sign-off."
 Usage: #example
 * status = #final

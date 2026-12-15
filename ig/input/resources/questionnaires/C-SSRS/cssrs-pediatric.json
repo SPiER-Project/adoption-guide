@@ -4,7 +4,7 @@
   "url": "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Pediatric",
   "version": "1.0.0",
   "name": "CSSRS_Pediatric",
-  "title": "Columbia-Suicide Severity Rating Scale — Pediatric / Adolescent Screener",
+  "title": "Columbia-Suicide Severity Rating Scale: Pediatric / Adolescent Screener",
   "status": "draft",
   "experimental": true,
   "subjectType": [

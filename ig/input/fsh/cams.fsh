@@ -27,18 +27,18 @@ Description: "SPiER-local codes for the six Suicide Status Form (SSF) Core Asses
 * ^experimental = true
 * ^caseSensitive = true
 * ^content = #complete
-* #psychological-pain "Psychological Pain" "SSF rating 1 — psychological pain (low to high) over the past week. Scale 1–5."
-* #stress "Stress" "SSF rating 2 — general stress in life right now. Scale 1–5."
-* #agitation "Agitation" "SSF rating 3 — agitation or emotional urgency to do something. Scale 1–5."
-* #hopelessness "Hopelessness" "SSF rating 4 — expectation that things will not get better. Scale 1–5."
-* #self-hate "Self-Hate" "SSF rating 5 — general negative self-perception or self-loathing. Scale 1–5."
-* #overall-risk "Overall Risk of Suicide" "SSF rating 6 — patient's self-rated overall risk of suicide. Scale 1 (extremely low risk, will not kill self) to 5 (extremely high risk, will kill self)."
+* #psychological-pain "Psychological Pain" "SSF rating 1: psychological pain (low to high) over the past week. Scale 1–5."
+* #stress "Stress" "SSF rating 2: general stress in life right now. Scale 1–5."
+* #agitation "Agitation" "SSF rating 3: agitation or emotional urgency to do something. Scale 1–5."
+* #hopelessness "Hopelessness" "SSF rating 4: expectation that things will not get better. Scale 1–5."
+* #self-hate "Self-Hate" "SSF rating 5: general negative self-perception or self-loathing. Scale 1–5."
+* #overall-risk "Overall Risk of Suicide" "SSF rating 6: patient's self-rated overall risk of suicide. Scale 1 (extremely low risk, will not kill self) to 5 (extremely high risk, will kill self)."
 
 
 CodeSystem: CAMSDriverCategoryCodes
 Id: cams-driver-category
 Title: "CAMS Driver Category Codes"
-Description: "Marker category used on Condition resources that represent CAMS-identified suicide drivers, so they surface on the FHIR problem list. The concept originates with CAMS-care, which refers to it as http://cams-care.com/driver-category — a website rather than a resolvable terminology server, so SPiER defines the code here and this system is the canonical one (#265)."
+Description: "Marker category used on Condition resources that represent CAMS-identified suicide drivers, so they surface on the FHIR problem list. The concept originates with CAMS-care, which refers to it as http://cams-care.com/driver-category, a website rather than a resolvable terminology server, so SPiER defines the code here and this system is the canonical one (#265)."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -68,7 +68,7 @@ Description: "Whether a CAMS-identified driver of suicidality acts directly or i
 * ^experimental = true
 * ^caseSensitive = true
 * ^content = #complete
-* #direct "Direct Driver" "A problem the patient identifies as directly driving the suicidality — removing or resolving it would reduce suicidal ideation. Section II of the CAMS Therapeutic Worksheet treats these as the primary treatment targets."
+* #direct "Direct Driver" "A problem the patient identifies as directly driving the suicidality: removing or resolving it would reduce suicidal ideation. Section II of the CAMS Therapeutic Worksheet treats these as the primary treatment targets."
 * #indirect "Indirect Driver" "An underlying factor that contributes to suicidality without by itself precipitating acute ideation. Addressed in treatment, but not the acute target."
 
 
@@ -317,7 +317,7 @@ Description: "The five sections of a CAMS Stabilization Plan, as used in CarePla
 ValueSet: CAMSTherapeuticWorksheetSection
 Id: cams-therapeutic-worksheet-section
 Title: "CAMS Therapeutic Worksheet Section"
-Description: "The four content sections of a CAMS Therapeutic Worksheet, as used in CarePlan.activity.detail.code. All SPiER-local — CAMS's narrative and driver constructs have no published LOINC equivalent."
+Description: "The four content sections of a CAMS Therapeutic Worksheet, as used in CarePlan.activity.detail.code. All SPiER-local: CAMS's narrative and driver constructs have no published LOINC equivalent."
 * ^status = #draft
 * ^experimental = true
 * CAMSCarePlanSectionCodes#personal-narrative
@@ -332,7 +332,7 @@ Profile: SPiERCAMSStabilizationPlan
 Parent: USCoreCarePlanProfile
 Id: spier-cams-stabilization-plan
 Title: "SPiER CAMS Stabilization Plan CarePlan"
-Description: "CarePlan capturing a CAMS Stabilization Plan — a CAMS-framework safety plan that should be reviewed and updated at the start of every CAMS session. Five-section structure: lethal-means reduction, coping strategies, emergency contact, support network, and treatment-adherence plan."
+Description: "CarePlan capturing a CAMS Stabilization Plan, a CAMS-framework safety plan that should be reviewed and updated at the start of every CAMS session. Five-section structure: lethal-means reduction, coping strategies, emergency contact, support network, and treatment-adherence plan."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -384,7 +384,7 @@ Profile: SPiERCAMSTherapeuticWorksheet
 Parent: USCoreCarePlanProfile
 Id: spier-cams-therapeutic-worksheet
 Title: "SPiER CAMS Therapeutic Worksheet CarePlan"
-Description: "CarePlan capturing a CAMS Therapeutic Worksheet — the personal narrative, direct/indirect suicide drivers, and the patient's working model of their suicidal crisis. Used to guide ongoing CAMS-framework treatment between sessions."
+Description: "CarePlan capturing a CAMS Therapeutic Worksheet: the personal narrative, direct/indirect suicide drivers, and the patient's working model of their suicidal crisis. Used to guide ongoing CAMS-framework treatment between sessions."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -464,7 +464,7 @@ Description: "The disposition decision from the CAMS SSF-5 Outcome/Disposition f
 Instance: AdministerCAMSSectionA
 InstanceOf: ActivityDefinition
 Title: "Administer CAMS SSF-5 Section A (Patient Vitals)"
-Description: "Patient-completed Suicide Status Form Section A. Produces six SSF Vital Observations conformant to SPiERCAMSSSFVital — one each for psychological pain, stress, agitation, hopelessness, self-hate, and overall risk. The 'overall risk' measure carries the patient's self-rated suicide risk on the same 1–5 scale and serves as the activity's risk-level component."
+Description: "Patient-completed Suicide Status Form Section A. Produces six SSF Vital Observations conformant to SPiERCAMSSSFVital, one each for psychological pain, stress, agitation, hopelessness, self-hate, and overall risk. The 'overall risk' measure carries the patient's self-rated suicide risk on the same 1–5 scale and serves as the activity's risk-level component."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSSectionA"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -490,7 +490,7 @@ Usage: #definition
 Instance: AdministerCAMSSectionB
 InstanceOf: ActivityDefinition
 Title: "Administer CAMS SSF-5 Section B (Clinician Drivers)"
-Description: "Clinician-completed Suicide Status Form Section B. Identifies up to three suicide drivers, each materialized as a SPiERCAMSSuicideDriver Condition on the patient's problem list. Ideation and plan presence are recorded clinically within the QuestionnaireResponse but are not yet materialized as separate FHIR resources (future work — see Roadmap)."
+Description: "Clinician-completed Suicide Status Form Section B. Identifies up to three suicide drivers, each materialized as a SPiERCAMSSuicideDriver Condition on the patient's problem list. Ideation and plan presence are recorded clinically within the QuestionnaireResponse but are not yet materialized as separate FHIR resources (future work: see Roadmap)."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSSectionB"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -541,7 +541,7 @@ Usage: #definition
 Instance: AdministerCAMSStabilizationPlan
 InstanceOf: ActivityDefinition
 Title: "Author CAMS Stabilization Plan"
-Description: "Collaboratively complete a CAMS Stabilization Plan CarePlan — the CAMS-framework safety plan covering lethal-means reduction, coping strategies, emergency contact, support network, and treatment-adherence plan."
+Description: "Collaboratively complete a CAMS Stabilization Plan CarePlan: the CAMS-framework safety plan covering lethal-means reduction, coping strategies, emergency contact, support network, and treatment-adherence plan."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSStabilizationPlan"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -623,7 +623,7 @@ Usage: #definition
 
 Instance: ExampleCAMSSSFPsychologicalPain
 InstanceOf: SPiERCAMSSSFVital
-Title: "Example — CAMS SSF: Psychological Pain 4/5"
+Title: "Example CAMS SSF: Psychological Pain 4/5"
 Description: "Sample SSF Vital Observation showing elevated psychological pain reported during a CAMS Section A assessment."
 Usage: #example
 * status = #final
@@ -640,7 +640,7 @@ Usage: #example
 
 Instance: ExampleCAMSSuicideDriver
 InstanceOf: SPiERCAMSSuicideDriver
-Title: "Example — CAMS Suicide Driver: Relationship Conflict"
+Title: "Example CAMS Suicide Driver: Relationship Conflict"
 Description: "Sample Condition representing a CAMS-identified driver of suicidality. Surfaces on the patient's problem list with the marker category set."
 Usage: #example
 * clinicalStatus = http://terminology.hl7.org/CodeSystem/condition-clinical#active "Active"
@@ -654,7 +654,7 @@ Usage: #example
 
 Instance: ExampleCAMSStabilizationPlan
 InstanceOf: SPiERCAMSStabilizationPlan
-Title: "Example — Completed CAMS Stabilization Plan"
+Title: "Example: Completed CAMS Stabilization Plan"
 Description: "Sample CAMS Stabilization Plan CarePlan with all five sections populated. Each activity carries its SPiER-local section code, with the human label retained in detail.code.text."
 Usage: #example
 * status = #active
@@ -693,7 +693,7 @@ Usage: #example
 // validate meaningfully" impossible to demonstrate either way.
 Instance: ExampleCAMSTherapeuticWorksheet
 InstanceOf: SPiERCAMSTherapeuticWorksheet
-Title: "Example — Completed CAMS Therapeutic Worksheet"
+Title: "Example: Completed CAMS Therapeutic Worksheet"
 Description: "Sample CAMS Therapeutic Worksheet CarePlan from an interim session, with all four content sections populated: the personal narrative, the direct and indirect drivers, and the patient's own working model of their suicidal crisis."
 Usage: #example
 * status = #active
@@ -720,7 +720,7 @@ Usage: #example
 
 Instance: ExampleCAMSOutcomeDispositionResolved
 InstanceOf: SPiERCAMSOutcomeDisposition
-Title: "Example — CAMS Outcome/Disposition: Resolved"
+Title: "Example CAMS Outcome/Disposition: Resolved"
 Description: "Sample disposition Observation from a CAMS final session where resolution criteria were met and the episode was closed as resolved."
 Usage: #example
 * status = #final
@@ -744,7 +744,7 @@ Usage: #example
 // fixture set from quietly shrinking back.
 Instance: ExampleCAMSSectionBResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — CAMS SSF-5 Section B QuestionnaireResponse (clinician risk assessment)"
+Title: "Example: CAMS SSF-5 Section B QuestionnaireResponse (clinician risk assessment)"
 Description: "Source CAMS SSF-5 Section B QuestionnaireResponse: ideation and plan present, two suicidal drivers identified. The derived SPiERCAMSSuicideDriver Conditions are what a CAMS treatment plan is organised around."
 Usage: #example
 * status = #completed
@@ -773,7 +773,7 @@ Usage: #example
 
 Instance: ExampleCAMSOutcomeDispositionResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — CAMS Outcome/Disposition QuestionnaireResponse (resolved)"
+Title: "Example: CAMS Outcome/Disposition QuestionnaireResponse (resolved)"
 Description: "Source CAMS Outcome/Disposition QuestionnaireResponse: low final SSF vitals, resolution met, disposition resolved. The derived SPiERCAMSOutcomeDisposition references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed
@@ -789,7 +789,7 @@ Usage: #example
 
 Instance: ExampleCAMSSectionAResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — CAMS SSF-5 Section A QuestionnaireResponse"
+Title: "Example: CAMS SSF-5 Section A QuestionnaireResponse"
 Description: "Source patient-completed Suicide Status Form, Section A: the six SSF ratings with their free-text prompts, the self/others ratings, ranked reasons for living and dying, and the wish to live/die. The derived SPiERCAMSSSFVital (ExampleCAMSSSFPsychologicalPain) references this via Observation.derivedFrom."
 Usage: #example
 * status = #completed
@@ -829,7 +829,7 @@ Usage: #example
 
 Instance: ExampleCAMSTherapeuticWorksheetResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — CAMS Therapeutic Worksheet QuestionnaireResponse"
+Title: "Example: CAMS Therapeutic Worksheet QuestionnaireResponse"
 Description: "Source CAMS Therapeutic Worksheet QuestionnaireResponse from an interim session, carrying the same content as the ExampleCAMSTherapeuticWorksheet CarePlan: the personal story, the direct and indirect drivers, and the patient's crisis working model."
 Usage: #example
 * status = #completed
@@ -875,7 +875,7 @@ Usage: #example
 // answers is 3 but this has 3 answers"), so each carries two.
 Instance: ExampleCAMSStabilizationPlanResponse
 InstanceOf: QuestionnaireResponse
-Title: "Example — CAMS Stabilization Plan QuestionnaireResponse"
+Title: "Example: CAMS Stabilization Plan QuestionnaireResponse"
 Description: "Source CAMS Stabilization Plan QuestionnaireResponse carrying the same content as the ExampleCAMSStabilizationPlan CarePlan: lethal-means steps, coping strategies, the emergency contact, support people, and two treatment barriers with their solutions."
 Usage: #example
 * status = #completed

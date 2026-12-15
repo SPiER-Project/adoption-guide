@@ -45,4 +45,4 @@ Usage: #definition
 * group[0].element[1].target[0].code = #moderate
 * group[0].element[1].target[0].display = "Moderate risk"
 * group[0].element[1].target[0].equivalence = #relatedto
-* group[0].element[1].target[0].comment = "Active ideation in the past two weeks or a suicide attempt within ~6 months. Mapped to moderate; relatedto (wider) because the PSS-3 does not resolve low vs. moderate vs. high — a secondary stratifier is required. PENDING SME sign-off."
+* group[0].element[1].target[0].comment = "Active ideation in the past two weeks or a suicide attempt within ~6 months. Mapped to moderate; relatedto (wider) because the PSS-3 does not resolve low vs. moderate vs. high, so a secondary stratifier is required. PENDING SME sign-off."
