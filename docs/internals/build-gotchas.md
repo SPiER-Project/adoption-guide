@@ -183,7 +183,7 @@ one file.
 
 ⚠️ **It must not move to the repo root** — Cloudflare Workers Builds reads a root
 `.nvmrc` (and `.node-version`) to pick the Node version for the *deploy* build.
-See [`.github/README.md`](../../.github/README.md).
+See [`.github/NODE-VERSION.md`](../../.github/NODE-VERSION.md).
 
 ⚠️ **Dormant since 2026-09-18, not retired.** Workers Builds was disconnected
 when the Cloudflare deploy moved into `deploy.yml`'s `cloudflare` job, which gets

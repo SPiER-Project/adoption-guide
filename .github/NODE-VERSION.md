@@ -1,6 +1,11 @@
-# `.github/`
+# The CI Node version (`.github/.nvmrc`)
 
-## `.nvmrc` — why it is here and not at the repo root
+⚠️ **This file must not be named `README.md`.** GitHub puts a README
+found in `.github/` on the repository's front page ahead of the root
+`README.md`, so under that name this note replaced the project README for
+every visitor.
+
+## `.nvmrc`: why it is here and not at the repo root
 
 `.nvmrc` pins the Node version for **GitHub Actions only**. Every `setup-node`
 step across the eight workflows reads it via `node-version-file:
