@@ -62,7 +62,7 @@ describe('mapCSSRSFull', () => {
     const riskObs = r.observations.find(o => o.code?.coding?.[0]?.code === '93374-7')
     // The narrative moved from `coding.display` to `text` (#302): a SPiER-local
     // `Coding.display` must match the CodeSystem, and the validator checks it.
-    expect(riskObs?.valueCodeableConcept?.text).toBe('Moderate Risk — lifetime-only suicide attempt')
+    expect(riskObs?.valueCodeableConcept?.text).toBe('Moderate Risk: lifetime-only suicide attempt')
   })
 
   it('a lifetime-only attempt is a floor, not an override — it cannot pull level 5 down', () => {

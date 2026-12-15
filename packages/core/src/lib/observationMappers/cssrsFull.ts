@@ -85,8 +85,8 @@ export function mapCSSRSFull(response: QuestionnaireResponseResource): MapperRes
 
   let behaviorTier: Tier = 'none'
   let behaviorDisplay: string | undefined
-  if (attemptRecent) { behaviorTier = 'high'; behaviorDisplay = 'High Risk — suicide attempt within past 3 months' }
-  else if (attemptLife) { behaviorTier = 'moderate'; behaviorDisplay = 'Moderate Risk — lifetime-only suicide attempt' }
+  if (attemptRecent) { behaviorTier = 'high'; behaviorDisplay = 'High Risk: suicide attempt within past 3 months' }
+  else if (attemptLife) { behaviorTier = 'moderate'; behaviorDisplay = 'Moderate Risk: lifetime-only suicide attempt' }
 
   const riskCode: Tier =
     TIER_RANK[behaviorTier] > TIER_RANK[ideationTier] ? behaviorTier : ideationTier

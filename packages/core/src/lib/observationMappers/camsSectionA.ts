@@ -48,11 +48,11 @@ export const CAMS_OVERALL_RISK_SYSTEM =
  * nothing.
  */
 export const CAMS_OVERALL_RISK_OPTIONS: CodedOption[] = [
-  { code: '1', display: '1 — Extremely low risk' },
-  { code: '2', display: '2 — Low risk' },
-  { code: '3', display: '3 — Moderate risk' },
-  { code: '4', display: '4 — High risk' },
-  { code: '5', display: '5 — Extremely high risk' },
+  { code: '1', display: '1: Extremely low risk' },
+  { code: '2', display: '2: Low risk' },
+  { code: '3', display: '3: Moderate risk' },
+  { code: '4', display: '4: High risk' },
+  { code: '5', display: '5: Extremely high risk' },
 ]
 
 const CAMS_OVERALL_RISK_CODES = new Set(CAMS_OVERALL_RISK_OPTIONS.map(o => o.code))

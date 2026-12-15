@@ -189,9 +189,9 @@
             }
           ],
           "answerOption": [
-            { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier", "code": "low", "display": "Low — thoughts of death; no plan, intent, or behavior; manageable risk factors, strong protective factors" } },
-            { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier", "code": "moderate", "display": "Moderate — suicidal ideation with plan, but no intent or behavior; multiple risk factors, few protective factors" } },
-            { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier", "code": "high", "display": "High — suicidal ideation with plan, method, and intent to carry out; severe symptoms or acute precipitating event" } }
+            { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier", "code": "low", "display": "Low: thoughts of death; no plan, intent, or behavior; manageable risk factors, strong protective factors" } },
+            { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier", "code": "moderate", "display": "Moderate: suicidal ideation with plan, but no intent or behavior; multiple risk factors, few protective factors" } },
+            { "valueCoding": { "system": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier", "code": "high", "display": "High: suicidal ideation with plan, method, and intent to carry out; severe symptoms or acute precipitating event" } }
           ],
           "extension": [
             { "url": "http://thespierproject.org/fhir/StructureDefinition/tier-derivation", "valueCode": "clinician-assigned" },

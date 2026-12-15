@@ -64,7 +64,7 @@ describe('mapCSSRSScreener', () => {
     expect(r.riskAlert.detail).toContain('emergency psychiatric evaluation')
     const riskObs = r.observations.find(o => o.code?.coding?.[0]?.code === '93374-7')
     expect(riskObs?.interpretation?.[0]?.coding?.[0]?.code).toBe('H')
-    expect(riskObs?.valueCodeableConcept?.text).toBe('High Risk — ideation with some intent')
+    expect(riskObs?.valueCodeableConcept?.text).toBe('High Risk: ideation with some intent')
   })
 
   it('q5 (specific plan + intent) → high risk (boundary: highest ideation)', () => {
@@ -87,7 +87,7 @@ describe('mapCSSRSScreener', () => {
     expect(riskObs?.interpretation?.[0]?.coding?.[0]?.code).toBe('A')
     // The narrative moved from `coding.display` to `text` (#302): a SPiER-local
     // `Coding.display` must match the CodeSystem, and the validator checks it.
-    expect(riskObs?.valueCodeableConcept?.text).toBe('Moderate Risk — lifetime-only suicidal behavior')
+    expect(riskObs?.valueCodeableConcept?.text).toBe('Moderate Risk: lifetime-only suicidal behavior')
     expect(noteText(riskObs)).toContain('Behavior: Yes (lifetime only, not within 3 months)')
   })
 
@@ -103,7 +103,7 @@ describe('mapCSSRSScreener', () => {
     expect(riskCoding(r)).toBe('high')
     expect(r.riskAlert.level).toBe('high')
     const riskObs = r.observations.find(o => o.code?.coding?.[0]?.code === '93374-7')
-    expect(riskObs?.valueCodeableConcept?.text).toBe('High Risk — suicidal behavior within past 3 months')
+    expect(riskObs?.valueCodeableConcept?.text).toBe('High Risk: suicidal behavior within past 3 months')
     expect(noteText(riskObs)).toContain('Behavior: Yes (within 3 months)')
   })
 
@@ -115,7 +115,7 @@ describe('mapCSSRSScreener', () => {
     expect(riskCoding(r)).toBe('high')
     const riskObs = r.observations.find(o => o.code?.coding?.[0]?.code === '93374-7')
     // Ideation wins the narrative because it is the strictly more severe half.
-    expect(riskObs?.valueCodeableConcept?.text).toBe('High Risk — specific plan with intent')
+    expect(riskObs?.valueCodeableConcept?.text).toBe('High Risk: specific plan with intent')
   })
 
   it('lifetime-only q6 still raises a low ideation screen to moderate', () => {

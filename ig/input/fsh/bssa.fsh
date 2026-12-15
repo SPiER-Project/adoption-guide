@@ -93,7 +93,7 @@ Description: "SPiER-local code system for the four BSSA dispositions a clinician
 // clinician what to do or by when. `Coding.display` must match the CodeSystem,
 // so the action-bearing labels are registered here as designations.
 * #emergency-psychiatric-evaluation ^designation[+].language = #en
-* #emergency-psychiatric-evaluation ^designation[=].value = "Emergency psychiatric evaluation (imminent risk — send to ED for evaluation)"
+* #emergency-psychiatric-evaluation ^designation[=].value = "Emergency psychiatric evaluation (imminent risk: send to ED for evaluation)"
 * #further-evaluation-necessary ^designation[+].language = #en
 * #further-evaluation-necessary ^designation[=].value = "Further evaluation of risk is necessary (safety plan + mental health referral, preferably within 72 hours)"
 * #non-urgent-followup ^designation[+].language = #en

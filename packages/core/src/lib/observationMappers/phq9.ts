@@ -53,8 +53,8 @@ export function mapPHQ9(response: QuestionnaireResponseResource): MapperResult {
       value: item9Score,
       valueType: 'integer',
       interpretation: item9Score > 0
-        ? interpretationOf('A', 'Positive — suicide risk screening indicated')
-        : interpretationOf('N', 'Negative — no thoughts of death/self-harm endorsed'),
+        ? interpretationOf('A', 'Positive: suicide risk screening indicated')
+        : interpretationOf('N', 'Negative: no thoughts of death/self-harm endorsed'),
       questionnaireName: 'PHQ-9',
     }),
   )

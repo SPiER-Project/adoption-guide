@@ -31,8 +31,8 @@ Description: "What an adopting system must do before deploying the instrument or
 * #public-domain "Public domain / free use" "The instrument may be used, embedded and redistributed without permission or fee. Attribution may still be expected as a courtesy or by the audit memo."
 * #registration "Registration or permission required" "Free of charge, but gated: the adopter must register with the rights holder, obtain written permission, and/or complete training before deploying it. Item wording is typically fixed."
 * #commercial "Commercial license required" "A paid license, a purchased instrument, or a negotiated agreement with the rights holder is required. Reproducing the item content without that agreement is not permitted."
-* #spier-authored "SPiER-authored — no third-party instrument" "The activity reproduces no third-party validated instrument. It is SPiER workflow content published with this Implementation Guide under the IG's own licence. Any instrument or content a site substitutes into the step carries its own terms."
-* #unknown "Unknown — pending licensing audit" "The licensing status has not been established by the issue #64 audit. Terms must be confirmed with the rights holder before deployment. This is a deliberate marker of an open question, NOT a claim that use is unrestricted."
+* #spier-authored "SPiER-authored: no third-party instrument" "The activity reproduces no third-party validated instrument. It is SPiER workflow content published with this Implementation Guide under the IG's own licence. Any instrument or content a site substitutes into the step carries its own terms."
+* #unknown "Unknown: pending licensing audit" "The licensing status has not been established by the issue #64 audit. Terms must be confirmed with the rights holder before deployment. This is a deliberate marker of an open question, NOT a claim that use is unrestricted."
 
 
 ValueSet: SPiERInstrumentLicensingStatus

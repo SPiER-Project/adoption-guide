@@ -789,7 +789,7 @@
               "display": "Abnormal"
             }
           ],
-          "text": "Positive — suicide risk screening indicated"
+          "text": "Positive: suicide risk screening indicated"
         }
       ]
     },
@@ -1156,10 +1156,10 @@
           {
             "system": "http://thespierproject.org/fhir/CodeSystem/cams-ssf-overall-risk",
             "code": "3",
-            "display": "3 — Moderate risk"
+            "display": "3: Moderate risk"
           }
         ],
-        "text": "3 — Moderate risk"
+        "text": "3: Moderate risk"
       },
       "interpretation": [
         {

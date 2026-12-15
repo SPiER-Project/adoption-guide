@@ -68,7 +68,7 @@ export function mapCAMSOutcomeDisposition(response: QuestionnaireResponseResourc
         interpretation: dispositionCode === 'resolved'
           ? interpretationOf('N', 'CAMS resolved')
           : interpretationOf('A', dispositionDisplay),
-        note: 'CAMS SSF-5 Outcome/Disposition — final-session disposition decision.',
+        note: 'CAMS SSF-5 Outcome/Disposition: final-session disposition decision.',
         questionnaireName: 'CAMS SSF-5: Outcome/Disposition',
       }),
     )
@@ -87,7 +87,7 @@ export function mapCAMSOutcomeDisposition(response: QuestionnaireResponseResourc
     ? {
         tool: 'CAMS Outcome/Disposition',
         level: 'none',
-        summary: 'CAMS: Resolved — episode complete',
+        summary: 'CAMS: Resolved, episode complete',
         detail: `CAMS resolution criteria met${overallRisk !== undefined ? ` (final overall risk ${overallRisk}/5)` : ''}. Episode closed; confirm the patient keeps their stabilization plan.`,
       }
     : {

@@ -126,7 +126,7 @@ Usage: #example
 * derivedFrom = Reference(ExamplePHQ9Response)
 * valueInteger = 2
 * interpretation[+] = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#A "Abnormal"
-* interpretation[=].text = "Positive — suicide risk screening indicated"
+* interpretation[=].text = "Positive: suicide risk screening indicated"
 
 
 // Source QuestionnaireResponse the example Observations are derived from

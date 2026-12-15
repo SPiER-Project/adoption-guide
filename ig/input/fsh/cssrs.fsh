@@ -292,7 +292,7 @@ Usage: #example
 // Dual-coded: SPiER-local tier + matching LOINC answer (LL465-6) for HL7 interop.
 * valueCodeableConcept.coding[0] = CSSRSRiskLevelCodes#high "High"
 * valueCodeableConcept.coding[1] = http://loinc.org#LA9193-9 "High"
-* valueCodeableConcept.text = "High Risk — specific plan with intent"
+* valueCodeableConcept.text = "High Risk: specific plan with intent"
 * interpretation[+] = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#H "High"
 
 
@@ -311,7 +311,7 @@ Usage: #example
 // Dual-coded: SPiER-local tier + matching LOINC answer (LL465-6) for HL7 interop.
 * valueCodeableConcept.coding[0] = CSSRSRiskLevelCodes#moderate "Moderate"
 * valueCodeableConcept.coding[1] = http://loinc.org#LA6751-7 "Moderate"
-* valueCodeableConcept.text = "Moderate Risk — ideation with method, no intent"
+* valueCodeableConcept.text = "Moderate Risk: ideation with method, no intent"
 * interpretation[+] = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#A "Abnormal"
 
 
@@ -360,7 +360,7 @@ Usage: #example
 // Dual-coded: SPiER-local tier + matching LOINC answer (LL465-6) for HL7 interop.
 * valueCodeableConcept.coding[0] = CSSRSRiskLevelCodes#moderate "Moderate"
 * valueCodeableConcept.coding[1] = http://loinc.org#LA6751-7 "Moderate"
-* valueCodeableConcept.text = "Moderate Risk — ideation with method, no intent (since last visit)"
+* valueCodeableConcept.text = "Moderate Risk: ideation with method, no intent (since last visit)"
 * interpretation[+] = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#A "Abnormal"
 
 
@@ -406,7 +406,7 @@ Usage: #example
 // Dual-coded: SPiER-local tier + matching LOINC answer (LL465-6) for HL7 interop.
 * valueCodeableConcept.coding[0] = CSSRSRiskLevelCodes#low "Low"
 * valueCodeableConcept.coding[1] = http://loinc.org#LA9194-7 "Low"
-* valueCodeableConcept.text = "Low Risk — wish to be dead (pediatric/adolescent)"
+* valueCodeableConcept.text = "Low Risk: wish to be dead (pediatric/adolescent)"
 * interpretation[+] = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#L "Low"
 
 

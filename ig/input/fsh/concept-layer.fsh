@@ -34,11 +34,11 @@ Description: "Instrument-agnostic suicide-risk severity tiers. Every SPiER scree
 // tier's defining features inline — choosing between definitions, not labels.
 // `Coding.display` must match the CodeSystem, hence these designations.
 * #low ^designation[+].language = #en
-* #low ^designation[=].value = "Low — thoughts of death; no plan, intent, or behavior; manageable risk factors, strong protective factors"
+* #low ^designation[=].value = "Low: thoughts of death; no plan, intent, or behavior; manageable risk factors, strong protective factors"
 * #moderate ^designation[+].language = #en
-* #moderate ^designation[=].value = "Moderate — suicidal ideation with plan, but no intent or behavior; multiple risk factors, few protective factors"
+* #moderate ^designation[=].value = "Moderate: suicidal ideation with plan, but no intent or behavior; multiple risk factors, few protective factors"
 * #high ^designation[+].language = #en
-* #high ^designation[=].value = "High — suicidal ideation with plan, method, and intent to carry out; severe symptoms or acute precipitating event"
+* #high ^designation[=].value = "High: suicidal ideation with plan, method, and intent to carry out; severe symptoms or acute precipitating event"
 
 
 ValueSet: SPiERSuicideRiskTierVS
@@ -325,7 +325,7 @@ Usage: #example
 * derivedFrom[+] = Reference(ExampleASQResultNonAcutePositive)
 * valueCodeableConcept = SPiERSuicideRiskTier#moderate "Moderate risk"
 * interpretation[+] = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#POS "Positive"
-* interpretation[=].text = "Non-acute positive ASQ screen mapped to the moderate tier (wider — ASQ cannot resolve finer severity). Illustrative; pending clinical sign-off."
+* interpretation[=].text = "Non-acute positive ASQ screen mapped to the moderate tier (wider: ASQ cannot resolve finer severity). Illustrative; pending clinical sign-off."
 
 
 Instance: ExampleSuicideRiskConceptFromCSSRS

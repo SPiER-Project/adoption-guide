@@ -96,7 +96,7 @@ Description: "SPiER-local codes for the CAMS SSF-5 Outcome/Disposition final-ses
 * ^caseSensitive = true
 * ^content = #complete
 * #continue-cams "Continue CAMS outpatient care" "Resolution criteria not yet met; continue CAMS treatment."
-* #resolved "CAMS resolved — episode complete" "Resolution criteria met (three consecutive sessions of overall risk ≤ 2, managing thoughts/feelings, behaviorally stable)."
+* #resolved "CAMS resolved: episode complete" "Resolution criteria met (three consecutive sessions of overall risk ≤ 2, managing thoughts/feelings, behaviorally stable)."
 * #refer-adjunctive "Refer to other / adjunctive treatment" "Refer to or add adjunctive treatment (e.g., group therapy) alongside or after CAMS."
 * #higher-level-care "Step up to a higher level of care" "Escalate to a higher level of care (e.g., inpatient) due to increased risk or instability."
 
@@ -176,11 +176,11 @@ Description: "SPiER-local ordinal codes (1–5) for the patient's self-rated CAM
 * ^experimental = true
 * ^caseSensitive = true
 * ^content = #complete
-* #1 "1 — Extremely low risk" "Self-rated overall risk of suicide = 1 (extremely low; will not kill self)."
-* #2 "2 — Low risk" "Self-rated overall risk of suicide = 2."
-* #3 "3 — Moderate risk" "Self-rated overall risk of suicide = 3."
-* #4 "4 — High risk" "Self-rated overall risk of suicide = 4."
-* #5 "5 — Extremely high risk" "Self-rated overall risk of suicide = 5 (extremely high; will kill self)."
+* #1 "1: Extremely low risk" "Self-rated overall risk of suicide = 1 (extremely low; will not kill self)."
+* #2 "2: Low risk" "Self-rated overall risk of suicide = 2."
+* #3 "3: Moderate risk" "Self-rated overall risk of suicide = 3."
+* #4 "4: High risk" "Self-rated overall risk of suicide = 4."
+* #5 "5: Extremely high risk" "Self-rated overall risk of suicide = 5 (extremely high; will kill self)."
 
 
 ValueSet: CAMSSSFOverallRisk
@@ -730,7 +730,7 @@ Usage: #example
 * performer = Reference(Practitioner/practitioner-1)
 * effectiveDateTime = "2026-07-15T16:00:00Z"
 * derivedFrom[+] = Reference(ExampleCAMSOutcomeDispositionResponse)
-* valueCodeableConcept = CAMSDispositionCodes#resolved "CAMS resolved — episode complete"
+* valueCodeableConcept = CAMSDispositionCodes#resolved "CAMS resolved: episode complete"
 * note.text = "Three consecutive sessions with overall risk 2/5, managing thoughts, behaviorally stable. Disposition: resolved."
 
 
@@ -784,7 +784,7 @@ Usage: #example
 * item[=].item[+].linkId = "6-score"
 * item[=].item[=].answer.valueInteger = 2
 * item[+].linkId = "disposition"
-* item[=].answer.valueCoding = http://thespierproject.org/fhir/CodeSystem/cams-disposition#resolved "CAMS resolved — episode complete"
+* item[=].answer.valueCoding = http://thespierproject.org/fhir/CodeSystem/cams-disposition#resolved "CAMS resolved: episode complete"
 
 
 Instance: ExampleCAMSSectionAResponse
