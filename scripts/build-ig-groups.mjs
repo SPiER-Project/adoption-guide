@@ -47,7 +47,7 @@
  *               `path-resource` directory and every `.fml` map is assigned by a
  *               rule; an unassigned source fails, naming the file.
  *   currency  — the block between the markers equals what the rules generate
- *               now, byte for byte (same discipline as build-use-case-workbook).
+ *               now, byte for byte.
  *   published — after SUSHI, every `definition.resource` in the compiled
  *               ImplementationGuide carries a `groupingId` that is one of the
  *               declared groups, and every group has at least one member. This

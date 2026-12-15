@@ -38,7 +38,6 @@ Changes to the Implementation Guide, its validation, or the docs have their own 
 |---|---|---|
 | A profile, value set, code system, or plan definition | FSH in `ig/input/fsh/` | `ig/fsh-generated/`, `packages/fhir-artifacts/generated/` |
 | An instrument's form | The Questionnaire JSON in `ig/input/resources/questionnaires/` | |
-| The HL7 use-case workbook | `docs/use-cases/ed-scenario-11.json` | `docs/use-cases/dist/`, `docs/use-cases/ed-scenario-11.md` |
 | The tab icons | The brand tokens in `packages/ui/src/foundation.css`, then `npm run build:favicons` | `public/favicon.*` |
 
 A check that stays green is not proof that it covers your change. Before you rely on one, plant a defect and watch it fail. [`docs/internals/README.md`](docs/internals/README.md) explains why.

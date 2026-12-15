@@ -1,7 +1,8 @@
-# Docs gates: markdown links, prose paths, and the use-case workbook
+# Docs gates: markdown links, prose paths, and plan status
 
-The only gates that trigger on `docs/**`, and the generated HL7 working-group
-workbook whose gap claims are statements to a standards body.
+The only gates that trigger on `docs/**`. The HL7 working-group use-case
+workbook that used to be generated and gated here left the repo on 2026-12-15;
+git history has it.
 
 Moved out of `CLAUDE.md`, which keeps the commands and the rules and links
 here for the reasoning. Every ⚠️ below is a defect that shipped: the paragraph
@@ -55,89 +56,6 @@ where `[key]: value` is code), and `<a href>` / `<img src>`. The first version
 read only the inline form with a flat label and skipped every `.html` target, so
 all four of those passed planted. `LINK_FLOOR` went 175 → 260 at the same time:
 the corpus had grown to 527 resolved links and the floor had slipped to a third.
-
-
-
-And the HL7 working-group use-case workbook, which is generated rather than
-hand-maintained (Node builtins only — no install, sub-second):
-```
-node scripts/build-use-case-workbook.mjs           # <id>.json → dist/*.xlsx + *.csv + <id>.md
-node scripts/build-use-case-workbook.mjs --check   # gate, in use-case-workbook.yml
-```
-⚠️ **Edit `docs/use-cases/ed-scenario-11.json`, never `docs/use-cases/dist/` and
-never `ed-scenario-11.md`** — all three are outputs, same rule as
-`packages/fhir-artifacts/generated/`. In particular a review comment typed into the workbook is
-discarded by the next build; notes go in the JSON's `reviewNotes` and are
-rendered onto the mapping sheet.
-
-Markdown is the authoritative form of the mapping prose in that JSON
-(`fhirText`, `profileBinding`, `cdsHook`), because only it can carry a link to
-the artifact it describes; the spreadsheet gets it flattened at build time. The
-document's FHIR-resource lists, its consolidated gap list and its gating-tool
-promotions are all **derived** from the per-step fields rather than restated,
-and `--check` asserts the two directions of that (a `**gap**` binding must name
-a `profileGaps` or `gatingIssues` entry, and vice versa).
-
-⚠️ **A gap claim in that document is a statement to the HL7 working group, and
-four of them stayed true-looking long after they stopped being true (#341).**
-The workbook described BSSA, SAFE-T, Means Counseling and Transition as
-`status:planned` when all four were built, shipped and launchable in the demo —
-which is also what made a missing demo artifact read as intentional (#324). So
-`--check` now gates tool-status claims: **a `status:planned` claim, or a
-gating-tool entry, must not name a tool the app can already launch.** "Built" is
-read from the app — a TL id in `tool-ui-metadata.ts` with a launch path that
-resolves to a route in `App.tsx` — because GitHub's `status:` labels are the
-real authority but live outside the repo. Only that direction is an error; a
-built tool the document never mentions is not.
-
-⚠️ **A gating entry declares its tool; the gate does not infer it.** Each
-`gatingIssues` entry carries `tool` (a TL id, or `null` for work that is no one
-tool's). An entry on a launchable tool must say what the tool still lacks, in
-`remaining`; without that it fails as a promotion that already happened. The
-first version inferred the tool from a `[TL-0NN](…/issues/N)` link in the step's
-binding, so an entry whose binding mentioned the tool without linking the issue
-was never checked: #26 (TL-010, launchable) gated step 11.7-2A that way until
-#633. A declared tool that contradicts such a link also fails. **What no offline
-check can see is that the gating issue itself has closed**, so re-read the
-list against GitHub when an issue in it is closed.
-
-Both parsers **fail when they read nothing** rather than passing over an unread
-file, which is the #232 / #261 failure mode and was planted-and-verified before
-this shipped. When a gap genuinely closes, promote the binding (name the profile
-and link its FSH), delete the `profileGaps` entries, drop the gating entry, and
-rebuild — the consolidated gap list and the gating-issues list are derived,
-so neither is edited by hand. Where a profile covers only *part* of a claim,
-narrow the text to what is still missing instead of promoting it whole; eight of
-the sixteen #341 corrections were that shape.
-
-⚠️ **Ten of the 37 steps are SPiER proposals, not the scenario the working group
-circulated** — `origin: "spier-proposed"`, rendered `11.2-1C (proposed)`
-everywhere the id appears, each owing a `rationale`. Do not drop the marker to
-tidy a table, and do not renumber the original 27: a proposal takes the next
-free letter in its group. `docs/use-cases/README.md` explains what each closes.
-
-This `--check` really does rebuild and byte-compare, rather than pinning a
-recorded hash, because the writer (`scripts/lib/xlsx-writer.mjs`) is
-deterministic on purpose — every ZIP entry stored, never deflated, with a fixed
-timestamp. **Make it deflate and the gate starts flaking against zlib
-versions.** A recorded-hash gate is the weaker fallback, and is only the right
-answer for a generator whose output cannot be made reproducible at all; the
-outreach one-pager was that case (a browser-rendered PDF) until it was deleted.
-
-The same `--check` gates the scenario's linkage to its demo walkthroughs — four
-ED patients, `patient-011` through `patient-014`, referenced as qualified
-`"<patient>/<walkthrough id>"` strings — in both directions, as an allowlist with reasons rather than a
-coverage count. Each gap declares a `walkthroughGapKind`: `not-narrated` is a
-to-do (closing it means deleting the `walkthroughGapReason` *and* adding the
-narration, and the gate requires both), while `branch-exclusive` cannot be closed on
-a given patient at all, because the step describes a course they did not take
-(the ED scenario needs four patients for that reason — one negative screen, one
-deferred-then-transferred, one elopement). `--check` prints the split; all 37
-ED steps are narrated today, so both counts are zero. A narrated proposal must
-also carry `proposed: true` on its walkthrough entry, so the chart cannot show
-a SPiER proposal as settled. `docs/use-cases/README.md` has the rationale,
-including why review notes are not emitted as Excel cell comments.
-
 
 
 ## The other half: paths written as prose (`check-md-paths.mjs`, 2026-09-19)

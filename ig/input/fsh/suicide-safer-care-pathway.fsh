@@ -47,8 +47,8 @@
 //
 // ─── Deliberately NOT encoded (open clinical questions) ──────
 //
-// The workbook's status-claim discipline (docs/use-cases/README.md) applied to
-// a published protocol: this artifact must not encode what is not settled.
+// The status-claim discipline for a published protocol: this artifact must
+// not encode what is not settled.
 // Three things from the diagram are therefore absent, each blocked on an open
 // question in docs/plans/suicide-safer-care-pathway.md:
 //

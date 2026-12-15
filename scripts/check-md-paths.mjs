@@ -34,7 +34,7 @@ const ROOT = process.cwd()
 // Generated trees: not tracked, so "does not exist" says nothing about the prose.
 const GENERATED = [
   'ig/fsh-generated', 'packages/fhir-artifacts/generated', '.runtime-fhir',
-  'ig/output', 'docs/use-cases/dist', 'dist', 'node_modules',
+  'ig/output', 'dist', 'node_modules',
 ]
 
 const ARCHIVE = 'docs/plans/archive/'
@@ -63,6 +63,10 @@ const ALLOWED = new Map(Object.entries({
   'docs/plans/repo-and-package-boundaries.md::apps/cds-hooks': 'same proposed layout; the Worker became services/cds',
   'docs/plans/repo-and-package-boundaries.md::apps/web': 'same proposed layout, in the section arguing for it',
   'docs/plans/repo-and-package-boundaries.md::docs/outreach/': 'the plan\'s reasoning when written; the outreach drafts were removed 2026-12-15 as outside the guide',
+  'docs/plans/repo-and-package-boundaries.md::docs/use-cases/': 'same sentence; the HL7 use-case workbook was removed 2026-12-15',
+  'docs/plans/repo-and-package-boundaries.md::scripts/build-use-case-workbook.mjs': 'a row in the plan\'s tooling table; the workbook builder was removed with the workbook 2026-12-15',
+  'docs/plans/mock-patient-smart-launch.md::docs/use-cases/ed-scenario-11.json': 'a list of prior inputs when the plan was written; the workbook was removed 2026-12-15',
+  'docs/research/2026-08-us-behavioral-health-profiles-ig.md::docs/use-cases/ed-scenario-11.json': 'names where the 11.7-0A gap was recorded when the note was written; the workbook was removed 2026-12-15 and git history has it',
 
   // -- history: the sentence around each of these says the file is gone.
   //

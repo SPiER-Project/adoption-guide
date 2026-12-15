@@ -11,8 +11,8 @@ belonged to one consumer. They never did —
 [`docs/plans/repo-and-package-boundaries.md`](../../docs/plans/repo-and-package-boundaries.md)
 §9.3 counted the real consumers, and **nothing in the adoption guide has a durable
 claim on them**: the chart-side consumers go with the chart, `PopulationView` is
-being deprecated, both Workers already import them, and `validate-fhir.mjs` and
-`build-use-case-workbook.mjs` are repo-root tooling rather than "the guide".
+being deprecated, both Workers already import them, and `validate-fhir.mjs` is
+repo-root tooling rather than "the guide".
 
 It is deliberately **not** in `services/mock-ehr/`: while the guide still has a
 chart, that would make the product import from the demo host.

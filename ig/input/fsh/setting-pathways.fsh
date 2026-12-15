@@ -34,12 +34,13 @@
 //
 // The same discipline as the core protocol's header, applied to two sources:
 //
-//   ED        — docs/use-cases/ed-scenario-11.json, the HL7 Behavioral Health
-//               working group's Scenario 11. Only the steps the working group
+//   ED        — the HL7 Behavioral Health working group's Scenario 11 (SPiER's
+//               mapping workbook for it is in git history, removed
+//               2026-12-15). Only the steps the working group
 //               circulated; SPiER's own proposed additions are NOT encoded here
 //               (they are proposals to the working group, not agreed steps),
 //               with one exception, the admission step — see that action.
-//   Inpatient — docs/use-cases/inpatient-scenario-12.json, drafted from ONE
+//   Inpatient — Scenario 12 (same history), drafted from ONE
 //               subject-matter walkthrough (2026-05-29) and NOT YET REVIEWED by
 //               that expert. Everything the walkthrough left open is absent:
 //               the reassessment frequency below high risk, post-discharge
@@ -289,7 +290,7 @@ Usage: #definition
 // No stage coding, deliberately: the eight stages catalogue what an EHR must
 // support for suicide-safer care, and day-to-day therapeutic programming is not
 // one of them. Recording WHICH interventions were delivered is the walkthrough's
-// central data gap (inpatient-scenario-12, section 12.6), not a step to invent
+// central data gap (Scenario 12, section 12.6), not a step to invent
 // a stage for.
 * action[+]
   * id = "inpatient-active-treatment"

@@ -321,8 +321,8 @@ export interface PatientSlice {
  * One step in a scenario walkthrough timeline. JSON-safe: artifact linking is by
  * FHIR reference (`relatedRefs`) into the same scenario.
  *
- * Used by the ED suicide-care scenario (issue #51) to render the 24-step
- * walkthrough mapped in `docs/use-cases/ed-scenario-11.md`. Each step ties an
+ * Used by the ED suicide-care scenario (issue #51) to render the walkthrough
+ * of the HL7 working group's Scenario 11. Each step ties an
  * event in the narrative to the FHIR artifact(s) it produces and the pathway
  * stage it belongs to. Steps whose real-world artifact has no SPiER profile yet
  * are marked `profileGap` (see issue #52 for the non-Questionnaire workflow work).
@@ -359,9 +359,9 @@ export interface ScenarioEncounter {
    *
    * The chart shows it as a tag, because a viewer otherwise cannot tell which
    * steps the working group actually authored — and the whole point of marking
-   * proposals "(proposed)" in the workbook is lost if the running demo presents
-   * them as settled. `build-use-case-workbook.mjs --check` asserts this flag
-   * agrees with `origin` in `docs/use-cases/ed-scenario-11.json`.
+   * proposals "(proposed)" is lost if the running demo presents them as
+   * settled. Nothing gates this flag since the use-case workbook left the repo
+   * (2026-12-15); set it by hand when a step is a SPiER proposal.
    */
   proposed?: boolean
   /**
