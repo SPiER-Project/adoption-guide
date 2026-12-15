@@ -104,7 +104,7 @@ export function PathwayProtocol() {
               <p className="pathway-provenance__lede">
                 SPiER does not fetch this pathway from the EHR it is connected to. It bundles the
                 compiled Implementation Guide at build time and carries it wherever it runs, so what
-                is above is a rendering of the published artifact named here &mdash; inspectable,
+                is above is a rendering of the published artifact named here: inspectable,
                 versioned, and the same in a host chart as in the guide.
               </p>
             </PathwayProvenance>

@@ -117,7 +117,7 @@ export function ArtifactCards({
             <div className="stage-artifact-body">
               <ArtifactName resource={rawComm}>
                 {name}
-                {outcome && ` — ${displayFor(OUTREACH_OUTCOMES, outcome)}`}
+                {outcome && `: ${displayFor(OUTREACH_OUTCOMES, outcome)}`}
               </ArtifactName>
               <ArtifactMeta
                 state={lifecycleWord(c.status ?? 'completed')}

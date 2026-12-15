@@ -215,9 +215,9 @@ export function CarePathway() {
         <ol className="care-pathway__steps">
           <li className="care-pathway__step">
             <p className="care-pathway__para">
-              <strong>Screen everyone.</strong> Every patient gets a screen that carries a suicidality item
-              &mdash; in primary care, usually the PHQ-9 as part of routine depression screening &mdash; so
-              that risk is found by design rather than by chance. Suicidal thoughts disclosed at any point in
+              <strong>Screen everyone.</strong> Every patient gets a screen that carries a suicidality item, so
+              that risk is found by design rather than by chance. In primary care, this is usually the PHQ-9
+              as part of routine depression screening. Suicidal thoughts disclosed at any point in
               care, or a clinician&rsquo;s own concern, enter the same pathway.
             </p>
           </li>
@@ -248,8 +248,8 @@ export function CarePathway() {
           <li className="care-pathway__step">
             <p className="care-pathway__para">
               <strong>Keep asking, and step down only by rule.</strong> Risk is reassessed on a cadence the
-              tier sets &mdash; more often when judgment says so &mdash; so a tier is a current fact rather
-              than a label. The source protocol steps a patient down only by rule: a sustained run of negative
+              tier sets, or more often when judgment says so. That keeps a tier a current fact rather than a
+              label. The source protocol steps a patient down only by rule: a sustained run of negative
               reassessments, no destabilising event, and a psychiatric consultant&rsquo;s agreement. SPiER has
               not yet published that rule; the protocol page says why.
             </p>

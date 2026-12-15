@@ -99,7 +99,7 @@ export function CrisisResourcesView() {
         <>
           Writes a <strong>Communication</strong> on the{' '}
           <strong>SPiERCrisisResourcesShared</strong> profile, one payload per resource,
-          each coded with a <code>crisis-resource-code</code> extension —{' '}
+          each coded with a <code>crisis-resource-code</code> extension:{' '}
           <code>Communication.payload.content[x]</code> is string, Attachment or Reference
           with no coded choice, so the code rides beside the human-readable line. The profile
           requires <code>payload 1..*</code>, which is why an empty selection is not
@@ -130,7 +130,7 @@ export function CrisisResourcesView() {
       {codes.length === 0 && (
         <WorkflowHint>
           Select at least one resource. &ldquo;Nothing shared&rdquo; is not something this
-          form can record — if no crisis resource was given, there is nothing here to
+          form can record. If no crisis resource was given, there is nothing here to
           document, and recording an empty hand-off would misstate what the patient left with.
         </WorkflowHint>
       )}
@@ -182,7 +182,7 @@ export function CrisisResourcesView() {
           <textarea
             className="workflow-input workflow-textarea"
             rows={2}
-            placeholder="Not given to the patient — e.g. who walked through the resources with them."
+            placeholder="Not given to the patient. For example, who walked through the resources with them."
             value={note}
             onChange={e => setNote(e.target.value)}
           />

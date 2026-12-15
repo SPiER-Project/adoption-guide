@@ -236,7 +236,7 @@ const CLINICAL_OVERRIDES: Record<
     name: 'CAMS SSF-5',
     purpose: 'Collaborative suicide-focused assessment across the CAMS episode',
     description:
-      'The SSF-5 is the structured collaborative assessment for the whole CAMS episode — one catalogued tool whose session-specific forms are captured inside it. First Session: Section A patient self-report (psychological pain, stress, agitation, hopelessness, self-hate, overall risk) and Section B clinician-rated ideation, plan, preparation, history, and drivers. Interim sessions repeat the Section A re-rating; the final session records outcome/disposition.',
+      'The SSF-5 is the structured collaborative assessment for the whole CAMS episode, one catalogued tool whose session-specific forms are captured inside it. First Session: Section A patient self-report (psychological pain, stress, agitation, hopelessness, self-hate, overall risk) and Section B clinician-rated ideation, plan, preparation, history, and drivers. Interim sessions repeat the Section A re-rating; the final session records outcome/disposition.',
   },
   'TL-002': {
     name: 'PHQ-9 / PHQ-A Item 9 Trigger',

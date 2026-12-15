@@ -206,13 +206,13 @@ Usage: #definition
 Instance: SPiERInpatientSuicideCarePathway
 InstanceOf: PlanDefinition
 Title: "Suicide Safer Care Pathway: Inpatient Psychiatric Care"
-Description: "The suicide-safer care pathway as applied during an inpatient psychiatric stay: universal screening on admission, a full assessment after a positive screen, per-shift reassessment for high-risk patients, safety planning from admission, a co-signed safety plan and third-party confirmation of means safety at discharge, and a confirmed follow-up appointment. A draft awaiting clinical review."
+Description: "The suicide-safer care pathway as applied during an inpatient psychiatric stay: universal screening on admission, a full assessment after a positive screen, per-shift reassessment for patients at high risk, safety planning from admission, a co-signed safety plan and third-party confirmation of means safety at discharge, and a confirmed follow-up appointment. A draft awaiting clinical review."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERInpatientSuicideCarePathway"
 * name = "SPiERInpatientSuicideCarePathway"
 * title = "Suicide Safer Care Pathway: Inpatient Psychiatric Care"
 * insert SettingPathwayHeader
-* description = "The suicide-safer care pathway as applied during an inpatient psychiatric stay. Every admitted patient is screened; a positive screen leads to a full assessment; high-risk patients are reassessed every nursing shift; safety planning starts on admission with lethal means; and at discharge every patient is reassessed, the safety plan is reviewed and signed by the patient and each discipline, someone other than the patient confirms that the agreed means are secured, and a follow-up appointment is confirmed. This is a draft, written from one inpatient subject-matter walkthrough and awaiting clinical review; what that walkthrough left open is not encoded."
+* description = "The suicide-safer care pathway as applied during an inpatient psychiatric stay. Every admitted patient is screened; a positive screen leads to a full assessment; patients at high risk are reassessed every nursing shift; safety planning starts on admission with lethal means; and at discharge every patient is reassessed, the safety plan is reviewed and signed by the patient and each discipline, someone other than the patient confirms that the agreed means are secured, and a follow-up appointment is confirmed. This is a draft, written from one inpatient subject-matter walkthrough and awaiting clinical review; what that walkthrough left open is not encoded."
 * purpose = "Make the inpatient suicide-safer care workflow machine-readable in the same terms as the core protocol, so that the risk concept a patient arrives with from an emergency department carries through the stay to discharge and follow-up."
 * useContext[+].code = http://terminology.hl7.org/CodeSystem/usage-context-type#venue
 * useContext[=].valueCodeableConcept = http://terminology.hl7.org/CodeSystem/v3-RoleCode#PHU "Psychiatric hospital unit"
@@ -261,7 +261,7 @@ Usage: #definition
     * description = "Search belongings, secure the patient's own medications or send them home with the person who came, complete admission lab testing, keep the environment ligature resistant, and check on every patient every 15 minutes."
   * action[+]
     * id = "inpatient-per-shift-reassessment"
-    * title = "Reassess a high-risk patient every nursing shift"
+    * title = "Reassess a patient at high risk every nursing shift"
     * description = "While the patient is high risk, nursing reassesses suicide risk every shift. A patient's denial is documented as an answer, not left blank."
     * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCSSRSSinceLastContact"
     * documentation[+].type = #documentation

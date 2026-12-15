@@ -95,7 +95,7 @@ export function CdsServiceGuide() {
       <section className="surface-guide__intro">
         <p>
           SPiER&rsquo;s pathway recommendations are available to any CDS Hooks-capable EHR as a{' '}
-          <strong>hosted service</strong> &mdash; the host registers one discovery URL and renders
+          <strong>hosted service</strong>. The host registers one discovery URL and renders
           whatever cards come back, and no decision logic is built into the EHR.
         </p>
         <p>
@@ -108,22 +108,22 @@ export function CdsServiceGuide() {
         <h3 className="surface-guide__h3">What the endpoint gives you</h3>
         <ul className="surface-guide__list">
           <li>
-            <strong>Discovery</strong> &mdash; an open <code>GET</code> advertising the{' '}
+            <strong>Discovery</strong>: an open <code>GET</code> advertising the{' '}
             <code>{CDS_SERVICE_ID}</code> service on the <code>patient-view</code> hook. No token.
           </li>
           <li>
-            <strong>Cards</strong> &mdash; a <code>POST</code> with a patient in context returns{' '}
+            <strong>Cards</strong>: a <code>POST</code> with a patient in context returns{' '}
             <code>{'{ "cards": [...] }'}</code>: real CDS Hooks 2.0 cards, with a summary, an
             indicator and a source. Invocation is authenticated; an unknown patient returns{' '}
             <code>{'{ "cards": [] }'}</code>.
           </li>
           <li>
-            <strong>A launch on the card</strong> &mdash; each card carries a link of{' '}
+            <strong>A launch on the card</strong>: each card carries a link of{' '}
             <code>type: &quot;smart&quot;</code> naming the instrument the pathway calls for, which
             is how a host opens the Care Team App already scoped to that tool.
           </li>
           <li>
-            <strong>Feedback</strong> &mdash; the feedback endpoint accepts what a host sends when a
+            <strong>Feedback</strong>: the feedback endpoint accepts what a host sends when a
             clinician acts on a card, and is authenticated the same way.
           </li>
         </ul>
@@ -133,7 +133,7 @@ export function CdsServiceGuide() {
         <h3 className="surface-guide__h3">Try it</h3>
         <p>
           Discovery is open, so the first command needs nothing. The second signs a bearer JWT your
-          client holds &mdash; see <em>How it decides</em> below.
+          client holds. See <em>How it decides</em> below.
         </p>
         <pre className="cds-service-guide__pre">
           <code>{DISCOVERY_CURL}</code>
@@ -148,7 +148,7 @@ export function CdsServiceGuide() {
         </p>
         <p>
           That host calls this endpoint itself on <code>patient-view</code> and renders what comes
-          back, beside the SPiER panel it launches from a card &mdash; two surfaces, one builder,
+          back, beside the SPiER panel it launches from a card: two surfaces, one builder,
           visibly agreeing. The discovery URL is{' '}
           <a
             className="cds-service-guide__link"
@@ -167,7 +167,7 @@ export function CdsServiceGuide() {
         )}
         {discovery.status === 'error' && (
           <p className="cds-service-guide__status cds-service-guide__status--error">
-            Couldn&rsquo;t reach the live endpoint right now &mdash; the discovery URL and the curl
+            Couldn&rsquo;t reach the live endpoint right now. The discovery URL and the curl
             commands above still work.
           </p>
         )}
@@ -181,7 +181,7 @@ export function CdsServiceGuide() {
           <p>
             <strong>Whether to answer.</strong> Per CDS Hooks 2.0 a client sends{' '}
             <code>Authorization: Bearer &lt;JWT&gt;</code> on each call, and the service validates
-            it on <strong>invoke</strong> and <strong>feedback</strong> &mdash; signature plus
+            it on <strong>invoke</strong> and <strong>feedback</strong>: signature plus
             registered claims (<code>aud</code> must equal the invoke URL, <code>exp</code>/
             <code>iat</code>, optional issuer allowlist). Enforcement is on: any failure is a{' '}
             <code>401</code> and never reaches the card builder. Discovery stays open, since clients
@@ -190,7 +190,7 @@ export function CdsServiceGuide() {
           <p>
             The {MOCK_EHR_LABEL} is a registered client: it holds an ES384 keypair, publishes the
             public half as a JWK Set, and calls this service <strong>server to server</strong> with
-            a short-lived signed JWT &mdash; the browser never holds one, which is the only
+            a short-lived signed JWT. The browser never holds one, which is the only
             arrangement in which a signature proves anything. A JWT&rsquo;s client-controlled{' '}
             <code>jku</code> header is treated as an SSRF risk: its host must be allowlisted or the
             token is rejected <em>without ever being fetched</em>, and the demo host&rsquo;s tokens
@@ -205,7 +205,7 @@ export function CdsServiceGuide() {
             <code>patient-011</code>, including that patient&rsquo;s curated next step.
           </p>
           <p>
-            Either way the rule is the pathway&rsquo;s, not the endpoint&rsquo;s &mdash; the same
+            Either way the rule is the pathway&rsquo;s, not the endpoint&rsquo;s: the same
             four inputs the <Link to="/guide/provider-app">Care Team App</Link> uses, from one shared
             implementation.
           </p>
@@ -232,7 +232,7 @@ export function CdsServiceGuide() {
               >
                 sandbox
               </a>{' '}
-              as a service and open a patient &mdash; CORS is wide open, so no proxy is needed, but
+              as a service and open a patient. CORS is wide open, so no proxy is needed, but
               the sandbox does not sign a client JWT, so invocation returns <code>401</code>. That
               is the service behaving correctly rather than a gap: a CDS client is an identity the
               service has registered, and the sandbox is not one. Registering an issuer and its

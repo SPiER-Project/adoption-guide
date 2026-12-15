@@ -370,7 +370,7 @@ function observationRow(resource: FhirResourceLike): StageRecordRow | null {
 
   const outcome = [value === undefined || value === null ? null : String(value), coded]
     .filter(Boolean)
-    .join(' — ')
+    .join(', ')
   if (!outcome) return null
 
   const iso = bestArtifactDate(resource)

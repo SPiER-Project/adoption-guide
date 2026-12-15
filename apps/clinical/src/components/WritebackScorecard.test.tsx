@@ -171,7 +171,7 @@ describe('WritebackScorecard', () => {
       reason: '1/3 Observations written',
     }
     const text = textOf(report([qrWritten, failed]))
-    expect(text).toMatch(/1 of 3 saved — the EHR did not accept the rest/)
+    expect(text).toMatch(/1 of 3 saved\. The EHR did not accept the rest\./)
     expect(text).toMatch(/1 of 2 parts saved, 1 failed/i)
     // The raw detail lives in the report, shown only under inspection.
     expect(text).not.toMatch(/HTTP 422|rejected|1\/3/)
@@ -212,7 +212,7 @@ describe('WritebackScorecard', () => {
     }
     const text = textOf(report([qrWritten, drivers]))
     expect(text).toMatch(/problems it identified/i)
-    expect(text).toMatch(/all 2/)
+    expect(text).toMatch(/All 2 saved to this patient’s chart\./)
     expect(text).toMatch(/no score of its own to save/i)
   })
 

@@ -115,9 +115,9 @@ export const REFERRAL_REASONS: CodedOption[] = [
  * which `Communication` cannot express.
  */
 export const REFERRAL_STATUSES: CodedOption[] = [
-  { code: 'draft', display: 'Draft — not yet sent' },
+  { code: 'draft', display: 'Draft, not yet sent' },
   { code: 'active', display: 'Sent / accepted by receiving team' },
-  { code: 'completed', display: 'Completed — patient seen' },
+  { code: 'completed', display: 'Completed, patient seen' },
   { code: 'revoked', display: 'Revoked / withdrawn' },
 ]
 
@@ -145,8 +145,8 @@ export const APPOINTMENT_STATUSES: CodedOption[] = [
 ]
 
 export const CONSENT_DECISIONS: CodedOption[] = [
-  { code: 'permit', display: 'Permit — information may be shared' },
-  { code: 'deny', display: 'Deny — patient declined sharing' },
+  { code: 'permit', display: 'Permit: information may be shared' },
+  { code: 'deny', display: 'Deny: patient declined sharing' },
 ]
 
 /**

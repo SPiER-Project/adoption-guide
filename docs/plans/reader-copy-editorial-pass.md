@@ -1,6 +1,6 @@
 # Reader copy against the editorial standards: plan
 
-**Status:** proposal. PRs 1 and 2 merged (D1 and D4 settled 2026-12-14); PR 3 settles D2. D3 and D5 are open.
+**Status:** proposal. PRs 1–3 merged (D1, D2 and D4 settled 2026-12-14); PR 4 settles D3. D5 is open.
 
 ## Why
 
@@ -59,7 +59,7 @@ frames the reader's choice as adopting SPiER.
 |---|---|---|
 | D1 | What the guide calls itself, in place of "Adoption Guide" (page eyebrow, sidebar name, home page eyebrow) | **Settled: "Guide"** in the interface and "the guide" in prose. "Implementation Guide" would collide with the FHIR IG, which the site also links to. |
 | D2 | Whether the published IG's prose changes too: the stage titles ("SPiER Pathway — Clarify Risk Stage") and the purpose sentence on six tools ("Belongs to the … stage of the SPiER pathway") | **Settled: yes, prose only.** "Suicide Safer Care Pathway: Clarify Risk Stage" (the pathway's own name, as the IG already spells it) and "…stage of the suicide-safer care pathway". Titles and purposes are not identifiers; the IG is a 0.1.0 draft. |
-| D3 | What to call the people at the chart | **"Care team" or "people delivering care" when the guide speaks broadly; keep "clinician" where it means the one person using the app.** The manual allows "clinicians" selectively. |
+| D3 | What to call the people at the chart | **Settled: "care team" or "people delivering care" when the guide speaks broadly; keep "clinician" where it means the one person using the app.** The manual allows "clinicians" selectively. |
 | D4 | The "Provider App" page name | **Settled: "Care Team App"**; the `provider-app` path stays so links do not break. |
 | D5 | Whether the home page uses the manual's website tagline, which must be used exactly as written | Ask the communications lead. The current headline is not a tagline and can stay. |
 
@@ -139,6 +139,12 @@ Gates beyond `npm run verify`: `npx fsh-sushi .`, `check-sushi-output.mjs`,
 `validate-fhir.mjs` before merge.
 
 ### PR 4: people and style terms (needs D3)
+
+As built: most guide uses of "clinician" mean the person at the chart and
+stay; four broad ones changed. Em dashes go from text a reader sees on
+screen. They stay in code comments, developer error messages, empty-cell
+placeholders, and any string written into a FHIR resource or a CDS card,
+which is wire content and, for the Stanley-Brown map, golden-file tested.
 
 Per-string judgment, not find-and-replace:
 

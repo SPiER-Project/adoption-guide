@@ -81,7 +81,7 @@ function followUpBody(row: DerivedRegistryRow): ReactNode {
   }
   return (
     <div className="caseload-activity-label">
-      {row.awaitingNoShowFollowUp ? 'No-show — outreach due' : 'No visit booked'}
+      {row.awaitingNoShowFollowUp ? 'No-show: outreach due' : 'No visit booked'}
     </div>
   )
 }

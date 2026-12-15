@@ -70,7 +70,7 @@ export function PatientChartHint() {
 
   return (
     <Notice tone="info">
-      No patient selected — this will be recorded in the scratch chart.
+      No patient selected. This will be recorded in the scratch chart.
       {links.registryHref && (
         <>
           {' '}

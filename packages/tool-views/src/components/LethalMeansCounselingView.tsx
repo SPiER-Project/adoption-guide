@@ -134,7 +134,7 @@ export function LethalMeansCounselingView() {
     for (const action of actions) addArtifact(action)
     report(
       selectedMethods.length === 0
-        ? 'Counseling recorded — no means-safety actions were documented.'
+        ? 'Counseling recorded. No means-safety actions were documented.'
         : `Counseling recorded with ${selectedMethods.length} means-safety action${
             selectedMethods.length === 1 ? '' : 's'
           }.`,
@@ -162,12 +162,12 @@ export function LethalMeansCounselingView() {
           <strong>Procedure</strong> (<strong>SPiERLethalMeansCounseling</strong>) is all the
           completion measure counts. Then one <strong>Observation</strong> per means, with the action as the value and{' '}
           <code>status</code> separating <code>final</code> (done) from <code>preliminary</code>{' '}
-          (agreed) — which is what makes follow-up possible. Nothing is required to be secured:
+          (agreed). That is what makes follow-up possible. Nothing is required to be secured:
           counseling a patient who declines is still counseling.
         </>
       }
       draft={draft}
-      draftTitle={`Live FHIR — Procedure + ${selectedMethods.length} action Observation${selectedMethods.length === 1 ? '' : 's'}`}
+      draftTitle={`Live FHIR Procedure + ${selectedMethods.length} action Observation${selectedMethods.length === 1 ? '' : 's'}`}
       notice={notice}
       justRecorded={written}
       recorded={
@@ -248,7 +248,7 @@ export function LethalMeansCounselingView() {
               <legend className="workflow-field-label">{m.display}</legend>
               <select
                 className="workflow-input"
-                aria-label={`${m.display} — action taken`}
+                aria-label={`${m.display}: action taken`}
                 value={row.action}
                 onChange={e => updateRow(m.code, { action: e.target.value })}
               >
@@ -258,18 +258,18 @@ export function LethalMeansCounselingView() {
               </select>
               <select
                 className="workflow-input"
-                aria-label={`${m.display} — status`}
+                aria-label={`${m.display}: status`}
                 value={row.completed ? 'done' : 'agreed'}
                 onChange={e => updateRow(m.code, { completed: e.target.value === 'done' })}
               >
-                <option value="done">Done — the means is secured now</option>
-                <option value="agreed">Agreed — planned, not yet confirmed</option>
+                <option value="done">Done: the means is secured now</option>
+                <option value="agreed">Agreed: planned, not yet confirmed</option>
               </select>
               <input
                 type="text"
                 className="workflow-input"
-                aria-label={`${m.display} — responsible party and detail`}
-                placeholder="Responsible party and detail — e.g. brother holds the key, check at follow-up"
+                aria-label={`${m.display}: responsible party and detail`}
+                placeholder="Responsible party and detail, e.g. brother holds the key, check at follow-up"
                 value={row.note}
                 onChange={e => updateRow(m.code, { note: e.target.value })}
               />

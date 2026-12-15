@@ -92,11 +92,11 @@ export function SafetyTaskView() {
 
   return (
     <WorkflowForm
-      title="Safety Work — reassessment, care gaps, escalation"
+      title="Safety Work: reassessment, care gaps, escalation"
       lede={
         <>
           Puts a piece of safety work on the chart under{' '}
-          <strong>Track Risk Over Time</strong> — a reassessment coming due, a care gap to close,
+          <strong>Track Risk Over Time</strong>: a reassessment coming due, a care gap to close,
           or an escalation. It lands in the same work queue the risk registry reads.
         </>
       }
@@ -124,7 +124,7 @@ export function SafetyTaskView() {
                 return (
                   <li key={t.id}>
                     {label}
-                    {due ? ` — due ${isoDay(due)}` : ' — no due date'}
+                    {due ? `, due ${isoDay(due)}` : ', no due date'}
                     {overdue ? ' · OVERDUE' : ''}
                     {!isTaskOpen(t) ? ' · completed' : ''}
                     {isTaskOpen(t) && (
@@ -145,7 +145,7 @@ export function SafetyTaskView() {
     >
       {!openEpisode && (
         <WorkflowHint>
-          No open episode — the task will be recorded without an episode link. Open one from{' '}
+          No open episode. The task will be recorded without an episode link. Open one from{' '}
           <LaunchLink slug="risk-episode">Suicide-Risk Episode</LaunchLink> first so it rolls
           up into the registry work queue.
         </WorkflowHint>
@@ -173,7 +173,7 @@ export function SafetyTaskView() {
           <input
             type="text"
             className="workflow-input"
-            placeholder="e.g. Care manager — J. Rivera"
+            placeholder="e.g. Care manager, J. Rivera"
             value={owner}
             onChange={e => setOwner(e.target.value)}
           />

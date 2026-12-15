@@ -61,13 +61,13 @@ export function CarePlanDisplay({ carePlan }: { carePlan: GeneratedCarePlan }) {
 
       {isSmartSession ? (
         <Notice tone="info">
-          <strong>This is a live record</strong> — a safety plan completed here is written to the
+          <strong>This is a live record.</strong> A safety plan completed here is written to the
           connected EHR rather than kept in this browser. Review it with the patient before it is
           relied on.
         </Notice>
       ) : (
         <Notice tone="warning">
-          <strong>Demo only</strong> — this safety plan was built in your browser for demonstration
+          <strong>Demo only.</strong> This safety plan was built in your browser for demonstration
           purposes. Nothing about this patient has been sent anywhere; it stays on this device
           until you close the demo.
         </Notice>

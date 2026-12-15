@@ -69,7 +69,7 @@ describe('what the clinical chrome does NOT carry', () => {
     expect(screen.queryByRole('link', { name: /GitHub/ })).toBeNull()
     expect(screen.queryByRole('link', { name: /thespierproject\.org/ })).toBeNull()
     expect(
-      screen.queryByText('SPiER — Setting priorities for technology-enabled suicide-safer care'),
+      screen.queryByText('SPiER: Setting priorities for technology-enabled suicide-safer care'),
     ).toBeNull()
   })
 
@@ -134,7 +134,7 @@ describe('the connection status line', () => {
     renderShell()
     const status = screen.getByRole('status')
     expect(status.textContent).toContain('Not connected to an EHR')
-    expect(status.textContent).toContain('launch SPiER from a patient')
+    expect(status.textContent).toContain('Launch SPiER from a patient')
   })
 
   it('says writes reach the chart when there is one', () => {

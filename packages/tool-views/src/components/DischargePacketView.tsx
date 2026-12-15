@@ -86,18 +86,18 @@ function ConsentGateNotice({
   let detail: React.ReactNode
 
   if (decision.patientCopyOnly) {
-    title = 'Patient copy — no recipient named'
+    title = 'Patient copy: no recipient named'
     detail = (
       <>
         A sharing consent governs disclosure to someone <em>else</em>. Nothing here is being
-        disclosed, so the packet is assembled whole — withholding a patient&rsquo;s own safety plan
+        disclosed, so the packet is assembled whole. Withholding a patient&rsquo;s own safety plan
         because they declined to have it forwarded would invert what they asked for. Name a
         recipient to apply the recorded preference. {onFile}
       </>
     )
   } else if (decision.blanketBasis === 'no-consent-recorded') {
     tone = 'withheld'
-    title = 'Everything withheld — no sharing consent on file'
+    title = 'Everything withheld: no sharing consent on file'
     detail = (
       <>
         No active suicide-safety sharing consent exists for this patient. SPiER&rsquo;s default is to
@@ -107,7 +107,7 @@ function ConsentGateNotice({
     )
   } else if (decision.blanketBasis === 'consent-expired') {
     tone = 'withheld'
-    title = 'Everything withheld — the sharing consent has expired'
+    title = 'Everything withheld: the sharing consent has expired'
     const { consent } = decision
     if (!consent) {
       throw new Error('ConsentGateNotice: consent-expired basis carries no consent on file')
@@ -121,7 +121,7 @@ function ConsentGateNotice({
     )
   } else if (decision.blanketBasis === 'patient-declined-sharing') {
     tone = 'withheld'
-    title = 'Everything withheld — the patient declined sharing'
+    title = 'Everything withheld: the patient declined sharing'
     detail = (
       <>
         The consent on file declines sharing, so nothing may be released to{' '}
@@ -131,7 +131,7 @@ function ConsentGateNotice({
     )
   } else if (decision.blanketBasis === 'recipient-excluded') {
     tone = 'withheld'
-    title = 'Everything withheld — this recipient is excluded by name'
+    title = 'Everything withheld: this recipient is excluded by name'
     detail = (
       <>
         The patient&rsquo;s consent permits sharing, but names <strong>{recipient}</strong> as
@@ -140,7 +140,7 @@ function ConsentGateNotice({
     )
   } else if (decision.blanketBasis === 'recipient-not-authorised') {
     tone = 'withheld'
-    title = 'Everything withheld — this recipient is not the one the patient named'
+    title = 'Everything withheld: this recipient is not the one the patient named'
     detail = (
       <>
         The consent on file permits release to a named recipient, and{' '}
@@ -182,7 +182,7 @@ function ConsentGateNotice({
         <ul className="consent-gate__list">
           {decision.withheld.map(item => (
             <li key={item.code}>
-              {displayFor(HANDOFF_CONTENT_ITEMS, item.code)} —{' '}
+              {displayFor(HANDOFF_CONTENT_ITEMS, item.code)}:{' '}
               <em>{displayFor(WITHHOLDING_BASES, item.basis)}</em>
             </li>
           ))}
@@ -229,7 +229,7 @@ export function DischargePacketView() {
       if (a.id) {
         options.push({
           reference: `Appointment/${a.id}`,
-          label: `${a.description ?? 'Follow-up appointment'}${a.start ? ` — ${isoDay(a.start)}` : ''}`,
+          label: `${a.description ?? 'Follow-up appointment'}${a.start ? `, ${isoDay(a.start)}` : ''}`,
         })
       }
     }
@@ -295,7 +295,7 @@ export function DischargePacketView() {
     addArtifact(packet)
     report(
       decision.withheld.length > 0
-        ? `Discharge safety packet recorded — ${decision.withheld.length} item${
+        ? `Discharge safety packet recorded. ${decision.withheld.length} item${
             decision.withheld.length === 1 ? '' : 's'
           } withheld per the patient's sharing preference.`
         : 'Discharge safety packet recorded.',
@@ -347,7 +347,7 @@ export function DischargePacketView() {
                 return (
                   <li key={doc.id ?? idx}>
                     {doc.content?.[0]?.attachment?.title ?? 'Discharge packet'}
-                    {doc.date ? ` — ${isoDay(doc.date)}` : ''}
+                    {doc.date ? `, ${isoDay(doc.date)}` : ''}
                     {doc.status ? ` · ${doc.status}` : ''}
                     {withheld.length > 0 && (
                       <>
@@ -438,7 +438,7 @@ export function DischargePacketView() {
           </legend>
           {relatedOptions.length === 0 ? (
             <WorkflowHint>
-              No safety plan, risk assessment or appointment on this chart yet — the packet will
+              No safety plan, risk assessment or appointment on this chart yet. The packet will
               list what it contains without linking to anything.
             </WorkflowHint>
           ) : (

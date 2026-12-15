@@ -73,7 +73,7 @@ function EmptyExplanation({ emptiness }: { emptiness: Emptiness }) {
     return (
       <Notice tone="info">
         <strong>Nothing left to score.</strong> Patients met the cohort
-        criteria, but every one of them fell into a denominator exclusion — so the effective
+        criteria, but every one of them fell into a denominator exclusion, so the effective
         denominator is empty. That is a valid result, not a missing one.
       </Notice>
     )
@@ -83,7 +83,7 @@ function EmptyExplanation({ emptiness }: { emptiness: Emptiness }) {
     return (
       <Notice tone="info">
         <strong>No qualifying activity in this period.</strong> This measure
-        does compute over a longer measurement period — widen the window above to see it.
+        does compute over a longer measurement period. Widen the window above to see it.
       </Notice>
     )
   }
@@ -188,7 +188,7 @@ export function MeasureDashboard() {
       <PageHeader
         eyebrow={[{ label: 'Caseload', to: '/population/caseload' }]}
         title="Measures"
-        lede="How this programme is doing, over every patient on the caseload. Computed each time you open it — nothing here is saved."
+        lede="How this programme is doing, over every patient on the caseload. Computed each time you open it. Nothing here is saved."
       />
 
       {/* The dynamic half only — the static claim is the header's lede, and
@@ -238,7 +238,7 @@ export function MeasureDashboard() {
         >
           <p>
             It means no patient on this caseload meets that measure&rsquo;s criteria, so there is
-            nothing to score &mdash; a different finding from &ldquo;we measured, and the answer
+            nothing to score. That is a different finding from &ldquo;we measured, and the answer
             was none.&rdquo;
           </p>
           {/* Deliberately says nothing about WHICH data is missing: that

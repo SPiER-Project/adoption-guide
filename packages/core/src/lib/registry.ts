@@ -245,7 +245,7 @@ function communicationLabel(resource: FhirResourceLike): string {
   // outreach attempt" alone doesn't say whether anyone was reached, which is
   // the one thing the row needs to convey.
   const outcome = outreachOutcomeDisplay(resource)
-  return outcome ? `${name} — ${outcome}` : name
+  return outcome ? `${name}: ${outcome}` : name
 }
 
 /** Human-readable outreach outcome for a Communication, or undefined. */
@@ -308,7 +308,7 @@ function serviceRequestLabel(resource: FhirResourceLike): string {
   const s = resource as { status?: string; code?: { text?: string; coding?: { display?: string }[] } }
   const name = s.code?.text ?? s.code?.coding?.[0]?.display ?? 'Suicide-safety referral'
   const status = s.status ? displayHandoff(REFERRAL_STATUSES, s.status) : ''
-  return status ? `${name} — ${status.toLowerCase()}` : name
+  return status ? `${name}: ${status.toLowerCase()}` : name
 }
 
 function appointmentLabel(resource: FhirResourceLike): string {
@@ -330,8 +330,8 @@ function consentLabel(resource: FhirResourceLike): string {
   // permit/deny is the decision itself, so it belongs in the label — a feed row
   // reading only "sharing consent" would hide whether sharing is allowed.
   return consentDecision(resource as never) === 'deny'
-    ? 'Information-sharing consent — declined'
-    : 'Information-sharing consent — permitted'
+    ? 'Information-sharing consent: declined'
+    : 'Information-sharing consent: permitted'
 }
 
 function observationLabel(resource: FhirResourceLike): string {

@@ -116,7 +116,7 @@ export function LaunchShell() {
         <span className={cx('launch-shell__dot', isSmartSession && 'launch-shell__dot--live')} aria-hidden="true" />
         {isSmartSession
           ? <span>Connected to your EHR. Everything recorded here is written back to the chart.</span>
-          : <span>Not connected to an EHR — launch SPiER from a patient’s chart to read and write their record.</span>}
+          : <span>Not connected to an EHR. Launch SPiER from a patient’s chart to read and write their record.</span>}
       </footer>
     </div>
   )

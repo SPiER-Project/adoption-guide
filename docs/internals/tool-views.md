@@ -342,7 +342,7 @@ hole — `\bAppointment\b` does not match *Appointments on this chart* or *Safet
 Tasks* — so the pattern is now `s?`. All six were reworded to name the act
 (*Book and Track the Follow-Up Visit*, *What needs doing*, *Record the Patient's
 Sharing Decision*, *Sharing decisions on this chart*, *Visits booked on this
-chart*, *Safety Work — …*). Restoring the six originals fails six times; a
+chart*, *Safety Work: …*). Restoring the six originals fails six times; a
 conditional, a `{'…'}` literal, a template, `help` and `??` each fail as plants;
 and denying `title` and `label` trips the attribute floor.
 

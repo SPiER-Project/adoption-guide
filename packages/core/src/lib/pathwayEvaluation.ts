@@ -633,8 +633,8 @@ function walkPathway(
       primary: null,
       alsoDue: [],
       reason: phrase
-        ? `Nothing is due. ${phrase}: no risk identified — re-screen at the next depression screen.`
-        : 'Nothing is due. No risk identified — re-screen at the next depression screen.',
+        ? `Nothing is due. ${phrase}: no risk identified. Re-screen at the next depression screen.`
+        : 'Nothing is due. No risk identified. Re-screen at the next depression screen.',
       tier,
       reassessment: null,
     }

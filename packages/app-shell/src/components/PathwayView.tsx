@@ -182,7 +182,7 @@ function Realization({
   const inspect = useInspect()
   if (!inspect) return null
   if (!canonical) {
-    return <span className="pathway-obligation__protocol">Protocol only — no activity definition</span>
+    return <span className="pathway-obligation__protocol">Protocol only: no activity definition</span>
   }
   const custom = render?.(canonical, label ?? canonical)
   if (custom) return <>{custom}</>
@@ -571,7 +571,7 @@ export function PathwayPending() {
         <dt>Step-down criteria</dt>
         <dd>
           The diagram de-escalates a tier on a &ldquo;No&rdquo; streak plus a milestone-free window, a
-          minimum time in tier and psychiatric-consultant agreement &mdash; with the streak asymmetric
+          minimum time in tier, and psychiatric-consultant agreement. The streak is asymmetric
           (30 days at Low and Moderate, 90 at High). <em>Open question:</em> is that the rule, and how hard
           is the gate? Until it is confirmed, publishing it would tell a site to de-escalate suicide risk
           on an unreviewed rule.
@@ -579,7 +579,7 @@ export function PathwayPending() {
         <dt>Milestone events</dt>
         <dd>
           The step-down rule counts &ldquo;milestone events&rdquo;, and the diagram&rsquo;s list is
-          explicitly open-ended &mdash; hospitalization, medication change, incarceration, geographic move,
+          explicitly open-ended: hospitalization, medication change, incarceration, geographic move,
           recent homelessness, a new DCF/CPS/APS case, an impactful SDOH change, psychotic features,
           substance reuse, &ldquo;but not limited to&rdquo;. <em>Open question:</em> what closes the list?
           A partial code list would read as complete.

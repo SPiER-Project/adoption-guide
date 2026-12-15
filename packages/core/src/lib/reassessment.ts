@@ -143,7 +143,7 @@ export const DUE_SOON_DAYS = 2
 
 const NO_CADENCE_REASON: Record<string, string> = {
   imminent:
-    'Imminent risk has no routine cadence — it is handled by escalation rather than a schedule.',
+    'Imminent risk has no routine cadence. It is handled by escalation rather than a schedule.',
   'no-risk': 'Not on the suicide-safer care pathway.',
 }
 

@@ -61,8 +61,8 @@ export function WhySpier() {
       <section className="surface-guide__intro">
         <p>
           Everything that matters in suicide prevention currently lives only in human-readable
-          form &mdash; validated screeners on paper, the equivalences between different tools in
-          clinicians&rsquo; heads, response protocols in plain-text guidelines.
+          form: validated screeners on paper, the equivalences between different tools in
+          care teams&rsquo; heads, and response protocols in plain-text guidelines.
         </p>
         <p>
           SPiER&rsquo;s work is to encode each layer so software can act on it, in three steps that
@@ -71,34 +71,34 @@ export function WhySpier() {
       </section>
 
       <section className="surface-guide__section">
-        <h3 className="surface-guide__h3">1. Capture &mdash; make the tools writable</h3>
+        <h3 className="surface-guide__h3">1. Capture: make the tools writable</h3>
         <p>
-          HL7 is the standards body that defines how healthcare data is structured and exchanged,
+          HL7 is the standards body that defines how health care data is structured and exchanged,
           and FHIR is their modern standard. National standards like <strong>US Core</strong> and{' '}
-          <strong>USCDI</strong> already cover the basics &mdash; demographics, diagnoses,
-          medications &mdash; but they do not yet specify <em>how</em> suicide screeners, risk
-          assessments and safety plans should be captured. So today every EHR captures that
+          <strong>USCDI</strong> already cover the basics: demographics, diagnoses, and
+          medications. But they do not yet specify <em>how</em> suicide screeners, risk
+          assessments, and safety plans should be captured. So today every EHR captures that
           information a little differently: same questions, different shapes, which makes the data
           hard to share, hard to measure and hard to act on. That is the gap SPiER fills.
         </p>
         <p>
-          SPiER translates each tool &mdash; the <strong>ASQ</strong>, <strong>Columbia</strong>,{' '}
-          <strong>Stanley-Brown</strong> and others &mdash; into a single canonical FHIR shape, so
+          SPiER translates the <strong>ASQ</strong>, <strong>Columbia</strong>,{' '}
+          <strong>Stanley-Brown</strong>, and other tools into a single canonical FHIR shape, so
           the same instrument is recorded identically everywhere it is used. That work is
           contributed to the HL7 workgroups already shaping clinical data standards. The path is{' '}
           <strong>draft, test with partners, contribute to HL7, influence the published
-          standard</strong>, paired with a coalition of provider organizations who can collectively{' '}
+          standard</strong>, paired with a coalition of health organizations who can collectively{' '}
           <em>demand</em> that consistency from their EHR vendors.
         </p>
       </section>
 
       <section className="surface-guide__section">
         <h3 className="surface-guide__h3">
-          2. Translate &mdash; make different tools mutually intelligible
+          2. Translate: make different tools mutually intelligible
         </h3>
         <p>
           Partners do not all use the same instruments. One site screens with the ASQ, another with
-          the Columbia, another with PHQ-9 Item 9 &mdash; and a result is useless to a system that
+          the Columbia, another with PHQ-9 Item 9. A result is useless to a system that
           cannot read the instrument behind it. SPiER defines an instrument-agnostic{' '}
           <strong>concept layer</strong>: a single common suicide-risk tier that every tool maps{' '}
           <em>into</em>, so a receiving system can act on a result{' '}
@@ -107,14 +107,14 @@ export function WhySpier() {
         <p>
           This mirrors the approach HL7&rsquo;s <strong>Gravity Project</strong> took for
           social-determinants screening. The derived concept is screening-level and{' '}
-          <em>unconfirmed</em> &mdash; it flags a need for follow-up, not a diagnosis &mdash; and it
+          <em>unconfirmed</em>. It flags a need for follow-up, not a diagnosis, and it
           is always linked back to the full-fidelity capture layer it came from. It is also
           SPiER&rsquo;s most contributable standards artifact.
         </p>
       </section>
 
       <section className="surface-guide__section">
-        <h3 className="surface-guide__h3">3. Act &mdash; make the response protocols executable</h3>
+        <h3 className="surface-guide__h3">3. Act: make the response protocols executable</h3>
         <p>
           The clinical response to a positive screen already exists as written, endorsed
           guidelines. They just cannot fire on their own. SPiER encodes them as executable logic so
@@ -140,9 +140,9 @@ export function WhySpier() {
         <p>
           <strong>Capture &rarr; Translate &rarr; Act</strong> describes what SPiER does to the{' '}
           <em>artifacts</em>. It is not what you navigate by. Everything here is organized around
-          the thing a clinician actually moves through &mdash; the{' '}
-          <strong>eight-stage Suicide Safer Care Pathway</strong>, which is the common entry point
-          for every partner conversation and the vocabulary the care team app, the caseload and the
+          the thing a care team actually moves through, the{' '}
+          <strong>eight-stage Suicide Safer Care Pathway</strong>. It is the common entry point
+          for every partner conversation and the vocabulary the care team app, the caseload, and the
           measure dashboard all use:
         </p>
         <PathwayStages />
@@ -163,7 +163,7 @@ export function WhySpier() {
         </p>
         <p>
           <strong>The {MOCK_EHR_LABEL} holds the patient data.</strong> It is a stand-in for a
-          vendor chart &mdash; fourteen synthetic patients, a real SMART on FHIR authorization
+          vendor chart: fourteen synthetic patients, a real SMART on FHIR authorization
           server, and a launch button on every chart. Nothing about it is SPiER, and it says so on
           every page.
         </p>
@@ -178,7 +178,7 @@ export function WhySpier() {
         <p>
           <strong>The CDS service is the same recommendations without an embed.</strong> An EHR
           that wants the next-step cards and nothing else registers one URL and renders what comes
-          back &mdash; no panel, no iframe. Those cards come from the same builder the panel uses,
+          back, with no panel and no iframe. Those cards come from the same builder the panel uses,
           so the two cannot disagree. See the{' '}
           <Link to="/guide/cds-service">CDS Service</Link> page.
         </p>
@@ -201,7 +201,7 @@ export function WhySpier() {
           inpatient, outpatient, primary care, crisis line, community provider. Right now the
           safety plan and risk assessment too often stay behind with the system that created them.
           EHRs hold the data and <strong>health information exchanges move it between
-          organizations</strong> &mdash; but exchange is only meaningful once the data is captured
+          organizations</strong>. But exchange is only meaningful once the data is captured
           in a standard shape, translated into a concept any system can read, and tied to a clear
           next action.
         </p>
@@ -218,9 +218,9 @@ export function WhySpier() {
           <strong>Stanley-Brown Safety Plan</strong>. Forty-eight hours later they are seen by an
           outpatient clinician at a different organization. Today that clinician usually starts
           from scratch: re-screens, re-asks, re-builds the plan. With SPiER&rsquo;s work in place,
-          the clinician can see what has already been done &mdash; what screener, what risk level,
-          what coping strategies and supports the patient already identified &mdash; and pick up
-          where the emergency department left off.
+          the clinician can see what has already been done and pick up where the emergency
+          department left off: what screener, what risk level, and what coping strategies and
+          supports the patient already identified.
         </Notice>
         <p>
           The same standardized data also gives systems a foundation for measuring whether the

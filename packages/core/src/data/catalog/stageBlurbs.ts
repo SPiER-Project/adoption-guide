@@ -34,7 +34,7 @@ import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generate
 
 export const STAGE_BLURB: Record<StageId, string> = {
   'identify-possible-risk':
-    'Ask whether this patient is at risk — a screening question, or a short screener.',
+    'Ask whether this patient is at risk: a screening question, or a short screener.',
   'clarify-risk':
     'Find out what is going on: thoughts, plan, intent, past attempts, access to means.',
   'define-risk-picture':
@@ -42,7 +42,7 @@ export const STAGE_BLURB: Record<StageId, string> = {
   'document-safety-actions':
     'Write down what is being done to keep this patient safer, and keep it current.',
   'coordinate-handoffs':
-    'Hand the safety picture on — to the next clinician, the next setting, the people at home.',
+    'Hand the safety picture on to the next clinician, the next setting, the people at home.',
   'track-follow-up': 'Check that the outreach and the follow-up appointment actually happened.',
   'track-risk-over-time':
     'Keep this patient’s risk episode open and in view until it is safe to close it.',

@@ -57,8 +57,8 @@ export function CarePathwayProtocol() {
     <div className="care-pathway">
       <p className="care-pathway__lede">
         If you are wiring this into an EHR, this page is the protocol as published. Everything below is{' '}
-        <strong>rendered from the published PlanDefinition</strong> &mdash; the steps, their gates, the tier
-        table and every note are read from the artifact rather than restated here. The one exception is
+        <strong>rendered from the published PlanDefinition</strong>. The steps, their gates, the tier
+        table, and every note are read from the artifact rather than restated here. The one exception is
         labelled: the pending-definition strip is page copy, because the artifact deliberately leaves those
         three things out.
       </p>
@@ -86,7 +86,7 @@ export function CarePathwayProtocol() {
       <PathwayProvenance model={model}>
         <p className="pathway-provenance__lede">
           The artifact this page was drawn from. The app bundles the compiled Implementation Guide at
-          build time and carries it wherever it runs &mdash; including into an EHR as a SMART app, where
+          build time and carries it wherever it runs, including into an EHR as a SMART app, where
           the same renderer draws the same protocol with these facts leading rather than closing.
         </p>
       </PathwayProvenance>
