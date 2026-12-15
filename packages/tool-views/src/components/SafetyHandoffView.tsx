@@ -94,7 +94,7 @@ export function SafetyHandoffView() {
       title="Record a Suicide-Safety Handoff"
       lede={
         <>
-          Records the transfer of care under <strong>Coordinate Handoffs</strong> — who the
+          Records the transfer of care under <strong>Coordinate Handoffs</strong>: who the
           patient was handed to, when, and what safety context went with them. This is the
           moment the <em>follow-up clock</em> starts, so what you tick here is what anyone
           reviewing the care later can see actually travelled.
@@ -104,10 +104,10 @@ export function SafetyHandoffView() {
         <>
           Writes a <strong>Communication</strong> on the <strong>SPiERSafetyHandoff</strong>{' '}
           profile, with each checklist item as a repeating{' '}
-          <code>handoff-content-item</code> extension — the same vocabulary the discharge
+          <code>handoff-content-item</code> extension. It is the same vocabulary the discharge
           packet uses, so the two tools&rsquo; answers are comparable. This profile and{' '}
           <strong>SPiERDischargeSafetyPacket</strong> are the two resources the measures count as a
-          care transition, which makes it the index event for every post-transition measure — and
+          care transition, which makes it the index event for every post-transition measure. That is
           why this is not the generic recorder, which stamps no profile. The receiving team is a{' '}
           <code>Reference.display</code> with no <code>reference</code>: the demo holds no
           Organization to point at, and asserting one would be a dangling reference rather than
@@ -139,7 +139,7 @@ export function SafetyHandoffView() {
       {contentCodes.length === 0 && (
         <WorkflowHint>
           A handoff carrying <strong>no</strong> recorded content is still a valid
-          transition and still starts the follow-up clock — but nothing downstream can
+          transition and still starts the follow-up clock, but nothing downstream can
           show what the receiving team was told. Record at least the current risk status.
         </WorkflowHint>
       )}
@@ -174,7 +174,7 @@ export function SafetyHandoffView() {
           <input
             type="text"
             className="workflow-input"
-            placeholder="e.g. Riverside BH — accepting clinician confirmed"
+            placeholder="e.g. Riverside BH, accepting clinician confirmed"
             value={recipient}
             onChange={e => setRecipient(e.target.value)}
           />
@@ -201,7 +201,7 @@ export function SafetyHandoffView() {
           <input
             type="text"
             className="workflow-input"
-            placeholder="e.g. Pre-discharge transfer of care — accepting provider confirmed"
+            placeholder="e.g. Pre-discharge transfer of care, accepting provider confirmed"
             value={summary}
             onChange={e => setSummary(e.target.value)}
           />
@@ -211,7 +211,7 @@ export function SafetyHandoffView() {
           <textarea
             className="workflow-input workflow-textarea"
             rows={2}
-            placeholder="Not part of the handoff itself — e.g. who confirmed the receiving clinician."
+            placeholder="Not part of the handoff itself. For example, who confirmed the receiving clinician."
             value={note}
             onChange={e => setNote(e.target.value)}
           />

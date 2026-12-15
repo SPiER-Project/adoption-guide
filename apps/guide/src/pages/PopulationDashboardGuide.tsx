@@ -64,7 +64,7 @@ export function PopulationDashboardGuide() {
         <p>
           The population dashboard is the other half of SPiER&rsquo;s clinical surface: an app that
           indexes <strong>across a patient panel</strong> and answers one question for each person
-          on it &mdash; <em>is an action owed, and which one?</em>
+          on it: <em>is an action owed, and which one?</em>
         </p>
         <p>
           It is a work queue rather than a report. A report tells you how the panel did last
@@ -77,21 +77,21 @@ export function PopulationDashboardGuide() {
         <h3 className="surface-guide__h3">What it computes</h3>
         <ul className="surface-guide__list">
           <li>
-            <strong>A risk-tier census</strong> &mdash; how the panel distributes across the derived
+            <strong>A risk-tier census</strong>: how the panel distributes across the derived
             tiers, which is the number a host cannot compute for itself without SPiER&rsquo;s
             crosswalks.
           </li>
           <li>
-            <strong>Alert groups</strong> &mdash; patients gathered by what is outstanding, so the
+            <strong>Alert groups</strong>: patients gathered by what is outstanding, so the
             list is actionable rather than merely sorted.
           </li>
           <li>
-            <strong>A next step per patient</strong> &mdash; the same recommendation the{' '}
+            <strong>A next step per patient</strong>: the same recommendation the{' '}
             <Link to="/guide/provider-app">Care Team App</Link> would show in that person&rsquo;s
             chart, from the same derivation, so a caseload and a chart cannot disagree.
           </li>
           <li>
-            <strong>Pathway measures</strong> &mdash; the Stage-8 measures scored over the panel for
+            <strong>Pathway measures</strong>: the Stage-8 measures scored over the panel for
             a chosen period, on the app&rsquo;s own Measures page.
           </li>
         </ul>
@@ -100,7 +100,7 @@ export function PopulationDashboardGuide() {
       <section className="surface-guide__section">
         <h3 className="surface-guide__h3">See it running</h3>
         <p>
-          The mock EHR offers it the way a vendor hangs a worklist activity &mdash; a button beside
+          The mock EHR offers it the way a vendor hangs a worklist activity: a button beside
           its patient list, which mints the launch and opens the app.
         </p>
         <p>
@@ -113,11 +113,11 @@ export function PopulationDashboardGuide() {
       <section className="surface-guide__section surface-guide__drawers">
         <Disclosure summary="How it decides an action is owed" hint="the chart's four inputs, plus cadence">
           <p>
-            Per patient, the same four inputs the chart uses &mdash; the published{' '}
+            Per patient, it reads the same four inputs the chart uses: the published{' '}
             <Link to="/guide/pathway">pathway</Link>, the{' '}
             <Link to="/guide/tools">tool catalog</Link>, that patient&rsquo;s record, and what the
-            site has enabled in its Settings &mdash; then grouped rather than rendered one at a
-            time.
+            site has enabled in its Settings. Then it groups the patients rather than rendering them
+            one at a time.
           </p>
           <p>
             The one rule that only matters at panel scale is <strong>cadence</strong>: the pathway
@@ -133,10 +133,9 @@ export function PopulationDashboardGuide() {
             audit; never shorter, never softer. */}
         <Disclosure summary="What this does and does not prove" hint="a real SMART launch, and still not interoperability">
           <p>
-            <strong>The authorization is genuine</strong> &mdash; a user-scoped grant with no
+            <strong>The authorization is genuine.</strong> It is a user-scoped grant with no
             patient in context, so the app may read across the panel and is refused if it tries to
-            write to anyone &mdash; and the roster and every chart read come from that server over
-            FHIR.
+            write to anyone. The roster and every chart read come from that server over FHIR.
           </p>
           <p>
             What it does not show is portability:{' '}

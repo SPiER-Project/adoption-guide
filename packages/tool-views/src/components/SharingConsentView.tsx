@@ -94,7 +94,7 @@ export function SharingConsentView() {
           Writes a <strong>Consent</strong> with native structures rather than SPiER-local codes,
           so any consent engine can compute a handoff: <code>provision.type</code> permit/deny is
           the decision, <code>provision.actor</code> the recipient, <code>provision.period</code>{' '}
-          the expiry. There is deliberately no &ldquo;patient declined&rdquo; status — declining is
+          the expiry. There is deliberately no &ldquo;patient declined&rdquo; status. Declining is
           a deny provision, and the nested one expresses the harder real case, &ldquo;share with
           the clinic, but not with this named support person&rdquo;.
         </>
@@ -176,7 +176,7 @@ export function SharingConsentView() {
           />
         </WorkflowField>
 
-        <WorkflowField label="Specifically excluded person" optional="optional — someone the patient does not want told">
+        <WorkflowField label="Specifically excluded person" optional="optional, someone the patient does not want told">
           <input
             type="text"
             className="workflow-input"

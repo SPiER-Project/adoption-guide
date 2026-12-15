@@ -83,8 +83,8 @@ export function SavingToEhrGuide() {
         <ol className="surface-guide__steps">
           {CLIMB_ORDER.map(tier => (
             <li key={tier}>
-              <strong>{RUNGS[tier].label}</strong> (<code>{WRITE_TIER_RESOURCE[tier]}</code>)
-              &mdash; {RUNGS[tier].body}
+              <strong>{RUNGS[tier].label}</strong> (<code>{WRITE_TIER_RESOURCE[tier]}</code>):{' '}
+              {RUNGS[tier].body}
             </li>
           ))}
         </ol>
@@ -100,7 +100,7 @@ export function SavingToEhrGuide() {
           <li>
             <strong>End with native documentation.</strong> The recommended goal is an EHR that
             captures these instruments in its own forms and writes the same published shapes. The
-            app is the bridge to that, not the destination &mdash; the pathway, the cards and the
+            app is the bridge to that, not the destination. The pathway, the cards, and the
             measures read the same resources either way.
           </li>
         </ul>
@@ -117,7 +117,7 @@ export function SavingToEhrGuide() {
             the assertion itself, so SPiER derives no <code>Condition</code> from a screen. When a
             problem is warranted, a <Link to="/guide/cds-service">CDS card</Link> prompts the
             clinician, who records it in the EHR. And nothing is written at all until the clinician
-            presses Save &mdash; a submitted form shows its results first.
+            presses Save. A submitted form shows its results first.
           </p>
         </Disclosure>
 

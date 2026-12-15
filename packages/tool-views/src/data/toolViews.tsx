@@ -79,15 +79,15 @@ import {
 export const TOOL_VIEWS = {
   // ── Instrument fillers (clinician route: /patient/assessments/<slug>) ────
   'phq-9': <QuestionnaireView title="PHQ-9 Depression Screening" questionnaireUrl={QUESTIONNAIRE_URLS['PHQ-9']} persistName="PHQ-9" />,
-  'asq': <QuestionnaireView title="ASQ — Suicide Risk Screening" questionnaireUrl={QUESTIONNAIRE_URLS['ASQ-Screening-Tool']} persistName="ASQ Screening" />,
-  'bssa': <QuestionnaireView title="BSSA — Brief Suicide Safety Assessment" questionnaireUrl={QUESTIONNAIRE_URLS['BSSA']} persistName="BSSA" />,
-  'pss-3': <QuestionnaireView title="PSS-3 — Patient Safety Screener" questionnaireUrl={QUESTIONNAIRE_URLS['PSS-3']} persistName="PSS-3" />,
-  'safe-t': <QuestionnaireView title="SAFE-T — Suicide Assessment Five-Step Evaluation and Triage" questionnaireUrl={QUESTIONNAIRE_URLS['SAFE-T']} persistName="SAFE-T" />,
-  'sbq-r': <QuestionnaireView title="SBQ-R — Suicide Behaviors Questionnaire" questionnaireUrl={QUESTIONNAIRE_URLS['SBQ-R']} persistName="SBQ-R" />,
+  'asq': <QuestionnaireView title="ASQ: Suicide Risk Screening" questionnaireUrl={QUESTIONNAIRE_URLS['ASQ-Screening-Tool']} persistName="ASQ Screening" />,
+  'bssa': <QuestionnaireView title="BSSA: Brief Suicide Safety Assessment" questionnaireUrl={QUESTIONNAIRE_URLS['BSSA']} persistName="BSSA" />,
+  'pss-3': <QuestionnaireView title="PSS-3: Patient Safety Screener" questionnaireUrl={QUESTIONNAIRE_URLS['PSS-3']} persistName="PSS-3" />,
+  'safe-t': <QuestionnaireView title="SAFE-T: Suicide Assessment Five-Step Evaluation and Triage" questionnaireUrl={QUESTIONNAIRE_URLS['SAFE-T']} persistName="SAFE-T" />,
+  'sbq-r': <QuestionnaireView title="SBQ-R: Suicide Behaviors Questionnaire" questionnaireUrl={QUESTIONNAIRE_URLS['SBQ-R']} persistName="SBQ-R" />,
   'cssrs-screener': <QuestionnaireView title="C-SSRS Screener (Recent)" questionnaireUrl={QUESTIONNAIRE_URLS['C-SSRS-Screener']} persistName="C-SSRS Screener" />,
   'cssrs-full': <QuestionnaireView title="C-SSRS Full (Lifetime/Recent)" questionnaireUrl={QUESTIONNAIRE_URLS['C-SSRS-Full-Lifetime-Recent']} persistName="C-SSRS Full" />,
-  'cssrs-since-last-contact': <QuestionnaireView title="C-SSRS — Since Last Visit / Since Last Contact" questionnaireUrl={QUESTIONNAIRE_URLS['C-SSRS-Since-Last-Contact']} persistName="C-SSRS Since Last Visit" />,
-  'cssrs-pediatric': <QuestionnaireView title="C-SSRS — Pediatric / Adolescent Screener" questionnaireUrl={QUESTIONNAIRE_URLS['C-SSRS-Pediatric']} persistName="C-SSRS Pediatric" />,
+  'cssrs-since-last-contact': <QuestionnaireView title="C-SSRS: Since Last Visit / Since Last Contact" questionnaireUrl={QUESTIONNAIRE_URLS['C-SSRS-Since-Last-Contact']} persistName="C-SSRS Since Last Visit" />,
+  'cssrs-pediatric': <QuestionnaireView title="C-SSRS: Pediatric / Adolescent Screener" questionnaireUrl={QUESTIONNAIRE_URLS['C-SSRS-Pediatric']} persistName="C-SSRS Pediatric" />,
   // ⚠️ Rendered by `StanleyBrownView`, its own near-copy of `QuestionnaireView`,
   // until 2026-09-17. The fork had no load-bearing divergence and had drifted
   // out of four things the shared view had grown: the `?tool=` launch-stage

@@ -95,7 +95,7 @@ export function CaringContactView() {
       lede={
         <>
           Logs a caring contact under <strong>Track Follow-Up</strong>. A caring contact asks
-          nothing of the patient, so there is no reached-or-not outcome to record — the one thing
+          nothing of the patient, so there is no reached-or-not outcome to record. The one thing
           that changes what happens next is whether they have asked to stop.
         </>
       }
@@ -104,7 +104,7 @@ export function CaringContactView() {
           Writes a <strong>Communication</strong> on the <strong>SPiERCaringContact</strong>{' '}
           profile. The adherence measure matches its numerator on that profile, and the{' '}
           <code>caring-contact-opt-out</code> extension is what its{' '}
-          <code>denominator-exclusion</code> reads — which is why this is not the generic recorder.
+          <code>denominator-exclusion</code> reads. That is why this is not the generic recorder.
         </>
       }
       draft={draft}
@@ -134,7 +134,7 @@ export function CaringContactView() {
       {alreadyOptedOut && (
         <WorkflowHint>
           This patient has <strong>opted out</strong> of the caring-contact series. Stopping is the
-          correct action — the adherence report leaves them out rather than counting the contacts
+          correct action. The adherence report leaves them out rather than counting the contacts
           you did not send against you.
         </WorkflowHint>
       )}
@@ -180,7 +180,7 @@ export function CaringContactView() {
           }
           help={
             <>
-              Stops the series, and records on the chart that the patient asked for it — so
+              Stops the series, and records on the chart that the patient asked for it, so
               honoring the request cannot later read as a run of missed contacts.
             </>
           }
@@ -190,7 +190,7 @@ export function CaringContactView() {
           <textarea
             className="workflow-input workflow-textarea"
             rows={2}
-            placeholder="Not sent to the patient — e.g. how the opt-out was communicated."
+            placeholder="Not sent to the patient. For example, how the opt-out was communicated."
             value={note}
             onChange={e => setNote(e.target.value)}
           />

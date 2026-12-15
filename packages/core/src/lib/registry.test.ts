@@ -393,7 +393,7 @@ describe('deriveRegistryRow', () => {
       )
       expect(row.completedStages).toContain('coordinate-handoffs')
       expect(row.currentStage).toBe('track-follow-up')
-      expect(row.lastActivity?.label).toBe('Information-sharing consent — permitted')
+      expect(row.lastActivity?.label).toBe('Information-sharing consent: permitted')
     })
   })
 })

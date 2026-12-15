@@ -95,8 +95,8 @@ export function SafetyReferralView() {
       lede={
         <>
           Sends a referral and keeps it on the chart under{' '}
-          <strong>Coordinate Handoffs</strong> — open until someone marks it completed or revoked,
-          so a referral nobody picked up does not sit there reading as done.
+          <strong>Coordinate Handoffs</strong>. It stays open until someone marks it completed or
+          revoked, so a referral nobody picked up does not sit there reading as done.
         </>
       }
       fhirNote={
@@ -104,8 +104,8 @@ export function SafetyReferralView() {
           Writes a <strong>ServiceRequest</strong> on the <strong>SPiERSafetyReferral</strong>{' '}
           profile. <code>status</code> models <code>draft → active → completed | revoked</code>{' '}
           natively, which is what the readiness checklist scores and what a{' '}
-          <strong>Communication</strong> — which only records that something was sent — cannot
-          express at all. Advancing a referral upserts the same id rather than filing a second
+          <strong>Communication</strong> cannot express at all, because it only records that
+          something was sent. Advancing a referral upserts the same id rather than filing a second
           resource.
         </>
       }
@@ -119,7 +119,7 @@ export function SafetyReferralView() {
             <RecordedList title={
                 <>
                   Referrals on this chart
-                              {openReferrals.length > 0 ? ` — ${openReferrals.length} open` : ''}
+                              {openReferrals.length > 0 ? `, ${openReferrals.length} open` : ''}
                 </>
               }>
               {serviceRequests.map((raw, idx) => {

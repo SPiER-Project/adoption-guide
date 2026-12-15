@@ -282,7 +282,7 @@ describe('audit §4.5 — the first unsatisfied step of the published pathway', 
     expect(primary).toBeNull()
     expect(alsoDue).toEqual([])
     expect(reason).toContain('Nothing is due')
-    expect(reason).toContain('re-screen')
+    expect(reason).toContain('Re-screen')
   })
 
   it('Maria Alvarez (patient-011), high risk with a safety plan and means counseling on file', () => {

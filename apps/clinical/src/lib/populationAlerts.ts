@@ -282,7 +282,7 @@ export function alertsForPatient(
       patientId: row.id,
       patientName: row.displayName,
       severity: 'yellow',
-      label: 'No-show — outreach due',
+      label: 'No-show: outreach due',
       detail: 'The most recent appointment was a no-show and no outreach has been recorded since.',
       source: null,
     })

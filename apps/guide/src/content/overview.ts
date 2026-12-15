@@ -102,10 +102,10 @@ export const OVERVIEW_TITLE = 'Setting priorities for technology-enabled suicide
  * audience: what SPiER is, what it does, and what it costs.
  */
 export const OVERVIEW_LEDE =
-  'Suicide-safer care already has validated tools — screeners, risk assessments and safety plans — ' +
-  'and most of them live on paper and in PDFs that software cannot act on. SPiER encodes them, so ' +
+  'Suicide-safer care already has validated tools: screeners, risk assessments, and safety plans. ' +
+  'Most of them live on paper and in PDFs that software cannot act on. SPiER encodes them, so ' +
   'an electronic health record can capture a result the same way everywhere, read a result some ' +
-  'other tool produced, and put the right next step in front of the clinician. Everything SPiER ' +
+  'other tool produced, and put the right next step in front of the care team. Everything SPiER ' +
   'publishes is free to use.'
 
 /**
@@ -216,7 +216,7 @@ export const OVERVIEW_SECTIONS: OverviewSection[] = [
         kind: 'note',
         text:
           'The Demo EHR is run by the same project as the app it launches. That shows SPiER ' +
-          'behaves correctly as a guest — not that it works against a server nobody here controls.',
+          'behaves correctly as a guest, not that it works against a server nobody here controls.',
       },
     ],
   },

@@ -176,8 +176,8 @@ export function FollowUpAppointmentView() {
       {tracking.awaitingNoShowFollowUp && (
         <WorkflowHint>
           The most recent visit was a <strong>no-show</strong>. Record the re-engagement attempt on{' '}
-          <LaunchLink slug="outreach">Follow-Up Outreach</LaunchLink> — a missed appointment by
-          a high-risk patient is a safety event, not an empty slot.
+          <LaunchLink slug="outreach">Follow-Up Outreach</LaunchLink>. A missed appointment by
+          a patient at high risk is a safety event, not an empty slot.
         </WorkflowHint>
       )}
 

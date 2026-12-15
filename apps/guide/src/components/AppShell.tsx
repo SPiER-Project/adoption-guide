@@ -81,7 +81,7 @@ export function AppShell() {
       </main>
 
       <footer className="app-shell__footer">
-        <span>SPiER — Setting priorities for technology-enabled suicide-safer care</span>
+        <span>SPiER: Setting priorities for technology-enabled suicide-safer care</span>
         <nav className="app-shell__footer-links" aria-label="Project links">
           {PROJECT_LINKS.map(l => (
             <a

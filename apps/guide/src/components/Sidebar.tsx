@@ -225,7 +225,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             href={MOCK_EHR.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${MOCK_EHR.label} — ${MOCK_EHR.note} (opens in a new tab)`}
+            aria-label={`${MOCK_EHR.label}: ${MOCK_EHR.note} (opens in a new tab)`}
             onClick={onClose}
           >
             <span className="sidebar-outbound-label">
@@ -262,7 +262,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               href={IG.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${IG.label} — ${IG.note} (opens in a new tab)`}
+              aria-label={`${IG.label}: ${IG.note} (opens in a new tab)`}
               onClick={onClose}
             >
               <span className="sidebar-outbound-label">

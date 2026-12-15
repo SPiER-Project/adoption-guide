@@ -43,7 +43,7 @@ export function PopulationAlertsPanel({ groups }: { groups: PatientAlertGroup[] 
       {groups.length === 0 ? (
         <EmptyState>
           No measure group reports a failure for any patient in this period. That is a real
-          result, not an empty state — but read it against the unwatched rules below.
+          result, not an empty state, but read it against the unwatched rules below.
         </EmptyState>
       ) : (
         <ul className="pop-alerts-list">
@@ -95,7 +95,7 @@ export function PopulationAlertsPanel({ groups }: { groups: PatientAlertGroup[] 
         <ul className="pop-alerts-unwatched-list">
           {UNAVAILABLE_RULES.map(r => (
             <li key={r.rule}>
-              <strong>{r.rule}</strong> — waiting on {r.waitingOn}
+              <strong>{r.rule}</strong>: waiting on {r.waitingOn}
             </li>
           ))}
         </ul>

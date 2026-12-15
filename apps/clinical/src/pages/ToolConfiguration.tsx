@@ -109,7 +109,7 @@ export function ToolConfiguration() {
           ) : (
             <>
               <strong>Turning a tool off hides it from the chart.</strong> A narrower list
-              models a site with less in place — it is not a gap to close.{' '}
+              models a site with less in place. It is not a gap to close.{' '}
               <Link to={patientBase} className="tool-config-effect__link">
                 Open the patient chart &rarr;
               </Link>

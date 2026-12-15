@@ -47,19 +47,19 @@ export const PRESETS: Preset[] = [
   {
     id: 'guided-pathway',
     label: 'Guided Pathway',
-    description: 'One tool at each of the eight stages — the instrument the published pathway names where it names one, and a single default where it does not. What a clinician is guided through, rather than a catalogue to choose from.',
+    description: 'One tool at each of the eight stages: the instrument the published pathway names where it names one, and a single default where it does not. What a clinician is guided through, rather than a catalogue to choose from.',
     toolIds: [], // half derived from the pathway, half PATHWAY_STAGE_DEFAULTS — see presetToolIds()
   },
   {
     id: 'minimum-viable',
     label: 'Minimum Viable',
-    description: 'Only the ASQ screener. Smallest possible implementation — demonstrates a site that can flag risk but has no other tooling in place.',
+    description: 'Only the ASQ screener. Smallest possible implementation. It demonstrates a site that can flag risk but has no other tooling in place.',
     toolIds: ['TL-001'],
   },
   {
     id: 'common-mid-tier',
     label: 'Common Mid-Tier',
-    description: 'Every tool the catalog marks core — at least one at each of the eight pathway stages. Representative of a site that carries risk through to follow-up rather than only screening for it.',
+    description: 'Every tool the catalog marks core, at least one at each of the eight pathway stages. Representative of a site that carries risk through to follow-up rather than only screening for it.',
     toolIds: [], // derived from inclusionStatus — see presetToolIds()
   },
   {

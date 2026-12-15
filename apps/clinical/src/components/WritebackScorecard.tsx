@@ -119,12 +119,12 @@ function stepDetail(step: WriteStepResult): string {
   const { count } = step
   if (step.outcome === 'written') {
     return count && count.of > 1
-      ? `Saved to this patient’s chart — all ${count.of}.`
+      ? `All ${count.of} saved to this patient’s chart.`
       : 'Saved to this patient’s chart.'
   }
   if (step.outcome === 'failed') {
     return count && count.written > 0
-      ? `${count.written} of ${count.of} saved — the EHR did not accept the rest.`
+      ? `${count.written} of ${count.of} saved. The EHR did not accept the rest.`
       : 'The EHR did not accept it.'
   }
   switch (step.skip) {
@@ -133,7 +133,7 @@ function stepDetail(step: WriteStepResult): string {
     case 'unsupported':
       return 'This EHR does not accept it yet.'
     case 'not-needed':
-      return 'Not needed — the parts above saved everything in it.'
+      return 'Not needed. The parts above saved everything in it.'
     default:
       return 'Not written.'
   }
@@ -147,7 +147,7 @@ function stepDetail(step: WriteStepResult): string {
  */
 function absenceReason(tier: WriteTier): string {
   if (tier === 2) {
-    return 'This form has no score of its own to save — some record a plan instead.'
+    return 'This form has no score of its own to save. Some record a plan instead.'
   }
   return 'Not attempted.'
 }
@@ -214,7 +214,7 @@ export function WritebackScorecard({ report }: { report: WritebackReport | null 
       </ol>
 
       <p className="writeback-scorecard__foot">
-        Saved straight from this browser to the EHR &mdash; SPiER&rsquo;s own servers never receive
+        Saved straight from this browser to the EHR. SPiER&rsquo;s own servers never receive
         this patient&rsquo;s data. A part that did not save is shown on purpose: it says what this
         EHR cannot yet accept.
       </p>

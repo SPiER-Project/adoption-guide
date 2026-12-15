@@ -133,9 +133,9 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'QuestionnaireResponse', description: 'Raw form data — all 9 item responses', when: 'On submit' },
+        { type: 'QuestionnaireResponse', description: 'Raw form data: all 9 item responses', when: 'On submit' },
         { type: 'Observation', description: 'Total score (LOINC 44261-6) with severity interpretation', when: 'Extracted from response' },
-        { type: 'Observation', description: 'Item 9 score (LOINC 44260-8) — suicide risk gateway flag', when: 'Extracted from response' },
+        { type: 'Observation', description: 'Item 9 score (LOINC 44260-8): suicide risk gateway flag', when: 'Extracted from response' },
       ],
       workflowTrigger: 'Item 9 score ≥ 1 → recommend ASQ or C-SSRS follow-up',
     },
@@ -161,7 +161,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'QuestionnaireResponse', description: 'All 3 items (depression, active ideation, lifetime attempt + recency)', when: 'On submit' },
-        { type: 'Observation', description: 'Binary suicide-risk result (LOINC 93374-7) — positive / negative', when: 'Computed from response' },
+        { type: 'Observation', description: 'Binary suicide-risk result (LOINC 93374-7): positive / negative', when: 'Computed from response' },
         { type: 'Observation (x3)', description: 'Individual item responses (SPiER-local pss3-item codes; PSS-3 has no per-item LOINC)', when: 'Extracted from response' },
       ],
       workflowTrigger: 'Active ideation (item 2) or attempt within 6 months (item 3a) → positive → Clarify Risk (secondary stratification).',
@@ -179,7 +179,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'QuestionnaireResponse', description: 'PSS-3 universal screen (3 items + recency) + site-defined stratification', when: 'On submit' },
-        { type: 'Observation', description: 'Risk level (LOINC 93374-7) — value is a shared suicide-risk tier (low/moderate/high)', when: 'Extracted from response' },
+        { type: 'Observation', description: 'Risk level (LOINC 93374-7): value is a shared suicide-risk tier (low/moderate/high)', when: 'Extracted from response' },
       ],
       workflowTrigger: 'Positive screen → site stratifies to a tier → safety planning per local protocol.',
     },
@@ -212,7 +212,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'QuestionnaireResponse', description: '6-item C-SSRS screener (pediatric/adolescent administration)', when: 'On submit' },
-        { type: 'Observation', description: 'Derived suicide risk level (LOINC 93374-7) — none/low/moderate/high (shared SPiERCSSRSRiskLevel profile)', when: 'Computed from response' },
+        { type: 'Observation', description: 'Derived suicide risk level (LOINC 93374-7): none/low/moderate/high (shared SPiERCSSRSRiskLevel profile)', when: 'Computed from response' },
         { type: 'Observation (x6)', description: 'Individual ideation/behavior items (per-item LOINC)', when: 'Extracted from response' },
       ],
       workflowTrigger: 'High/moderate → safety planning; involve parent/guardian per protocol for youth.',
@@ -250,7 +250,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'QuestionnaireResponse', description: '6-item C-SSRS scoped to the interval since the prior contact', when: 'On submit' },
-        { type: 'Observation', description: 'Derived suicide risk level (LOINC 93374-7) — none/low/moderate/high (shared SPiERCSSRSRiskLevel profile)', when: 'Computed from response' },
+        { type: 'Observation', description: 'Derived suicide risk level (LOINC 93374-7): none/low/moderate/high (shared SPiERCSSRSRiskLevel profile)', when: 'Computed from response' },
         { type: 'Observation (x6)', description: 'Individual ideation/behavior items (per-item LOINC)', when: 'Extracted from response' },
       ],
       workflowTrigger: 'High/moderate → safety planning; reassessment updates the current risk workflow.',
@@ -267,8 +267,8 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'QuestionnaireResponse', description: 'Structured interview — frequency, plan/intent, past behavior, symptoms, supports, safety plan', when: 'On submit' },
-        { type: 'Observation', description: 'Disposition result (LOINC 93374-7) — one of four dispositions', when: 'Extracted from response' },
+        { type: 'QuestionnaireResponse', description: 'Structured interview: frequency, plan/intent, past behavior, symptoms, supports, safety plan', when: 'On submit' },
+        { type: 'Observation', description: 'Disposition result (LOINC 93374-7): one of four dispositions', when: 'Extracted from response' },
         { type: 'Observation (x1–5)', description: 'Discrete findings: current ideation, plan, intent 0–10, prior attempt, needs-help-to-be-safe (SPiER-local bssa-item codes)', when: 'Extracted from response' },
       ],
       workflowTrigger: 'Emergency psychiatric evaluation → STAT eval, do not leave alone. Further evaluation / non-urgent follow-up → safety plan + mental health referral.',
@@ -292,12 +292,12 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'QuestionnaireResponse', description: 'SSF-5 Section A — 6 vital ratings + qualitative text', when: 'On submit' },
+        { type: 'QuestionnaireResponse', description: 'SSF-5 Section A: 6 vital ratings + qualitative text', when: 'On submit' },
         { type: 'Observation (x6)', description: 'Individual vital scores (pain, stress, agitation, hopelessness, self-hate, overall risk)', when: 'Extracted from response' },
         { type: 'Observation', description: 'Overall suicide risk level (LOINC 93374-7)', when: 'Extracted from response' },
-        { type: 'QuestionnaireResponse', description: 'SSF-5 Section B — ideation, plan, preparation, history, drivers', when: 'On submit (Section B)' },
+        { type: 'QuestionnaireResponse', description: 'SSF-5 Section B: ideation, plan, preparation, history, drivers', when: 'On submit (Section B)' },
         { type: 'Condition (x1-3)', description: 'Suicide drivers added to problem list (clinicalStatus: active)', when: 'Extracted from Section B' },
-        { type: 'Observation', description: 'Final-session disposition (continue / resolved / refer / higher level of care) — SPiERCAMSOutcomeDisposition', when: 'On submit (Outcome/Disposition)' },
+        { type: 'Observation', description: 'Final-session disposition (continue / resolved / refer / higher level of care): SPiERCAMSOutcomeDisposition', when: 'On submit (Outcome/Disposition)' },
       ],
       workflowTrigger: 'Any vital ≥ 4 → stabilization planning. Drivers tracked until resolved. Final session records the episode disposition.',
     },
@@ -338,7 +338,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'QuestionnaireResponse', description: 'Five steps: risk factors, protective factors, suicide inquiry, risk level + intervention, documentation', when: 'On submit' },
-        { type: 'Observation', description: 'Risk-level result (LOINC 93374-7) — value is a shared suicide-risk tier (low/moderate/high); rationale + override in note', when: 'Extracted from response' },
+        { type: 'Observation', description: 'Risk-level result (LOINC 93374-7): value is a shared suicide-risk tier (low/moderate/high); rationale + override in note', when: 'Extracted from response' },
       ],
       workflowTrigger: 'Safety plan developed at low, moderate, and high risk. High → emergency psychiatric evaluation in a secure setting.',
     },
@@ -383,7 +383,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'Procedure', description: 'Lethal means safety counseling provided (SPiERLethalMeansCounseling)', when: 'On counseling' },
-        { type: 'Observation (x1-n)', description: 'Per-method means-safety action (method → action taken; SPiERMeansSafetyAction) — firearm, medication, sharps, ligature, etc.', when: 'Per means addressed' },
+        { type: 'Observation (x1-n)', description: 'Per-method means-safety action (method → action taken; SPiERMeansSafetyAction): firearm, medication, sharps, ligature, etc.', when: 'Per means addressed' },
       ],
       workflowTrigger: 'Documented, reportable means-safety actions; status final = completed, preliminary = agreed/planned.',
     },
@@ -415,7 +415,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 2, triggering: 1 },
     recordingPattern: {
       resources: [
-        { type: 'Communication', description: 'Crisis resources shared (SPiERCrisisResourcesShared) — payloads coded via the crisis-resource ValueSet; sent timestamp; stage-tagged', when: 'On sharing' },
+        { type: 'Communication', description: 'Crisis resources shared (SPiERCrisisResourcesShared): payloads coded via the crisis-resource ValueSet; sent timestamp; stage-tagged', when: 'On sharing' },
       ],
       workflowTrigger: 'Ensures the patient leaves with documented crisis-support access.',
     },
@@ -431,7 +431,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'QuestionnaireResponse', description: 'Five CRP sections (warning signs, coping, reasons for living, social support, professional/crisis support)', when: 'On submit' },
-        { type: 'CarePlan', description: 'Crisis Response Plan (SPiERCrisisResponsePlan) — one activity per section; LOINC reused from the Stanley-Brown panel', when: 'Generated from response' },
+        { type: 'CarePlan', description: 'Crisis Response Plan (SPiERCrisisResponsePlan): one activity per section; LOINC reused from the Stanley-Brown panel', when: 'Generated from response' },
       ],
       workflowTrigger: 'An alternative/complement to the Stanley-Brown Safety Plan at Document Safety Actions; patient keeps a copy.',
     },
@@ -448,7 +448,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'Communication', description: 'Suicide-safety handoff (SPiERSafetyHandoff) — who received it, when, and which safety context travelled, as repeating handoff-content-item codes', when: 'On record' },
+        { type: 'Communication', description: 'Suicide-safety handoff (SPiERSafetyHandoff): who received it, when, and which safety context travelled, as repeating handoff-content-item codes', when: 'On record' },
       ],
       workflowTrigger: 'Pre-discharge transfer of care to the next setting.',
     },
@@ -463,7 +463,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 2 },
     recordingPattern: {
       resources: [
-        { type: 'DocumentReference', description: 'The packet itself (SPiERDischargeSafetyPacket) — attachment plus context.related pointing at the live safety plan / risk Observation / appointment it was assembled from', when: 'At discharge or transition' },
+        { type: 'DocumentReference', description: 'The packet itself (SPiERDischargeSafetyPacket): attachment plus context.related pointing at the live safety plan / risk Observation / appointment it was assembled from', when: 'At discharge or transition' },
       ],
       workflowTrigger: 'DocumentReference rather than Communication because the packet is a retrievable artifact, not a one-time transmission.',
     },
@@ -478,8 +478,8 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'ServiceRequest', description: 'The referral (SPiERSafetyReferral), trackable past sent through accepted/completed via ServiceRequest.status — which is what the SSC asks for and a Communication cannot express', when: 'On referral' },
-        { type: 'ServiceRequest (same resource)', description: 'Advancing the referral to completed or revoked is an update to the SAME resource, not a new one — the recorder upserts by id so a closed referral cannot still read as outstanding', when: 'On acceptance / completion' },
+        { type: 'ServiceRequest', description: 'The referral (SPiERSafetyReferral), trackable past sent through accepted/completed via ServiceRequest.status, which is what the SSC asks for and a Communication cannot express', when: 'On referral' },
+        { type: 'ServiceRequest (same resource)', description: 'Advancing the referral to completed or revoked is an update to the SAME resource, not a new one. The recorder upserts by id so a closed referral cannot still read as outstanding', when: 'On acceptance / completion' },
       ],
       workflowTrigger: 'Warm handoff / accelerated access to follow-up care.',
     },
@@ -494,7 +494,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 2 },
     recordingPattern: {
       resources: [
-        { type: 'Appointment', description: 'The follow-up visit (SPiERFollowUpAppointment) — date/time, receiving provider or team, location, status', when: 'Before transition/discharge' },
+        { type: 'Appointment', description: 'The follow-up visit (SPiERFollowUpAppointment): date/time, receiving provider or team, location, status', when: 'Before transition/discharge' },
       ],
       workflowTrigger: 'Appointment.status carries booked → fulfilled / noshow, which is what makes the Stage-6 no-show workflow possible without a second resource type.',
     },
@@ -509,9 +509,9 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 1 },
     recordingPattern: {
       resources: [
-        { type: 'Consent', description: 'Whether suicide-safety information may be shared and with whom (SPiERInformationSharingConsent) — native Consent provisions: permit/deny is the decision, provision.actor the recipient, provision.period the expiry', when: 'On documenting consent' },
+        { type: 'Consent', description: 'Whether suicide-safety information may be shared and with whom (SPiERInformationSharingConsent). Native Consent provisions: permit/deny is the decision, provision.actor the recipient, provision.period the expiry', when: 'On documenting consent' },
       ],
-      workflowTrigger: 'A patient declining is a deny provision, not a separate status — so the EHR can compute what to send or withhold at a handoff.',
+      workflowTrigger: 'A patient declining is a deny provision, not a separate status, so the EHR can compute what to send or withhold at a handoff.',
     },
   },
 
@@ -526,7 +526,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'Communication', description: 'One attempt (SPiEROutreachAttempt) — method, time, and an outcome extension (reached / no answer / message left / unable to reach), plus a separate flag for a new safety concern', when: 'Per attempt' },
+        { type: 'Communication', description: 'One attempt (SPiEROutreachAttempt): method, time, and an outcome extension (reached / no answer / message left / unable to reach), plus a separate flag for a new safety concern', when: 'Per attempt' },
       ],
       workflowTrigger: 'Outcome is an extension because Communication.status only says a message was sent, not whether anyone answered.',
     },
@@ -540,7 +540,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 2, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'Communication', description: 'The caring contact itself (SPiERCaringContact) — method, sent date, opt-out status. NOT an outreach attempt: a caring contact asks nothing of the patient, so it has no reached/unreached outcome', when: 'On each scheduled contact' },
+        { type: 'Communication', description: 'The caring contact itself (SPiERCaringContact): method, sent date, opt-out status. NOT an outreach attempt: a caring contact asks nothing of the patient, so it has no reached/unreached outcome', when: 'On each scheduled contact' },
       ],
       // No offsets here (#628): the cadence is PlanDefinition/SPiERCaringContactSchedule
       // and lib/caringContactSchedule.ts reads it. Typing "24–48h, 7-day, 30-day"
@@ -558,7 +558,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 2 },
     recordingPattern: {
       resources: [
-        { type: '(none — reads TL-031)', description: 'Stores nothing new. Appointment.status already carries booked / fulfilled / cancelled / noshow and Appointment.start the date, so attended, no-show, rescheduled and the 7-/30-day windows all derive from the SPiERFollowUpAppointment created at handoff', when: 'On view' },
+        { type: '(none: reads TL-031)', description: 'Stores nothing new. Appointment.status already carries booked / fulfilled / cancelled / noshow and Appointment.start the date, so attended, no-show, rescheduled and the 7-/30-day windows all derive from the SPiERFollowUpAppointment created at handoff', when: 'On view' },
       ],
       workflowTrigger: 'The 7-/30-day completion figures are Stage-8 measures computed over these appointments.',
     },
@@ -577,7 +577,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
         { type: 'Appointment', description: 'A rescheduled visit, if one is booked', when: 'If rescheduled' },
         { type: 'Task', description: 'A SPiERSafetyTask escalation, if contact fails', when: 'If escalated' },
       ],
-      workflowTrigger: 'Treats a missed appointment by a high-risk patient as a safety event, not an empty slot.',
+      workflowTrigger: 'Treats a missed appointment by a patient at high risk as a safety event, not an empty slot.',
     },
   },
   'TL-036': {
@@ -590,7 +590,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: 'Task', description: 'The same SPiERSafetyTask (code = escalation) Stage 7 uses, with repeating escalation triggers — so a case escalated from failing follow-up and one escalated from the risk registry land in the same work queue', when: 'On escalation' },
+        { type: 'Task', description: 'The same SPiERSafetyTask (code = escalation) Stage 7 uses, with repeating escalation triggers, so a case escalated from failing follow-up and one escalated from the risk registry land in the same work queue', when: 'On escalation' },
       ],
       workflowTrigger: 'Triggers extended for this stage: new safety concern, missed outreach window, failed contact sequence.',
     },
@@ -607,7 +607,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: '(none — a query)', description: 'The registry stores nothing. It reads open episodes and their tasks: EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on', when: 'On view' },
+        { type: '(none: a query)', description: 'The registry stores nothing. It reads open episodes and their tasks: EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on', when: 'On view' },
       ],
       workflowTrigger: 'Sorted/filtered by the episode current-risk-tier extension and each task due date; overdue is computed, not stored.',
     },
@@ -622,10 +622,10 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 2 },
     recordingPattern: {
       resources: [
-        { type: 'EpisodeOfCare', description: 'The suicide-safer care episode (SPiERSuicideRiskEpisode) — entry reason, current risk tier, owner/team, open→closed with closure reason + statusHistory', when: 'On episode open; updated through to closure' },
+        { type: 'EpisodeOfCare', description: 'The suicide-safer care episode (SPiERSuicideRiskEpisode): entry reason, current risk tier, owner/team, open→closed with closure reason + statusHistory', when: 'On episode open; updated through to closure' },
         { type: 'Flag', description: 'Chart banner announcing the open episode (SPiERSuicideRiskFlag). Carries no clinical detail; set inactive at closure', when: 'While the episode is open' },
       ],
-      workflowTrigger: 'Anchor for the stage — reassessment, care-gap, and escalation Tasks all link back via Task.basedOn.',
+      workflowTrigger: 'Anchor for the stage: reassessment, care-gap, and escalation Tasks all link back via Task.basedOn.',
     },
   },
   'TL-039': {
@@ -690,10 +690,10 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'MeasureReport', description: 'One report per measure per period. Summary reports answer "how is the program doing"; individual reports carry evaluatedResource links back to the artifacts behind the result', when: 'On each measurement run' },
-        { type: 'Measure', description: 'The seven definitions — screen-to-assessment, risk status documented, safety plan before discharge (+ patient copy), lethal means counseling, follow-up timeliness at 48h/7d/30d, caring-contact adherence, referral loop closure', when: 'Published definitions; not created per patient' },
+        { type: 'Measure', description: 'The seven definitions: screen-to-assessment, risk status documented, safety plan before discharge (+ patient copy), lethal means counseling, follow-up timeliness at 48h/7d/30d, caring-contact adherence, referral loop closure', when: 'Published definitions; not created per patient' },
         { type: 'Library', description: 'The CQL computing every population criterion, published as a FHIR Library. Retrieves filter on SPiER profiles, so the measures read exactly the stage 1–7 artifacts and nothing else', when: 'Published definition' },
       ],
-      workflowTrigger: 'Reads only — no new capture. The episode (TL-038) supplies the cohort and index date; the documented transition (TL-009/TL-030) indexes every post-discharge window.',
+      workflowTrigger: 'Reads only, no new capture. The episode (TL-038) supplies the cohort and index date; the documented transition (TL-009/TL-030) indexes every post-discharge window.',
     },
   },
   'TL-043': {
@@ -706,8 +706,8 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 2, triggering: 1 },
     recordingPattern: {
       resources: [
-        { type: 'MeasureReport', description: 'Read, not written — the measure tiles render summary reports produced by TL-042', when: 'On dashboard load' },
-        { type: 'EpisodeOfCare', description: 'Read — operational counts (active episodes, overdue items) come from the same registry query TL-037 defines: EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on', when: 'On dashboard load' },
+        { type: 'MeasureReport', description: 'Read, not written. The measure tiles render summary reports produced by TL-042', when: 'On dashboard load' },
+        { type: 'EpisodeOfCare', description: 'Read. Operational counts (active episodes, overdue items) come from the same registry query TL-037 defines: EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on', when: 'On dashboard load' },
       ],
       workflowTrigger: 'Produces no resource. The SSC filter list (date range, site, setting, provider/team, tool, risk level, completion status) maps onto search parameters over those two reads.',
     },
@@ -722,9 +722,9 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 2, triggering: 1 },
     recordingPattern: {
       resources: [
-        { type: 'Bundle', description: 'A Bulk Data $export of the SPiER resource types. The SSC requirement that an extract carry structured fields AND measurement timestamps is already met by the profiles — every one mandates a discrete date (Observation.effective, Procedure.performed, Communication.sent, Appointment.start, ServiceRequest.authoredOn, EpisodeOfCare.period, Task.authoredOn)', when: 'On scheduled or on-demand export' },
+        { type: 'Bundle', description: 'A Bulk Data $export of the SPiER resource types. The SSC requirement that an extract carry structured fields AND measurement timestamps is already met by the profiles: every one mandates a discrete date (Observation.effective, Procedure.performed, Communication.sent, Appointment.start, ServiceRequest.authoredOn, EpisodeOfCare.period, Task.authoredOn)', when: 'On scheduled or on-demand export' },
       ],
-      workflowTrigger: 'Defines no new artifact — CSV and warehouse extracts are flattenings of the same resource set. Declared on the SPiERQualityReporter CapabilityStatement.',
+      workflowTrigger: 'Defines no new artifact. CSV and warehouse extracts are flattenings of the same resource set. Declared on the SPiERQualityReporter CapabilityStatement.',
     },
   },
   'TL-045': {
@@ -738,9 +738,9 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'Observation', description: 'The harmonized SPiERSuicideRiskConcept is the minimum viable payload for a receiver that does not know the originating instrument', when: 'On share' },
-        { type: 'Consent', description: 'Read first, always — the SPiERInformationSharingConsent from TL-032 governs what may go where. A deny provision naming a recipient is what withholds data from that recipient', when: 'Before every share' },
+        { type: 'Consent', description: 'Read first, always. The SPiERInformationSharingConsent from TL-032 governs what may go where. A deny provision naming a recipient is what withholds data from that recipient', when: 'Before every share' },
       ],
-      workflowTrigger: 'Every item on the SSC shareable list is already a SPiER profile, so sharing needs no new shape. What it needs is that the resources are readable and movable — a conformance claim, not a profile.',
+      workflowTrigger: 'Every item on the SSC shareable list is already a SPiER profile, so sharing needs no new shape. What it needs is that the resources are readable and movable: a conformance claim, not a profile.',
     },
   },
 }

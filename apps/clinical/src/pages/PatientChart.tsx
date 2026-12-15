@@ -180,7 +180,7 @@ export function PatientChart() {
             {isSmartConnected
               ? 'No screening or safety records on the connected EHR for this patient yet. Anything recorded from here is written back.'
               : activePatientId === null
-                ? 'Nothing is recorded for anyone yet — start from the open step below, or pick a patient from the Population view.'
+                ? 'Nothing is recorded for anyone yet. Start from the open step below, or pick a patient from the Population view.'
                 : 'Nothing recorded for this patient yet.'}
           </p>
         </Notice>

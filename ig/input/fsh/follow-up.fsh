@@ -359,7 +359,7 @@ Usage: #definition
 * experimental = true
 * publisher = "SPiER"
 * description = "Re-engage a patient after a missed or no-showed appointment. The attempt is a SPiEROutreachAttempt whose outreach-prompt is missed-appointment or no-show — the same artifact as routine outreach, differing only in what triggered it. The remaining SSC details compose from existing resources: a rescheduled visit is a new SPiERFollowUpAppointment, and escalation is a SPiERSafetyTask."
-* purpose = "Treat a missed appointment by a high-risk patient as a safety event rather than an empty slot. Belongs to the Track Follow-Up stage."
+* purpose = "Treat a missed appointment by a patient at high risk as a safety event rather than an empty slot. Belongs to the Track Follow-Up stage."
 * kind = #CommunicationRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh

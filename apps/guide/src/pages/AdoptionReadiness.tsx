@@ -132,7 +132,7 @@ function MaturityChip({ level, dimension }: { level: MaturityLevel; dimension: s
     <Pill
       variant="label"
       tone={SCALE_TONES[level]}
-      title={`${dimension}: ${level} — ${MATURITY_LEVEL_LABELS[level]}`}
+      title={`${dimension}: ${level}, ${MATURITY_LEVEL_LABELS[level]}`}
       aria-label={`${dimension}: ${level} of 3, ${MATURITY_LEVEL_LABELS[level]}`}
     >
       {level}
@@ -186,7 +186,7 @@ export function AdoptionReadiness() {
       <p className="ar-description">
         Every catalogued instrument, scored on how ready it is to use. For each tool: where it sits in
         the build lifecycle, how central it is to the pathway, what its licensing requires, and how deeply
-        its target design integrates into a workflow — captured electronically, written back as discrete
+        its target design integrates into a workflow: captured electronically, written back as discrete
         data, and triggering the next step. This is the spec-side companion to the{' '}
         <Link to="/guide/adoption-rubric">EHR Readiness Rubric</Link>, where you score your
         own system.
@@ -220,7 +220,7 @@ export function AdoptionReadiness() {
       <div className="ar-legend">
         <Disclosure
           variant="boxed"
-          summary={<><strong>Readiness tiers</strong> — build lifecycle + available implementation assets</>}
+          summary={<><strong>Readiness tiers</strong>: build lifecycle + available implementation assets</>}
         >
           <>
             {(Object.keys(READINESS_LABELS) as ReadinessTier[]).map((tier) => (
@@ -233,7 +233,7 @@ export function AdoptionReadiness() {
         </Disclosure>
         <Disclosure
           variant="boxed"
-          summary={<><strong>Target integration depth</strong> — three dimensions, each 0–3</>}
+          summary={<><strong>Target integration depth</strong>: three dimensions, each 0–3</>}
         >
           <>
             {MATURITY_DIMENSIONS.map((d) => (
@@ -253,7 +253,7 @@ export function AdoptionReadiness() {
         </Disclosure>
         <Disclosure
           variant="boxed"
-          summary={<><strong>Licensing</strong> — what you&rsquo;re allowed to deploy, and where fees or attribution apply</>}
+          summary={<><strong>Licensing</strong>: what you&rsquo;re allowed to deploy, and where fees or attribution apply</>}
         >
           <>
             {(Object.keys(LICENSING_LABELS) as Licensing[]).map((lic) => (
@@ -337,15 +337,15 @@ export function AdoptionReadiness() {
         <h3 className="ar-crosslinks-title">Where to go next</h3>
         <ul className="ar-crosslinks-list">
           <li>
-            <Link to="/guide/tools">Tools</Link> — each instrument in its clinical
+            <Link to="/guide/tools">Tools</Link>: each instrument in its clinical
             context across the 8-stage Suicide Safer Care pathway.
           </li>
           <li>
-            <Link to="/guide/pathway">Care Pathway</Link> — what a suicide-safer care pathway
+            <Link to="/guide/pathway">Care Pathway</Link>: what a suicide-safer care pathway
             does, tier by tier, with a simulator to try it.
           </li>
           <li>
-            <Link to="/guide/adoption-rubric">EHR Readiness Rubric</Link> — score your own
+            <Link to="/guide/adoption-rubric">EHR Readiness Rubric</Link>: score your own
             system's maturity against these same dimensions.
           </li>
         </ul>

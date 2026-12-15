@@ -101,7 +101,7 @@ export function OutreachAttemptView() {
       title="Follow-Up Outreach / Contact Attempt"
       lede={
         <>
-          Logs a contact attempt under <strong>Track Follow-Up</strong> — routine outreach or
+          Logs a contact attempt under <strong>Track Follow-Up</strong>: routine outreach or
           following up a visit the patient missed. The <em>prompt</em> says which, and the{' '}
           <em>outcome</em> says whether you actually reached them.
         </>
@@ -109,8 +109,8 @@ export function OutreachAttemptView() {
       fhirNote={
         <>
           Writes a <strong>Communication</strong>. The outcome rides as a <strong>1..1</strong>{' '}
-          extension rather than in <code>status</code>, which only ever says a message was sent —
-          an attempt with no recorded outcome is not useful data. <code>outreach-prompt</code>{' '}
+          extension rather than in <code>status</code>, which only ever says a message was sent.
+          An attempt with no recorded outcome is not useful data. <code>outreach-prompt</code>{' '}
           distinguishes routine outreach from no-show follow-up, and the safety concern is its own
           axis rather than an outcome code, because a concern can surface on a call that reached
           the patient.
@@ -143,7 +143,7 @@ export function OutreachAttemptView() {
     >
       {tracking.awaitingNoShowFollowUp && (
         <WorkflowHint>
-          The patient&rsquo;s most recent appointment was a <strong>no-show</strong> — the prompt
+          The patient&rsquo;s most recent appointment was a <strong>no-show</strong>. The prompt
           below is pre-set accordingly.
         </WorkflowHint>
       )}
@@ -151,8 +151,8 @@ export function OutreachAttemptView() {
       {streak >= 2 && (
         <WorkflowHint>
           <strong>{streak} consecutive attempts</strong> without reaching the patient. That is the{' '}
-          <em>failed contact sequence</em> escalation trigger —{' '}
-          <LaunchLink slug="safety-tasks">escalate this case</LaunchLink> so it lands in the
+          <em>failed contact sequence</em> escalation trigger.{' '}
+          <LaunchLink slug="safety-tasks">Escalate this case</LaunchLink> so it lands in the
           same work queue as registry escalations.
         </WorkflowHint>
       )}

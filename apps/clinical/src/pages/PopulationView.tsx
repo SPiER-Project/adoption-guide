@@ -265,7 +265,7 @@ export function PopulationView() {
           {filteredSorted.length} of {rows.length} patients shown
           {activeFilters.length > 0 && (
             <>
-              {' — '}
+              {': '}
               <span className="population-meta-filters">{activeFilters.join(' · ')}</span>{' '}
               <button type="button" className="population-clear-filters" onClick={clearFilters}>
                 Clear

@@ -27,8 +27,8 @@ export const LICENSING_LABELS: Record<Licensing, string> = {
 
 export const LICENSING_BLURB: Record<Licensing, string> = {
   'public-domain': 'Free to use and embed without permission or fees (e.g. ASQ, PHQ-9, BSSA). Attribution still good practice.',
-  registration: 'Free but gated — requires registering with the rights holder, obtaining written permission, and/or training before deployment (e.g. C-SSRS, Stanley-Brown).',
+  registration: 'Free but gated: requires registering with the rights holder, obtaining written permission, and/or training before deployment (e.g. C-SSRS, Stanley-Brown).',
   commercial: 'Requires a paid license, a purchased instrument, or a negotiated agreement with the rights holder (e.g. CAMS). Confirm terms before deploying.',
-  'spier-authored': 'No third-party instrument is reproduced — SPiER workflow content, published with the IG under CC0-1.0. Anything you substitute into the step carries its own terms.',
-  unknown: 'Not established by the licensing audit. Confirm terms with the rights holder before deploying — this is an open question, not a green light.',
+  'spier-authored': 'No third-party instrument is reproduced. It is SPiER workflow content, published with the IG under CC0-1.0. Anything you substitute into the step carries its own terms.',
+  unknown: 'Not established by the licensing audit. Confirm terms with the rights holder before deploying. This is an open question, not a green light.',
 }

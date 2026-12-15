@@ -122,7 +122,7 @@ export function FhircastListener() {
         <Pill size="sm" tone="brand">FHIRcast</Pill>
         <span className="fhircast-banner-text">
           The chart moved to <strong>{who}</strong>. This panel was launched for a different
-          patient, so it cannot show them — <strong>relaunch from their chart</strong>. What is
+          patient, so it cannot show them. <strong>Relaunch from their chart</strong>. What is
           below is no longer what the clinician is looking at.
         </span>
         <button

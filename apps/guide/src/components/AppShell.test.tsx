@@ -44,7 +44,7 @@ describe('AppShell footer — project metadata', () => {
   it('still carries the SPiER tagline', () => {
     renderShell()
     expect(
-      screen.getByText('SPiER — Setting priorities for technology-enabled suicide-safer care'),
+      screen.getByText('SPiER: Setting priorities for technology-enabled suicide-safer care'),
     ).toBeTruthy()
   })
 

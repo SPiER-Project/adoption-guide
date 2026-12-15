@@ -96,7 +96,7 @@ export function EhrAdoptionRubric() {
       <p className="rubric-description">
         Assess your EHR&rsquo;s support for suicide-safer care tools. Check which tools your system
         supports (at least one per stage is needed), then rate each stage across three maturity criteria.
-        This scores the <em>technical</em> layer only &mdash; pair it with the Zero Suicide{' '}
+        This scores the <em>technical</em> layer only. Pair it with the Zero Suicide{' '}
         <a
           href="https://zerosuicide.edc.org/toolkit/lead/zero-suicide-organizational-self-study"
           target="_blank"
@@ -132,12 +132,12 @@ export function EhrAdoptionRubric() {
           <Disclosure
             key={criterion.id}
             variant="boxed"
-            summary={<><strong>{criterion.name}</strong> &mdash; {criterion.description}</>}
+            summary={<><strong>{criterion.name}</strong>: {criterion.description}</>}
           >
             {criterion.levels.map(l => (
               <div key={l.level} className="rubric-legend-level">
                 <Pill variant="label" tone={SCALE_TONES[l.level]}>{l.level}</Pill>
-                <strong>{l.label}</strong> &mdash; {l.description}
+                <strong>{l.label}</strong>: {l.description}
               </div>
             ))}
           </Disclosure>
@@ -200,7 +200,7 @@ export function EhrAdoptionRubric() {
                           onChange={e => setStageScore(stage, criterion.id, Number(e.target.value))}
                         >
                           {criterion.levels.map(l => (
-                            <option key={l.level} value={l.level}>{l.level} — {l.label}</option>
+                            <option key={l.level} value={l.level}>{l.level}: {l.label}</option>
                           ))}
                         </select>
                       </div>

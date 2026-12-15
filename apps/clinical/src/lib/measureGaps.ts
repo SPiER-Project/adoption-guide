@@ -80,7 +80,7 @@ export const MEASURE_GAPS: Record<string, MeasureGap> = {
   SPiERSafetyPlanBeforeDischarge: {
     denominator: 'patients with a documented care transition',
     missing:
-      'A transition is a handoff sent or a discharge packet recorded, and no chart here has either — so the safety plans that do exist have no transition to be measured against.',
+      'A transition is a handoff sent or a discharge packet recorded. No chart here has either, so the safety plans that do exist have no transition to be measured against.',
   },
   SPiERLethalMeansCounselingCompleted: {
     denominator: 'patients in an open suicide-safer care episode',
@@ -95,17 +95,17 @@ export const MEASURE_GAPS: Record<string, MeasureGap> = {
   SPiERFollowUpTimeliness: {
     denominator: 'patients with a documented care transition',
     missing:
-      'Timeliness is measured forward from a transition — a handoff sent or a discharge packet recorded — and no chart here has one, so the 48-hour, 7-day and 30-day windows have no day to start from.',
+      'Timeliness is measured forward from a transition: a handoff sent or a discharge packet recorded. No chart here has one, so the 48-hour, 7-day and 30-day windows have no day to start from.',
   },
   SPiERReassessmentOnTime: {
     denominator: 'patients with at least two risk assessments in the period',
     missing:
-      'Being late needs two dated assessments inside the period; a patient assessed once has no gap to be late on. A narrow period empties this measure legitimately — widen the window before reading anything into a blank score.',
+      'Being late needs two dated assessments inside the period; a patient assessed once has no gap to be late on. A narrow period empties this measure legitimately. Widen the window before reading anything into a blank score.',
   },
   SPiERCaringContactAdherence: {
     denominator: 'patients with a documented care transition',
     missing:
-      'The 30-day clock starts at a documented care transition — a handoff sent or a discharge packet recorded — and no chart here has one, so the window has no day to start from. A patient who opted out is excluded, and the caring-contact recorder writes that.',
+      'The 30-day clock starts at a documented care transition: a handoff sent or a discharge packet recorded. No chart here has one, so the window has no day to start from. A patient who opted out is excluded, and the caring-contact recorder writes that.',
   },
 }
 

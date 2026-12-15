@@ -73,7 +73,7 @@ export function ProviderAppGuide() {
       <section className="surface-guide__intro">
         <p>
           The Care Team App is a <strong>SMART on FHIR app a clinician launches from a
-          patient&rsquo;s chart</strong> &mdash; from a chart activity, or from a CDS Hooks card
+          patient&rsquo;s chart</strong>: from a chart activity, or from a CDS Hooks card
           that names the instrument, so the panel opens already scoped to the tool the pathway
           called for.
         </p>
@@ -88,19 +88,19 @@ export function ProviderAppGuide() {
         <h3 className="surface-guide__h3">What the clinician sees</h3>
         <ul className="surface-guide__list">
           <li>
-            <strong>Where this patient is on the pathway</strong> &mdash; the eight stages as a
+            <strong>Where this patient is on the pathway</strong>: the eight stages as a
             rail, each marked not started, active or complete from what is on file.
           </li>
           <li>
-            <strong>What to do next</strong> &mdash; cards naming the specific tool the pathway
+            <strong>What to do next</strong>: cards naming the specific tool the pathway
             calls for, each one launchable rather than a note.
           </li>
           <li>
-            <strong>What has already been done</strong> &mdash; assessments, safety plans and
+            <strong>What has already been done</strong>: assessments, safety plans and
             follow-up activity, grouped by the stage each belongs to.
           </li>
           <li>
-            <strong>What was saved back</strong> &mdash; after a save, which of the writes landed
+            <strong>What was saved back</strong>: after a save, which of the writes landed
             in the EHR. <Link to="/guide/provider-app/saving-to-the-ehr">How saving works</Link>,
             and where a site starts.
           </li>
@@ -111,7 +111,7 @@ export function ProviderAppGuide() {
         <h3 className="surface-guide__h3">See it running</h3>
         <p>
           The app is launched, not browsed, so it wants a host. SPiER runs a stand-in vendor EHR for
-          exactly this &mdash; open a chart in it and press <strong>Launch SPiER</strong>.
+          exactly this. Open a chart in it and press <strong>Launch SPiER</strong>.
         </p>
         <p>
           <Button href={MOCK_EHR_URL} target="_blank" rel="noopener noreferrer" accent arrow>
@@ -155,13 +155,13 @@ export function ProviderAppGuide() {
             <li>
               <strong>The patient&rsquo;s own record.</strong> What is on file decides which stages
               are complete and which is active. A positive PHQ-9 item 9 with no assessment recorded
-              is not a note somewhere &mdash; it is the reason the next card says{' '}
+              is not a note somewhere. It is the reason the next card says{' '}
               <em>clarify risk</em>.
             </li>
             <li>
               <strong>What this implementation has turned on.</strong> A card naming a tool the site
               does not use is a recommendation nobody can act on, so it is dropped. That is set on
-              the app&rsquo;s own Settings page &mdash; a page of the SMART app, not of this guide.
+              the app&rsquo;s own Settings page, a page of the SMART app, not of this guide.
             </li>
           </ol>
           <p>
@@ -187,7 +187,7 @@ export function ProviderAppGuide() {
         >
           <ul className="surface-guide__list">
             <li>
-              <strong>The SMART handshake, the reads and the writes are real</strong> &mdash; and
+              <strong>The SMART handshake, the reads, and the writes are real</strong>, and
               they run against a server this project wrote. What the demo shows is that the app
               behaves correctly as a guest in someone else&rsquo;s chart; a portability claim needs
               a server nobody here controls. The full version of that caveat is on the{' '}
@@ -195,13 +195,13 @@ export function ProviderAppGuide() {
             </li>
             <li>
               <strong>This is the clinician&rsquo;s app, not the patient&rsquo;s.</strong> A
-              patient-facing surface &mdash; something a person opens for their own safety plan or
-              caring contacts &mdash; is a separate app, and SPiER does not ship one today. The
+              patient-facing surface, something a person opens for their own safety plan or
+              caring contacts, is a separate app. SPiER does not ship one today. The
               name &ldquo;Patient App&rdquo; is reserved for it.
             </li>
             <li>
               <strong>You will not see any FHIR in it, deliberately.</strong> A clinician filling in
-              a C-SSRS has no use for the wire format, so the app shows none of it &mdash; not
+              a C-SSRS has no use for the wire format, so the app shows none of it: not
               beside an instrument, not on a recorder, not under a document in the chart. That is
               what makes it something a health system could put into practice rather than a demo with the
               scaffolding left up. The wire format lives here instead: each tool&rsquo;s page under{' '}
@@ -211,7 +211,7 @@ export function ProviderAppGuide() {
             </li>
             <li>
               <strong>Without a host there is no chart to open.</strong> The patient data lives in
-              the EHR and this guide holds none &mdash; but the instruments still fill in, with
+              the EHR, and this guide holds none. But the instruments still fill in, with
               nothing behind them, from <Link to="/guide/tools">Tools</Link>.
             </li>
           </ul>

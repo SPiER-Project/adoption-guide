@@ -103,8 +103,7 @@ export function WhyThis() {
         {reassessment?.kind === 'scheduled' && (
           <p className="why-this__prose">
             At this level of risk the protocol also asks for another look every{' '}
-            {reassessment.intervalDays} days — {reassessmentStatusLabel(reassessment).toLowerCase()}
-            .
+            {reassessment.intervalDays} days. {reassessmentStatusLabel(reassessment)}.
           </p>
         )}
         {reassessment?.kind === 'no-cadence' && (

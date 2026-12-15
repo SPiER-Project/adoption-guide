@@ -281,7 +281,7 @@ export const CONCEPTS: Concept[] = [
     // (#436). Each route's lossiness and authorship is rendered beside it
     // (#264), from the ConceptMaps and `assertedBy`.
     description:
-      'The instrument-agnostic, ordered risk tier — the one value a consumer can act on without knowing which tool produced it. Six instruments reach it by six different routes: C-SSRS through cssrs-risk-level, ASQ through asq-screening-result, BSSA through bssa-disposition, PSS-3 through pss3-result, CAMS through cams-ssf-overall-risk, and SAFE-T by binding the shared tier directly with no per-instrument crosswalk at all. All six carry LOINC 93374-7 as Observation.code, which is why the flat dictionary rendered one concept as several unrelated rows. A sixth binding carries the same tier in a different slot: the episode’s current-risk-tier extension, which has no Observation.code at all. How faithful each route is, who asserts its value, and whether its translation is still awaiting clinical sign-off is in the Fidelity column.',
+      'The instrument-agnostic, ordered risk tier: the one value a consumer can act on without knowing which tool produced it. Six instruments reach it by six different routes: C-SSRS through cssrs-risk-level, ASQ through asq-screening-result, BSSA through bssa-disposition, PSS-3 through pss3-result, CAMS through cams-ssf-overall-risk, and SAFE-T by binding the shared tier directly with no per-instrument crosswalk at all. All six carry LOINC 93374-7 as Observation.code, which is why the flat dictionary rendered one concept as several unrelated rows. A sixth binding carries the same tier in a different slot: the episode’s current-risk-tier extension, which has no Observation.code at all. How faithful each route is, who asserts its value, and whether its translation is still awaiting clinical sign-off is in the Fidelity column.',
   },
 ]
 
@@ -312,7 +312,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueBoolean',
     usedBy: TOOLS_CSSRS_PAST_MONTH,
-    description: 'C-SSRS Level 1: Passive death wish, past month. Low risk tier. LOINC scopes this code to a 1-month reference period — the Since Last Contact version uses a SPiER-local interval code instead.',
+    description: 'C-SSRS Level 1: Passive death wish, past month. Low risk tier. LOINC scopes this code to a 1-month reference period. The Since Last Contact version uses a SPiER-local interval code instead.',
   },
   {
     id: 'cssrs-nonspecific-active',
@@ -339,7 +339,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueBoolean',
     usedBy: TOOLS_CSSRS_PAST_MONTH,
-    description: 'C-SSRS Level 4: Some intent to act on thoughts, past month. High risk tier — items 4 and 5 share the published instrument’s red band.',
+    description: 'C-SSRS Level 4: Some intent to act on thoughts, past month. High risk tier. Items 4 and 5 share the published instrument’s red band.',
   },
   {
     id: 'cssrs-plan-intent',
@@ -357,7 +357,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueBoolean',
     usedBy: TOOLS_CSSRS_PAST_MONTH,
-    description: 'C-SSRS Q6 / Behavior section: any lifetime suicidal behavior or preparatory act. Tier depends on recency — high if within the past three months (the nested Q6 follow-up, LOINC 93269-9), moderate if lifetime-only. Note this is a finding code, not a question — LOINC scopes it to Lifetime while the ideation items above are past-month.',
+    description: 'C-SSRS Q6 / Behavior section: any lifetime suicidal behavior or preparatory act. Tier depends on recency: high if within the past three months (the nested Q6 follow-up, LOINC 93269-9), moderate if lifetime-only. Note this is a finding code, not a question. LOINC scopes it to Lifetime while the ideation items above are past-month.',
   },
   {
     id: 'suicide-risk-level',
@@ -461,7 +461,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'QuestionnaireResponse',
     fhirPath: "QuestionnaireResponse.item.where(linkId='q6').answer.valueCoding",
     usedBy: ['TL-002'],
-    description: 'PHQ-9 Item 6: Worthlessness / guilt. Scored 0–3. Clinically adjacent to Item 9 — often elevated alongside suicidal ideation.',
+    description: 'PHQ-9 Item 6: Worthlessness / guilt. Scored 0–3. Clinically adjacent to Item 9, often elevated alongside suicidal ideation.',
   },
   {
     id: 'phq9-item7',
@@ -521,7 +521,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'QuestionnaireResponse',
     fhirPath: "QuestionnaireResponse.item.where(linkId='q1').answer.valueCoding",
     usedBy: ['TL-025'],
-    description: 'SBQ-R Item 1: 6 options mapping to 4 subgroups — Non-Suicidal (1pt), Ideation (2pt), Plan (3pt), Attempt (4pt). ordinalValue encoded on each answerOption.',
+    description: 'SBQ-R Item 1: 6 options mapping to 4 subgroups: Non-Suicidal (1pt), Ideation (2pt), Plan (3pt), Attempt (4pt). ordinalValue encoded on each answerOption.',
   },
   {
     id: 'sbqr-q2',
@@ -539,7 +539,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'QuestionnaireResponse',
     fhirPath: "QuestionnaireResponse.item.where(linkId='q3').answer.valueCoding",
     usedBy: ['TL-025'],
-    description: 'SBQ-R Item 3: 5 options mapping to 3 levels — No (1pt), Yes once (2pt), Yes more than once (3pt). ordinalValue encoded on each answerOption.',
+    description: 'SBQ-R Item 3: 5 options mapping to 3 levels: No (1pt), Yes once (2pt), Yes more than once (3pt). ordinalValue encoded on each answerOption.',
   },
   {
     id: 'sbqr-q4',
@@ -558,7 +558,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueInteger',
     usedBy: ['TL-025'],
-    description: 'Sum of all 4 items (range 3–18). Cutoff: ≥7 general population (93% sensitivity, 95% specificity), ≥8 psychiatric inpatients (80% sensitivity, 91% specificity). LOINC publishes no SBQ-R total-score code, so the SPiERSBQRTotalScore profile fixes the generic SNOMED suicide-risk-assessment procedure concept instead — a deliberate local choice to re-check at the next major release, not an SBQ-R-specific code.',
+    description: 'Sum of all 4 items (range 3–18). Cutoff: ≥7 general population (93% sensitivity, 95% specificity), ≥8 psychiatric inpatients (80% sensitivity, 91% specificity). LOINC publishes no SBQ-R total-score code, so the SPiERSBQRTotalScore profile fixes the generic SNOMED suicide-risk-assessment procedure concept instead, a deliberate local choice to re-check at the next major release, not an SBQ-R-specific code.',
   },
 
   // ── ASQ ──
@@ -614,7 +614,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'QuestionnaireResponse',
     fhirPath: "QuestionnaireResponse.item.where(linkId='screening-questions').item.where(linkId='q4-recent-attempt').answer.valueCoding",
     usedBy: ['TL-001'],
-    description: 'ASQ Question 4 follow-up: when the most recent attempt occurred. Asked only if Q4 is Yes. Answered with LOINC LA37190-8 / LA37191-6 — the only item on this form whose ANSWERS are LOINC rather than SNOMED, because LOINC publishes an answer list for it and the yes/no items stay on the shared SNOMED pair.',
+    description: 'ASQ Question 4 follow-up: when the most recent attempt occurred. Asked only if Q4 is Yes. Answered with LOINC LA37190-8 / LA37191-6. This is the only item on this form whose ANSWERS are LOINC rather than SNOMED, because LOINC publishes an answer list for it and the yes/no items stay on the shared SNOMED pair.',
   },
   {
     id: 'asq-q5-acuity',
@@ -749,7 +749,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueCodeableConcept',
     usedBy: ['TL-006'],
-    description: 'Clinician-determined SAFE-T risk level (low / moderate / high). Value binds DIRECTLY to the shared spier-suicide-risk-tier — SAFE-T lands on the concept layer with no per-instrument crosswalk. Rationale and any clinical-judgment override are captured in the Observation note.',
+    description: 'Clinician-determined SAFE-T risk level (low / moderate / high). Value binds DIRECTLY to the shared spier-suicide-risk-tier. SAFE-T lands on the concept layer with no per-instrument crosswalk. Rationale and any clinical-judgment override are captured in the Observation note.',
   },
 
   // ── Stanley-Brown Safety Plan ──
@@ -817,7 +817,7 @@ export const BINDINGS: Binding[] = [
     fhirPath: "CarePlan.category.coding.where(system='http://snomed.info/sct' and code='735324008')",
     // Cross-cutting: same SNOMED category is used by Stanley-Brown and CAMS Stabilization.
     usedBy: ['TL-007', 'TL-015', 'TL-021', 'TL-024'],
-    description: 'SNOMED category code classifying the CarePlan as a suicide prevention treatment plan. Emitted on every SPiER CarePlan by the shared factory. The two narrative safety plans also carry LOINC 87626-8 "Suicide prevention note" in category — see the separate entry. Category is unordered, so match on the coding rather than on a position.',
+    description: 'SNOMED category code classifying the CarePlan as a suicide prevention treatment plan. Emitted on every SPiER CarePlan by the shared factory. The two narrative safety plans also carry LOINC 87626-8 "Suicide prevention note" in category. See the separate entry. Category is unordered, so match on the coding rather than on a position.',
   },
   {
     id: 'careplan-suicide-prevention-note',
@@ -828,7 +828,7 @@ export const BINDINGS: Binding[] = [
     // Opt-in, not universal: the CAMS CarePlans share the same factory but their
     // IG examples do not carry 87626-8, so the mappers do not emit it for them.
     usedBy: ['TL-007', 'TL-015'],
-    description: 'LOINC document-type concept carried alongside the SNOMED treatment-escalation-plan category on the two narrative safety plans (Stanley-Brown, Crisis Response Plan) so the plan is discoverable by suicide-prevention consumers. Modelling caveat: 87626-8 is a document-type concept whose most precise home is Composition.type or DocumentReference.type — CarePlan.category has only an example binding, so this is legal and useful for discovery, but a consumer should not read it as a claim that the CarePlan is a document.',
+    description: 'LOINC document-type concept carried alongside the SNOMED treatment-escalation-plan category on the two narrative safety plans (Stanley-Brown, Crisis Response Plan) so the plan is discoverable by suicide-prevention consumers. Modelling caveat: 87626-8 is a document-type concept whose most precise home is Composition.type or DocumentReference.type. CarePlan.category has only an example binding, so this is legal and useful for discovery, but a consumer should not read it as a claim that the CarePlan is a document.',
   },
 
   // ── CAMS SSF-5 Section A ──
@@ -896,7 +896,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueCodeableConcept',
     usedBy: TOOLS_CAMS_SSF,
-    description: 'The SSF overall-risk rating re-coded onto LOINC 93374-7 as an ordinal 1–5 code, which is CAMS\u2019s route into the shared suicide-risk tier via ConceptMap/CAMSOverallRiskToRiskTier. The rating beside it stays an integer, because SPiERCAMSSSFVital requires one. Every row of the CAMS map is `wider` \u2014 the lossiest of the six routes \u2014 and it reaches no imminent tier.',
+    description: 'The SSF overall-risk rating re-coded onto LOINC 93374-7 as an ordinal 1–5 code, which is CAMS\u2019s route into the shared suicide-risk tier via ConceptMap/CAMSOverallRiskToRiskTier. The rating beside it stays an integer, because SPiERCAMSSSFVital requires one. Every row of the CAMS map is `wider`, the lossiest of the six routes, and it reaches no imminent tier.',
   },
 
   // ── CAMS Section B - Drivers ──
@@ -923,7 +923,7 @@ export const BINDINGS: Binding[] = [
     // Minted under #265; the demo previously emitted a vendor website URL here
     // that no SPiER artifact defined. (History for maintainers — the reader's
     // copy below is rendered on the Data Dictionary and names no issue.)
-    description: 'Classification of whether a driver directly causes suicidal ideation (#direct) or indirectly contributes to it (#indirect). Optional on the profile (Condition.category:driverType 0..1) — present only when the clinician classified the driver — but required-bound when present, so the slot cannot carry an arbitrary code.',
+    description: 'Classification of whether a driver directly causes suicidal ideation (#direct) or indirectly contributes to it (#indirect). Optional on the profile (Condition.category:driverType 0..1), present only when the clinician classified the driver, but required-bound when present, so the slot cannot carry an arbitrary code.',
   },
 
   // ── CAMS Stabilization Plan ──
@@ -983,7 +983,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'CarePlan',
     fhirPath: 'CarePlan.meta.profile',
     usedBy: ['TL-007', 'TL-015', 'TL-021', 'TL-024'],
-    description: 'Every SPiER CarePlan declares its SPiER profile canonical in meta.profile — spier-stanley-brown-safety-plan (TL-007), spier-crisis-response-plan (TL-015), spier-cams-stabilization-plan (TL-021), spier-cams-therapeutic-worksheet (TL-024). meta.profile holds canonical URLs, not Codings, so this row has no code. No SPiER CarePlan currently claims conformance to an external care-plan IG.',
+    description: 'Every SPiER CarePlan declares its SPiER profile canonical in meta.profile: spier-stanley-brown-safety-plan (TL-007), spier-crisis-response-plan (TL-015), spier-cams-stabilization-plan (TL-021), spier-cams-therapeutic-worksheet (TL-024). meta.profile holds canonical URLs, not Codings, so this row has no code. No SPiER CarePlan currently claims conformance to an external care-plan IG.',
   },
 
   // ══ Stages 5–8 ══════════════════════════════════════════════
@@ -1008,7 +1008,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Communication',
     fhirPath: "Communication.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/handoff-content-item').valueCodeableConcept",
     usedBy: ['TL-009', 'TL-030'],
-    description: 'Which piece of safety context actually travelled with the patient at a transition — current risk status, most recent assessment, safety-plan status or copy, means-safety actions, crisis resources, follow-up plan, next provider, appointment or referral details, care-team contact, patient instructions, pending tasks. Repeats: one extension per item included. The row has no code because Communication has no coded slot for this; the checklist lives in the extension.',
+    description: 'Which piece of safety context actually travelled with the patient at a transition: current risk status, most recent assessment, safety-plan status or copy, means-safety actions, crisis resources, follow-up plan, next provider, appointment or referral details, care-team contact, patient instructions, pending tasks. Repeats: one extension per item included. The row has no code because Communication has no coded slot for this; the checklist lives in the extension.',
   },
   {
     id: 'handoff-withheld-item',
@@ -1017,7 +1017,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'DocumentReference',
     fhirPath: "DocumentReference.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/handoff-withheld-item')",
     usedBy: ['TL-030'],
-    description: 'A packet item that was deliberately NOT shared, paired with the basis: patient declined sharing outright, this category excluded, this recipient excluded, recipient not among those the consent permits, consent expired, or no consent on file with the withholding default applied. A complex extension — the item code and the basis are separate sub-extensions — so the value vocabulary shown here is the basis; the item is drawn from spier-handoff-content. Recording why something was withheld is what distinguishes a consent-respecting packet from an incomplete one.',
+    description: 'A packet item that was deliberately NOT shared, paired with the basis: patient declined sharing outright, this category excluded, this recipient excluded, recipient not among those the consent permits, consent expired, or no consent on file with the withholding default applied. A complex extension: the item code and the basis are separate sub-extensions, so the value vocabulary shown here is the basis; the item is drawn from spier-handoff-content. Recording why something was withheld is what distinguishes a consent-respecting packet from an incomplete one.',
   },
   {
     id: 'discharge-packet-content',
@@ -1054,7 +1054,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Consent',
     fhirPath: 'Consent.category',
     usedBy: ['TL-032'],
-    description: 'Marks a Consent as governing whether suicide-safety information may be shared with another provider, team, or support person. Required (Consent.category:suicideSafety 1..1). scope is patient-privacy. The decision itself is native FHIR rather than a SPiER invention: permit or deny on the provision, the recipient as provision.actor, any expiry as provision.period — so a patient declining is a deny provision, not a missing one.',
+    description: 'Marks a Consent as governing whether suicide-safety information may be shared with another provider, team, or support person. Required (Consent.category:suicideSafety 1..1). scope is patient-privacy. The decision itself is native FHIR rather than a SPiER invention: permit or deny on the provision, the recipient as provision.actor, any expiry as provision.period, so a patient declining is a deny provision, not a missing one.',
   },
   {
     id: 'consent-provision-content',
@@ -1074,7 +1074,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Communication',
     fhirPath: "Communication.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/outreach-outcome').valueCodeableConcept",
     usedBy: ['TL-033', 'TL-035'],
-    description: 'What came of a follow-up contact attempt — reached, no answer, message left, unable to reach, and so on. Recorded per attempt, which is what makes follow-up auditable attempt-by-attempt rather than as a single vague "we tried".',
+    description: 'What came of a follow-up contact attempt: reached, no answer, message left, unable to reach, and so on. Recorded per attempt, which is what makes follow-up auditable attempt-by-attempt rather than as a single vague "we tried".',
   },
   {
     id: 'outreach-prompt',
@@ -1083,7 +1083,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Communication',
     fhirPath: "Communication.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/outreach-prompt').valueCodeableConcept",
     usedBy: ['TL-033', 'TL-035'],
-    description: 'What triggered the outreach — a scheduled follow-up, a missed appointment, a no-show. This is the only thing distinguishing missed-appointment follow-up (TL-035) from routine outreach (TL-033): the same artifact, differing in the prompt, rather than two parallel resources.',
+    description: 'What triggered the outreach: a scheduled follow-up, a missed appointment, a no-show. This is the only thing distinguishing missed-appointment follow-up (TL-035) from routine outreach (TL-033): the same artifact, differing in the prompt, rather than two parallel resources.',
   },
   {
     id: 'outreach-safety-concern',
@@ -1091,7 +1091,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Communication',
     fhirPath: "Communication.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/safety-concern-identified').valueBoolean",
     usedBy: ['TL-033', 'TL-035'],
-    description: 'Whether the outreach surfaced a new safety concern. A boolean, so no code and no vocabulary — but load-bearing: a true here is what escalates an outreach attempt into a SPiERSafetyTask.',
+    description: 'Whether the outreach surfaced a new safety concern. A boolean, so no code and no vocabulary, but load-bearing: a true here is what escalates an outreach attempt into a SPiERSafetyTask.',
   },
   {
     id: 'caring-contact-opt-out',
@@ -1108,7 +1108,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Communication',
     fhirPath: "Communication.payload.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/crisis-resource-code').valueCoding",
     usedBy: ['TL-013'],
-    description: 'Which patient-facing crisis resource or coping support was given to the patient (988 and the like). The extension exists because Communication.payload has no native coded slot — its context is Communication.payload specifically, so the code sits on the payload entry rather than on the Communication.',
+    description: 'Which patient-facing crisis resource or coping support was given to the patient (988 and the like). The extension exists because Communication.payload has no native coded slot. Its context is Communication.payload specifically, so the code sits on the payload entry rather than on the Communication.',
   },
 
   // ── Reduce Access to Means ──
@@ -1118,7 +1118,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Procedure',
     fhirPath: 'Procedure.code',
     usedBy: ['TL-008'],
-    description: 'The counselling act itself, as a completed Procedure with performed[x] as a dateTime or Period. Procedure.code is required (1..1) but deliberately UNBOUND — SPiER mints no code for it and names no external one, so this row shows no code rather than implying a vocabulary that does not exist. Note the domain category here is 1..1 and assigned directly rather than sliced: R4 caps Procedure.category at 1 (it becomes 0..* only in R5), and FHIR forbids slicing an element whose max is 1.',
+    description: 'The counselling act itself, as a completed Procedure with performed[x] as a dateTime or Period. Procedure.code is required (1..1) but deliberately UNBOUND. SPiER mints no code for it and names no external one, so this row shows no code rather than implying a vocabulary that does not exist. Note the domain category here is 1..1 and assigned directly rather than sliced: R4 caps Procedure.category at 1 (it becomes 0..* only in R5), and FHIR forbids slicing an element whose max is 1.',
   },
   {
     id: 'lethal-means-method',
@@ -1129,7 +1129,7 @@ export const BINDINGS: Binding[] = [
     fhirPath: 'Observation.code',
     usedBy: ['TL-008'],
     // The structured schema is #260's. (Reader copy below names no issue.)
-    description: 'One Observation per method discussed, the method as Observation.code (required binding, 6 codes — firearm shown as the example) and the action agreed as the value (required binding, 6 codes: secured, removed, disposed and so on). This is the row the old flat schema could least express — the code and the value come from different vocabularies and both matter, which is exactly the conflation the structured schema was built to make unrepresentable.',
+    description: 'One Observation per method discussed, the method as Observation.code (required binding, 6 codes, firearm shown as the example) and the action agreed as the value (required binding, 6 codes: secured, removed, disposed and so on). This is the row the old flat schema could least express: the code and the value come from different vocabularies and both matter, which is exactly the conflation the structured schema was built to make unrepresentable.',
   },
 
   // ── Track Risk Over Time (Stage 7) ──
@@ -1142,7 +1142,7 @@ export const BINDINGS: Binding[] = [
     usedBy: ['TL-038'],
     // The three domain-tag exceptions are documented in #272; extending the
     // episode correlation to Stages 1–6 is #263. (Reader copy below names neither.)
-    description: 'The anchor resource for the whole Track Risk Over Time stage, and the correlation key the rest of the pathway is expected to hang off: reassessment, care-gap and escalation Tasks all reference it via Task.basedOn. EpisodeOfCare has no category element in R4, so the domain tag rides on `type` instead — one of three resources that carry it somewhere other than a category. Extending that correlation to Stages 1–6 is not done yet.',
+    description: 'The anchor resource for the whole Track Risk Over Time stage, and the correlation key the rest of the pathway is expected to hang off: reassessment, care-gap and escalation Tasks all reference it via Task.basedOn. EpisodeOfCare has no category element in R4, so the domain tag rides on `type` instead, one of three resources that carry it somewhere other than a category. Extending that correlation to Stages 1–6 is not done yet.',
   },
   {
     id: 'episode-entry-reason',
@@ -1151,7 +1151,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'EpisodeOfCare',
     fhirPath: "EpisodeOfCare.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/episode-entry-reason').valueCodeableConcept",
     usedBy: ['TL-038'],
-    description: 'Why the episode was opened — a positive screen, a disclosure, an attempt, and so on (8 codes, required binding). Recorded rather than inferred, so a reportable episode lifecycle starts with a stated reason.',
+    description: 'Why the episode was opened: a positive screen, a disclosure, an attempt, and so on (8 codes, required binding). Recorded rather than inferred, so a reportable episode lifecycle starts with a stated reason.',
   },
   {
     id: 'episode-closure-reason',
@@ -1160,7 +1160,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'EpisodeOfCare',
     fhirPath: "EpisodeOfCare.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/episode-closure-reason').valueCodeableConcept",
     usedBy: ['TL-038'],
-    description: 'Why the episode was closed — risk resolved, transferred, lost to follow-up, died, and so on (7 codes, required binding). Closure records both a reason and a final status, so an episode cannot quietly stop being tracked.',
+    description: 'Why the episode was closed: risk resolved, transferred, lost to follow-up, died, and so on (7 codes, required binding). Closure records both a reason and a final status, so an episode cannot quietly stop being tracked.',
   },
   {
     id: 'episode-current-risk-tier',
@@ -1171,7 +1171,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'EpisodeOfCare',
     fhirPath: "EpisodeOfCare.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/episode-current-risk-tier').valueCodeableConcept",
     usedBy: ['TL-037', 'TL-038'],
-    description: 'The episode’s current tier, kept on the episode so a work queue can sort and filter by risk without re-reading every Observation. A binding of the shared suicide-risk-tier concept — the only one that carries no LOINC 93374-7, because it sits in an extension rather than on Observation.code. Same tier vocabulary, different slot.',
+    description: 'The episode’s current tier, kept on the episode so a work queue can sort and filter by risk without re-reading every Observation. A binding of the shared suicide-risk-tier concept, the only one that carries no LOINC 93374-7, because it sits in an extension rather than on Observation.code. Same tier vocabulary, different slot.',
   },
   {
     id: 'risk-flag-code',
@@ -1181,7 +1181,7 @@ export const BINDINGS: Binding[] = [
     fhirPath: 'Flag.code',
     usedBy: ['TL-038'],
     // Sliced under #262. (Reader copy below names no issue.)
-    description: 'The chart banner raised while an episode is open (required binding, currently one code). Flag.category is a named slice carrying the standard HL7 safety category alongside the SPiER domain tag — it had to be sliced because R4 fixes a single value there, which blocked adding a second code.',
+    description: 'The chart banner raised while an episode is open (required binding, currently one code). Flag.category is a named slice carrying the standard HL7 safety category alongside the SPiER domain tag. It had to be sliced because R4 fixes a single value there, which blocked adding a second code.',
   },
   {
     id: 'safety-task-type',
@@ -1191,7 +1191,7 @@ export const BINDINGS: Binding[] = [
     fhirPath: 'Task.code',
     usedBy: ['TL-036', 'TL-037', 'TL-039', 'TL-040', 'TL-041'],
     // Left untagged by #272. (Reader copy below names no issue.)
-    description: 'Which piece of safety work is outstanding: assessment needed, reassessment due, safety plan needed or in need of update, an open lethal-means action, follow-up outreach due, an incomplete referral, a missing appointment, or an escalation (9 codes, required binding — reassessment-due shown as the example). intent is fixed to #plan. One Task per gap, each with an owner and a due date on restriction.period.end, each linked to its episode via Task.basedOn. Task has no category element in R4 and no searchable slot for a domain tag at all, which is why it carries none rather than one nobody could retrieve.',
+    description: 'Which piece of safety work is outstanding: assessment needed, reassessment due, safety plan needed or in need of update, an open lethal-means action, follow-up outreach due, an incomplete referral, a missing appointment, or an escalation (9 codes, required binding, reassessment-due shown as the example). intent is fixed to #plan. One Task per gap, each with an owner and a due date on restriction.period.end, each linked to its episode via Task.basedOn. Task has no category element in R4 and no searchable slot for a domain tag at all, which is why it carries none rather than one nobody could retrieve.',
   },
   {
     id: 'safety-task-escalation-trigger',
@@ -1200,7 +1200,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Task',
     fhirPath: "Task.extension.where(url='http://thespierproject.org/fhir/StructureDefinition/escalation-trigger').valueCodeableConcept",
     usedBy: ['TL-036', 'TL-041'],
-    description: 'Why a case was escalated — high-risk status, worsening or missed reassessment, missed follow-up or appointment, an overdue safety action, unable to reach, or a manual clinician escalation (11 codes, required binding). Repeats, deliberately: the SSC allows several triggers at once. Follow-up escalation reuses this same Task rather than defining a parallel resource, so a case escalated from follow-up and one escalated from the risk registry land in the same work queue.',
+    description: 'Why a case was escalated: high-risk status, worsening or missed reassessment, missed follow-up or appointment, an overdue safety action, unable to reach, or a manual clinician escalation (11 codes, required binding). Repeats, deliberately: the SSC allows several triggers at once. Follow-up escalation reuses this same Task rather than defining a parallel resource, so a case escalated from follow-up and one escalated from the risk registry land in the same work queue.',
   },
   {
     id: 'safety-task-due',
@@ -1208,7 +1208,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Task',
     fhirPath: 'Task.restriction.period.end',
     usedBy: ['TL-039', 'TL-040'],
-    description: 'When the task is due. No code — it is a dateTime. Worth a row because due and overdue are computed from this rather than stored as a status, which is what stops a reassessment schedule from silently going stale, and because the Stage-8 measures read it directly.',
+    description: 'When the task is due. No code: it is a dateTime. Worth a row because due and overdue are computed from this rather than stored as a status, which is what stops a reassessment schedule from silently going stale, and because the Stage-8 measures read it directly.',
   },
 ]
 
