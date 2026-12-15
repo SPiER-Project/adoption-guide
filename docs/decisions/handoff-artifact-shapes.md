@@ -44,6 +44,5 @@ before asserting what it carries, and records anything it withheld.
 
 A partner that can only receive a Communication-shaped handoff (the packet
 could then be referenced from one); or a consent model that needs
-segmentation finer than content categories, which is the DS4P territory
-[`best-practices/consent-vs-ds4p.md`](../best-practices/consent-vs-ds4p.md)
-describes.
+segmentation finer than content categories, which is the territory of the
+HL7 [Data Segmentation for Privacy (DS4P) IG](https://hl7.org/fhir/uv/security-label-ds4p/).
