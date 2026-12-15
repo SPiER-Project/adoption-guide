@@ -18,7 +18,7 @@
  *
  * The stage page and the *Why this?* drawer rendered the whole string to a
  * clinician (clinical-app audit §1.9, last row). "Belongs to the Define the
- * Risk Picture stage of the SPiER pathway" is an accurate sentence addressed to
+ * Risk Picture stage of the suicide-safer care pathway" is an accurate sentence addressed to
  * someone who is not in the room.
  *
  * ── The rule, and why it is this one ──────────────────────────────────────

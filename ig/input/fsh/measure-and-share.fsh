@@ -179,7 +179,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "The proportion of patients with a positive suicide-risk screen who received a clarifying suicide-risk assessment within 24 hours. Both the screen and the assessment are SPiERSuicideRiskConcept Observations; they are distinguished by the SPiER pathway-stage tag (identify-possible-risk vs clarify-risk) rather than by instrument, so substituting one screening tool for another does not break the measure."
+* description = "The proportion of patients with a positive suicide-risk screen who received a clarifying suicide-risk assessment within 24 hours. Both the screen and the assessment are SPiERSuicideRiskConcept Observations; they are distinguished by the pathway-stage tag (identify-possible-risk vs clarify-risk) rather than by instrument, so substituting one screening tool for another does not break the measure."
 * purpose = "A positive screen with no follow-up assessment is the single most consequential gap in a suicide-safer care pathway — the patient has been identified and then dropped. This measures that gap directly."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -723,7 +723,7 @@ Usage: #definition
 Instance: ProvideReportingDashboard
 InstanceOf: ActivityDefinition
 Title: "Provide Reporting Dashboard / Aggregate View"
-Description: "Render the suicide-safer care measures and pathway activity as a filterable aggregate view. Produces no FHIR resource — it is a rendering of MeasureReports and the registry query."
+Description: "Render the suicide-safer care measures and pathway activity as a filterable aggregate view. Produces no FHIR resource — it is a rendering of MeasureReports and the work-queue query."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ActivityDefinition/ProvideReportingDashboard"
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
@@ -734,7 +734,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Present suicide-safer care activity as an aggregate view for clinicians, supervisors, care managers, QI teams, and administrators. This activity stores nothing: the measure tiles read summary MeasureReports produced by ReportSuicideSaferCareMeasures, and the operational counts (screening volume, positive screens, active episodes, overdue items) read the same registry query TL-037 defines — `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`. The SSC's filter list (date range, site, setting, provider/team, tool, risk level, completion status) maps onto search parameters over those two reads rather than onto a stored report definition."
+* description = "Present suicide-safer care activity as an aggregate view for clinicians, supervisors, care managers, QI teams, and administrators. This activity stores nothing: the measure tiles read summary MeasureReports produced by ReportSuicideSaferCareMeasures, and the operational counts (screening volume, positive screens, active episodes, overdue items) read the same work-queue query TL-037 defines — `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`. The SSC's filter list (date range, site, setting, provider/team, tool, risk level, completion status) maps onto search parameters over those two reads rather than onto a stored report definition."
 * purpose = "Give clinicians, supervisors, and QI teams a routinely refreshed aggregate view of pathway performance. Belongs to the Measure and Share the Data stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"

@@ -114,7 +114,7 @@ Usage: #definition
 * experimental = true
 * publisher = "SPiER"
 * description = "Collaboratively complete a Stanley-Brown Safety Plan with the patient and persist the result as a CarePlan profiled by SPiERStanleyBrownSafetyPlan. Each of the form's six steps becomes a CarePlan.activity carrying its SPiER-local safety-plan section code. The plan is the patient's own: nothing in it is pre-filled. Crisis lines and other local resources the clinician wants to discuss are offered in the conversation, and enter the plan only as the patient chooses them."
-* purpose = "Establish a written, individualized plan a patient can use to manage suicidal crises. Belongs to the Document Safety Actions stage of the SPiER pathway."
+* purpose = "Establish a written, individualized plan a patient can use to manage suicidal crises. Belongs to the Document Safety Actions stage of the suicide-safer care pathway."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * code = http://snomed.info/sct#735324008 "Treatment escalation plan (record artifact)"

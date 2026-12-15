@@ -300,7 +300,7 @@ const CAPS: Record<string, { cap: number; why: string }> = {
       'The operator’s page (§4.9). 1,501 words and 8,641px on a phone before this PR: an intro ' +
       'about the difference between this setting and the EHR’s capability, eight stage ' +
       'descriptions written to an EHR vendor, and forty published tool purposes each ending ' +
-      '“Belongs to the … stage of the SPiER pathway”. It is the preset picker, the checklist and ' +
+      '“Belongs to the … stage of the suicide-safer care pathway”. It is the preset picker, the checklist and ' +
       'one sentence now. The cap is roughly today plus a fifth preset — the forty tool NAMES are ' +
       'most of it, and a forty-first is a word, not a paragraph.',
   },
@@ -310,7 +310,7 @@ const CAPS: Record<string, { cap: number; why: string }> = {
       'One stage, with the instrument the pathway names already chosen. 74 words: the stage’s ' +
       'clinician sentence, one tool card and a closed drawer of alternatives. The tool purposes are ' +
       'the catalogue’s first sentence (`lib/toolCopy.ts`), which is what keeps this small — the whole ' +
-      '`purpose` adds "Belongs to the … stage of the SPiER pathway" to every card.',
+      '`purpose` adds "Belongs to the … stage of the suicide-safer care pathway" to every card.',
   },
 }
 

@@ -198,7 +198,7 @@ Usage: #definition
 * experimental = true
 * publisher = "SPiER"
 * description = "Capture an ASQ screen from the patient (or proxy), persist responses as a QuestionnaireResponse, and derive a disposition Observation conformant to the SPiER ASQ Result profile."
-* purpose = "Flag whether a patient has suicide-related signs warranting further clarification. Belongs to the Identify Possible Risk stage of the SPiER pathway."
+* purpose = "Flag whether a patient has suicide-related signs warranting further clarification. Belongs to the Identify Possible Risk stage of the suicide-safer care pathway."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * code = http://loinc.org#93374-7 "Suicide risk level"

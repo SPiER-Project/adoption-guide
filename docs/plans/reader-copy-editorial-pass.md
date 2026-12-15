@@ -1,6 +1,6 @@
 # Reader copy against the editorial standards: plan
 
-**Status:** proposal. PR 1 merged; PR 2 settles D1 and D4 (2026-12-14). D2, D3 and D5 are open.
+**Status:** proposal. PRs 1 and 2 merged (D1 and D4 settled 2026-12-14); PR 3 settles D2. D3 and D5 are open.
 
 ## Why
 
@@ -58,7 +58,7 @@ frames the reader's choice as adopting SPiER.
 | # | Decision | Recommendation |
 |---|---|---|
 | D1 | What the guide calls itself, in place of "Adoption Guide" (page eyebrow, sidebar name, home page eyebrow) | **Settled: "Guide"** in the interface and "the guide" in prose. "Implementation Guide" would collide with the FHIR IG, which the site also links to. |
-| D2 | Whether the published IG's prose changes too: the stage titles ("SPiER Pathway — Clarify Risk Stage") and the purpose sentence on six tools ("Belongs to the … stage of the SPiER pathway") | **Yes, prose only.** "Suicide-Safer Care Pathway: Clarify Risk Stage" and "…stage of the suicide-safer care pathway". Titles and purposes are not identifiers; the IG is a 0.1.0 draft. |
+| D2 | Whether the published IG's prose changes too: the stage titles ("SPiER Pathway — Clarify Risk Stage") and the purpose sentence on six tools ("Belongs to the … stage of the SPiER pathway") | **Settled: yes, prose only.** "Suicide Safer Care Pathway: Clarify Risk Stage" (the pathway's own name, as the IG already spells it) and "…stage of the suicide-safer care pathway". Titles and purposes are not identifiers; the IG is a 0.1.0 draft. |
 | D3 | What to call the people at the chart | **"Care team" or "people delivering care" when the guide speaks broadly; keep "clinician" where it means the one person using the app.** The manual allows "clinicians" selectively. |
 | D4 | The "Provider App" page name | **Settled: "Care Team App"**; the `provider-app` path stays so links do not break. |
 | D5 | Whether the home page uses the manual's website tagline, which must be used exactly as written | Ask the communications lead. The current headline is not a tagline and can stay. |
@@ -111,6 +111,11 @@ name; that line is published prose and moves with PR 3.
   They are code, and the class names are gated by `check:css-dead`.
 
 ### PR 3: the published standard's prose (needs D2)
+
+As built, PR 3 also covers the top-level and two setting pathway titles
+("SPiER Suicide Safer Care Pathway"), the stage CodeSystem's title, and
+"registry" wherever published prose means the work queue, including the
+TL-037 activity's title, which is also the tool's name in both apps.
 
 - The stage PlanDefinition titles in `ig/input/fsh/pathway-stages.fsh`
   (17 `Title:` and `* title` lines).

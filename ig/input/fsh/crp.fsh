@@ -107,7 +107,7 @@ Usage: #definition
 * experimental = true
 * publisher = "SPiER"
 * description = "Collaboratively complete a Crisis Response Plan (Bryan & Rudd) with the patient and persist the result as a CarePlan profiled by SPiERCrisisResponsePlan. Each of the five CRP sections becomes a CarePlan.activity carrying its SPiER-local safety-plan section code. An alternative/complement to the Stanley-Brown Safety Plan."
-* purpose = "Establish a written, individualized crisis response plan the patient can use to manage suicidal crises. Belongs to the Document Safety Actions stage of the SPiER pathway."
+* purpose = "Establish a written, individualized crisis response plan the patient can use to manage suicidal crises. Belongs to the Document Safety Actions stage of the suicide-safer care pathway."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * code = http://snomed.info/sct#735324008 "Treatment escalation plan (record artifact)"

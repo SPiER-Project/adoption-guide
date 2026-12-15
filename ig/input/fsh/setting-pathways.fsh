@@ -84,12 +84,12 @@ RuleSet: SettingPathwayHeader
 
 Instance: SPiEREDSuicideCarePathway
 InstanceOf: PlanDefinition
-Title: "SPiER Suicide Safer Care Pathway — Emergency Department"
+Title: "Suicide Safer Care Pathway: Emergency Department"
 Description: "The suicide-safer care pathway as applied in an emergency department: screening at triage, immediate safety for a positive screen, a clarifying assessment, care while the patient remains in the department, discharge with a safety plan and lethal-means counseling, and follow-up after discharge."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiEREDSuicideCarePathway"
 * name = "SPiEREDSuicideCarePathway"
-* title = "SPiER Suicide Safer Care Pathway — Emergency Department"
+* title = "Suicide Safer Care Pathway: Emergency Department"
 * insert SettingPathwayHeader
 * description = "The suicide-safer care pathway as applied in an emergency department, following the HL7 Behavioral Health working group's emergency department scenario: every patient is screened at triage; a positive screen starts immediate safety measures and a clarifying assessment; risk and precautions are revisited while the patient remains in the department; a patient who cannot safely go home is admitted or transferred; and a patient who is discharged leaves with a safety plan, lethal-means counseling and follow-up."
 * purpose = "Make the emergency department's suicide-safer care workflow machine-readable in the same terms as the core protocol, so that one risk concept and one set of tier obligations carry from the emergency department into admission, discharge and follow-up."
@@ -205,12 +205,12 @@ Usage: #definition
 
 Instance: SPiERInpatientSuicideCarePathway
 InstanceOf: PlanDefinition
-Title: "SPiER Suicide Safer Care Pathway — Inpatient Psychiatric Care"
+Title: "Suicide Safer Care Pathway: Inpatient Psychiatric Care"
 Description: "The suicide-safer care pathway as applied during an inpatient psychiatric stay: universal screening on admission, a full assessment after a positive screen, per-shift reassessment for high-risk patients, safety planning from admission, a co-signed safety plan and third-party confirmation of means safety at discharge, and a confirmed follow-up appointment. A draft awaiting clinical review."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERInpatientSuicideCarePathway"
 * name = "SPiERInpatientSuicideCarePathway"
-* title = "SPiER Suicide Safer Care Pathway — Inpatient Psychiatric Care"
+* title = "Suicide Safer Care Pathway: Inpatient Psychiatric Care"
 * insert SettingPathwayHeader
 * description = "The suicide-safer care pathway as applied during an inpatient psychiatric stay. Every admitted patient is screened; a positive screen leads to a full assessment; high-risk patients are reassessed every nursing shift; safety planning starts on admission with lethal means; and at discharge every patient is reassessed, the safety plan is reviewed and signed by the patient and each discipline, someone other than the patient confirms that the agreed means are secured, and a follow-up appointment is confirmed. This is a draft, written from one inpatient subject-matter walkthrough and awaiting clinical review; what that walkthrough left open is not encoded."
 * purpose = "Make the inpatient suicide-safer care workflow machine-readable in the same terms as the core protocol, so that the risk concept a patient arrives with from an emergency department carries through the stay to discharge and follow-up."

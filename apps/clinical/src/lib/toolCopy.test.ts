@@ -32,7 +32,7 @@ describe('toolPurposeLine — the act, not its placement in SPiER', () => {
   })
 
   it('keeps the clinical claim, and drops what follows it', () => {
-    expect(toolPurposeLine({ purpose: 'Flag suicide-related signs. Belongs to the Identify Possible Risk stage of the SPiER pathway.' }))
+    expect(toolPurposeLine({ purpose: 'Flag suicide-related signs. Belongs to the Identify Possible Risk stage of the suicide-safer care pathway.' }))
       .toBe('Flag suicide-related signs.')
   })
 

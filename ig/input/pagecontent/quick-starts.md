@@ -196,7 +196,7 @@ required by invariant whenever the entry reason is `positive-screen`.
 **Do not assume `_revinclude`.** `GET [base]/EpisodeOfCare/[id]?_revinclude=*`
 is tempting, but `_include` / `_revinclude` support is optional in FHIR and the
 `*` wildcard is not something a client can rely on. Where a server supports a
-specific reverse include the narrow form is safer (the registry query on
+specific reverse include the narrow form is safer (the work-queue query on
 [Measures](measurement.html) uses `_revinclude=Task:based-on`); treat any
 `_revinclude` in this guide as an optimisation to verify against your server,
 and the per-type reads above as the portable path.
