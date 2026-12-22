@@ -109,6 +109,7 @@ export function SafetyReferralView() {
       draft={draft}
       draftTitle="Live FHIR ServiceRequest"
       recorder={recorder}
+      reads={['serviceRequests']}
       recorded={
         <>
           {serviceRequests.length > 0 && (

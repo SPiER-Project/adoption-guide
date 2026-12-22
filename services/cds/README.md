@@ -60,9 +60,9 @@ pathway evaluation, the same card builder.
   the card says to screen.
 - **A missing key means the client did not look.** Without `questionnaireResponses`
   or `surveyObservations` the answer is **412**, naming what is missing. An empty
-  card list would read as "nothing is due". The other six degrade to "none", as
-  they do on the chart, so a client that omits `carePlans` may be told to make a
-  safety plan that exists.
+  card list would read as "nothing is due". The other six are named instead:
+  a card whose step one of them could show as done says so, and if nothing else
+  is due an `info` card says the record was incomplete.
 - **Send every match, not the first page.** The service cannot follow a `next` link.
 
 ⚠️ **Two defects this replaced (2026-12-22).** The service asked for completed

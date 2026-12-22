@@ -165,6 +165,7 @@ export function RiskEpisodeView() {
       draft={draft}
       draftTitle={openEpisode ? 'Live FHIR (close episode)' : 'Live FHIR (open episode + flag)'}
       recorder={recorder}
+      reads={['episodes', 'flags']}
     >
       {openEpisode ? (
         <>

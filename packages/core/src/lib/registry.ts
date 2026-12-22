@@ -45,7 +45,8 @@ import { reassessmentState, riskLevelForTier, type ReassessmentState } from './r
 import type { CaringContactState } from './caringContactSchedule'
 // One definition of "when was this recorded", shared with the pathway evaluator.
 import { bestArtifactDate } from './artifactDate'
-import { evaluatePathway, type PathwayEvaluation } from './pathwayEvaluation'
+import { evaluatePathway, incompleteCaution, unreadCaution, type PathwayEvaluation } from './pathwayEvaluation'
+import type { SliceKey } from './dataSource/chartReads'
 import { standingRecord } from './standing'
 import type { PatientSlice } from '../types/fhir'
 
@@ -201,6 +202,13 @@ export interface DerivedRegistryRow extends RegistryPatient {
    * exactly what the caseload page claims cannot happen.
    */
   nextStep: { label: string; rationale: string } | null
+  /**
+   * What the next step, or the absence of one, leaves unchecked: a sentence for
+   * the clinician, or null when every record it rests on was read.
+   */
+  nextStepCaution: string | null
+  /** The reads that failed for this patient. An empty column named here is not a "none". */
+  unread: readonly SliceKey[]
 }
 
 
@@ -529,6 +537,7 @@ export function deriveRegistryRow(
       episodes: slice.episodes ?? [],
       documentReferences: slice.documentReferences ?? [],
       riskAlerts: slice.riskAlerts,
+      unread: slice.unread,
     },
     { now },
   )
@@ -554,5 +563,7 @@ export function deriveRegistryRow(
     nextStep: evaluation.primary
       ? { label: evaluation.primary.title, rationale: evaluation.reason }
       : null,
+    nextStepCaution: evaluation.primary ? unreadCaution([evaluation.primary]) : incompleteCaution(evaluation),
+    unread: slice.unread ?? [],
   }
 }

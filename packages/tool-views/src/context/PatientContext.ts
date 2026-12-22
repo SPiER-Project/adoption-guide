@@ -3,6 +3,7 @@ import type { PatientDisplay } from '../data/demoPatient'
 import type { RiskAlert } from '@spier/core/lib/observationMappers'
 import type { RegistryPatient } from '@spier/core/lib/registry'
 import type { FhirDataSource } from '@spier/core/lib/dataSource/types'
+import type { SliceKey } from '@spier/core/lib/dataSource/chartReads'
 import type { DataSourceFailure, SaveOutcome } from '@spier/core/lib/dataSource/failure'
 import type { WritebackReport } from '@spier/core/lib/writeback/types'
 import type {
@@ -113,6 +114,12 @@ export interface PatientContextType {
    */
   conditions: ConditionResource[]
   riskAlerts: RiskAlert[]
+  /**
+   * The parts of this chart the EHR refused or failed to return. Their lists
+   * above are empty and that does not mean "none": anything that speaks about a
+   * record's absence has to ask here first (`UnreadRecordsNotice`).
+   */
+  unread: readonly SliceKey[]
   /**
    * Append a non-Questionnaire workflow artifact, routing it into the right
    * slice array by `resourceType`. Stamps `_savedAt`. (QuestionnaireResponses

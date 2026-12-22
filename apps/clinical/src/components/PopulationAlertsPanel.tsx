@@ -25,7 +25,14 @@ import { EmptyState } from '@spier/ui/EmptyState'
 import { Pill } from '@spier/ui/Pill'
 import { Card } from '@spier/ui/Card'
 
-export function PopulationAlertsPanel({ groups }: { groups: PatientAlertGroup[] }) {
+export function PopulationAlertsPanel({
+  groups,
+  partial,
+}: {
+  groups: PatientAlertGroup[]
+  /** Some records could not be read, so no alerts is not an all-clear. */
+  partial: boolean
+}) {
   const total = groups.reduce((n, g) => n + g.alerts.length, 0)
   const red = groups.reduce((n, g) => n + g.alerts.filter(a => a.severity === 'red').length, 0)
 
@@ -35,15 +42,16 @@ export function PopulationAlertsPanel({ groups }: { groups: PatientAlertGroup[] 
         title="Alerts"
         meta={
           total === 0
-            ? 'Nothing outstanding'
+            ? partial ? 'None found' : 'Nothing outstanding'
             : `${total} · ${groups.length} patient${groups.length === 1 ? '' : 's'} · ${red} urgent`
         }
       />
 
       {groups.length === 0 ? (
         <EmptyState>
-          No measure group reports a failure for any patient in this period. That is a real
-          result, not an empty state, but read it against the unwatched rules below.
+          {partial
+            ? 'No alerts in the records that could be read. That is not an all-clear.'
+            : 'No measure group reports a failure for any patient in this period. That is a real result, not an empty state, but read it against the unwatched rules below.'}
         </EmptyState>
       ) : (
         <ul className="pop-alerts-list">

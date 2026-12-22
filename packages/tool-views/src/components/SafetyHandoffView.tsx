@@ -119,6 +119,7 @@ export function SafetyHandoffView() {
       draft={draft}
       draftTitle="Live FHIR Communication (safety handoff)"
       recorder={recorder}
+      reads={['communications']}
       recorded={
         handoffs.length > 0 ? (
           <RecordedList title="Handoffs on this chart">

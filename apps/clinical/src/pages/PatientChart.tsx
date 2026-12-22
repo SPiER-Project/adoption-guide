@@ -8,6 +8,7 @@ import { NextAction } from '../components/NextAction'
 import { PatientPathway } from '../components/PatientPathway'
 import { WritebackScorecard } from '../components/WritebackScorecard'
 import { DataSourceErrorNotice } from '@spier/tool-views/components/DataSourceErrorNotice'
+import { UnreadRecordsNotice } from '@spier/tool-views/components/UnreadRecordsNotice'
 import { toolEnablementFor } from '../lib/toolEnablement'
 import { buildCdsCards, isPathwayObligationCard } from '@spier/core/lib/cdsHooks'
 import { derivePathwayStatus, groupArtifactsByStage } from '@spier/core/lib/patientPathway'
@@ -65,6 +66,7 @@ export function PatientChart() {
     procedures,
     episodes,
     conditions,
+    unread,
     activePatientId,
     isSmartConnected,
     isSliceLoading,
@@ -103,8 +105,8 @@ export function PatientChart() {
   const stageGroups = useMemo(() => groupArtifactsByStage(artifacts), [artifacts])
 
   const record = useMemo(
-    () => ({ responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts }),
-    [responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts],
+    () => ({ responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts, unread }),
+    [responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts, unread],
   )
   const evaluation = useMemo(() => evaluatePathway(record), [record])
 
@@ -160,6 +162,7 @@ export function PatientChart() {
       <PageHeader title="Care pathway" />
 
       <DataSourceErrorNotice error={dataSourceError} />
+      <UnreadRecordsNotice />
 
       {isSliceLoading && (
         <Notice tone="info">Loading chart data from the connected EHR…</Notice>
@@ -174,7 +177,7 @@ export function PatientChart() {
           fact a clinician needs before reading eight stages of "Upcoming" —
           and it is not the answer to "what do I do", which is why it says
           nothing about what to do. */}
-      {!hasData && !isSliceLoading && !dataSourceError && (
+      {!hasData && !isSliceLoading && !dataSourceError && !unread?.length && (
         <Notice title="This chart is empty.">
           <p>
             {isSmartConnected

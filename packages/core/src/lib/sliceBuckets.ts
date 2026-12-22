@@ -13,12 +13,12 @@
  * buckets and what each must hold. It used to keep its own copy marked "keep in
  * step with LocalDataSource.saveArtifact's switch", which nothing enforced.
  *
- * `responses` (StoredResponse wrappers) and `riskAlerts` (an app type) are not
- * FHIR buckets and are deliberately absent.
+ * `responses` (StoredResponse wrappers), `riskAlerts` (an app type) and `unread`
+ * (which reads failed) are not FHIR buckets and are deliberately absent.
  */
 import type { PatientSlice } from '../types/fhir'
 
-type FhirBucketKey = Exclude<keyof PatientSlice, 'responses' | 'riskAlerts'>
+type FhirBucketKey = Exclude<keyof PatientSlice, 'responses' | 'riskAlerts' | 'unread'>
 
 export const PATIENT_SLICE_FHIR_BUCKETS: {
   readonly [K in FhirBucketKey]-?: NonNullable<PatientSlice[K]>[number]['resourceType']

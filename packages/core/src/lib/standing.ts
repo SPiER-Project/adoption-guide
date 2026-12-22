@@ -111,8 +111,8 @@ export function standingRecord<T extends ChartRecord>(record: T): T {
   const withdrawn = withdrawnFrom(record)
   const out: Record<string, unknown> = { ...record }
   for (const [key, bucket] of Object.entries(record)) {
-    // `riskAlerts` is the app's own reading, not a FHIR record with a status.
-    if (key === 'riskAlerts' || !Array.isArray(bucket)) continue
+    // The app's own reading and its list of failed reads, not FHIR records with a status.
+    if (key === 'riskAlerts' || key === 'unread' || !Array.isArray(bucket)) continue
     out[key] = (bucket as Array<Judged & { resource?: Judged }>).filter(entry => {
       const resource = key === 'responses' ? entry.resource : entry
       return !!resource && isStanding(resource) && !withdrawn(resource)

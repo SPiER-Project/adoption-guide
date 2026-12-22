@@ -60,12 +60,13 @@ const GUIDE_LINKS: SurfaceLinks = {
  */
 const EMPTY: Pick<
   PatientContextType,
-  'responses' | 'observations' | 'carePlans' | 'riskAlerts' | 'communications' | 'procedures' | 'conditions' | 'episodes'
+  'responses' | 'observations' | 'carePlans' | 'riskAlerts' | 'communications' | 'procedures' | 'conditions' | 'episodes' | 'unread'
 > = {
   responses: [],
   observations: [],
   carePlans: [],
   riskAlerts: [],
+  unread: [],
   communications: [],
   procedures: [],
   conditions: [],
@@ -169,6 +170,7 @@ function renderForm(
             lede="Logs a caring contact."
             draft={{}}
             draftTitle="a draft"
+            reads={['communications']}
             recorder={{
               saving: false,
               notice: props.notice ?? null,

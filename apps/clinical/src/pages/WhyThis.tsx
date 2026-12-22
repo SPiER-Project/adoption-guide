@@ -42,7 +42,7 @@ import { Card } from '@spier/ui/Card'
 import { Button } from '@spier/ui/Button'
 import { usePatient } from '@spier/tool-views/context/PatientContext'
 import { usePresentation } from '@spier/tool-views/context/PresentationContext'
-import { evaluatePathway } from '@spier/core/lib/pathwayEvaluation'
+import { evaluatePathway, unreadCaution } from '@spier/core/lib/pathwayEvaluation'
 import { reassessmentStatusLabel } from '@spier/core/lib/reassessment'
 import { useToolConfig } from '../context/ToolConfigContext'
 import { toolEnablementFor } from '../lib/toolEnablement'
@@ -50,7 +50,7 @@ import { StageAlternatives } from '../components/StageAlternatives'
 import '../css/WhyThis.css'
 
 export function WhyThis() {
-  const { responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts } =
+  const { responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts, unread } =
     usePatient()
   const { isToolEnabled: siteToolEnabled } = useToolConfig()
   const { chromeMode } = usePresentation()
@@ -70,8 +70,9 @@ export function WhyThis() {
         episodes,
         documentReferences,
         riskAlerts,
+        unread,
       }),
-    [responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts],
+    [responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts, unread],
   )
 
   const primary = evaluation.primary
@@ -80,6 +81,7 @@ export function WhyThis() {
   if (!primary) return <Navigate to="/patient/record" replace />
 
   const { reassessment } = evaluation
+  const caution = unreadCaution([primary])
 
   return (
     <div className="why-this">
@@ -92,6 +94,7 @@ export function WhyThis() {
       <SectionHeader title="What triggered it" />
       <Card>
         <p className="why-this__prose">{primary.reason}</p>
+        {caution && <p className="why-this__prose">{caution}</p>}
         <p className="why-this__more">
           <Link to="/patient/on-file">See it in what&rsquo;s on file</Link>
         </p>

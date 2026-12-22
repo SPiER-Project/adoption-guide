@@ -146,13 +146,21 @@ export function summaryTiles(input: SummaryInput): SummaryTile[] {
   const highShare = total > 0 ? highBand / total : 0
 
   return [
-    {
-      state: 'value',
-      id: 'on-pathway',
-      label: 'Patients on suicide care pathway',
-      value: String(onPathway),
-      goal: 'Trending',
-    },
+    rows.some(r => r.unread.includes('episodes'))
+      ? {
+          state: 'blocked',
+          id: 'on-pathway',
+          label: 'Patients on suicide care pathway',
+          goal: 'Trending',
+          waitingOn: 'care episodes that could not be read from the EHR.',
+        }
+      : {
+          state: 'value',
+          id: 'on-pathway',
+          label: 'Patients on suicide care pathway',
+          value: String(onPathway),
+          goal: 'Trending',
+        },
     {
       state: 'value',
       id: 'high-risk',

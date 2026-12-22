@@ -11,6 +11,9 @@ import { formatPatientDisplay } from '@spier/tool-views/data/demoPatient'
  * SMART session). See LocalDataSource's constructor.
  */
 const EMPTY_POPULATION: RegistryPatient[] = []
+
+/** Stable, so a chart that read in full does not change the context value. */
+const NONE_UNREAD: readonly SliceKey[] = []
 import {
   PatientContext,
   type PatientContextType,
@@ -19,6 +22,7 @@ import {
 import { localDataSource } from '../lib/dataSource/localDataSource'
 import { MRN_SYSTEM } from '@spier/core/lib/fhircast'
 import type { FhirDataSource } from '@spier/core/lib/dataSource/types'
+import type { SliceKey } from '@spier/core/lib/dataSource/chartReads'
 import type { RegistryPatient } from '@spier/core/lib/registry'
 import { useActivePatientId } from '../hooks/useActivePatientId'
 import { usePatientOpenBroadcast } from '../hooks/usePatientOpenBroadcast'
@@ -257,6 +261,7 @@ export function PatientProvider({
       procedures: slice.procedures ?? [],
       conditions: slice.conditions ?? [],
       riskAlerts: slice.riskAlerts,
+      unread: slice.unread ?? NONE_UNREAD,
       addArtifact,
       isSliceLoading: sliceState.isLoading,
       dataSourceError: sliceState.error ?? saveError,

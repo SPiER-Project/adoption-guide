@@ -109,6 +109,7 @@ export function CaringContactView() {
       draft={draft}
       draftTitle="Live FHIR Communication (caring contact)"
       recorder={recorder}
+      reads={['communications']}
       recorded={
         <>
           {contacts.length > 0 && (

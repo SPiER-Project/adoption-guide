@@ -20,7 +20,7 @@
 import { buildCdsCards } from '@spier/core/lib/cdsHooks'
 import { PATIENT_VIEW_PREFETCH, REQUIRED_PREFETCH } from '@spier/core/lib/cdsHooks/patientViewPrefetch'
 import type { CdsServiceResponse } from '@spier/core/lib/cdsHooks/types'
-import { SLICE_READS } from '@spier/core/lib/dataSource/chartReads'
+import { SLICE_READS, type SliceKey } from '@spier/core/lib/dataSource/chartReads'
 import { assembleSlice, emptyBuckets } from '@spier/core/lib/dataSource/chartSlice'
 import type { FhirResource } from '@spier/core/types/fhir'
 import type { CdsHookRequest, CdsServiceDefinition } from './types'
@@ -78,9 +78,10 @@ export function buildPatientViewResponse(
 ): PatientViewResult {
   const buckets = emptyBuckets()
   const missing: string[] = []
+  const unread: SliceKey[] = []
   for (const { key, type } of SLICE_READS.filter(read => read.pathway)) {
     const resources = prefetched(request.prefetch?.[key], type)
-    if (!resources && REQUIRED_PREFETCH.includes(key)) missing.push(key)
+    if (!resources) (REQUIRED_PREFETCH.includes(key) ? missing : unread).push(key)
     // A stored result points at its form by id, so a form sent without one gets
     // one, and two such forms are not mistaken for each other.
     buckets[key] = (resources ?? []).map((r, i) => (r.id ? r : { ...r, id: `prefetched-${key}-${i}` }))
@@ -88,7 +89,7 @@ export function buildPatientViewResponse(
   if (missing.length > 0) return { ok: false, missing }
 
   const cards = buildCdsCards({
-    record: assembleSlice(buckets),
+    record: assembleSlice(buckets, unread),
     // Every catalogued tool. The embedded panel applies the SAME rule in panel
     // chrome (apps/clinical/src/lib/toolEnablement.ts). Change one, change both.
     isToolEnabled: () => true,

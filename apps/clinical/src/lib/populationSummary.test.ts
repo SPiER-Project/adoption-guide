@@ -32,6 +32,8 @@ function row(over: Partial<DerivedRegistryRow> = {}): DerivedRegistryRow {
     // runtime the way `as DerivedRegistryRow` let it.
     reassessment: { kind: 'no-cadence', reason: 'test fixture' },
     caringContacts: { kind: 'no-transition' },
+    nextStepCaution: null,
+    unread: [],
     ...over,
   }
 }
@@ -64,6 +66,17 @@ function tile(rows: DerivedRegistryRow[], id: string) {
 }
 
 describe('summaryTiles', () => {
+  it('does not count open episodes it could not read', () => {
+    const tiles = summaryTiles({
+      rows: [row({ unread: ['episodes'] })],
+      slices: [EMPTY],
+      counts: riskCountsOf([row()]),
+      alertCount: 0,
+      now: new Date(),
+    })
+    expect(tiles.find(t => t.id === 'on-pathway')?.state).toBe('blocked')
+  })
+
   it('never renders a blocked tile as a value', () => {
     // The whole point of the type split: a tile SPiER cannot compute must not
     // reach the page as a number, because "0 overdue" reads as an all-clear.

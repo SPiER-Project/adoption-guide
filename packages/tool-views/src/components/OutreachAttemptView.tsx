@@ -119,6 +119,7 @@ export function OutreachAttemptView() {
       draft={draft}
       draftTitle="Live FHIR Communication (outreach attempt)"
       recorder={recorder}
+      reads={['communications', 'appointments']}
       recorded={
         <>
           {attempts.length > 0 && (

@@ -20,14 +20,23 @@ import type { PatientAlertGroup } from '../lib/populationAlerts'
  * so rather than disappearing, because a missing line reads as a panel that
  * failed to load.
  */
-export function CaseloadAlertsLine({ groups }: { groups: PatientAlertGroup[] }) {
+export function CaseloadAlertsLine({
+  groups,
+  partial,
+}: {
+  groups: PatientAlertGroup[]
+  /** Some records could not be read, so no alerts is not an all-clear. */
+  partial: boolean
+}) {
   const total = groups.reduce((n, g) => n + g.alerts.length, 0)
   const urgent = groups.reduce((n, g) => n + g.alerts.filter(a => a.severity === 'red').length, 0)
 
   return (
     <p className="caseload-alerts-line">
       {total === 0 ? (
-        <span className="caseload-alerts-clear">No alerts outstanding.</span>
+        <span className="caseload-alerts-clear">
+          {partial ? 'No alerts in the records that could be read.' : 'No alerts outstanding.'}
+        </span>
       ) : (
         <>
           {urgent > 0 && (

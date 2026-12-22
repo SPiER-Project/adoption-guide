@@ -41,7 +41,7 @@ import type { RegistryPatient } from '../registry'
 import { toRegistryPatient } from './registryPatient'
 import type { DerivedArtifacts, FhirDataSource, ResponseSave } from './types'
 import { DataSourceError, httpStatusOf, isAuthorizationStatus } from './failure'
-import { SLICE_READS, type SliceBuckets } from './chartReads'
+import { SLICE_READS, type SliceBuckets, type SliceKey, type SliceRead } from './chartReads'
 import { assembleSlice, emptyBuckets } from './chartSlice'
 import { LIFECYCLE_RESOURCE_TYPES } from './lifecycleTypes'
 import type {
@@ -282,17 +282,30 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
     )
   }
 
+  /** One of the chart's reads. A best-effort one that fails is named in `unread`. */
+  private async readBucket(read: SliceRead, ids: string[], unread: SliceKey[]): Promise<FhirResource[]> {
+    try {
+      return await this.search(read.type, ids, read.params)
+    } catch (err) {
+      if (read.core) throw err
+      // For whoever maintains the deployment; the chart says it in its own words.
+      console.warn(`${read.type} could not be read:`, err)
+      unread.push(read.key)
+      return []
+    }
+  }
+
   async getSlice(patientId: string | null): Promise<PatientSlice> {
     const pid = this.resolvePatientId(patientId)
     const buckets = emptyBuckets()
+    const unread: SliceKey[] = []
     await Promise.all(
       SLICE_READS.map(async read => {
-        const run = this.search(read.type, [pid], read.params)
-        buckets[read.key] = read.core ? await run : await run.catch(() => [] as FhirResource[])
+        buckets[read.key] = await this.readBucket(read, [pid], unread)
       }),
     )
     mergeWritten(buckets, this.written.values(), pid)
-    return assembleSlice(buckets)
+    return assembleSlice(buckets, unread)
   }
 
   /**
@@ -320,19 +333,18 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
     const ids = [...new Set(patientIds)].filter(Boolean)
     const slices = new Map<string, PatientSlice>()
     if (ids.length === 0) return slices
-    if (ids.length === 1) {
-      slices.set(ids[0], await this.getSlice(ids[0]))
-      return slices
-    }
+    // One patient this session cannot read is still a patient on the panel, so
+    // this omits rather than throws, as the longer cohort does.
+    if (ids.length === 1) return this.slicesOneByOne(ids)
 
     const wanted = new Set(ids)
     const buckets = new Map(ids.map(id => [id, emptyBuckets()]))
+    const unread: SliceKey[] = []
     let found = 0
     try {
       await Promise.all(
         SLICE_READS.map(async read => {
-          const run = this.search(read.type, ids, read.params)
-          const rows = read.core ? await run : await run.catch(() => [] as FhirResource[])
+          const rows = await this.readBucket(read, ids, unread)
           for (const row of rows) {
             // A resource whose patient is not one we asked for is dropped
             // rather than guessed at: a server that ignored `patient` entirely
@@ -355,7 +367,7 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
     for (const id of ids) {
       const b = buckets.get(id) ?? emptyBuckets()
       mergeWritten(b, this.written.values(), id)
-      slices.set(id, assembleSlice(b))
+      slices.set(id, assembleSlice(b, unread))
     }
     return slices
   }

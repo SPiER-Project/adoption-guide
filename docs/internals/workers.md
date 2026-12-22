@@ -174,7 +174,8 @@ install — the inverse of the guide's.
 without them from the bundled demo patient with the same id. The prefetch it
 publishes is now the chart's own read table (`SLICE_READS`, the reads marked
 `pathway`), the mock EHR answers that same table, and a call without the two core
-reads is a 412. `services/mock-ehr/src/cdsMatchesChart.test.ts` compares the
+reads is a 412. Any other missing read is named on the cards it bears on, as the
+chart does. `services/mock-ehr/src/cdsMatchesChart.test.ts` compares the
 host's cards with the chart's for every demo patient. It cannot see a
 read whose loss changes no demo patient's cards (episodes, documents and
 means-safety results today), so `service.test.ts` in `services/cds` pins the

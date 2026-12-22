@@ -19,11 +19,12 @@ import { PageHeader } from '@spier/ui/PageHeader'
 import { Notice } from '@spier/ui/Notice'
 import { PopulationAlertsPanel } from '../components/PopulationAlertsPanel'
 import { CohortScopeNotice } from '../components/CohortScopeNotice'
+import { CohortUnreadNotice } from '../components/CohortUnreadNotice'
 import { useCaseloadSummary } from '../hooks/useCaseloadSummary'
 import '../css/PopulationView.css'
 
 export function PopulationAlerts() {
-  const { alertGroups, scope, isLoading } = useCaseloadSummary()
+  const { rows, alertGroups, scope, isLoading } = useCaseloadSummary()
 
   return (
     <div className="population-view">
@@ -40,7 +41,8 @@ export function PopulationAlerts() {
           {isLoading && alertGroups.length === 0 && (
             <Notice tone="info">Reading the caseload from the connected server&hellip;</Notice>
           )}
-          <PopulationAlertsPanel groups={alertGroups} />
+          <CohortUnreadNotice patients={rows} />
+          <PopulationAlertsPanel groups={alertGroups} partial={rows.some(r => r.unread.length > 0)} />
           <p className="population-footnote">
             <Link to="/population/caseload">&larr; Back to the caseload</Link>
           </p>

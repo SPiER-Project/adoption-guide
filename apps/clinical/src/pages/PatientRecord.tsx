@@ -67,6 +67,7 @@ import { Card } from '@spier/ui/Card'
 import { Notice } from '@spier/ui/Notice'
 import { SectionHeader } from '@spier/ui/SectionHeader'
 import { usePatient } from '@spier/tool-views/context/PatientContext'
+import { UnreadRecordsNotice } from '@spier/tool-views/components/UnreadRecordsNotice'
 import { formatDate } from '@spier/tool-views/lib/dates'
 import { sourceResponse } from '@spier/core/lib/recordQueries'
 import type { FhirResourceLike } from '@spier/core/lib/patientPathway'
@@ -192,6 +193,7 @@ export function PatientRecord() {
     return (
       <div className="patient-record">
         <PageHeader eyebrow={RECORD_TRAIL} title="Record not found" />
+        <UnreadRecordsNotice />
         <Notice title="This is not on the open chart.">
           <p>
             It may belong to another patient, or it may have been opened from an older link.{' '}

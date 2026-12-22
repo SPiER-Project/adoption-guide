@@ -33,7 +33,8 @@ export interface SliceRead {
   /**
    * The chart's core data: a failure here surfaces as the chart's error state.
    * Everything else is best-effort — a server may not grant those scopes, and
-   * the chart still works without them — and degrades to an empty bucket.
+   * the chart still works without them. It leaves an empty bucket AND the key on
+   * `PatientSlice.unread`, so no surface reads the failure as "none on file".
    */
   core?: true
   /**

@@ -101,6 +101,7 @@ export function SharingConsentView() {
       draft={draft}
       draftTitle="Live FHIR Consent"
       recorder={recorder}
+      reads={['consents']}
       recorded={
         <>
           {consents.length > 1 && (

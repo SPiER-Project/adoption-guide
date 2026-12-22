@@ -231,6 +231,21 @@ reaches the clinician from core carries a code, and the app words the code.**
 over fhirclient's real `HttpError` and drives every kind; a new path into
 `dataSourceError` needs a case there, or nothing sees it.
 
+⚠️ **A refused read is not an empty list, and thirteen of the chart's fifteen
+reads used to make it one.** Only the two `core` reads fail the chart; until
+2026-12-22 every other failure was caught as `[]`, so a site that withheld care
+plans had each chart recommend a safety plan the patient already had, the
+caseload said "No open episode" about episodes nobody had read, and a positive
+screen opened a second episode beside the first. A failed read is now named on
+`PatientSlice.unread` and worded once, in `packages/core/src/lib/unreadRecords.ts`.
+The rules: **a step whose record was refused is still shown, and says it may
+already be done**; "nothing is due" and "screen this patient" are withdrawn when
+the chart itself could not be read; a recorder passes `WorkflowForm` the reads it
+shows or decides from. Anything new that says "none" has to ask `unread` first.
+Nothing gates that; `apps/clinical/src/pages/unreadRecords.test.tsx` holds the
+screens that do today. What it does not fix: a measure or alert over a refused
+read is still computed, under a notice that says counts may be wrong.
+
 ⚠️ **The launch printed one too, on the first screen a launched clinician
 sees, and so did the pathway.** The same day, `SmartLaunch` and `SmartRedirect`
 still rendered `err.message` from fhirclient — "403 Forbidden\nURL: …" with the

@@ -11,6 +11,7 @@
  *    patient context.
  */
 import type { RiskAlert } from '@spier/core/lib/observationMappers'
+import type { SliceKey } from '@spier/core/lib/dataSource/chartReads'
 
 /**
  * FHIR R4 `Reference` and `Annotation`, to the depth anything here reads them.
@@ -315,6 +316,12 @@ export interface PatientSlice {
    * `Encounter` was exactly the kind of misleading name this repo keeps removing.
    */
   encounters?: EncounterResource[]
+  /**
+   * The reads the EHR refused or failed. The matching bucket is empty (or holds
+   * only what this session wrote), and that is NOT "the patient has none": see
+   * `lib/unreadRecords.ts`. Absent when everything was read.
+   */
+  unread?: readonly SliceKey[]
 }
 
 /**
