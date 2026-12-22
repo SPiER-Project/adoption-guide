@@ -35,7 +35,7 @@ const COPY: Record<DataSourceFailureKind, { title: string; body: string }> = {
   },
   'partly-saved': {
     title: 'Saved to the chart, but not everything.',
-    body: 'What you just recorded is on this patient’s chart, but something that goes with it, such as the start of a care episode, did not save. Check the chart; do not record the same thing again.',
+    body: 'What you just recorded is on this patient’s chart, but something that goes with it, such as its risk level or the start of a care episode, did not save. Check the chart; do not record the same thing again.',
   },
   'not-loaded': {
     title: 'Could not load this chart from the EHR.',

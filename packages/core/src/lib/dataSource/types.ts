@@ -16,6 +16,7 @@
  *     interface, so an HTTP source is implementable against it. (The one
  *     concession is the OPTIONAL `getSliceSync` hydration hook — see below.)
  */
+import type { DataSourceFailure } from './failure'
 import type { RiskAlert } from '../observationMappers'
 import type { RegistryPatient } from '../registry'
 import type {
@@ -38,6 +39,18 @@ export interface DerivedArtifacts {
   /** Always present, usually empty — see `MapperResult.conditions`. */
   conditions: ConditionResource[]
   riskAlert: RiskAlert
+}
+
+/** What a saved response left behind. */
+export interface ResponseSave {
+  /**
+   * Set when the server refused part of it. A part it never accepts, or one the
+   * site turned off, is not a refusal: that is every save there, and the
+   * scorecard is where it is explained.
+   */
+  refused: DataSourceFailure | null
+  /** Whether every derived result is on the chart, so another resource may name one. */
+  resultsStored: boolean
 }
 
 export interface FhirDataSource {
@@ -108,12 +121,15 @@ export interface FhirDataSource {
   /**
    * Persist a QuestionnaireResponse plus its pre-derived artifacts. `derived`
    * is `null` when the QR has no mapper (only the response is stored).
+   *
+   * Rejects only when nothing landed. What the server refused beside a form that
+   * did land comes back in the result, so the caller can say so.
    */
   saveResponse(
     patientId: string | null,
     entry: StoredResponse,
     derived: DerivedArtifacts | null,
-  ): Promise<void>
+  ): Promise<ResponseSave>
 
   /**
    * Persist a non-QuestionnaireResponse artifact (Communication / Observation /

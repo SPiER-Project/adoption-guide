@@ -92,15 +92,21 @@ export function useCorrelatedSave({
   const [saveError, setSaveError] = useState<DataSourceFailure | null>(null)
   // `op` calls `markLanded` once the thing being saved is on the chart, so a
   // failure after that point is reported as partial rather than as a lost save.
+  // It passes what the EHR refused of the thing itself, which does not stop the
+  // rest: a positive screen whose results were refused still opens its episode.
   const trackSave = useCallback(
-    async (op: (markLanded: () => void) => Promise<void>): Promise<SaveOutcome> => {
+    async (
+      op: (markLanded: (refused?: DataSourceFailure | null) => void) => Promise<void>,
+    ): Promise<SaveOutcome> => {
       let landed = false
+      let refused: DataSourceFailure | null = null
       try {
-        await op(() => {
+        await op(part => {
           landed = true
+          refused = part ?? null
         })
-        setSaveError(null)
-        return { landed: true, failure: null }
+        setSaveError(refused)
+        return { landed: true, failure: refused }
       } catch (err: unknown) {
         const thrown = toDataSourceFailure(err, 'save')
         const failure: DataSourceFailure = landed ? { ...thrown, kind: 'partly-saved' } : thrown
@@ -261,8 +267,8 @@ export function useCorrelatedSave({
                 conditions: derived.conditions.map(c => stampIfOpen(c, encounter)),
               }
             : null
-          await activeSource.saveResponse(sliceKey, stampedEntry, stampedDerived)
-          markLanded()
+          const saved = await activeSource.saveResponse(sliceKey, stampedEntry, stampedDerived)
+          markLanded(saved.refused)
 
           // A CAMS Outcome/Disposition that records the episode as `resolved`
           // resolves every active CAMS driver on the chart, dated at the form.
@@ -285,7 +291,12 @@ export function useCorrelatedSave({
           if (!stampedDerived || !isPositiveScreen(stampedDerived.riskAlert.level)) return
           if (findOpenEpisode(slice.episodes ?? [])) return
 
-          const triggerRef = pickEpisodeTrigger(stampedDerived.observations, stampedEntry.id)
+          // Named by a result only if the results are there to be named; the form
+          // itself otherwise, rather than an Observation the EHR never stored.
+          const triggerRef = pickEpisodeTrigger(
+            saved.resultsStored ? stampedDerived.observations : [],
+            stampedEntry.id,
+          )
           if (!triggerRef) return // nothing to evidence it with; do not claim a positive screen
 
           const episode = buildEpisode({

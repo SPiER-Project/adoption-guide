@@ -17,7 +17,7 @@
  * slice, and re-seeding when the fixture behind an UNTOUCHED slice changes
  * (#301 — see `spier-scenario-seeds` below).
  */
-import type { DerivedArtifacts, FhirDataSource } from '@spier/core/lib/dataSource/types'
+import type { DerivedArtifacts, FhirDataSource, ResponseSave } from '@spier/core/lib/dataSource/types'
 import type { RegistryPatient } from '@spier/core/lib/registry'
 import type {
   AppointmentResource,
@@ -413,7 +413,7 @@ export class LocalDataSource implements FhirDataSource {
     patientId: string | null,
     entry: StoredResponse,
     derived: DerivedArtifacts | null,
-  ): Promise<void> {
+  ): Promise<ResponseSave> {
     this.updateSlice(patientId, prev => ({
       ...prev,
       responses: [...prev.responses, entry],
@@ -427,7 +427,7 @@ export class LocalDataSource implements FhirDataSource {
         ? [...prev.riskAlerts.filter(a => a.tool !== derived.riskAlert.tool), derived.riskAlert]
         : prev.riskAlerts,
     }))
-    return Promise.resolve()
+    return Promise.resolve({ refused: null, resultsStored: derived !== null })
   }
 
   saveArtifact(patientId: string | null, resource: FhirResource): Promise<void> {

@@ -281,6 +281,32 @@ describe('saveResponse — the capability probe', () => {
   })
 })
 
+describe('saveResponse — what the caller is told', () => {
+  const save = async (opts: Parameters<typeof fakeClient>[0]) => {
+    const source = new SmartDataSource(fakeClient(opts).client as never)
+    const { entry, derived } = submission({ q1: true, q5: true })
+    return source.saveResponse(PATIENT, entry, derived)
+  }
+
+  it('a complete save refused nothing', async () => {
+    expect(await save({})).toEqual({ refused: null, resultsStored: true })
+  })
+
+  it('refused results are a partial save, not a whole one', async () => {
+    expect(await save({ reject: ['Observation'] })).toMatchObject({
+      refused: { kind: 'partly-saved' },
+      resultsStored: false,
+    })
+  })
+
+  it('a site that never accepts results is not reported as refusing them on every save', async () => {
+    expect(await save({ creatable: ['QuestionnaireResponse', 'DocumentReference'] })).toEqual({
+      refused: null,
+      resultsStored: false,
+    })
+  })
+})
+
 describe('saveResponse — total failure', () => {
   it('throws when not one resource landed, so the UI shows a save error', async () => {
     const { client } = fakeClient({ reject: ALL_TYPES })

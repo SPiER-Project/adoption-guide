@@ -452,6 +452,26 @@ it('an artifact that lands without its link to the Encounter is reported as land
   expect(slice().appointments).toHaveLength(1)
 })
 
+it('an episode names the form, not a result the EHR never stored', async () => {
+  freshSource()
+  const real = source.saveResponse.bind(source)
+  const spy = vi
+    .spyOn(source, 'saveResponse')
+    .mockImplementation(async (pid, entry) => ({
+      ...(await real(pid, entry, null)),
+      refused: { kind: 'partly-saved', detail: '422' },
+    }))
+  const { submit } = await mount()
+  submit(positiveAsq())
+
+  await waitFor(() => expect(slice().episodes).toHaveLength(1))
+  spy.mockRestore()
+  const trigger = (slice().episodes![0] as EpisodeShape).extension?.find(e => e.url === TRIGGER_EXT)
+  expect(trigger?.valueReference?.reference).toBe(
+    `QuestionnaireResponse/${slice().responses[0].resource.id}`,
+  )
+})
+
 /** patient-011's slice, for the patient-switch test. */
 function patient011() {
   return source.getSliceSync('patient-011')

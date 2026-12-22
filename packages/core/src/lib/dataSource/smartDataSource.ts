@@ -43,7 +43,7 @@ import type {
 } from '../writeback/types'
 import type { RegistryPatient } from '../registry'
 import { toRegistryPatient } from './registryPatient'
-import type { DerivedArtifacts, FhirDataSource } from './types'
+import type { DerivedArtifacts, FhirDataSource, ResponseSave } from './types'
 import { DataSourceError, httpStatusOf, isAuthorizationStatus } from './failure'
 import { LIFECYCLE_RESOURCE_TYPES } from './lifecycleTypes'
 import type {
@@ -360,9 +360,9 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
   private readonly writebackConfig: WritebackConfig
   /**
    * The most recent writeback run, for the scorecard. Held here rather than
-   * returned from `saveResponse` because `FhirDataSource.saveResponse` is
-   * `Promise<void>` for every source, and widening that interface would push a
-   * SMART-only concern onto LocalDataSource and every caller. Readers pick it
+   * returned from `saveResponse` because the ladder is a SMART-only concern:
+   * every source answers "was any of it refused" (`ResponseSave`), and only this
+   * one has rungs to report. Readers pick it
    * up through the existing `subscribe` notification.
    */
   private lastWriteback: WritebackReport | null = null
@@ -731,7 +731,7 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
     patientId: string | null,
     entry: StoredResponse,
     derived: DerivedArtifacts | null,
-  ): Promise<void> {
+  ): Promise<ResponseSave> {
     const pid = this.resolvePatientId(patientId)
     const cfg = resolveConfig(this.writebackConfig)
 
@@ -803,6 +803,20 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
       const kind =
         refusals.length > 0 && refusals.every(isAuthorizationStatus) ? 'not-authorized' : 'nothing-saved'
       throw new DataSourceError(kind, `Writeback failed — no resource was created. ${detail}`)
+    }
+
+    const failed = result.steps.filter(step => step.outcome === 'failed')
+    return {
+      refused:
+        failed.length > 0
+          ? {
+              kind: 'partly-saved',
+              detail: failed.map(step => `${step.resourceType}: ${step.error ?? step.reason ?? step.outcome}`).join('; '),
+            }
+          : null,
+      resultsStored: result.steps.some(
+        step => step.resourceType === 'Observation' && step.outcome === 'written',
+      ),
     }
   }
 
