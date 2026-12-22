@@ -49,7 +49,7 @@ export interface SliceRead {
  * ⚠️ **One table, because it has four readers:** the chart (`getSlice`), the
  * caseload (`getSlices`), the prefetch the CDS service asks a host for, and the
  * mock EHR that answers it. The service used to ask for completed forms only,
- * and its cards disagreed with the chart for four demo patients.
+ * and its cards disagreed with the chart for three demo patients.
  */
 export const SLICE_READS: SliceRead[] = [
   { key: 'questionnaireResponses', type: 'QuestionnaireResponse', params: '', core: true, pathway: true },

@@ -2,9 +2,9 @@
  * The host's CDS cards and SPiER's own chart, compared for every demo patient.
  *
  * Both sides are the real thing: this host's `POST /_admin/cds` calling the
- * real CDS service, and the app's own reads (`SLICE_READS`) answered by this
+ * real CDS service's card logic, and the app's own reads (`SLICE_READS`) answered by this
  * host's FHIR API. The guide tells readers the two cannot disagree; until
- * 2026-12-22 they did for four patients, because the service asked for
+ * 2026-12-22 they did for three patients, because the service asked for
  * completed forms only and the chart reads the whole record.
  */
 import { afterEach, describe, expect, it } from 'vitest'
@@ -14,7 +14,9 @@ import { SLICE_READS } from '@spier/core/lib/dataSource/chartReads'
 import { assembleSlice, emptyBuckets } from '@spier/core/lib/dataSource/chartSlice'
 import type { FhirResource } from '@spier/core/types/fhir'
 import app from './app'
-import cdsService from '../../cds/src/index'
+// The service's card logic, not its Hono app: that needs `services/cds`'s own
+// node_modules, which this service's CI job does not install.
+import { buildPatientViewResponse } from '../../cds/src/service'
 import { fakeStore } from './__fixtures__/store'
 import { DEMO_PATIENTS } from './fixtures'
 
@@ -29,8 +31,10 @@ function hostEnv() {
     ...fakeStore(),
     MOCK_AUTH_ENFORCE: 'off',
     CDS: {
-      fetch: (url: string, init: RequestInit) =>
-        cdsService.request(url, init, { CDS_JWT_ENFORCE: 'off', SMART_LAUNCH_URL: LAUNCH }),
+      fetch: async (_url: string, init: RequestInit) => {
+        const result = buildPatientViewResponse(JSON.parse(String(init.body)), { smartLaunchUrl: LAUNCH })
+        return result.ok ? Response.json(result.response) : Response.json(result, { status: 412 })
+      },
     },
   }
 }
