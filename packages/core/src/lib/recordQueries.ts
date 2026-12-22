@@ -101,7 +101,7 @@ export function sourceResponse(
   if (!stage || !Number.isFinite(at)) return null
   const day = (value: string | undefined) => (value ? value.slice(0, 10) : null)
   const sameStage = slice.responses
-    .filter(r => stageForArtifact(r.resource as FhirResourceLike) === stage)
+    .filter(r => stageForArtifact(r.resource) === stage)
     .map(r => {
       const on = bestArtifactDate(r.resource)
       return { stored: r, at: timeOf(on), on }

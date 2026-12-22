@@ -69,20 +69,20 @@
   },
   "dependencies": {
     "@formbox/hs-theme": "^0.4.1",
-    "@formbox/renderer": "^0.4.3",
+    "@formbox/renderer": "0.4.3",
     "fhirclient": "3.0.0",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
-    "@cqframework/cql": "5.8.0",
+    "@cqframework/cql": "5.9.0",
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.3.1",
     "cql-exec-fhir": "2.2.0",
@@ -91,13 +91,13 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "stylelint": "^18.2.0",
     "stylelint-config-standard": "^41.1.0",
     "stylelint-declaration-strict-value": "^1.11.1",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.75.0",
-    "vite": "^8.4.2",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "//fhirclient": [
@@ -162,7 +162,13 @@
     "renderer but ships a Tailwind stylesheet with a global reset and eight",
     "variables named like SPiER tokens, imported by both apps globally, so it is",
     "not taken yet (Dependabot ignores it). Bump this pin with the renderer;",
-    "formRenderer.test.tsx fails if the two drift apart."
+    "formRenderer.test.tsx fails if the two drift apart.",
+    "",
+    "@formbox/renderer is exactly 0.4.3 for the same reason (tried 0.4.4 on",
+    "2026-12-22). 0.4.4 pins theme 0.4.4, which removed the PerfectFreehand export",
+    "hs-theme 0.4.1 imports: pin theme 0.4.3 and the forms crash on two contexts,",
+    "pin 0.4.4 and the build fails on the missing export. Dependabot ignores the",
+    "renderer too; lift both together, when hs-theme 0.5 is taken."
   ],
   "overrides": {
     "fhirpath": {

@@ -181,7 +181,7 @@ export function PatientRecord() {
   const producedBy = useMemo(() => {
     if (!row || row.resource.resourceType !== 'QuestionnaireResponse') return []
     return [...observations, ...carePlans].filter(
-      r => sourceResponse(r as FhirResourceLike, slice)?.id === row.resource.id,
+      r => sourceResponse(r, slice)?.id === row.resource.id,
     )
   }, [row, observations, carePlans, slice])
   const cameFrom = useMemo(() => {

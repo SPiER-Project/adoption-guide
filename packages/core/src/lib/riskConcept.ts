@@ -200,7 +200,7 @@ export function riskConceptFor(source: ObservationResource): ObservationResource
 export function withRiskConcepts(observations: ObservationResource[]): ObservationResource[] {
   const derived = new Set(
     observations
-      .filter(o => claimsConceptProfile(o as ObservationShape))
+      .filter(o => claimsConceptProfile(o))
       .flatMap(o => (o as { derivedFrom?: Array<{ reference?: string }> }).derivedFrom ?? [])
       .map(ref => ref.reference)
       .filter((ref): ref is string => !!ref),

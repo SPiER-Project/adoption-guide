@@ -24,6 +24,9 @@ updates:
       # "//overrides". Patches on 0.4 still arrive.
       - dependency-name: "@formbox/hs-theme"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # 0.4.4 needs an @formbox/theme that hs-theme 0.4 cannot load, so the
+      # renderer waits for hs-theme 0.5; same "//overrides" note. Lift both together.
+      - dependency-name: "@formbox/renderer"
       # typescript-eslint (8.74, the latest) peers typescript >=4.8.4 <6.1.0, so a
       # TypeScript major is an ERESOLVE in the install (7.0.2, tried 2026-12-01).
       # Take it when typescript-eslint widens that range.

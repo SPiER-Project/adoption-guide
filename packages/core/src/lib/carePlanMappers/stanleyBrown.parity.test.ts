@@ -97,7 +97,7 @@ describe('Stanley-Brown CarePlan parity with StanleyBrownQRToCarePlan.fml', () =
 
       const { resource } = generateCarePlan(questionnaireResponse)
 
-      expect(normalizeCarePlan(resource as unknown as Json)).toEqual(sortKeys(golden))
+      expect(normalizeCarePlan(resource)).toEqual(sortKeys(golden))
     })
   }
 

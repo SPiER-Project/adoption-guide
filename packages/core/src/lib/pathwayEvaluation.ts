@@ -312,7 +312,7 @@ function screenArtifacts(slice: PatientSlice): Dated<FhirResourceLike>[] {
     .filter(r => toolForResponse(r.resource)?.stageId === 'identify-possible-risk')
     .map(r => r.resource as FhirResourceLike)
   const results = (slice.observations ?? []).filter(
-    o => isRiskConcept(o) && stageForArtifact(o as FhirResourceLike, slice) === 'identify-possible-risk',
+    o => isRiskConcept(o) && stageForArtifact(o, slice) === 'identify-possible-risk',
   )
   return dated([...responses, ...(results as FhirResourceLike[])])
 }
@@ -323,7 +323,7 @@ function assessmentArtifacts(slice: PatientSlice): Dated<FhirResourceLike>[] {
     .filter(r => toolForResponse(r.resource)?.stageId === 'clarify-risk')
     .map(r => r.resource as FhirResourceLike)
   const results = (slice.observations ?? []).filter(
-    o => isRiskConcept(o) && stageForArtifact(o as FhirResourceLike, slice) === 'clarify-risk',
+    o => isRiskConcept(o) && stageForArtifact(o, slice) === 'clarify-risk',
   )
   return dated([...responses, ...(results as FhirResourceLike[])])
 }
@@ -879,8 +879,8 @@ function evaluateTier(params: {
       }),
       satisfied: recordedAfter(
         (slice.carePlans ?? []).filter(
-          cp => stageForArtifact(cp as FhirResourceLike) === 'document-safety-actions',
-        ) as FhirResourceLike[],
+          cp => stageForArtifact(cp) === 'document-safety-actions',
+        ),
       ),
     })),
 
@@ -894,7 +894,7 @@ function evaluateTier(params: {
         tool: toolForActivityDefinition(action.definitionCanonical),
       }),
       satisfied: recordedAfter(
-        (slice.communications ?? []) as FhirResourceLike[],
+        (slice.communications ?? []),
         CRISIS_RESOURCES_PROFILE,
       ),
     })),
@@ -909,7 +909,7 @@ function evaluateTier(params: {
         urgency,
         tool: toolForActivityDefinition(MEANS_SAFETY_CANONICAL),
       }),
-      satisfied: recordedAfter((slice.procedures ?? []) as FhirResourceLike[], COUNSELING_PROFILE),
+      satisfied: recordedAfter((slice.procedures ?? []), COUNSELING_PROFILE),
     })),
 
     // The direct question — standing, so never satisfied and never primary.
