@@ -238,6 +238,8 @@ describe('SmartDataSource against the mock EHR', () => {
       failTypes = ['Flag']
       const degraded = await new SmartDataSource(await clientFor('patient-011')).getSlice(null)
       expect(degraded.flags).toEqual([])
+      // …and says so, because an empty bucket alone reads as "none on file".
+      expect(degraded.unread).toEqual(['flags'])
       expect(degraded.responses.length).toBe(5)
     } finally {
       failTypes = []
@@ -344,6 +346,21 @@ describe('the cohort read against the mock EHR', () => {
     )
     expect(batched?.observations.length).toBe(oneByOne.observations.length)
     expect(batched?.riskAlerts).toEqual(oneByOne.riskAlerts)
+  })
+
+  it('names a refused read on every patient it was refused for', async () => {
+    const source = new SmartDataSource(await worklistClient())
+    expect((await source.getSlices(COHORT)).get('patient-011')?.unread).toBeUndefined()
+    try {
+      failTypes = ['CarePlan']
+      const slices = await source.getSlices(COHORT)
+      expect(COHORT.map(id => slices.get(id)?.unread)).toEqual(COHORT.map(() => ['carePlans']))
+      // A panel of one whose chart is refused is omitted, not thrown.
+      failTypes = ['QuestionnaireResponse']
+      expect((await source.getSlices(['patient-011'])).size).toBe(0)
+    } finally {
+      failTypes = []
+    }
   })
 
   it('falls back to one patient at a time when the OR search is refused', async () => {

@@ -33,7 +33,9 @@ import { DEPLOY_ORIGINS } from '../deployOrigins'
 import { intentForLaunchPath } from '../smartIntent'
 import {
   evaluatePathway,
+  incompleteCaution,
   recordAsRead,
+  unreadCaution,
   type EvaluatePathwayOptions,
   type ObligationUrgency,
   type PathwayObligation,
@@ -66,6 +68,9 @@ const SOURCE_LABEL = 'SPiER Suicide-Safer Pathway'
  * construction.
  */
 const PATHWAY_CARD_ID_PREFIX = 'cds-pathway-'
+
+/** The card that stands in for "nothing is due" when part of the record was missing. */
+const UNREAD_RECORDS_CARD_ID = 'cds-unread-records'
 
 /**
  * Whether this card is something the published pathway OWES this record, as
@@ -185,7 +190,11 @@ function cardFor(
     // description IS the act — "At EVERY CONTACT, ask: …" — and dropping it
     // would leave a card that names an instruction without giving it.
     summary: truncateSummary(obligation.title),
-    detail: launchable ? obligation.reason : `${obligation.reason}\n\n${obligation.description}`,
+    // A record the host did not send could show this is already done, so the card
+    // says so rather than reading as certain.
+    detail: [obligation.reason, launchable ? null : obligation.description, unreadCaution([obligation])]
+      .filter(Boolean)
+      .join('\n\n'),
     indicator: INDICATOR_FOR_URGENCY[obligation.urgency],
     source: { label: SOURCE_LABEL, url: APP_BASE_URL, topic: stageTopic(obligation.stageId) },
     ...(link ? { links: [link] } : {}),
@@ -217,12 +226,27 @@ export function buildCdsCards({
   smartLaunch,
   evaluation,
 }: BuildCdsCardsInput): Card[] {
-  const { primary, alsoDue } = evaluatePathway(record, evaluation)
+  const evaluated = evaluatePathway(record, evaluation)
+  const { primary, alsoDue } = evaluated
   const cards: Card[] = []
 
   if (primary) cards.push(cardFor(primary, { primary: true, isToolEnabled, smartLaunch }))
   for (const obligation of alsoDue) {
     cards.push(cardFor(obligation, { primary: false, isToolEnabled, smartLaunch }))
+  }
+
+  // ⚠️ No card at all means "nothing is due", which is not known when a record
+  // that could hold a step was missing. So the gap is the card.
+  const gap = incompleteCaution(evaluated)
+  if (gap) {
+    cards.push({
+      uuid: makeUuid(),
+      summary: 'Part of this patient’s record could not be checked',
+      detail: gap,
+      indicator: 'info',
+      source: { label: SOURCE_LABEL, url: APP_BASE_URL },
+      extension: { 'spier-card-id': UNREAD_RECORDS_CARD_ID, 'spier-narrative-only': true },
+    })
   }
 
   // Last on purpose — it is a documentation prompt, and the actionable cards

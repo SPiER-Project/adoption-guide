@@ -31,6 +31,7 @@
  *   than one summary in one place.
  */
 import { CohortScopeNotice } from '../components/CohortScopeNotice'
+import { CohortUnreadNotice } from '../components/CohortUnreadNotice'
 import { PopulationAlertsPanel } from '../components/PopulationAlertsPanel'
 import { PopulationSummary } from '../components/PopulationSummary'
 import { useCaseloadSummary } from '../hooks/useCaseloadSummary'
@@ -51,6 +52,8 @@ export function PopulationSummaryEmbed() {
         <Notice tone="info">Reading the caseload from the connected server…</Notice>
       )}
 
+      {scope === 'registry' && <CohortUnreadNotice patients={rows} />}
+
       {scope === 'registry' && (
         <div className="population-zones">
           <PopulationSummary tiles={tiles} census={census} total={rows.length} />
@@ -58,7 +61,7 @@ export function PopulationSummaryEmbed() {
               that opens a page. A host framing an activity at the top of its
               own worklist has nowhere to send a reader, so this is the one
               place the inline list is still the right shape. */}
-          <PopulationAlertsPanel groups={alertGroups} />
+          <PopulationAlertsPanel groups={alertGroups} partial={rows.some(r => r.unread.length > 0)} />
         </div>
       )}
     </div>

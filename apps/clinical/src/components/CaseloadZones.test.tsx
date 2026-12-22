@@ -96,7 +96,7 @@ describe('the alerts, as a line', () => {
   const line = (groups: PatientAlertGroup[]) =>
     render(
       <MemoryRouter>
-        <CaseloadAlertsLine groups={groups} />
+        <CaseloadAlertsLine groups={groups} partial={false} />
       </MemoryRouter>,
     )
 

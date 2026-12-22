@@ -8,6 +8,7 @@
  */
 import { useEffect, useState } from 'react'
 import { toDataSourceFailure, type DataSourceFailure } from '@spier/core/lib/dataSource/failure'
+import { UNREAD_SLICE } from '@spier/core/lib/unreadRecords'
 import type { FhirDataSource } from '@spier/core/lib/dataSource/types'
 import type { PatientSlice } from '@spier/core/types/fhir'
 
@@ -69,7 +70,13 @@ export function usePatientSlice(
         },
         (err: unknown) => {
           if (!cancelled)
-            setSliceState(prev => ({ ...prev, isLoading: false, error: toDataSourceFailure(err, 'load') }))
+            setSliceState(prev => ({
+              // A chart that never loaded is unread, not empty: the pathway would
+              // otherwise recommend a first screen under the error banner.
+              slice: prev.slice === EMPTY_SLICE ? UNREAD_SLICE : prev.slice,
+              isLoading: false,
+              error: toDataSourceFailure(err, 'load'),
+            }))
         },
       )
     }

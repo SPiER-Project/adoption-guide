@@ -24,6 +24,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { usePatient } from '@spier/tool-views/context/PatientContext'
+import { UNREAD_SLICE } from '@spier/core/lib/unreadRecords'
 import type { PatientSlice } from '@spier/core/types/fhir'
 import type { FhirDataSource } from '@spier/core/lib/dataSource/types'
 import type { RegistryPatient } from '@spier/core/lib/registry'
@@ -183,13 +184,13 @@ export function useRegistrySlices(): RegistrySlices {
       // audit §8.8). `getSlices` is optional on the seam, so the per-patient
       // loop below stays as the answer for a source that does not offer it.
       // A patient missing from the returned map is one the source could not
-      // read, which is an empty slice HERE rather than an absent row: the
+      // read, which is an UNREAD slice here rather than an absent row: the
       // caseload's job is to list the panel, and dropping a row would hide a
-      // patient rather than show an empty one.
+      // patient. An empty slice would say they had never been screened.
       const cohortRead = dataSource.getSlices
         ? dataSource
             .getSlices(patients.map(p => p.id))
-            .then(slices => patients.map(p => ({ patient: p, slice: slices.get(p.id) ?? EMPTY_SLICE })))
+            .then(slices => patients.map(p => ({ patient: p, slice: slices.get(p.id) ?? UNREAD_SLICE })))
         : Promise.all(
             patients.map(p =>
               dataSource
@@ -197,7 +198,7 @@ export function useRegistrySlices(): RegistrySlices {
                 .then(slice => ({ patient: p, slice }))
                 // One unreadable patient must not blank the whole page: a
                 // patient-bound token 403s for anyone but its own subject.
-                .catch(() => ({ patient: p, slice: EMPTY_SLICE })),
+                .catch(() => ({ patient: p, slice: UNREAD_SLICE })),
             ),
           )
       void cohortRead

@@ -76,7 +76,7 @@ type Save = PatientContextType['addArtifact']
  * patient-switch test needs the SAME provider instance to change `sliceKey`,
  * which is what the Encounter cache keys off.
  */
-type ChartApi = { submit: Submit; save: Save; go: (route: string) => void }
+type ChartApi = { submit: Submit; respond: PatientContextType['addResponse']; save: Save; go: (route: string) => void }
 
 /**
  * A per-test data source. `localDataSource` is a module SINGLETON that reads
@@ -118,6 +118,7 @@ function Harness({ onApi }: { onApi: (api: ChartApi) => void }) {
   useEffect(() => {
     onApi({
       submit: qr => void addResponse('ASQ Screening', qr),
+      respond: addResponse,
       save: addArtifact,
       go: route => { void navigate(route) },
     })
@@ -145,6 +146,7 @@ async function mount(route = '/patient/record'): Promise<ChartApi> {
   // Delegates to the CURRENT api on every call — see the note on Harness.
   return {
     submit: qr => latest.current!.submit(qr),
+    respond: (name, qr) => latest.current!.respond(name, qr),
     save: resource => latest.current!.save(resource),
     go: r => latest.current!.go(r),
   }
@@ -470,6 +472,28 @@ it('an episode names the form, not a result the EHR never stored', async () => {
   expect(trigger?.valueReference?.reference).toBe(
     `QuestionnaireResponse/${slice().responses[0].resource.id}`,
   )
+})
+
+/**
+ * A read the EHR refused leaves an empty list, and the save must not act on it
+ * as "none": a second open episode would split this patient's care.
+ */
+it.each([
+  ['episodes', 'opens no second episode when the open one could not be read'],
+  ['conditions', 'says so when the drivers to resolve could not be read'],
+] as const)('with the %s unread, a save %s', async (key, _what) => {
+  freshSource()
+  const real = source.getSliceSync.bind(source)
+  const spy = vi.spyOn(source, 'getSliceSync').mockImplementation(id => ({ ...real(id), unread: [key] }))
+  const { respond } = await mount()
+  const form = key === 'episodes' ? positiveAsq() : ({ ...CAMS_DISPOSITION } as QuestionnaireResponseResource)
+
+  const outcome = await act(() => respond('a form', form))
+  spy.mockRestore()
+
+  expect(outcome).toMatchObject({ landed: true, failure: { kind: 'partly-saved' } })
+  expect(slice().responses).toHaveLength(1)
+  expect(slice().episodes ?? []).toHaveLength(0)
 })
 
 /** patient-011's slice, for the patient-switch test. */

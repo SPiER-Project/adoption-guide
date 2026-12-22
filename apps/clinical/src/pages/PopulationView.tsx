@@ -20,6 +20,7 @@ import { COLUMNS } from '../components/caseloadColumns'
 import { PageHeader } from '@spier/ui/PageHeader'
 import { CaseloadAlertsLine } from '../components/CaseloadAlertsLine'
 import { CohortScopeNotice } from '../components/CohortScopeNotice'
+import { CohortUnreadNotice } from '../components/CohortUnreadNotice'
 import { PopulationSummary } from '../components/PopulationSummary'
 import '../css/PopulationView.css'
 import { cx } from '@spier/ui/cx'
@@ -236,10 +237,12 @@ export function PopulationView() {
         <Notice tone="info">Reading the caseload from the connected server…</Notice>
       )}
 
+      <CohortUnreadNotice patients={rows} />
+
       {/* One line, and it is above the table because an urgent alert is the one
           thing that outranks the worklist order. The panel it replaces cost
           ~350px here; the page it opens costs nothing until someone wants it. */}
-      <CaseloadAlertsLine groups={alertGroups} />
+      <CaseloadAlertsLine groups={alertGroups} partial={rows.some(r => r.unread.length > 0)} />
 
       <div className="population-table-head">
         {/* Toggle buttons, not role="tab": there is no tabpanel here — the same

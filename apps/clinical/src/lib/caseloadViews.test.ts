@@ -32,6 +32,8 @@ function row(over: Partial<DerivedRegistryRow> = {}): DerivedRegistryRow {
     // runtime the way `as DerivedRegistryRow` let it.
     reassessment: { kind: 'no-cadence', reason: 'test fixture' },
     caringContacts: { kind: 'no-transition' },
+    nextStepCaution: null,
+    unread: [],
     ...over,
   }
 }

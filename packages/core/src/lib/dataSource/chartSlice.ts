@@ -26,7 +26,7 @@ import type {
   StoredResponse,
   TaskResource,
 } from '../../types/fhir'
-import { SLICE_READS, type SliceBuckets } from './chartReads'
+import { SLICE_READS, type SliceBuckets, type SliceKey } from './chartReads'
 
 /** Display name for a fetched QR: catalog tool by canonical URL, else the
  *  canonical's last path segment, else the resource id. */
@@ -54,8 +54,11 @@ export function emptyBuckets(): SliceBuckets {
   return Object.fromEntries(SLICE_READS.map(r => [r.key, [] as FhirResource[]])) as SliceBuckets
 }
 
-/** One patient's buckets, turned into the slice the app reads. */
-export function assembleSlice(buckets: SliceBuckets): PatientSlice {
+/**
+ * One patient's buckets, turned into the slice the app reads. `unread` names the
+ * buckets that are empty because the read failed.
+ */
+export function assembleSlice(buckets: SliceBuckets, unread: readonly SliceKey[] = []): PatientSlice {
   // A server may return the same Observation under both category queries.
   const observations = [...buckets.surveyObservations, ...buckets.procedureObservations].filter(
     (o, i, all) => !o.id || all.findIndex(x => x.id === o.id) === i,
@@ -94,5 +97,6 @@ export function assembleSlice(buckets: SliceBuckets): PatientSlice {
     conditions: buckets.conditions as ConditionResource[],
     encounters: buckets.encounters as EncounterResource[],
     riskAlerts,
+    ...(unread.length > 0 ? { unread: [...unread] } : {}),
   }
 }

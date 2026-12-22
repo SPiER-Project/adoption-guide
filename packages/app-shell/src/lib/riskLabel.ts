@@ -1,3 +1,5 @@
+import { isChartUnread } from '@spier/core/lib/unreadRecords'
+import type { SliceKey } from '@spier/core/lib/dataSource/chartReads'
 import type { RiskLevel } from '@spier/tool-views/lib/statusIcons'
 
 /**
@@ -25,6 +27,10 @@ export const RISK_LABEL: Record<RiskLevel, string> = {
  * read as cleared. "Current", not "highest active": the level is the harmonized
  * tier the pathway branches on, which can be lower than the loudest instrument.
  */
-export function riskTitle(level: RiskLevel): string {
+export function riskTitle(level: RiskLevel, unread?: readonly SliceKey[]): string {
+  // The level comes from the results, or failing those from the open episode.
+  if (level === 'unknown' && (isChartUnread(unread) || unread?.includes('episodes'))) {
+    return 'The suicide-risk level could not be read from the EHR'
+  }
   return level === 'unknown' ? 'No suicide-risk level on file' : `Current suicide-risk level: ${RISK_LABEL[level]}`
 }

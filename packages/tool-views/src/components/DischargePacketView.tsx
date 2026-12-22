@@ -329,6 +329,7 @@ export function DischargePacketView() {
       draft={draft}
       draftTitle="Live FHIR DocumentReference"
       recorder={recorder}
+      reads={['carePlans', 'documentReferences', 'appointments', 'consents']}
       recorded={
         <>
           {documentReferences.length > 0 && (

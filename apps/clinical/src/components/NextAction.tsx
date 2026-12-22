@@ -26,7 +26,13 @@
  * (Brad, 2026-09-22).
  */
 import { Link } from 'react-router-dom'
-import { stepAfterPrimary, type PathwayEvaluation } from '@spier/core/lib/pathwayEvaluation'
+import {
+  incompleteCaution,
+  stepAfterPrimary,
+  unreadCaution,
+  type PathwayEvaluation,
+} from '@spier/core/lib/pathwayEvaluation'
+import { isChartUnread } from '@spier/core/lib/unreadRecords'
 import { Button } from '@spier/ui/Button'
 import '../css/NextAction.css'
 
@@ -39,6 +45,9 @@ import '../css/NextAction.css'
  * the whole thing.
  */
 const NOTHING_DUE = 'Nothing is due'
+
+/** The heading when the record itself could not be opened: an absence says nothing then. */
+const NOT_CHECKED = 'What is due could not be checked'
 
 function withoutLeadingNothingDue(reason: string): string {
   const prefix = `${NOTHING_DUE}. `
@@ -58,6 +67,7 @@ export function NextAction({
   const then = stepAfterPrimary(evaluation)
   const rest = alsoDue.filter(o => o !== then)
   const tool = (then ?? primary)?.tool ?? null
+  const caution = primary ? unreadCaution([primary, ...alsoDue]) : incompleteCaution(evaluation)
   const launchable = tool && isToolEnabled(tool.id) ? tool : null
 
   return (
@@ -65,7 +75,9 @@ export function NextAction({
       {/* `<h5>`: the stage node's title is the `<h4>` this sits under, which is
           itself under `PageHeader`'s `<h2>` — see
           `docs/internals/css-and-page-template.md`. */}
-      <h5 className="next-action__act">{primary ? primary.title : NOTHING_DUE}</h5>
+      <h5 className="next-action__act">
+        {primary ? primary.title : isChartUnread(evaluation.unread) ? NOT_CHECKED : NOTHING_DUE}
+      </h5>
       <p className="next-action__trigger">
         {primary ? primary.reason : withoutLeadingNothingDue(reason)}
       </p>
@@ -95,6 +107,8 @@ export function NextAction({
           {rest.map(o => o.title).join(' · ')}
         </p>
       )}
+
+      {caution && <p className="next-action__also">{caution}</p>}
 
       {primary && (
         <p className="next-action__why">

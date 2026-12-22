@@ -128,6 +128,7 @@ export function FollowUpAppointmentView() {
       draft={draft}
       draftTitle="Live FHIR Appointment"
       recorder={recorder}
+      reads={['appointments']}
       recorded={
         <>
           {sorted.length > 0 && (

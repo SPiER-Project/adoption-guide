@@ -74,6 +74,7 @@ vi.mock('@spier/tool-views/context/PatientContext', () => ({
   usePatient: () => ({
     ...input,
     riskAlerts: scenario.riskAlerts,
+    unread: [],
   }),
 }))
 

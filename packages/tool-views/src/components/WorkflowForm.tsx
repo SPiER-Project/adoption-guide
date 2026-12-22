@@ -60,6 +60,7 @@ import { usePageHeaderOwner } from '../context/PageHeaderOwnerContext'
 import { useTrail } from '../context/useTrail'
 import { CodeDrawer } from './CodeDrawer'
 import { PatientChartHint } from './PatientChartHint'
+import { UnreadRecordsNotice } from './UnreadRecordsNotice'
 import { FhirJsonViewer } from './FhirJsonViewer'
 import { DataSourceErrorNotice } from './DataSourceErrorNotice'
 import { NextStep } from './NextStep'
@@ -67,6 +68,7 @@ import { PageHeader } from '@spier/ui/PageHeader'
 import { Button } from '@spier/ui/Button'
 import { Notice } from '@spier/ui/Notice'
 import type { RecorderStatus } from '../lib/useRecorder'
+import type { SliceKey } from '@spier/core/lib/dataSource/chartReads'
 import type { PathwayRecord } from '@spier/core/lib/pathwayEvaluation'
 import type {
   CarePlanResource,
@@ -135,6 +137,7 @@ export function WorkflowForm({
   draftTitle,
   recorder,
   recorded,
+  reads,
   children,
 }: {
   title: string
@@ -167,6 +170,11 @@ export function WorkflowForm({
   recorder: RecorderStatus
   /** What is already on the chart — a `RecordedList` or two — rendered after the notice. */
   recorded?: ReactNode
+  /**
+   * What is already on the chart that this form shows or decides from. When one
+   * of these could not be read, the form says so before the clinician fills it in.
+   */
+  reads: readonly SliceKey[]
   children: ReactNode
 }) {
   const pending = useMemo(() => pendingRecord(recorder.written), [recorder.written])
@@ -198,6 +206,7 @@ export function WorkflowForm({
               the three-branch rule and the words, because the fillers ask the
               same question on their results screen (clinical-app audit §1.8). */}
           <PatientChartHint />
+          <UnreadRecordsNotice only={reads} />
 
           {/* Disabled as a group while the EHR answers, so the entry cannot
               change or be sent twice under a save already in flight. */}

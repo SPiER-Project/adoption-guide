@@ -45,7 +45,14 @@
  * second, quieter one.
  */
 import { useEffect, useMemo, useRef } from 'react'
-import { evaluatePathway, stepAfterPrimary, type PathwayRecord } from '@spier/core/lib/pathwayEvaluation'
+import {
+  evaluatePathway,
+  incompleteCaution,
+  stepAfterPrimary,
+  unreadCaution,
+  type PathwayRecord,
+} from '@spier/core/lib/pathwayEvaluation'
+import { isChartUnread } from '@spier/core/lib/unreadRecords'
 import type { StoredResponse } from '@spier/core/types/fhir'
 import { Button } from '@spier/ui/Button'
 import { usePatient } from '../context/PatientContext'
@@ -77,6 +84,7 @@ export function NextStep({
     episodes,
     documentReferences,
     riskAlerts,
+    unread,
   } = usePatient()
   const links = useSurfaceLinks()
 
@@ -91,14 +99,18 @@ export function NextStep({
       episodes: fold(episodes, pending?.episodes),
       documentReferences: fold(documentReferences, pending?.documentReferences),
       riskAlerts: [...riskAlerts, ...(pending?.riskAlerts ?? [])],
+      unread,
     }),
-    [responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts, pending],
+    [responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts, unread, pending],
   )
   const evaluation = useMemo(() => evaluatePathway(record), [record])
   const { primary } = evaluation
   // An act with no form of its own (imminent risk) is followed by the step that has one.
   const then = stepAfterPrimary(evaluation)
   const tool = (then ?? primary)?.tool
+  const caution = primary
+    ? unreadCaution([primary, then].filter(o => o !== null))
+    : incompleteCaution(evaluation)
 
   // The tool's route on THIS surface. `tool.path` is the catalog's
   // clinician path; the guide renders the same view somewhere else, and where
@@ -124,7 +136,9 @@ export function NextStep({
           <span className="next-step__label">Next</span> {primary.title}
         </p>
       ) : (
-        <p className="next-step__act">Nothing else is due for this patient.</p>
+        <p className="next-step__act">
+          {isChartUnread(evaluation.unread) ? evaluation.reason : 'Nothing else is due for this patient.'}
+        </p>
       )}
 
       {/* A step with no launch is a standing instruction — "at every contact,
@@ -133,6 +147,7 @@ export function NextStep({
           chart's landing card makes the same call in the same words. */}
       {primary && !primary.tool && <p className="next-step__instruction">{primary.description}</p>}
       {then && <p className="next-step__instruction">Then: {then.title}.</p>}
+      {caution && <p className="next-step__instruction">{caution}</p>}
 
       {!preview && (
         <p className="next-step__actions">

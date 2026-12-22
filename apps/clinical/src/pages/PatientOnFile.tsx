@@ -18,6 +18,7 @@ import { Notice } from '@spier/ui/Notice'
 import { usePatient } from '@spier/tool-views/context/PatientContext'
 import { OnFileList } from '../components/OnFileList'
 import { DataSourceErrorNotice } from '@spier/tool-views/components/DataSourceErrorNotice'
+import { UnreadRecordsNotice } from '@spier/tool-views/components/UnreadRecordsNotice'
 import { useOnFileGroups } from '../lib/onFileGroups'
 
 export function PatientOnFile() {
@@ -86,6 +87,7 @@ export function PatientOnFile() {
       />
 
       <DataSourceErrorNotice error={dataSourceError} />
+      <UnreadRecordsNotice />
       {isSliceLoading && <Notice tone="info">Loading chart data from the connected EHR…</Notice>}
 
       <OnFileList groups={groups} />

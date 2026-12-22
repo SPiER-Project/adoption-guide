@@ -112,6 +112,7 @@ export function SafetyTaskView() {
       draft={draft}
       draftTitle="Live FHIR Task"
       recorder={recorder}
+      reads={['episodes', 'tasks']}
       recorded={
         <>
           {episodeTasks.length > 0 && (

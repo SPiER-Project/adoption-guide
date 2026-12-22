@@ -28,6 +28,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { makeId } from '@spier/core/lib/id'
 import {
+  DataSourceError,
   toDataSourceFailure,
   type DataSourceFailure,
   type SaveOutcome,
@@ -282,6 +283,10 @@ export function useCorrelatedSave({
             for (const driver of resolveCamsDrivers(slice.conditions ?? [], resolvedAt)) {
               await activeSource.saveArtifact(sliceKey, driver)
             }
+            // Drivers nobody could read are still open in the EHR.
+            if (slice.unread?.includes('conditions')) {
+              throw new DataSourceError('partly-saved', 'Condition could not be read, so no driver was resolved.')
+            }
           }
 
           // Decision 1 (#263): a positive screen opens the episode, and the
@@ -290,6 +295,11 @@ export function useCorrelatedSave({
           // running, not to a new one.
           if (!stampedDerived || !isPositiveScreen(stampedDerived.riskAlert.level)) return
           if (findOpenEpisode(slice.episodes ?? [])) return
+          // ⚠️ With the episodes unread, one may be open already, and a second
+          // would split this patient's care. The clinician is told instead.
+          if (slice.unread?.includes('episodes')) {
+            throw new DataSourceError('partly-saved', 'EpisodeOfCare could not be read, so none was opened.')
+          }
 
           // Named by a result only if the results are there to be named; the form
           // itself otherwise, rather than an Observation the EHR never stored.
@@ -312,7 +322,7 @@ export function useCorrelatedSave({
         },
       )
     },
-    [activeSource, ensureEncounter, saveAgainstEncounter, slice.conditions, slice.episodes, sliceKey, trackSave],
+    [activeSource, ensureEncounter, saveAgainstEncounter, slice.conditions, slice.episodes, slice.unread, sliceKey, trackSave],
   )
 
   // Generic adder for non-Questionnaire workflow artifacts. The source routes

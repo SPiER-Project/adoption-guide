@@ -136,6 +136,31 @@ describe('a call that did not send the record', () => {
   })
 })
 
+describe('a call that left out part of the record', () => {
+  const withoutKeys = (patientId: string, ...keys: string[]) =>
+    respond(request({
+      context: { patientId },
+      prefetch: Object.fromEntries(Object.entries(recordOf(patientId)).filter(([k]) => !keys.includes(k))),
+    })).cards
+
+  it('says a safety plan may already exist when the plans were not sent', () => {
+    // patient-001 has a safety plan on file, so the whole record owes none.
+    const plan = (cards: ReturnType<typeof withoutKeys>) => cards.find(c => /safety plan/i.test(c.summary))
+    expect(plan(withoutKeys('patient-001'))).toBeUndefined()
+    expect(plan(withoutKeys('patient-001', 'carePlans'))?.detail).toContain(
+      'Safety plans could not be read from the EHR, so this may already be done.',
+    )
+  })
+
+  it('never answers a partial record with silence, which reads as "nothing is due"', () => {
+    // patient-012 screened negative: with the whole record, no card at all.
+    expect(withoutKeys('patient-012')).toEqual([])
+    const cards = withoutKeys('patient-012', 'communications')
+    expect(cards.map(c => [c.indicator, c.extension?.['spier-card-id']])).toEqual([['info', 'cds-unread-records']])
+    expect(cards[0].detail).toContain('Contact and handoff records could not be read')
+  })
+})
+
 describe('forms without their results', () => {
   it('derives a critical card from a high-risk screener bundle', () => {
     const { cards } = respond(

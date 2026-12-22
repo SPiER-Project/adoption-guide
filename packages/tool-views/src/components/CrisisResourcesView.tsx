@@ -108,6 +108,7 @@ export function CrisisResourcesView() {
       draft={draft}
       draftTitle="Live FHIR Communication (crisis resources shared)"
       recorder={recorder}
+      reads={['communications']}
       recorded={
         shares.length > 0 ? (
           <RecordedList title="Crisis resources shared on this chart">

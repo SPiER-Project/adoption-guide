@@ -18,6 +18,8 @@ import { reassessmentStatusLabel } from '@spier/core/lib/reassessment'
 import { caringContactStatusLabel } from '@spier/core/lib/caringContactSchedule'
 import { formatDaysAgo, isoDay } from '@spier/tool-views/lib/dates'
 import type { FilterKey, SortCol } from '../lib/caseloadViews'
+import type { SliceKey } from '@spier/core/lib/dataSource/chartReads'
+import { isChartUnread } from '@spier/core/lib/unreadRecords'
 import type { DerivedRegistryRow } from '@spier/core/lib/registry'
 
 export interface CaseloadColumn {
@@ -66,6 +68,13 @@ function patientBody(row: DerivedRegistryRow): ReactNode {
   )
 }
 
+/** For a cell that would otherwise say "none" about a record nobody could open. */
+const NOT_READ = 'Could not be read'
+
+function isUnread(row: DerivedRegistryRow, ...keys: SliceKey[]): boolean {
+  return keys.some(key => row.unread.includes(key))
+}
+
 function followUpBody(row: DerivedRegistryRow): ReactNode {
   if (row.nextAppointment) {
     return (
@@ -78,6 +87,9 @@ function followUpBody(row: DerivedRegistryRow): ReactNode {
         </div>
       </>
     )
+  }
+  if (isUnread(row, 'appointments')) {
+    return <div className="caseload-activity-label">Visits: {NOT_READ.toLowerCase()}</div>
   }
   return (
     <div className="caseload-activity-label">
@@ -104,7 +116,11 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
     filterIsLabel: true,
     render: row => (
       <span className="caseload-stage">
-        {row.currentStage ? stageTitleById(row.currentStage) : 'Pathway complete'}
+        {isChartUnread(row.unread)
+          ? NOT_READ
+          : row.currentStage
+            ? stageTitleById(row.currentStage)
+            : 'Pathway complete'}
       </span>
     ),
   },
@@ -122,7 +138,7 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
       <RiskPill
         level={row.currentRiskLevel}
         label={RISK_LABEL[row.currentRiskLevel]}
-        title={riskTitle(row.currentRiskLevel)}
+        title={riskTitle(row.currentRiskLevel, row.unread)}
       />
     ),
   },
@@ -138,17 +154,25 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
           {row.episodeOpen ? (
             <>
               <div className="caseload-activity-label">
-                {row.openTaskCount === 0
+                {isUnread(row, 'tasks')
+                  ? 'Episode open · tasks could not be read'
+                  : row.openTaskCount === 0
                   ? 'Episode open · no open tasks'
                   : `${row.openTaskCount} open task${row.openTaskCount === 1 ? '' : 's'}`}
                 {row.overdueTaskCount > 0 ? ` · ${row.overdueTaskCount} overdue` : ''}
               </div>
               <div className="caseload-activity-date">
-                {row.nextTaskDue ? `Next due ${isoDay(row.nextTaskDue)}` : 'No due dates set'}
+                {row.nextTaskDue
+                  ? `Next due ${isoDay(row.nextTaskDue)}`
+                  : isUnread(row, 'tasks')
+                    ? null
+                    : 'No due dates set'}
               </div>
             </>
           ) : (
-            <div className="caseload-activity-label">No open episode</div>
+            <div className="caseload-activity-label">
+              {isUnread(row, 'episodes') ? `Episode: ${NOT_READ.toLowerCase()}` : 'No open episode'}
+            </div>
           )}
         </div>
         <div className="caseload-cell-group">{followUpBody(row)}</div>
@@ -167,12 +191,16 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
         <div className="caseload-activity-label">
           {row.unreachedStreak > 0
             ? `${row.unreachedStreak} unreached attempt${row.unreachedStreak === 1 ? '' : 's'}`
-            : 'No failed attempts'}
+            : isUnread(row, 'communications')
+              ? NOT_READ
+              : 'No failed attempts'}
         </div>
         <div className="caseload-activity-date">
           {row.noShowCount > 0
             ? `${row.noShowCount} no-show${row.noShowCount === 1 ? '' : 's'}`
-            : 'No no-shows'}
+            : isUnread(row, 'appointments')
+              ? 'Visits could not be read'
+              : 'No no-shows'}
         </div>
       </>
     ),
@@ -181,7 +209,7 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
     header: 'Referrals',
     render: row => (
       <div className="caseload-activity-label">
-        {row.openReferralCount > 0 ? `${row.openReferralCount} open` : 'None open'}
+        {row.openReferralCount > 0 ? `${row.openReferralCount} open` : isUnread(row, 'serviceRequests') ? NOT_READ : 'None open'}
       </div>
     ),
   },
@@ -190,7 +218,7 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
     render: row => (
       <>
         <div className="caseload-activity-label">
-          {row.lastAssessment ? isoDay(row.lastAssessment) : 'None on record'}
+          {row.lastAssessment ? isoDay(row.lastAssessment) : isChartUnread(row.unread) ? NOT_READ : 'None on record'}
         </div>
         <div className="caseload-activity-date">
           {row.reassessment.kind === 'no-cadence'
@@ -255,7 +283,11 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
               : 'ok'
       return (
         <>
-          <span className={`due-pill due-pill--${tone}`}>{caringContactStatusLabel(c)}</span>
+          <span className={`due-pill due-pill--${tone}`}>
+            {c.kind === 'no-transition' && isUnread(row, 'communications', 'documentReferences')
+              ? NOT_READ
+              : caringContactStatusLabel(c)}
+          </span>
           {c.kind !== 'no-transition' && (
             <div className="caseload-activity-date">Since transition {isoDay(c.transitionDate)}</div>
           )}
@@ -273,7 +305,9 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
           <div className="caseload-activity-date">{formatDaysAgo(row.lastActivity.date)}</div>
         </>
       ) : (
-        <div className="caseload-activity-label">No activity yet</div>
+        <div className="caseload-activity-label">
+          {isChartUnread(row.unread) ? NOT_READ : 'No activity yet'}
+        </div>
       ),
   },
   next: {
@@ -293,7 +327,14 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
       if (!next) {
         // No curated line and nothing the pathway is waiting on. Saying so beats
         // an empty cell, which reads as missing data.
-        return <div className="caseload-next-label">Nothing is due</div>
+        return (
+          <>
+            <div className="caseload-next-label">
+              {isChartUnread(row.unread) ? NOT_READ : 'Nothing is due'}
+            </div>
+            {row.nextStepCaution && <div className="caseload-activity-date">{row.nextStepCaution}</div>}
+          </>
+        )
       }
       return (
         <>
@@ -304,6 +345,9 @@ export const COLUMNS: Record<string, CaseloadColumn> = {
           <div className="caseload-next-rationale" title={next.rationale}>
             {next.rationale}
           </div>
+          {next === row.nextStep && row.nextStepCaution && (
+            <div className="caseload-activity-date">{row.nextStepCaution}</div>
+          )}
         </>
       )
     },

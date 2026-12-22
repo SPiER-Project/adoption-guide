@@ -168,6 +168,7 @@ export function LethalMeansCounselingView() {
       draft={draft}
       draftTitle={`Live FHIR Procedure + ${selectedMethods.length} action Observation${selectedMethods.length === 1 ? '' : 's'}`}
       recorder={recorder}
+      reads={['procedureObservations', 'procedures']}
       recorded={
         <>
           {procedures.length > 0 && (

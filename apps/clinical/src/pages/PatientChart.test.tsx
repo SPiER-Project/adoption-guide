@@ -60,6 +60,7 @@ vi.mock('@spier/tool-views/context/PatientContext', () => ({
     isSmartSession: false,
     walkthrough: scenario.walkthrough ?? [],
     isSliceLoading: false,
+    unread: [],
     dataSourceError: null,
     writebackReport: null,
   }),

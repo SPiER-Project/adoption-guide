@@ -10,6 +10,7 @@ import {
 } from '@spier/core/lib/measures'
 import { emptinessOf, type Emptiness } from '../lib/measureGaps'
 import { CohortScopeNotice } from '../components/CohortScopeNotice'
+import { CohortUnreadNotice } from '../components/CohortUnreadNotice'
 import { FhirJsonViewer } from '@spier/tool-views/components/FhirJsonViewer'
 import { useInspect } from '@spier/tool-views/context/InspectContext'
 import { PageHeader } from '@spier/ui/PageHeader'
@@ -204,6 +205,8 @@ export function MeasureDashboard() {
       {isLoading && entries.length === 0 && (
         <Notice tone="info">Reading the caseload from the connected server…</Notice>
       )}
+
+      <CohortUnreadNotice patients={slices} />
 
       <div className="md-controls">
         <label className="md-control-label" htmlFor="md-window">

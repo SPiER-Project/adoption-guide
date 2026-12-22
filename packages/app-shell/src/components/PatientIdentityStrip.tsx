@@ -38,15 +38,15 @@ function Field({ label, mono, children }: { label: string; mono?: boolean; child
 }
 
 export function PatientIdentityStrip({ dense }: { dense?: boolean }) {
-  const { patientDisplay, responses, observations, carePlans, communications, procedures, episodes, riskAlerts } =
+  const { patientDisplay, responses, observations, carePlans, communications, procedures, episodes, riskAlerts, unread } =
     usePatient()
   const risk = useMemo(
     () =>
       chartRiskLevel(
-        evaluatePathway({ responses, observations, carePlans, communications, procedures, episodes, riskAlerts }),
+        evaluatePathway({ responses, observations, carePlans, communications, procedures, episodes, riskAlerts, unread }),
         riskAlerts,
       ),
-    [responses, observations, carePlans, communications, procedures, episodes, riskAlerts],
+    [responses, observations, carePlans, communications, procedures, episodes, riskAlerts, unread],
   )
 
   if (dense) {
@@ -62,7 +62,7 @@ export function PatientIdentityStrip({ dense }: { dense?: boolean }) {
         <span className="identity-strip__meta">
           {patientDisplay.age && <>Age {patientDisplay.age} &middot; </>}MRN {patientDisplay.mrn}
         </span>
-        <RiskPill level={risk} label={RISK_LABEL[risk]} sm title={riskTitle(risk)} />
+        <RiskPill level={risk} label={RISK_LABEL[risk]} sm title={riskTitle(risk, unread)} />
       </div>
     )
   }
@@ -81,7 +81,7 @@ export function PatientIdentityStrip({ dense }: { dense?: boolean }) {
       <Field label="Sex">{patientDisplay.gender}</Field>
       <Divider />
       <Field label="Risk">
-        <RiskPill level={risk} label={RISK_LABEL[risk]} title={riskTitle(risk)} />
+        <RiskPill level={risk} label={RISK_LABEL[risk]} title={riskTitle(risk, unread)} />
       </Field>
     </div>
   )

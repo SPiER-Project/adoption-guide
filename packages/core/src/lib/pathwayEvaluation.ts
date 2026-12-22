@@ -95,6 +95,8 @@ import {
   slotName,
   type CaringContactState,
 } from './caringContactSchedule'
+import { isChartUnread, unreadAmong, unreadWords } from './unreadRecords'
+import type { SliceKey } from './dataSource/chartReads'
 import type { RiskAlert } from './observationMappers'
 import type {
   CarePlanResource,
@@ -197,6 +199,8 @@ export interface PathwayObligation {
    * would sit at the top of the chart forever.
    */
   standing: boolean
+  /** Records that would say this is already done, and could not be read. */
+  unread: SliceKey[]
 }
 
 export interface PathwayEvaluation {
@@ -228,6 +232,11 @@ export interface PathwayEvaluation {
    * as "does the protocol's first row apply".
    */
   screened: boolean
+  /**
+   * Records that could not be read and could add something to this answer. With
+   * nothing in `primary`, "nothing is due" is then only true of what was read.
+   */
+  unread: SliceKey[]
 }
 
 /** The slice of a chart this evaluator reads. Every bucket is optional. */
@@ -241,6 +250,8 @@ export interface PathwayRecord {
   /** Discharge safety packets are one of the two records that mark a care transition. */
   documentReferences?: DocumentReferenceResource[]
   riskAlerts?: RiskAlert[]
+  /** Which of these the EHR would not hand over. An empty bucket named here is not "none". */
+  unread?: readonly SliceKey[]
 }
 
 export interface EvaluatePathwayOptions {
@@ -444,6 +455,7 @@ function obligation(params: {
     urgency: params.urgency,
     tool: toolLaunch(params.tool),
     standing: params.standing ?? false,
+    unread: [],
   }
 }
 
@@ -490,6 +502,18 @@ export function evaluatePathway(
     assessmentArtifacts(slice).length > 0 ||
     tierHistory(slice).length > 0
   const walked = walkPathway(record, options)
+  return withUnread(record, withCaringContacts(record, options, walked, screened))
+}
+
+/** An evaluation before the failed reads are accounted for. */
+type Unqualified = Omit<PathwayEvaluation, 'unread'>
+
+function withCaringContacts(
+  record: PathwayRecord,
+  options: EvaluatePathwayOptions,
+  walked: Walked,
+  screened: boolean,
+): Unqualified {
   // Stamped at the same exit, for the same reason: the caring-contact step is
   // triggered by a transition, not reached by the tier walk, so it applies on
   // every row the walk can end on — a patient discharged with no tier on
@@ -507,6 +531,72 @@ export function evaluatePathway(
         caringContacts: caring.state,
         screened,
       }
+}
+
+/**
+ * Which records say each step has already been done. A step whose record could
+ * not be read is still shown (it is the safer of the two mistakes) and says so.
+ */
+const RETIRED_BY: Partial<Record<ObligationKind, SliceKey[]>> = {
+  // The open episode carries a risk level of its own, so one can exist unseen.
+  screen: ['episodes'],
+  'safety-plan': ['carePlans'],
+  'crisis-resources': ['communications'],
+  'stat-safety-evaluation': ['procedures'],
+  'caring-contact': ['communications', 'documentReferences'],
+}
+
+/** Name the failed reads on every step they bear on, and on the answer itself. */
+function withUnread(record: PathwayRecord, evaluation: Unqualified): PathwayEvaluation {
+  const qualify = (o: PathwayObligation): PathwayObligation => ({
+    ...o,
+    unread: unreadAmong(record.unread, RETIRED_BY[o.kind] ?? []),
+  })
+  const { primary, alsoDue, tier, caringContacts } = evaluation
+
+  // ⚠️ Nothing can be concluded from the absence of a record nobody could open,
+  // so "screen this patient" and "nothing is due" are both withdrawn. A step that
+  // rests on something actually present (a screen just completed) still stands.
+  if (isChartUnread(record.unread) && (!primary || primary.kind === 'screen')) {
+    return {
+      ...evaluation,
+      primary: null,
+      alsoDue: [],
+      reason: 'This patient’s record could not be read from the EHR, so what is due could not be checked.',
+      unread: unreadAmong(record.unread, record.unread ?? []),
+    }
+  }
+
+  // What could hold a step this answer does not list: a care transition that
+  // starts the caring contacts, or a risk level only the episode carries.
+  const couldAdd: SliceKey[] = [
+    ...(tier ? [] : (['episodes'] as const)),
+    ...(caringContacts.kind === 'opted-out' || [primary, ...alsoDue].some(o => o?.kind === 'caring-contact')
+      ? []
+      : (['communications', 'documentReferences'] as const)),
+  ]
+  return {
+    ...evaluation,
+    primary: primary && qualify(primary),
+    alsoDue: alsoDue.map(qualify),
+    unread: unreadAmong(record.unread, couldAdd),
+  }
+}
+
+/**
+ * The sentence for steps that may already be done, or null when every record
+ * that would say so was read. Pass the steps the reader is being shown.
+ */
+export function unreadCaution(steps: ReadonlyArray<PathwayObligation>): string | null {
+  const keys = steps.flatMap(o => o.unread)
+  if (keys.length === 0) return null
+  return `${unreadWords(keys)} could not be read from the EHR, so ${steps.length > 1 ? 'some of this' : 'this'} may already be done.`
+}
+
+/** The sentence for an answer of "nothing is due" that rests on a partial record, or null. */
+export function incompleteCaution(evaluation: PathwayEvaluation): string | null {
+  if (evaluation.primary || evaluation.unread.length === 0 || isChartUnread(evaluation.unread)) return null
+  return `${unreadWords(evaluation.unread)} could not be read from the EHR, so something may be due that is not shown here.`
 }
 
 /**
@@ -542,8 +632,8 @@ function evaluateCaringContacts(
   }
 }
 
-/** What the walk itself decides; the exit stamps the two record-wide facts. */
-type Walked = Omit<PathwayEvaluation, 'screened' | 'caringContacts'>
+/** What the walk itself decides; the exit stamps the record-wide facts. */
+type Walked = Omit<PathwayEvaluation, 'screened' | 'caringContacts' | 'unread'>
 
 function walkPathway(
   record: PathwayRecord,
