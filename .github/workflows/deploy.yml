@@ -102,11 +102,20 @@ jobs:
         working-directory: .
         run: npm ci
 
+      # Asked BEFORE the build, because the answer is the build's base path:
+      # `/adoption-guide` while the site is at github.io, empty once a custom
+      # domain is set in the repo's Pages settings. Reading it means setting the
+      # domain needs a re-run of this workflow and no edit to it. The output has
+      # no trailing slash, and Vite's base needs one.
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
       - name: Build web app
         working-directory: .
         run: npm run build
         env:
-          VITE_BASE: /adoption-guide/ # GitHub Pages serves under this subpath; Cloudflare/dev default to root (/)
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
 
       # ── Rendered HL7 IG (IG Publisher → ig/output) ────────────────────────
       #
@@ -352,20 +361,19 @@ jobs:
             echo "Both the CQL and QA gates ran either way — see the steps above."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # ── Combine: nest the rendered IG under the app at /adoption-guide/ig/ ──────────
+      # ── Combine: nest the rendered IG under the app at <base>/ig/ ───────────
+      # The notice goes into the COPY: ig/output is what the render cache holds.
       - name: Nest rendered IG under dist/ig
         run: |
           mkdir -p dist/ig
           cp -r ig/output/. dist/ig/
+          node scripts/add-ig-notice.mjs dist/ig
 
       # ── Publish the combined site ─────────────────────────────────────────
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: './dist' # app at /adoption-guide/, rendered IG at /adoption-guide/ig/
+          path: './dist' # app at the site root, rendered IG at ig/ under it
 
   deploy:
     environment:
@@ -712,7 +720,8 @@ jobs:
   # passed, so ungated bytes cannot reach the Worker.
   #
   # ⚠️ The web app is built a SECOND time here, and that is not waste: the Pages
-  # build sets `VITE_BASE=/adoption-guide/` and Cloudflare serves at the root, so
+  # build takes its base from the Pages settings (`/adoption-guide/` until a
+  # custom domain is set) and Cloudflare serves at the root, so
   # the two bundles genuinely differ. Copying `dist` across from `build`
   # would deploy Pages-based asset URLs to the Worker.
   cloudflare:

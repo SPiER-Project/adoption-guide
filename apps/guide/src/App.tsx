@@ -17,9 +17,9 @@ import { Routes, Route, Navigate, useParams } from 'react-router-dom'
  * every app's table and holds them to the ONE tool-view definition.
  *
  * ⚠️ **It carries no patient data, and its one data source is local.** The
- * fillers below write into an unseeded local store — the blank "play with
- * forms" state — which is what lets an instrument be tried with nothing
- * running. It holds no SMART session, so nothing here can reach a FHIR server.
+ * fillers below write into an unseeded store held in page memory — the blank
+ * "play with forms" state — which is what lets an instrument be tried with
+ * nothing running and nothing saved (`data/guideStore.ts`). It holds no SMART session, so nothing here can reach a FHIR server.
  * The chart experience belongs to the mock EHR; see `data/surfaces.ts`.
  */
 
@@ -39,6 +39,7 @@ import { PatientProvider } from '@spier/app-shell/context/PatientProvider'
 // chrome, so the choice disappears rather than moving. `Shell` is now
 // apps/clinical's, and picks between panel and launch.
 import { AppShell } from './components/AppShell'
+import { guideDataSource } from './data/guideStore'
 
 // Published paths of the CLINICAL app, kept working on this origin. Each used
 // to be a <Navigate> to its new home; those homes are apps/clinical routes on
@@ -273,7 +274,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <PresentationProvider>
-      <PatientProvider>
+      <PatientProvider dataSource={guideDataSource}>
         <AppRoutes />
       </PatientProvider>
     </PresentationProvider>

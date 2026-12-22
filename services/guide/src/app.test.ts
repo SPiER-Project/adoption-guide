@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import app from './index'
-import { IG_NOTICE_HTML } from './igNotice'
+import { IG_NOTICE_HTML } from '../../../packages/core/src/lib/igNotice'
 
 const BASE = 'http://guide.test'
 

@@ -5,9 +5,9 @@
  * ONE copy of the words, because four surfaces render it and three of them
  * cannot share a component: the two apps render `DevelopmentBanner`
  * (`packages/app-shell`), the mock EHR renders it server-side in its own chrome
- * (`services/mock-ehr/src/hostChrome.ts`), and the guide Worker writes it into
- * each IG page as it serves it (`services/guide/src/igNotice.ts`). A copy typed
- * into any of them would drift the first time the wording changes.
+ * (`services/mock-ehr/src/hostChrome.ts`), and the rendered IG has it written
+ * into each page (`igNotice.ts`, beside this file). A copy typed into any of
+ * them would drift the first time the wording changes.
  *
  * ⚠️ **The framed SMART panel does not carry it, deliberately.** The mock EHR
  * page around the frame already shows it; a second copy inside the frame would
