@@ -14,6 +14,9 @@ import type { CdsServiceResponse } from '@spier/core/lib/cdsHooks/types'
 
 const BASE = 'http://cds.test'
 
+/** A patient with nothing on file: the smallest record the service answers. */
+const EMPTY_RECORD = { questionnaireResponses: null, surveyObservations: null }
+
 /**
  * These tests exercise routing / CORS / card derivation, not auth — pin the JWT
  * policy to `off` so a bearer token is never required here. Bearer-JWT behavior
@@ -67,7 +70,7 @@ describe('OPTIONS preflight', () => {
 })
 
 describe('POST /cds-services/spier-patient-view', () => {
-  it('returns cards for a bundled patient with CORS', async () => {
+  it('returns cards with CORS', async () => {
     const res = await app.request(`${BASE}/cds-services/spier-patient-view`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: 'https://sandbox.cds-hooks.org' },
@@ -75,12 +78,23 @@ describe('POST /cds-services/spier-patient-view', () => {
         hook: 'patient-view',
         hookInstance: 'test',
         context: { patientId: 'patient-003' },
+        prefetch: EMPTY_RECORD,
       }),
     }, NO_AUTH)
     expect(res.status).toBe(200)
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*')
     const body = (await res.json()) as CdsServiceResponse
     expect(body.cards.length).toBeGreaterThan(0)
+  })
+
+  it('answers 412, naming what is missing, when the record was not sent', async () => {
+    const res = await app.request(`${BASE}/cds-services/spier-patient-view`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hook: 'patient-view', hookInstance: 'x', context: { patientId: 'patient-003' } }),
+    }, NO_AUTH)
+    expect(res.status).toBe(412)
+    expect((await res.json<{ error: string }>()).error).toContain('questionnaireResponses, surveyObservations')
   })
 
   it('rejects a non-JSON body with 400', async () => {
@@ -160,6 +174,7 @@ describe('SMART launch links come from configuration, not the request origin', (
         hook: 'patient-view',
         hookInstance: 'test',
         context: { patientId: 'patient-003' },
+        prefetch: EMPTY_RECORD,
       }),
     }, NO_AUTH)
     const body = (await res.json()) as CdsServiceResponse

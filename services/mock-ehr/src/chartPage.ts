@@ -27,13 +27,6 @@
  *
  * ── What this host deliberately does NOT do ─────────────────────────────────
  *
- * - **No prefetch on the CDS call.** A real EHR would hand the service the
- *   patient's QuestionnaireResponses. This host sends context only, so the
- *   service takes its documented fallback path and serves the bundled
- *   population scenario for that patient id. Same data either way (both read
- *   the scenarios), and it keeps this page from needing a bearer token for its
- *   own FHIR API. Named here because "no prefetch" silently selects a different
- *   code path in the service, and that should be a decision, not a surprise.
  * - **No SMART launch of its own devising.** The iframe's `src` is whatever
  *   `POST /_admin/launch` returns; this page never assembles OAuth parameters.
  * - **No login, no user, no encounter.** `patient-view` needs a patient; a

@@ -41,13 +41,13 @@ export interface PatientViewContext {
  * A CDS Hooks service invocation body (`POST /cds-services/{id}`).
  *
  * `prefetch` values are whatever FHIR the client resolved for our prefetch
- * templates — for us, a QuestionnaireResponse searchset Bundle (or a bare
- * resource / array, both of which we tolerate).
+ * templates: a searchset Bundle per key, `null` for a patient with none, and no
+ * key at all for a query it did not run.
  */
 export interface CdsHookRequest {
   hook: string
   hookInstance: string
-  /** FHIR base URL of the calling EHR (unused in v1 — we consume prefetch only). */
+  /** FHIR base URL of the calling EHR (unused — we consume prefetch only). */
   fhirServer?: string
   context: PatientViewContext
   prefetch?: Record<string, unknown>

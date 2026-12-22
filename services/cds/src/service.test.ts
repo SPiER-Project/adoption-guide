@@ -1,16 +1,41 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { populationScenariosAsOf } from '@spier/demo-population'
 import {
   PATIENT_VIEW_SERVICE,
   SERVICE_ID,
   buildPatientViewResponse,
+  type PatientViewOptions,
 } from './service'
 import type { CdsHookRequest } from './types'
+
+/** The record a host would send for a demo patient, under the published keys. */
+function recordOf(patientId: string): Record<string, unknown> {
+  const s = populationScenariosAsOf()[patientId]
+  return {
+    questionnaireResponses: s.responses.map(r => r.resource),
+    surveyObservations: s.observations,
+    procedureObservations: null,
+    carePlans: s.carePlans,
+    communications: s.communications ?? null,
+    episodes: s.episodes ?? null,
+    documentReferences: s.documentReferences ?? null,
+    procedures: s.procedures ?? null,
+  }
+}
+
+/** A response for a call that carried the record; fails the test if refused. */
+function respond(req: CdsHookRequest, options?: PatientViewOptions) {
+  const result = buildPatientViewResponse(req, options)
+  if (!result.ok) throw new Error(`refused: ${result.missing.join(', ')}`)
+  return result.response
+}
 
 function request(overrides: Partial<CdsHookRequest>): CdsHookRequest {
   return {
     hook: 'patient-view',
     hookInstance: 'test-instance',
     context: { patientId: 'patient-001' },
+    prefetch: overrides.prefetch ?? recordOf(overrides.context?.patientId ?? 'patient-001'),
     ...overrides,
   }
 }
@@ -32,16 +57,25 @@ const HIGH_RISK_CSSRS: unknown = {
 }
 
 describe('discovery definition', () => {
-  it('describes exactly the patient-view hook with a QR prefetch', () => {
+  it('asks for the whole record the pathway reads, not just the forms', () => {
     expect(PATIENT_VIEW_SERVICE.hook).toBe('patient-view')
     expect(PATIENT_VIEW_SERVICE.id).toBe(SERVICE_ID)
-    expect(PATIENT_VIEW_SERVICE.prefetch?.questionnaireResponses).toContain('{{context.patientId}}')
+    expect(PATIENT_VIEW_SERVICE.prefetch).toEqual({
+      questionnaireResponses: 'QuestionnaireResponse?patient={{context.patientId}}',
+      surveyObservations: 'Observation?patient={{context.patientId}}&category=survey',
+      procedureObservations: 'Observation?patient={{context.patientId}}&category=procedure',
+      carePlans: 'CarePlan?patient={{context.patientId}}',
+      communications: 'Communication?patient={{context.patientId}}',
+      episodes: 'EpisodeOfCare?patient={{context.patientId}}',
+      documentReferences: 'DocumentReference?patient={{context.patientId}}',
+      procedures: 'Procedure?patient={{context.patientId}}',
+    })
   })
 })
 
-describe('scenario fallback (no prefetch)', () => {
-  it('returns cards for a bundled population patient', () => {
-    const { cards } = buildPatientViewResponse(request({ context: { patientId: 'patient-001' } }))
+describe('a whole record', () => {
+  it('returns valid cards', () => {
+    const { cards } = respond(request({ context: { patientId: 'patient-001' } }))
     expect(cards.length).toBeGreaterThan(0)
     // Every card must satisfy the CDS Hooks required fields.
     for (const card of cards) {
@@ -61,27 +95,54 @@ describe('scenario fallback (no prefetch)', () => {
     // PRODUCT DEFAULT the published pathway never names. Decision §7.2 of the
     // clinical-app audit settles that defaults may be OFFERED and never
     // RECOMMENDED, so the dashboard is not a card any more.
-    const { cards } = buildPatientViewResponse(request({ context: { patientId: 'patient-010' } }))
+    const { cards } = respond(request({ context: { patientId: 'patient-010' } }))
     const urls = cards.flatMap((c) => (c.links ?? []).map((l) => l.url))
     expect(urls.some((u) => u.includes('/population/measures'))).toBe(false)
     // …and she is still told something, from the protocol itself.
     expect(cards.length).toBeGreaterThan(0)
     expect(cards.filter((c) => c.extension?.['spier-primary'] === true)).toHaveLength(1)
   })
+})
 
-  it('returns an empty (valid) card list for an unknown patient id', () => {
-    expect(buildPatientViewResponse(request({ context: { patientId: 'nope-999' } }))).toEqual({
-      cards: [],
-    })
+describe('a call that did not send the record', () => {
+  const ask = (prefetch: Record<string, unknown> | undefined, patientId = 'patient-001') =>
+    buildPatientViewResponse({ hook: 'patient-view', hookInstance: 'x', context: { patientId }, prefetch })
+  const NONE = { questionnaireResponses: null, surveyObservations: null }
+
+  it('is refused, even when the id is a demo patient’s', () => {
+    // It used to be answered with that demo patient's cards.
+    expect(ask(undefined)).toEqual({ ok: false, missing: ['questionnaireResponses', 'surveyObservations'] })
+  })
+
+  it('is refused when one of the two core reads is missing or failed', () => {
+    expect(ask({ questionnaireResponses: null })).toEqual({ ok: false, missing: ['surveyObservations'] })
+    expect(ask({ ...NONE, surveyObservations: { resourceType: 'OperationOutcome', issue: [] } }))
+      .toEqual({ ok: false, missing: ['surveyObservations'] })
+  })
+
+  it.each([
+    ['null', NONE],
+    ['empty Bundles', {
+      questionnaireResponses: { resourceType: 'Bundle', type: 'searchset', total: 0 },
+      surveyObservations: { resourceType: 'Bundle', type: 'searchset', total: 0, entry: [] },
+    }],
+  ])('is not confused with a patient who has nothing on file (%s): screen them', (_, prefetch) => {
+    for (const patientId of ['patient-001', 'ehr-patient']) {
+      const result = ask(prefetch, patientId)
+      const cards = result.ok ? result.response.cards : []
+      expect(cards.filter(c => c.extension?.['spier-primary'] === true)).toHaveLength(1)
+      expect(cards.some(c => c.indicator === 'critical')).toBe(false)
+    }
   })
 })
 
-describe('live path (prefetched QuestionnaireResponses)', () => {
+describe('forms without their results', () => {
   it('derives a critical card from a high-risk screener bundle', () => {
-    const { cards } = buildPatientViewResponse(
+    const { cards } = respond(
       request({
         context: { patientId: 'ehr-patient' },
         prefetch: {
+          surveyObservations: null,
           questionnaireResponses: {
             resourceType: 'Bundle',
             type: 'searchset',
@@ -123,10 +184,11 @@ describe('live path (prefetched QuestionnaireResponses)', () => {
   }
 
   it('recognizes a foreign-canonical PHQ-9 via LOINC item codes (Tier 2) and emits a card', () => {
-    const { cards } = buildPatientViewResponse(
+    const { cards } = respond(
       request({
         context: { patientId: 'ehr-patient' },
         prefetch: {
+          surveyObservations: null,
           questionnaireResponses: {
             resourceType: 'Bundle',
             type: 'searchset',
@@ -144,14 +206,13 @@ describe('problem-list guidance card (pathway Phase 5)', () => {
   const PROBLEM_LIST_CARD_ID = 'cds-problem-list-guidance'
 
   const guidanceCard = (patientId: string) =>
-    buildPatientViewResponse(request({ context: { patientId } })).cards.find(
+    respond(request({ context: { patientId } })).cards.find(
       (c) => c.extension?.['spier-card-id'] === PROBLEM_LIST_CARD_ID,
     )
 
   it('surfaces guidance for a patient whose risk status is documented at a positive tier', () => {
     // patient-009 carries a 93374-7 Observation valued `high` on the harmonized
-    // tier system (p009-risk-status). This is the whole point of the Worker
-    // change: the scenario's Observations now reach the card builder.
+    // tier system (p009-risk-status).
     const card = guidanceCard('patient-009')
     expect(card).toBeDefined()
     expect(card!.indicator).toBe('warning')
@@ -211,17 +272,14 @@ describe('SMART launch links (panel step 5)', () => {
   it('emits deep links when no launch URL is supplied', () => {
     // The default has to stay `absolute`: a caller that does not know its own
     // public URL must still get cards a human can follow.
-    const { cards } = buildPatientViewResponse(request({}))
+    const { cards } = respond(request({}))
     const links = linksOf(cards)
     expect(links.length).toBeGreaterThan(0)
     expect(links.every(l => l.type === 'absolute')).toBe(true)
   })
 
-  it('emits SMART launches on the fallback (no-prefetch) path', () => {
-    // This is the path the mock EHR's chart page actually takes — it sends
-    // context only — so if the two paths were going to disagree, it would be
-    // here that the demo broke.
-    const { cards } = buildPatientViewResponse(request({}), { smartLaunchUrl: LAUNCH })
+  it('emits SMART launches when one is', () => {
+    const { cards } = respond(request({}), { smartLaunchUrl: LAUNCH })
     const links = linksOf(cards)
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) {
@@ -232,9 +290,9 @@ describe('SMART launch links (panel step 5)', () => {
     }
   })
 
-  it('emits SMART launches on the live (prefetch) path too', () => {
-    const { cards } = buildPatientViewResponse(
-      request({ prefetch: { questionnaireResponses: HIGH_RISK_CSSRS } }),
+  it('emits them for a form without its results too', () => {
+    const { cards } = respond(
+      request({ prefetch: { questionnaireResponses: HIGH_RISK_CSSRS, surveyObservations: null } }),
       { smartLaunchUrl: LAUNCH },
     )
     const links = linksOf(cards)
@@ -246,30 +304,7 @@ describe('SMART launch links (panel step 5)', () => {
     // A misconfigured env var reaching the builder as '' must not produce SMART
     // links pointing at nothing — that would be a card whose button silently
     // launches the current page.
-    const { cards } = buildPatientViewResponse(request({}), { smartLaunchUrl: '' })
+    const { cards } = respond(request({}), { smartLaunchUrl: '' })
     expect(linksOf(cards).every(l => l.type === 'absolute')).toBe(true)
-  })
-})
-
-describe('the no-prefetch fallback serves the demo population as of today', () => {
-  // The scenario files are dated against an anchor (2026-08-11). Read on the
-  // real clock they drift a day a day: on 2026-10-06 patient-011's
-  // reassessment, designed as two days overdue, read 58. The fallback serves
-  // `populationScenariosAsOf(today)`, so the card says the same thing on any
-  // day and only its dates move.
-  afterEach(() => { vi.useRealTimers() })
-
-  function reassessCardOn(day: string) {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date(day))
-    const { cards } = buildPatientViewResponse(request({ context: { patientId: 'patient-011' } }))
-    return cards.find(c => c.summary === 'Reassess suicide risk')
-  }
-
-  it('says the same thing 56 days after the anchor as on it, with its dates moved', () => {
-    const onAnchor = reassessCardOn('2026-08-11T15:00:00Z')
-    const later = reassessCardOn('2026-10-06T15:00:00Z')
-    expect(onAnchor?.detail).toBe('BSSA on Aug 2: high risk. Overdue by 2 days.')
-    expect(later?.detail).toBe('BSSA on Sep 27: high risk. Overdue by 2 days.')
   })
 })

@@ -31,7 +31,7 @@
  * `packages/app-shell` decides when to call it and persists the result.
  */
 import { CAMS_DISPOSITION_SYSTEM } from '@spier/fhir-artifacts/generated/disposition-codes.generated'
-import { CAMS_DRIVER_CATEGORY } from './observationMappers/camsSectionB'
+import { CAMS_DRIVER_CATEGORY } from './camsDriverCategory'
 import type { ConditionResource, ObservationResource } from '../types/fhir'
 
 interface Coding { system?: string; code?: string; display?: string }

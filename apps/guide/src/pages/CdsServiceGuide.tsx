@@ -62,7 +62,8 @@ const DISCOVERY_CURL = `curl -s ${CDS_DISCOVERY_URL}`
 const INVOKE_CURL = `curl -X POST ${CDS_INVOKE_URL} \\
   -H 'Content-Type: application/json' \\
   -H "Authorization: Bearer $CDS_CLIENT_JWT" \\
-  -d '{"hook":"patient-view","hookInstance":"demo","context":{"userId":"Practitioner/demo","patientId":"patient-001"}}'`
+  -d '{"hook":"patient-view","hookInstance":"demo","context":{"userId":"Practitioner/demo","patientId":"p1"},
+       "prefetch":{"questionnaireResponses":null,"surveyObservations":null}}'`
 
 type DiscoveryState =
   | { status: 'loading' }
@@ -114,8 +115,8 @@ export function CdsServiceGuide() {
           <li>
             <strong>Cards</strong>: a <code>POST</code> with a patient in context returns{' '}
             <code>{'{ "cards": [...] }'}</code>: real CDS Hooks 2.0 cards, with a summary, an
-            indicator and a source. Invocation is authenticated; an unknown patient returns{' '}
-            <code>{'{ "cards": [] }'}</code>.
+            indicator and a source. Invocation is authenticated, and a call without the patient&rsquo;s
+            record is refused.
           </li>
           <li>
             <strong>A launch on the card</strong>: each card carries a link of{' '}
@@ -198,24 +199,25 @@ export function CdsServiceGuide() {
             test.
           </p>
           <p>
-            <strong>What to answer.</strong> Two derivation paths. When the request includes the
-            patient&rsquo;s completed <code>QuestionnaireResponse</code>s in <code>prefetch</code>,
-            the cards derive from that live data, behaving like a connected EHR. Without prefetch it
-            falls back to the bundled demo scenario for <code>patient-001</code>&hellip;
-            <code>patient-011</code>, including that patient&rsquo;s curated next step.
+            <strong>What to answer.</strong> The cards come from the record the host sends in{' '}
+            <code>prefetch</code>: the forms, results, care plans, contacts, episodes, documents and
+            procedures the discovery document lists. Send <code>null</code> for a query that finds
+            nothing; a patient with nothing on file gets a card to screen them. Leave out a query you
+            did not run. Without the forms or the survey results the service answers <code>412</code>,
+            because no cards at all would read as nothing due.
           </p>
           <p>
-            Either way the rule is the pathway&rsquo;s, not the endpoint&rsquo;s: the same
-            four inputs the <Link to="/guide/provider-app">Care Team App</Link> uses, from one shared
-            implementation.
+            The rule is the pathway&rsquo;s, not the endpoint&rsquo;s: the{' '}
+            <Link to="/guide/provider-app">Care Team App</Link> reads the same record through the
+            same implementation.
           </p>
         </Disclosure>
 
         <Disclosure summary="What this does and does not prove" hint="a demo service, prefetch-only">
           <ul className="surface-guide__list">
             <li>
-              <strong>It is prefetch-only.</strong> It never queries a FHIR server; live-path cards
-              come from what the client hands over in <code>prefetch</code>.
+              <strong>It is prefetch-only.</strong> It never queries a FHIR server and holds no
+              patient data, so a record the client leaves out is one it cannot take into account.
             </li>
             <li>
               <strong>Nothing is persisted</strong>, and the feedback endpoint accepts requests and

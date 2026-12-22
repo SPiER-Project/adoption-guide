@@ -166,8 +166,19 @@ In `services/cds/` — **the CDS Hooks service, on its own origin:**
 npm install && npm run verify   # copy-fhir + typecheck + eslint + check:csp + vitest
 ```
 ⚠️ **This is where the catalog dependency went.** Card derivation imports the
-catalog, the mappers and `@spier/demo-population`, so this job needs the
-generated FHIR tree and a root install — the inverse of the guide's.
+catalog and the mappers, so this job needs the generated FHIR tree and a root
+install — the inverse of the guide's.
+
+⚠️ **It holds no demo patients, and asks the host for the whole record**
+(2026-12-22). It used to ask for completed forms only, and to answer a call
+without them from the bundled demo patient with the same id. The prefetch it
+publishes is now the chart's own read table (`SLICE_READS`, the reads marked
+`pathway`), the mock EHR answers that same table, and a call without the two core
+reads is a 412. `services/mock-ehr/src/cdsMatchesChart.test.ts` compares the
+host's cards with the chart's for every demo patient. It cannot see a
+read whose loss changes no demo patient's cards (episodes, documents and
+means-safety results today), so `service.test.ts` in `services/cds` pins the
+published list of eight.
 
 ⚠️ **`SMART_LAUNCH_URL` is required and the invoke route 500s without it.** It
 was derived from the request origin, which was true while one Worker served both

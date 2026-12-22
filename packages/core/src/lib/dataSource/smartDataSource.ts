@@ -25,12 +25,7 @@
  *    the UI). There is deliberately no silent fallback to localStorage.
  */
 import type { SmartClient } from '../../types/smartClient'
-import { toolForQuestionnaireUrl, stripCanonicalVersion } from '../../data/catalog'
-import { deriveFromResponse } from '../deriveFromResponse'
-import { derivedFromTargets, isRetracted } from '../standing'
 import { stageForArtifact, PATHWAY_STAGE_SYSTEM } from '../patientPathway'
-import type { RiskAlert } from '../observationMappers'
-import { CAMS_DRIVER_CATEGORY } from '../observationMappers/camsSectionB'
 import { parseCapabilityStatement } from '../writeback/capability'
 import { buildDocumentReference } from '../writeback/documentReference'
 import { executeWritePlan } from '../writeback/execute'
@@ -46,38 +41,15 @@ import type { RegistryPatient } from '../registry'
 import { toRegistryPatient } from './registryPatient'
 import type { DerivedArtifacts, FhirDataSource, ResponseSave } from './types'
 import { DataSourceError, httpStatusOf, isAuthorizationStatus } from './failure'
+import { SLICE_READS, type SliceBuckets } from './chartReads'
+import { assembleSlice, emptyBuckets } from './chartSlice'
 import { LIFECYCLE_RESOURCE_TYPES } from './lifecycleTypes'
 import type {
-  AppointmentResource,
-  CarePlanResource,
-  CommunicationResource,
-  ConditionResource,
-  ConsentResource,
-  DocumentReferenceResource,
-  EncounterResource,
-  EpisodeOfCareResource,
-  FlagResource,
-  ProcedureResource,
-  ServiceRequestResource,
-  TaskResource,
   FhirResource,
-  ObservationResource,
   PatientSlice,
   QuestionnaireResponseResource,
   StoredResponse,
 } from '../../types/fhir'
-
-/** Display name for a fetched QR: catalog tool by canonical URL, else the
- *  canonical's last path segment, else the resource id. */
-function questionnaireNameFor(qr: QuestionnaireResponseResource): string {
-  const tool = toolForQuestionnaireUrl(qr.questionnaire)
-  if (tool) return tool.shortName ?? tool.name
-  if (qr.questionnaire) {
-    const tail = stripCanonicalVersion(qr.questionnaire).split('/').pop()
-    if (tail) return tail
-  }
-  return `QuestionnaireResponse/${qr.id ?? 'unknown'}`
-}
 
 /**
  * Turn a create failure into a scorecard-friendly message. fhirclient throws an
@@ -91,16 +63,6 @@ function describeCreateError(resourceType: string, err: unknown): string {
   return status
     ? `Failed to create ${resourceType} — HTTP ${status}: ${detail}`
     : `Failed to create ${resourceType}: ${detail}`
-}
-
-function toStoredResponse(qr: QuestionnaireResponseResource): StoredResponse {
-  const meta = qr.meta as { lastUpdated?: string } | undefined
-  return {
-    id: qr.id ?? `qr-${Math.random().toString(36).slice(2)}`,
-    questionnaireName: questionnaireNameFor(qr),
-    completedAt: qr.authored ?? meta?.lastUpdated ?? '',
-    resource: qr,
-  }
 }
 
 /**
@@ -186,81 +148,6 @@ function withPatientLink<T extends FhirResource>(resource: T, patientId: string)
 }
 
 
-/** Where one search's results land while a slice is being assembled. */
-type SliceKey =
-  | 'questionnaireResponses'
-  | 'surveyObservations'
-  | 'procedureObservations'
-  | 'carePlans'
-  | 'communications'
-  | 'episodes'
-  | 'flags'
-  | 'tasks'
-  | 'documentReferences'
-  | 'serviceRequests'
-  | 'appointments'
-  | 'consents'
-  | 'procedures'
-  | 'conditions'
-  | 'encounters'
-
-type SliceBuckets = Record<SliceKey, FhirResource[]>
-
-interface SliceRead {
-  key: SliceKey
-  type: string
-  params: string
-  /**
-   * The chart's core data: a failure here surfaces as the chart's error state.
-   * Everything else is best-effort — a server may not grant those scopes, and
-   * the chart still works without them — and degrades to an empty bucket.
-   */
-  core?: true
-}
-
-/**
- * The fifteen searches a chart slice is made of.
- *
- * ⚠️ **A table rather than fifteen lines of `Promise.all`, because there are
- * now TWO readers of it** — `getSlice` for one patient and `getSlices` for a
- * whole cohort — and fifteen searches written out twice is exactly the
- * hand-duplicated list this repo has `check:dupes` for. Adding a type here
- * adds it to both reads and to the slice.
- */
-const SLICE_READS: SliceRead[] = [
-  { key: 'questionnaireResponses', type: 'QuestionnaireResponse', params: '', core: true },
-  { key: 'surveyObservations', type: 'Observation', params: '&category=survey', core: true },
-  // Stage-4 means-safety actions are category `procedure`, not `survey` — they
-  // record what was secured, not an instrument's answers. Best-effort so a
-  // server that rejects the second query still returns a usable chart.
-  { key: 'procedureObservations', type: 'Observation', params: '&category=procedure' },
-  { key: 'carePlans', type: 'CarePlan', params: '' },
-  { key: 'communications', type: 'Communication', params: '' },
-  // Stage 7 (Track Risk Over Time).
-  { key: 'episodes', type: 'EpisodeOfCare', params: '' },
-  { key: 'flags', type: 'Flag', params: '' },
-  { key: 'tasks', type: 'Task', params: '' },
-  // Stage 5 (Coordinate Handoffs).
-  { key: 'documentReferences', type: 'DocumentReference', params: '' },
-  { key: 'serviceRequests', type: 'ServiceRequest', params: '' },
-  { key: 'appointments', type: 'Appointment', params: '' },
-  { key: 'consents', type: 'Consent', params: '' },
-  // Stage 4 (Document Safety Actions) — the lethal-means counseling Procedure
-  // the Stage-8 measure counts.
-  { key: 'procedures', type: 'Procedure', params: '' },
-  // The problems an instrument recorded (CAMS Section B's drivers), narrowed by
-  // their marker category: an unfiltered read would pull the EHR's whole problem
-  // list into a bucket that means "recorded by a SPiER instrument".
-  {
-    key: 'conditions',
-    type: 'Condition',
-    params: `&category=${encodeURIComponent(`${CAMS_DRIVER_CATEGORY.system}|${CAMS_DRIVER_CATEGORY.code}`)}`,
-  },
-  // #263 correlation hinge: without it the chart still renders, it just cannot
-  // group artifacts by contact.
-  { key: 'encounters', type: 'Encounter', params: '' },
-]
-
 /**
  * Add what this session wrote, where the search has not caught up with it yet.
  *
@@ -309,53 +196,6 @@ function matchesReadFilter(resource: FhirResource, params: string): boolean {
   const code = bar >= 0 ? token.slice(bar + 1) : token
   const categories = (resource as { category?: Array<{ coding?: Array<{ system?: string; code?: string }> }> }).category ?? []
   return categories.some(c => c.coding?.some(cd => cd.code === code && (system === undefined || cd.system === system)))
-}
-
-function emptyBuckets(): SliceBuckets {
-  return Object.fromEntries(SLICE_READS.map(r => [r.key, [] as FhirResource[]])) as SliceBuckets
-}
-
-/** One patient's buckets, turned into the slice the app reads. */
-function assembleSlice(buckets: SliceBuckets): PatientSlice {
-  // A server may return the same Observation under both category queries.
-  const observations = [...buckets.surveyObservations, ...buckets.procedureObservations].filter(
-    (o, i, all) => !o.id || all.findIndex(x => x.id === o.id) === i,
-  )
-
-  const responses = buckets.questionnaireResponses
-    .map(qr => toStoredResponse(qr as QuestionnaireResponseResource))
-    .sort((a, b) => new Date(a.completedAt).getTime() - new Date(b.completedAt).getTime())
-
-  // Recompute risk alerts from the QRs in chronological order, keeping the
-  // latest alert per tool — the same upsert semantics as the local store.
-  // A withdrawn form raises none, and nor does a form any of whose results was
-  // withdrawn: recomputing from its answers would restate what the EHR took back.
-  let riskAlerts: RiskAlert[] = []
-  const withdrawnForms = new Set(observations.filter(isRetracted).flatMap(derivedFromTargets))
-  for (const r of responses) {
-    if (isRetracted(r.resource) || withdrawnForms.has(`QuestionnaireResponse/${r.resource.id}`)) continue
-    const derived = deriveFromResponse(r.resource)
-    if (!derived) continue
-    riskAlerts = [...riskAlerts.filter(a => a.tool !== derived.riskAlert.tool), derived.riskAlert]
-  }
-
-  return {
-    responses,
-    observations: observations as ObservationResource[],
-    carePlans: buckets.carePlans as CarePlanResource[],
-    communications: buckets.communications as CommunicationResource[],
-    episodes: buckets.episodes as EpisodeOfCareResource[],
-    flags: buckets.flags as FlagResource[],
-    tasks: buckets.tasks as TaskResource[],
-    documentReferences: buckets.documentReferences as DocumentReferenceResource[],
-    serviceRequests: buckets.serviceRequests as ServiceRequestResource[],
-    appointments: buckets.appointments as AppointmentResource[],
-    consents: buckets.consents as ConsentResource[],
-    procedures: buckets.procedures as ProcedureResource[],
-    conditions: buckets.conditions as ConditionResource[],
-    encounters: buckets.encounters as EncounterResource[],
-    riskAlerts,
-  }
 }
 
 export class SmartDataSource implements FhirDataSource, WritebackTarget {

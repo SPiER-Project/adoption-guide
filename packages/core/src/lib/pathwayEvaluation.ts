@@ -263,7 +263,7 @@ export interface EvaluatePathwayOptions {
  * ⚠️ **In that order.** A retracted result has to be seen beside its form, or
  * the form looks unscored and its answers bring back the result just retracted.
  */
-function asSlice(record: PathwayRecord): PatientSlice {
+export function recordAsRead(record: PathwayRecord): PatientSlice {
   const responses = record.responses ?? []
   const stored = record.observations ?? []
   return standingRecord({
@@ -480,7 +480,7 @@ export function evaluatePathway(
   record: PathwayRecord,
   options: EvaluatePathwayOptions = {},
 ): PathwayEvaluation {
-  const slice = asSlice(record)
+  const slice = recordAsRead(record)
   // ⚠️ Stamped HERE, at one exit, rather than on each of the walk's six
   // returns. "Has this patient been screened" is a property of the record and
   // not of which row matched, and threading it through every branch is how one
@@ -551,7 +551,7 @@ function walkPathway(
 ): Walked {
   const now = options.now ?? new Date()
   const pathway = options.pathway ?? loadPathway()
-  const slice = asSlice(record)
+  const slice = recordAsRead(record)
 
   const screenStep = stepAtStage(pathway, 'identify-possible-risk')
   const assessStep = stepAtStage(pathway, 'clarify-risk')

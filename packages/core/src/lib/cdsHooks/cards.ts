@@ -33,6 +33,7 @@ import { DEPLOY_ORIGINS } from '../deployOrigins'
 import { intentForLaunchPath } from '../smartIntent'
 import {
   evaluatePathway,
+  recordAsRead,
   type EvaluatePathwayOptions,
   type ObligationUrgency,
   type PathwayObligation,
@@ -40,7 +41,6 @@ import {
 } from '../pathwayEvaluation'
 import { makeUuid, truncateSummary } from './cardShape'
 import { buildProblemListGuidanceCard } from './problemListCard'
-import { standingRecord } from '../standing'
 import type { Card, CdsIndicator, CdsLink, Coding } from './types'
 
 // Deployed app base — links point here so a real CDS client (which has no idea
@@ -227,8 +227,9 @@ export function buildCdsCards({
 
   // Last on purpose — it is a documentation prompt, and the actionable cards
   // above are what a clinician should reach first. It carries no link, so it
-  // can never be a duplicate of one.
-  const guidance = buildProblemListGuidanceCard(standingRecord(record).observations ?? [])
+  // can never be a duplicate of one. It reads the record as the evaluator does,
+  // so a form on file without its results prompts it too.
+  const guidance = buildProblemListGuidanceCard(recordAsRead(record).observations)
   if (guidance) cards.push(guidance)
 
   return cards

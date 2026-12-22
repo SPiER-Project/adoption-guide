@@ -581,11 +581,6 @@ discovered.
 the writeback ladder POSTs one resource at a time, and an endpoint nothing
 exercises is an endpoint nobody has watched reject anything. **No encounter page, no user, no login**
 — `patient-view` needs a patient, and a fabricated practitioner would be theatre.
-**No CDS prefetch**: the chart page sends context only, so the service takes its
-documented fallback path and serves the bundled scenario for that patient id.
-Same data either way, and it keeps the page from needing a bearer token for this
-server's own API — but it does silently select a different code path in the
-service, so it is a decision rather than an omission.
 
 ## Verify
 

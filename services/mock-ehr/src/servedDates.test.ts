@@ -10,7 +10,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import app from './app'
-import { questionnaireResponseBundle } from './cdsPrefetch'
+import { patientViewPrefetch } from './cdsPrefetch'
 import { servableFor } from './fhirResponses'
 
 // 56 days after the anchor. p011-enc-ed starts 2026-08-02 as authored; p003's
@@ -39,8 +39,9 @@ describe('served dates', () => {
   })
 
   it('the CDS prefetch hands the service today’s dates, not the anchor’s', async () => {
-    const bundle = await questionnaireResponseBundle('patient-003', null, 'https://ehr.test/fhir')
-    const authored = bundle.entry?.map(e => (e.resource as { authored?: string }).authored) ?? []
+    const { questionnaireResponses } =
+      patientViewPrefetch('patient-003', await servableFor({}), 'https://ehr.test/fhir')
+    const authored = questionnaireResponses.entry.map(e => (e.resource as { authored?: string }).authored)
     expect(authored.length).toBeGreaterThan(0)
     expect(authored).toContain('2026-10-06T00:00:00.000Z')
   })

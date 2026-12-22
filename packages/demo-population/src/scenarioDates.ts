@@ -16,8 +16,8 @@
  * not writes dates a clinician's submission months after every fixture.
  * Re-dating the files on a schedule means a bot committing to `main`.
  *
- * So the two Workers that serve the population — the mock EHR and the CDS
- * service's no-prefetch fallback — serve it `asOf(now)`: every date in a
+ * So the Worker that serves the population, the mock EHR, serves it
+ * `asOf(now)`: every date in a
  * scenario moved forward by the whole UTC days between the anchor and today.
  * The apps keep the real clock, a clinician's write is dated coherently with the
  * record around it, and the designed states hold on any day.
