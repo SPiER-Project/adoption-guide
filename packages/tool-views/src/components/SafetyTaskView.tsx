@@ -15,7 +15,7 @@ import {
 } from '@spier/core/lib/riskEpisode'
 import { displayFor } from '@spier/core/lib/codedOption'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { todayLocalIso, isoDay } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -34,7 +34,7 @@ import { Button } from '@spier/ui/Button'
  */
 
 export function SafetyTaskView() {
-  const { addArtifact, activePatientId, episodes, tasks } = usePatient()
+  const { activePatientId, episodes, tasks } = usePatient()
 
   const openEpisode = useMemo(() => findOpenEpisode(episodes), [episodes])
   const episodeTasks = useMemo(
@@ -47,7 +47,7 @@ export function SafetyTaskView() {
   const [owner, setOwner] = useState('')
   const [triggers, setTriggers] = useState<string[]>([])
   const [note, setNote] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const isEscalation = taskType === 'escalation'
 
@@ -84,10 +84,10 @@ export function SafetyTaskView() {
       note: note.trim() || undefined,
       authoredOn: new Date().toISOString(),
     })
-    addArtifact(task)
-    report(`${displayFor(SAFETY_TASK_TYPES, taskType)} recorded.`, task)
-    setNote('')
-    setTriggers([])
+    recorder.record(`${displayFor(SAFETY_TASK_TYPES, taskType)} recorded.`, [task], () => {
+      setNote('')
+      setTriggers([])
+    })
   }
 
   return (
@@ -111,8 +111,7 @@ export function SafetyTaskView() {
       }
       draft={draft}
       draftTitle="Live FHIR Task"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         <>
           {episodeTasks.length > 0 && (
@@ -130,7 +129,10 @@ export function SafetyTaskView() {
                     {isTaskOpen(t) && (
                       <>
                         {' '}
-                        <Button size="sm" onClick={() => addArtifact(completeTask(t))}>
+                        <Button
+                          size="sm"
+                          onClick={() => recorder.record('Task marked complete.', [completeTask(t)])}
+                        >
                           Mark complete
                         </Button>
                       </>

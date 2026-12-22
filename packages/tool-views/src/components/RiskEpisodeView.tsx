@@ -15,7 +15,7 @@ import {
 } from '@spier/core/lib/riskEpisode'
 import { displayFor } from '@spier/core/lib/codedOption'
 import { WorkflowForm, WorkflowField, WorkflowHint } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { todayLocalIso } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -36,7 +36,7 @@ import { Button } from '@spier/ui/Button'
  */
 
 export function RiskEpisodeView() {
-  const { addArtifact, activePatientId, episodes, flags, observations, responses } = usePatient()
+  const { activePatientId, episodes, flags, observations, responses } = usePatient()
   // ⚠️ **The success notice's "Open the risk registry" link is gone (2026-09-21).**
   // Opening an episode left a clinician with three places to go — the registry,
   // the chart, and whatever the pathway owed next — which is clinical-app audit
@@ -74,7 +74,7 @@ export function RiskEpisodeView() {
   const [startDate, setStartDate] = useState(todayLocalIso())
   const [closureReason, setClosureReason] = useState(CLOSURE_REASONS[0].code)
   const [endDate, setEndDate] = useState(todayLocalIso())
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
   // Default to whatever the concept layer would pick, so the common case is
   // one click rather than a required decision.
   const [triggerRef, setTriggerRef] = useState<string>(
@@ -117,21 +117,21 @@ export function RiskEpisodeView() {
       triggerRef: requiresTrigger ? triggerRef : undefined,
     })
     const flag = buildFlag({ id: `flag-${id}`, patientId: activePatientId, startDate })
-    addArtifact(episode)
-    addArtifact(flag)
-    report('Episode opened and chart banner raised.', episode, flag)
+    recorder.record('Episode opened and chart banner raised.', [episode, flag])
   }
 
   function handleClose(e: React.FormEvent) {
     e.preventDefault()
     if (!openEpisode) return
     const closed = closeEpisode(openEpisode, { closureReason, endDate })
-    addArtifact(closed)
     // Clear the banner in the same action — a flag outliving its episode is
-    // the failure mode this recorder exists to prevent.
+    // the failure mode this recorder exists to prevent. Second, so a close the
+    // EHR refuses leaves the banner up over an episode that is still open.
     const cleared = activeFlag ? clearFlag(activeFlag, endDate) : null
-    if (cleared) addArtifact(cleared)
-    report('Episode closed and chart banner cleared.', ...[closed, cleared].filter(r => r !== null))
+    recorder.record(
+      'Episode closed and chart banner cleared.',
+      [closed, cleared].filter(r => r !== null),
+    )
   }
 
   const tier = episodeCurrentTier(openEpisode)
@@ -158,8 +158,7 @@ export function RiskEpisodeView() {
       }
       draft={draft}
       draftTitle={openEpisode ? 'Live FHIR (close episode)' : 'Live FHIR (open episode + flag)'}
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
     >
       {openEpisode ? (
         <>

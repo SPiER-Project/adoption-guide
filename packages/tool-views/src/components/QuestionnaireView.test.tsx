@@ -63,6 +63,8 @@ const { SurfaceLinksContext } = await import('../context/SurfaceLinksContext')
 const { PresentationProvider } = await import('../context/PresentationProvider')
 const { QuestionnaireView } = await import('./QuestionnaireView')
 const { QUESTIONNAIRE_URLS } = await import('@spier/fhir-artifacts/generated/questionnaire-urls.generated')
+import type { SaveOutcome } from '@spier/core/lib/dataSource/failure'
+import type { GeneratedCarePlan } from '@spier/core/lib/carePlanMappers'
 import type { PatientContextType } from '../context/PatientContext'
 import type { SurfaceLinks } from '../context/SurfaceLinksContext'
 
@@ -82,8 +84,19 @@ const LINKS: SurfaceLinks = {
   launchHref: () => '/patient/assessments/stanley-and-brown',
 }
 
-const addResponse = vi.fn()
-const addCarePlan = vi.fn()
+const LANDED: SaveOutcome = { landed: true, failure: null }
+const REFUSED: SaveOutcome = {
+  landed: false,
+  failure: { kind: 'nothing-saved', detail: 'HTTP 422' },
+}
+/** A care plan as a mapper hands it over: what is in it is not this file's subject. */
+const PLAN: GeneratedCarePlan = {
+  resource: { resourceType: 'CarePlan', id: 'plan-1', status: 'active', intent: 'plan' },
+  activities: [],
+  isEmpty: false,
+}
+const addResponse = vi.fn<PatientContextType['addResponse']>(() => Promise.resolve(LANDED))
+const addCarePlan = vi.fn<PatientContextType['addCarePlan']>(() => Promise.resolve(LANDED))
 
 /** An empty chart with a patient in context — the ordinary clinical session. */
 function patientValue(): PatientContextType {
@@ -112,13 +125,18 @@ function patientValue(): PatientContextType {
  * instance — which is what the last test here is about. A rerender with
  * different props is exactly what walking from one tool page to the next does.
  */
-function filler(url: string, name: string) {
+function filler(url: string, name: string, carePlanMapper?: () => GeneratedCarePlan) {
   return (
     <MemoryRouter initialEntries={['/patient/assessments/cssrs-screener']}>
       <PresentationProvider initialMode="ehr">
         <PatientContext.Provider value={patientValue()}>
           <SurfaceLinksContext.Provider value={LINKS}>
-            <QuestionnaireView title={name} questionnaireUrl={url} persistName={name} />
+            <QuestionnaireView
+              title={name}
+              questionnaireUrl={url}
+              persistName={name}
+              carePlanMapper={carePlanMapper}
+            />
           </SurfaceLinksContext.Provider>
         </PatientContext.Provider>
       </PresentationProvider>
@@ -258,7 +276,7 @@ describe('QuestionnaireView — the two exits from the results screen', () => {
     saveButton().click()
 
     await waitFor(() => expect(addResponse).toHaveBeenCalledTimes(1))
-    const [name, written] = addResponse.mock.calls[0] as [string, QuestionnaireResponseResource]
+    const [name, written] = addResponse.mock.calls[0]
     expect(name).toBe('C-SSRS Screener')
     // Stamped with the source Questionnaire's canonical, as it always was —
     // the downstream mapper dispatch is keyed on it.
@@ -284,7 +302,7 @@ describe('QuestionnaireView — the two exits from the results screen', () => {
     saveButton().click()
 
     await waitFor(() => expect(addResponse).toHaveBeenCalledTimes(1))
-    const [, written] = addResponse.mock.calls[0] as [string, QuestionnaireResponseResource]
+    const [, written] = addResponse.mock.calls[0]
     expect(written.status).toBe('completed')
   })
 
@@ -303,6 +321,105 @@ describe('QuestionnaireView — the two exits from the results screen', () => {
     expect(document.querySelector('.submit-review')).toBeNull()
     expect(document.querySelector('.submit-result-summary')).toBeNull()
     expect(addResponse).not.toHaveBeenCalled()
+  })
+})
+
+/**
+ * ⚠️ "Saved to the chart" was set by the press until 2026-12-22, so a refused
+ * suicide-risk screen read as a saved one. These hold it to the EHR's answer.
+ */
+describe('QuestionnaireView — the form says saved only when it is', () => {
+  const SAVED = 'Saved to the chart.'
+
+  async function submitAndSave(plan?: () => GeneratedCarePlan) {
+    form.submitted = highRiskScreen()
+    const view = render(filler(QUESTIONNAIRE_URLS['C-SSRS-Screener'], 'C-SSRS Screener', plan))
+    submit()
+    await waitFor(() => expect(document.querySelector('.submit-review')).not.toBeNull())
+    saveButton().click()
+    return view
+  }
+
+  it('claims nothing while the EHR is still answering, and cannot be pressed twice', async () => {
+    let answer!: (outcome: SaveOutcome) => void
+    addResponse.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)))
+    await submitAndSave()
+
+    const waiting = await screen.findByRole('button', { name: /Saving/ })
+    expect((waiting as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.queryByText(SAVED)).toBeNull()
+
+    answer(LANDED)
+    await screen.findByText(SAVED)
+  })
+
+  it('a refused save keeps the results, says so, and can be tried again', async () => {
+    addResponse.mockResolvedValueOnce(REFUSED)
+    await submitAndSave()
+
+    await screen.findByText('Not saved to the EHR.')
+    expect(screen.queryByText(SAVED)).toBeNull()
+    expect(document.querySelector('.submit-result-summary')).not.toBeNull()
+    expect(document.querySelector('.next-step__actions')).toBeNull()
+
+    saveButton().click()
+    await screen.findByText(SAVED)
+    expect(screen.queryByText('Not saved to the EHR.')).toBeNull()
+    // The same response both times — a retry, not a second screen.
+    expect(addResponse.mock.calls[1][1]).toBe(addResponse.mock.calls[0][1])
+  })
+
+  it('a form that landed without its episode is reported as partly saved, with no retry', async () => {
+    addResponse.mockResolvedValueOnce({
+      landed: true,
+      failure: { kind: 'partly-saved', detail: 'HTTP 403' },
+    })
+    await submitAndSave()
+
+    await screen.findByText('Saved to the chart, but not everything.')
+    expect(screen.queryByText(SAVED)).toBeNull()
+    expect(screen.queryByRole('button', { name: /Save to the chart/ })).toBeNull()
+  })
+
+  it('retries only the plan when the form landed and the plan did not', async () => {
+    const plan = (): GeneratedCarePlan => PLAN
+    addCarePlan.mockResolvedValueOnce(REFUSED)
+    await submitAndSave(plan)
+
+    await screen.findByText('The plan is not in the chart yet')
+    saveButton().click()
+    await screen.findByText(SAVED)
+    expect(addResponse).toHaveBeenCalledTimes(1)
+    expect(addCarePlan).toHaveBeenCalledTimes(2)
+  })
+
+  it('still reports what failed with the form after the plan is retried', async () => {
+    addResponse.mockResolvedValueOnce({
+      landed: true,
+      failure: { kind: 'partly-saved', detail: 'HTTP 403' },
+    })
+    addCarePlan.mockResolvedValueOnce(REFUSED)
+    await submitAndSave(() => PLAN)
+
+    await screen.findByText('The plan is not in the chart yet')
+    saveButton().click()
+    await screen.findByText('Saved to the chart, but not everything.')
+    expect(screen.queryByText(SAVED)).toBeNull()
+  })
+
+  it('does not mark the next instrument saved when an earlier save answers late', async () => {
+    let answer!: (outcome: SaveOutcome) => void
+    addResponse.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)))
+    const { rerender } = await submitAndSave()
+    await screen.findByRole('button', { name: /Saving/ })
+
+    rerender(filler(QUESTIONNAIRE_URLS['PHQ-9'], 'PHQ-9'))
+    submit()
+    await waitFor(() => expect(saveButton()).toBeDefined())
+    answer(LANDED)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(screen.queryByText(SAVED)).toBeNull()
+    expect(saveButton()).toBeDefined()
   })
 })
 

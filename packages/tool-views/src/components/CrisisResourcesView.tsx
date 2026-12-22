@@ -11,7 +11,7 @@ import {
 } from '@spier/core/lib/crisisResources'
 import { displayFor } from '@spier/core/lib/codedOption'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { nowLocalIso, toIsoOrNow, isoDay } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -41,7 +41,7 @@ import { Button } from '@spier/ui/Button'
  */
 
 export function CrisisResourcesView() {
-  const { addArtifact, activePatientId, communications } = usePatient()
+  const { activePatientId, communications } = usePatient()
 
   const shares = useMemo(() => crisisResourceShares(communications), [communications])
 
@@ -49,7 +49,7 @@ export function CrisisResourcesView() {
   const [codes, setCodes] = useState<string[]>(DEFAULT_CRISIS_RESOURCES)
   const [localLine, setLocalLine] = useState('')
   const [note, setNote] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const needsLocalLine = codes.some(c => c === 'local-crisis-line' || c === 'warmline')
 
@@ -76,12 +76,11 @@ export function CrisisResourcesView() {
     e.preventDefault()
     if (codes.length === 0) return
     const shared = buildCrisisResourcesShared({ id: `crisis-resources-${makeId()}`, ...params })
-    addArtifact(shared)
-    report(
+    recorder.record(
       `Recorded ${codes.length} crisis resource${codes.length === 1 ? '' : 's'} shared with the patient.`,
-      shared,
+      [shared],
+      () => setNote(''),
     )
-    setNote('')
   }
 
   return (
@@ -108,8 +107,7 @@ export function CrisisResourcesView() {
       }
       draft={draft}
       draftTitle="Live FHIR Communication (crisis resources shared)"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         shares.length > 0 ? (
           <RecordedList title="Crisis resources shared on this chart">

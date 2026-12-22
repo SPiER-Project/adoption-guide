@@ -17,7 +17,7 @@ import { displayFor } from '@spier/core/lib/codedOption'
 import type { SharingDecision } from '@spier/core/lib/handoffs'
 import type { ConsentResource } from '@spier/core/types/fhir'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { todayLocalIso, isoDay } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -194,7 +194,6 @@ function ConsentGateNotice({
 
 export function DischargePacketView() {
   const {
-    addArtifact,
     activePatientId,
     carePlans,
     observations,
@@ -241,7 +240,7 @@ export function DischargePacketView() {
   const [contentCodes, setContentCodes] = useState<string[]>(DEFAULT_CONTENT)
   const [related, setRelated] = useState<string[]>([])
   const [note, setNote] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
   // `null` until the user types: the recipient defaults to whoever the patient
   // already named on their consent, which is where the packet is usually going.
   const [recipientInput, setRecipientInput] = useState<string | null>(null)
@@ -292,14 +291,13 @@ export function DischargePacketView() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const packet = buildDischargePacket({ id: `packet-${makeId()}`, ...packetParams })
-    addArtifact(packet)
-    report(
+    recorder.record(
       decision.withheld.length > 0
         ? `Discharge safety packet recorded. ${decision.withheld.length} item${
             decision.withheld.length === 1 ? '' : 's'
           } withheld per the patient's sharing preference.`
         : 'Discharge safety packet recorded.',
-      packet,
+      [packet],
     )
   }
 
@@ -330,8 +328,7 @@ export function DischargePacketView() {
       }
       draft={draft}
       draftTitle="Live FHIR DocumentReference"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         <>
           {documentReferences.length > 0 && (

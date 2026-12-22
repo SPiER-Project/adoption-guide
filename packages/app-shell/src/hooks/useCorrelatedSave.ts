@@ -6,14 +6,18 @@
  * the provider's only real business logic, and the only part of it that decides
  * anything clinical.
  *
- * Two things make this less trivial than it looks:
+ * Three things make this less trivial than it looks:
  *
  *  * `slice` is React state, so two saves in the same tick would both read the
- *    same (encounter-less) slice and each mint an Encounter. The ref below is
+ *    same (encounter-less) slice and each mint an Encounter. The refs below are
  *    the within-tick memory that prevents that; `slice.encounters` is the
  *    across-render source of truth.
  *  * The Encounter is created lazily and does not claim the SPiEREncounter
  *    profile until an episode exists — see the note in lib/encounters.ts.
+ *  * ⚠️ **The Encounter is correlation, never a precondition.** An EHR may own
+ *    its Encounters and refuse ours, and until 2026-12-22 that one refusal
+ *    aborted the save before the form was sent: a completed suicide-risk screen
+ *    was lost. A refused Encounter now means the artifact is saved without one.
  *
  * All four branches here are covered by `PatientProvider.encounter.test.tsx`,
  * at provider level rather than as unit tests over the helpers: every one of
@@ -23,7 +27,11 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { makeId } from '@spier/core/lib/id'
-import { toDataSourceFailure, type DataSourceFailure } from '@spier/core/lib/dataSource/failure'
+import {
+  toDataSourceFailure,
+  type DataSourceFailure,
+  type SaveOutcome,
+} from '@spier/core/lib/dataSource/failure'
 import { deriveFromResponse } from '@spier/core/lib/deriveFromResponse'
 import { camsDispositionResolved, resolveCamsDrivers } from '@spier/core/lib/camsDriverResolution'
 import {
@@ -51,11 +59,22 @@ import type {
 } from '@spier/core/types/fhir'
 
 export interface CorrelatedSave {
-  addCarePlan: (carePlan: CarePlanResource) => void
-  addResponse: (questionnaireName: string, resource: QuestionnaireResponseResource) => void
-  addArtifact: (resource: FhirResource) => void
+  addCarePlan: (carePlan: CarePlanResource) => Promise<SaveOutcome>
+  addResponse: (
+    questionnaireName: string,
+    resource: QuestionnaireResponseResource,
+  ) => Promise<SaveOutcome>
+  addArtifact: (resource: FhirResource) => Promise<SaveOutcome>
   /** Null unless the most recent write failed. Coded — see `failure.ts`. */
   saveError: DataSourceFailure | null
+}
+
+/** File against the Encounter, or as it is when the EHR would not take one. */
+function stampIfOpen<T extends { resourceType?: string }>(
+  resource: T,
+  encounter: EncounterResource | null,
+): T {
+  return encounter ? stampEncounter(resource, String(encounter.id)) : resource
 }
 
 export function useCorrelatedSave({
@@ -71,14 +90,31 @@ export function useCorrelatedSave({
   // scope issues, validation); there is deliberately no silent fallback to
   // local storage. Cleared by the next successful write.
   const [saveError, setSaveError] = useState<DataSourceFailure | null>(null)
-  const trackSave = useCallback((op: Promise<void>) => {
-    op.then(
-      () => setSaveError(null),
-      (err: unknown) => setSaveError(toDataSourceFailure(err, 'save')),
-    )
-  }, [])
+  // `op` calls `markLanded` once the thing being saved is on the chart, so a
+  // failure after that point is reported as partial rather than as a lost save.
+  const trackSave = useCallback(
+    async (op: (markLanded: () => void) => Promise<void>): Promise<SaveOutcome> => {
+      let landed = false
+      try {
+        await op(() => {
+          landed = true
+        })
+        setSaveError(null)
+        return { landed: true, failure: null }
+      } catch (err: unknown) {
+        const thrown = toDataSourceFailure(err, 'save')
+        const failure: DataSourceFailure = landed ? { ...thrown, kind: 'partly-saved' } : thrown
+        setSaveError(failure)
+        return { landed, failure }
+      }
+    },
+    [],
+  )
 
   const openEncounterRef = useRef<EncounterResource | null>(null)
+  // The create in flight. Every save in the same tick waits on this one, so none
+  // is stamped with an Encounter that is then refused.
+  const pendingEncounterRef = useRef<Promise<EncounterResource | null> | null>(null)
 
   // A cached Encounter belongs to one patient. Clearing on key change stops an
   // artifact for patient B being filed against patient A's contact. Three lines,
@@ -87,13 +123,16 @@ export function useCorrelatedSave({
   // findOpenEncounter would accept it without complaint.
   useEffect(() => {
     openEncounterRef.current = null
+    pendingEncounterRef.current = null
   }, [sliceKey])
 
-  const ensureEncounter = useCallback(async (): Promise<EncounterResource> => {
+  const ensureEncounter = useCallback(async (): Promise<EncounterResource | null> => {
     const nowIso = new Date().toISOString()
 
     const cached = openEncounterRef.current
     if (cached && findOpenEncounter([cached], nowIso)) return cached
+
+    if (pendingEncounterRef.current) return pendingEncounterRef.current
 
     const existing = findOpenEncounter(slice.encounters ?? [], nowIso)
     if (existing) {
@@ -102,9 +141,26 @@ export function useCorrelatedSave({
     }
 
     const created = buildEncounter({ patientId: sliceKey, startIso: nowIso })
-    openEncounterRef.current = created
-    await activeSource.saveArtifact(sliceKey, created)
-    return created
+    const pending: Promise<EncounterResource | null> = activeSource
+      .saveArtifact(sliceKey, created)
+      .then(
+        () => created,
+        (err: unknown) => {
+          // For whoever maintains the deployment. Not a `saveError`: what the
+          // clinician recorded is still saved, and a site that refuses Encounters
+          // would otherwise show an error after every good save.
+          console.warn('Encounter not created; saving without one:', err)
+          return null
+        },
+      )
+    pendingEncounterRef.current = pending
+    const settled = await pending
+    // Not ours any more if the patient changed while the create was in flight.
+    if (pendingEncounterRef.current === pending) {
+      pendingEncounterRef.current = null
+      openEncounterRef.current = settled
+    }
+    return settled
   }, [activeSource, sliceKey, slice.encounters])
 
   /**
@@ -118,16 +174,18 @@ export function useCorrelatedSave({
    *    the automatic positive-screen path with one piece of code.
    */
   const saveAgainstEncounter = useCallback(
-    async (resource: FhirResource) => {
+    async (resource: FhirResource, markLanded?: () => void) => {
       // An Encounter is not filed against itself.
       if (resource.resourceType === 'Encounter') {
         await activeSource.saveArtifact(sliceKey, resource)
+        markLanded?.()
         return
       }
 
       const encounter = await ensureEncounter()
-      const encounterId = String(encounter.id)
-      await activeSource.saveArtifact(sliceKey, stampEncounter(resource, encounterId))
+      await activeSource.saveArtifact(sliceKey, stampIfOpen(resource, encounter))
+      markLanded?.()
+      if (!encounter) return
 
       let updated = encounter
       if (resource.resourceType === 'Appointment' && typeof resource.id === 'string') {
@@ -148,7 +206,7 @@ export function useCorrelatedSave({
     (carePlan: CarePlanResource) => {
       // CarePlans are non-QR artifacts — the source routes them into the
       // carePlans array and stamps _savedAt, same as any other artifact.
-      trackSave(saveAgainstEncounter(carePlan))
+      return trackSave(markLanded => saveAgainstEncounter(carePlan, markLanded))
     },
     [saveAgainstEncounter, trackSave],
   )
@@ -185,28 +243,26 @@ export function useCorrelatedSave({
       // (e.g. Stanley-Brown / CAMS plans), in which case only the response is
       // persisted.
       const derived = deriveFromResponse(storedResource)
-      trackSave(
-        (async () => {
+      return trackSave(
+        async markLanded => {
           // The QR and everything derived from it happened at the same contact,
           // so they share one Encounter (#263). The QR is stamped too — it is the
           // artifact that most often triggers the episode, and
           // `QuestionnaireResponse.encounter` is a native R4 element.
           const encounter = await ensureEncounter()
-          const encounterId = String(encounter.id)
           const stampedEntry: StoredResponse = {
             ...entry,
-            resource: stampEncounter(entry.resource, encounterId),
+            resource: stampIfOpen(entry.resource, encounter),
           }
           const stampedDerived = derived
             ? {
                 ...derived,
-                observations: derived.observations.map(o =>
-                  stampEncounter(o, encounterId),
-                ),
-                conditions: derived.conditions.map(c => stampEncounter(c, encounterId)),
+                observations: derived.observations.map(o => stampIfOpen(o, encounter)),
+                conditions: derived.conditions.map(c => stampIfOpen(c, encounter)),
               }
             : null
           await activeSource.saveResponse(sliceKey, stampedEntry, stampedDerived)
+          markLanded()
 
           // A CAMS Outcome/Disposition that records the episode as `resolved`
           // resolves every active CAMS driver on the chart, dated at the form.
@@ -242,7 +298,7 @@ export function useCorrelatedSave({
           // Routed through saveAgainstEncounter so the Encounter gains the episode
           // reference — and with it the SPiER profile claim — in one place.
           await saveAgainstEncounter(episode)
-        })(),
+        },
       )
     },
     [activeSource, ensureEncounter, saveAgainstEncounter, slice.conditions, slice.episodes, sliceKey, trackSave],
@@ -253,9 +309,8 @@ export function useCorrelatedSave({
   // QuestionnaireResponses are NOT handled here — use addResponse, which
   // additionally derives Observations.
   const addArtifact = useCallback(
-    (resource: FhirResource) => {
-      trackSave(saveAgainstEncounter(resource))
-    },
+    (resource: FhirResource) =>
+      trackSave(markLanded => saveAgainstEncounter(resource, markLanded)),
     [saveAgainstEncounter, trackSave],
   )
 

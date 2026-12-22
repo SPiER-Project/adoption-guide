@@ -13,7 +13,7 @@
  * pieces are connected, and none of them would fail if a helper were correct but
  * never called.
  */
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { useEffect } from 'react'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
@@ -22,7 +22,7 @@ import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { POPULATION_PATIENTS } from '@spier/demo-population'
 import { PatientProvider } from './PatientProvider'
 import { SmartContext } from './SmartContext'
-import { usePatient } from '@spier/tool-views/context/PatientContext'
+import { usePatient, type PatientContextType } from '@spier/tool-views/context/PatientContext'
 import { LocalDataSource, resetLocalDemoData } from '../lib/dataSource/localDataSource'
 import { ENCOUNTER_PROFILE } from '@spier/core/lib/encounters'
 import { TRIGGER_EXT } from '@spier/core/lib/riskEpisode'
@@ -69,7 +69,7 @@ function positiveAsq(): QuestionnaireResponseResource {
 }
 
 type Submit = (qr: QuestionnaireResponseResource) => void
-type Save = (resource: FhirResource) => void
+type Save = PatientContextType['addArtifact']
 
 /**
  * Both write entry points the provider exposes, plus navigation — the
@@ -117,7 +117,7 @@ function Harness({ onApi }: { onApi: (api: ChartApi) => void }) {
   const navigate = useNavigate()
   useEffect(() => {
     onApi({
-      submit: qr => addResponse('ASQ Screening', qr),
+      submit: qr => void addResponse('ASQ Screening', qr),
       save: addArtifact,
       go: route => { void navigate(route) },
     })
@@ -268,7 +268,7 @@ describe('the rest of the correlation funnel', () => {
     // ENCOUNTER_STAMP_SKIP) and nothing else would reference it — the chain
     // would simply be broken with no error anywhere.
     const { save } = await mount()
-    save({
+    void save({
       resourceType: 'Appointment',
       id: 'appt-reverse',
       status: 'booked',
@@ -297,13 +297,13 @@ describe('the rest of the correlation funnel', () => {
 
     // A first artifact opens the Encounter with no episode yet, which is the
     // state the profile claim must NOT be made in.
-    save(note('note-before-episode'))
+    void save(note('note-before-episode'))
     await waitFor(() => expect(slice().encounters?.length).toBe(1))
     expect((slice().encounters![0] as EncounterShape).meta?.profile ?? []).not.toContain(
       ENCOUNTER_PROFILE,
     )
 
-    save({
+    void save({
       resourceType: 'EpisodeOfCare',
       id: 'episode-manual',
       status: 'active',
@@ -328,8 +328,8 @@ describe('the rest of the correlation funnel', () => {
     // would mint its own Encounter. The existing "same contact" test awaits
     // between submissions and so is carried by the slice, not the ref.
     const { save } = await mount()
-    save(note('note-a'))
-    save(note('note-b'))
+    void save(note('note-a'))
+    void save(note('note-b'))
 
     await waitFor(() => expect(slice().communications?.length).toBe(2))
     expect(slice().encounters!.length).toBe(1)
@@ -347,7 +347,7 @@ describe('the rest of the correlation funnel', () => {
     // accepts it and patient-011's artifact is filed against the blank patient's
     // contact — with no error and nothing else to notice it.
     const { save, go } = await mount()
-    save(note('note-blank'))
+    void save(note('note-blank'))
     await waitFor(() => expect(slice().encounters?.length).toBe(1))
 
     // Wait for the switch to actually take effect, rather than for anything in
@@ -358,7 +358,7 @@ describe('the rest of the correlation funnel', () => {
     await act(async () => {})
     const before = patient011().communications?.length ?? 0
 
-    save(note('note-after-switch'))
+    void save(note('note-after-switch'))
 
     await waitFor(() =>
       expect(
@@ -382,6 +382,74 @@ describe('the rest of the correlation funnel', () => {
     expect(slice().communications!.length).toBe(1)
     expect(patient011().communications!.length).toBe(before + 1)
   })
+})
+
+/**
+ * An EHR may own its Encounters and refuse ours. Until 2026-12-22 that refusal
+ * aborted the save before the form was sent, so a completed screen was lost.
+ */
+describe('an EHR that refuses the Encounter', () => {
+  beforeEach(() => {
+    freshSource()
+    const save = source.saveArtifact.bind(source)
+    vi.spyOn(source, 'saveArtifact').mockImplementation(async (pid, resource) => {
+      // Refused a round trip later, as a server does — so a second save in the
+      // same tick is already waiting when the answer arrives.
+      await new Promise(resolve => setTimeout(resolve, 0))
+      if (resource.resourceType === 'Encounter') throw new Error('403 Forbidden')
+      await save(pid, resource)
+    })
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('still saves the screen, its results and the episode, claiming no Encounter', async () => {
+    const { submit } = await mount()
+    submit(positiveAsq())
+
+    await waitFor(() => expect(slice().episodes?.length).toBe(1))
+    expect(slice().responses).toHaveLength(1)
+    expect(slice().observations.length).toBeGreaterThan(0)
+    expect(slice().encounters ?? []).toHaveLength(0)
+    for (const r of [slice().responses[0].resource, ...slice().observations]) {
+      expect((r as WithEncounter).encounter).toBeUndefined()
+    }
+  })
+
+  it('stamps neither of two artifacts saved in the same tick with the refused Encounter', async () => {
+    const { save } = await mount()
+    for (const id of ['note-a', 'note-b']) {
+      void save({ resourceType: 'Communication', id, status: 'completed' })
+    }
+
+    await waitFor(() => expect(slice().communications?.length).toBe(2))
+    for (const c of slice().communications!) {
+      expect((c as WithEncounter).encounter).toBeUndefined()
+    }
+  })
+})
+
+/** A recorder says "recorded" on `landed`, and must not offer a second write on a lost link. */
+it('an artifact that lands without its link to the Encounter is reported as landed', async () => {
+  freshSource()
+  const { save } = await mount()
+  const real = source.saveArtifact.bind(source)
+  let encounterWrites = 0
+  const spy = vi.spyOn(source, 'saveArtifact').mockImplementation(async (pid, resource) => {
+    // The create succeeds; the update that links the appointment does not.
+    if (resource.resourceType === 'Encounter' && ++encounterWrites > 1) throw new Error('403')
+    await real(pid, resource)
+  })
+
+  const outcome = await act(() =>
+    save({ resourceType: 'Appointment', id: 'appt-unlinked', status: 'booked' }),
+  )
+  spy.mockRestore()
+
+  expect(outcome).toMatchObject({ landed: true, failure: { kind: 'partly-saved' } })
+  expect(slice().appointments).toHaveLength(1)
 })
 
 /** patient-011's slice, for the patient-switch test. */

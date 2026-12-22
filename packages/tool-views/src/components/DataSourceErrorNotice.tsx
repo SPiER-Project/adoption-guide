@@ -15,7 +15,11 @@
  * never on in this app, so a gated branch would be dead code — the scorecard's
  * first attempt at the same fix made exactly that mistake
  * (`WritebackScorecard.tsx`). The detail stays on the context value.
+ *
+ * Here rather than in `apps/clinical` because a filler's results screen says the
+ * same thing when its save fails (`QuestionnaireView`).
  */
+import type { ReactNode } from 'react'
 import type { DataSourceFailure, DataSourceFailureKind } from '@spier/core/lib/dataSource/failure'
 import { Notice } from '@spier/ui/Notice'
 
@@ -28,6 +32,10 @@ const COPY: Record<DataSourceFailureKind, { title: string; body: string }> = {
   'save-failed': {
     title: 'Not saved to the EHR.',
     body: 'What you just recorded may not all be on this patient’s chart. Check the chart before relying on it, then try again.',
+  },
+  'partly-saved': {
+    title: 'Saved to the chart, but not everything.',
+    body: 'What you just recorded is on this patient’s chart, but something that goes with it, such as the start of a care episode, did not save. Check the chart; do not record the same thing again.',
   },
   'not-loaded': {
     title: 'Could not load this chart from the EHR.',
@@ -43,12 +51,20 @@ const COPY: Record<DataSourceFailureKind, { title: string; body: string }> = {
   },
 }
 
-export function DataSourceErrorNotice({ error }: { error: DataSourceFailure | null }) {
+export function DataSourceErrorNotice({
+  error,
+  action,
+}: {
+  error: DataSourceFailure | null
+  /** A control under the words, when this screen can do something about it. */
+  action?: ReactNode
+}) {
   if (!error) return null
   const { title, body } = COPY[error.kind]
   return (
     <Notice tone="danger" title={title}>
       {body}
+      {action}
     </Notice>
   )
 }

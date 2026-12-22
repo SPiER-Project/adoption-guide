@@ -26,10 +26,17 @@
   color: var(--text-body);
 }
 
+/* Groups the controls so a save in flight disables them all; draws nothing. */
+.workflow-form__fields {
+  display: contents;
+}
+
 .workflow-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  /* A notice carries no top margin, and how the submit went lands right below. */
+  margin-bottom: var(--space-4);
 }
 
 .workflow-field {

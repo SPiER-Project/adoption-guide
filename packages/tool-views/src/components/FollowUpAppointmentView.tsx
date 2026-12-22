@@ -14,7 +14,7 @@ import { displayFor } from '@spier/core/lib/codedOption'
 import { deriveAppointmentTracking } from '@spier/core/lib/followUp'
 import type { AppointmentResource } from '@spier/core/types/fhir'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { toIsoOrNow } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -45,14 +45,14 @@ function defaultStart(): string {
 }
 
 export function FollowUpAppointmentView() {
-  const { addArtifact, activePatientId, appointments } = usePatient()
+  const { activePatientId, appointments } = usePatient()
 
   const [start, setStart] = useState(defaultStart())
   const [provider, setProvider] = useState('')
   const [description, setDescription] = useState('Post-discharge behavioral health follow-up')
   const [duration, setDuration] = useState('45')
   const [note, setNote] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const tracking = useMemo(() => deriveAppointmentTracking(appointments), [appointments])
 
@@ -87,15 +87,15 @@ export function FollowUpAppointmentView() {
       description,
       note: note.trim() || undefined,
     })
-    addArtifact(appointment)
-    report('Follow-up appointment booked.', appointment)
-    setNote('')
+    recorder.record('Follow-up appointment booked.', [appointment], () => setNote(''))
   }
 
   function updateStatus(appointment: AppointmentResource, status: string) {
     const updated = setAppointmentStatus(appointment, status)
-    addArtifact(updated)
-    report(`Appointment marked ${displayFor(APPOINTMENT_STATUSES, status).toLowerCase()}.`, updated)
+    recorder.record(
+      `Appointment marked ${displayFor(APPOINTMENT_STATUSES, status).toLowerCase()}.`,
+      [updated],
+    )
   }
 
   const sorted = useMemo(
@@ -127,8 +127,7 @@ export function FollowUpAppointmentView() {
       }
       draft={draft}
       draftTitle="Live FHIR Appointment"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         <>
           {sorted.length > 0 && (

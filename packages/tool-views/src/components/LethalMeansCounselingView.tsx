@@ -13,7 +13,7 @@ import {
   MEANS_SAFETY_ACTIONS,
 } from '@spier/core/lib/lethalMeans'
 import { WorkflowForm, WorkflowField, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { nowLocalIso, toIsoOrNow, isoDay } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -52,13 +52,13 @@ interface MeansRow {
 const EMPTY_ROW: MeansRow = { action: MEANS_SAFETY_ACTIONS[0].code, completed: true, note: '' }
 
 export function LethalMeansCounselingView() {
-  const { addArtifact, activePatientId, procedures, observations } = usePatient()
+  const { activePatientId, procedures, observations } = usePatient()
 
   const [performed, setPerformed] = useState(nowLocalIso())
   const [protocolText, setProtocolText] = useState(COUNSELING_TEXT)
   const [note, setNote] = useState('')
   const [rows, setRows] = useState<Record<string, MeansRow>>({})
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const recorded = useMemo(() => meansSafetyActions(observations), [observations])
 
@@ -119,7 +119,6 @@ export function LethalMeansCounselingView() {
       text: protocolText,
       note: note.trim() || undefined,
     })
-    addArtifact(counseling)
     const actions = selectedMethods.map(m =>
       buildMeansSafetyAction({
         id: `means-action-${batch}-${m.code}`,
@@ -131,18 +130,18 @@ export function LethalMeansCounselingView() {
         note: rows[m.code].note.trim() || undefined,
       }),
     )
-    for (const action of actions) addArtifact(action)
-    report(
+    recorder.record(
       selectedMethods.length === 0
         ? 'Counseling recorded. No means-safety actions were documented.'
         : `Counseling recorded with ${selectedMethods.length} means-safety action${
             selectedMethods.length === 1 ? '' : 's'
           }.`,
-      counseling,
-      ...actions,
+      [counseling, ...actions],
+      () => {
+        setNote('')
+        setRows({})
+      },
     )
-    setNote('')
-    setRows({})
   }
 
   return (
@@ -168,8 +167,7 @@ export function LethalMeansCounselingView() {
       }
       draft={draft}
       draftTitle={`Live FHIR Procedure + ${selectedMethods.length} action Observation${selectedMethods.length === 1 ? '' : 's'}`}
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         <>
           {procedures.length > 0 && (

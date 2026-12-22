@@ -93,9 +93,9 @@ function patientValue(session: {
     serviceRequests: [],
     appointments: [],
     consents: [],
-    addCarePlan: () => {},
-    addResponse: () => {},
-    addArtifact: () => {},
+    addCarePlan: () => Promise.resolve({ landed: true, failure: null }),
+    addResponse: () => Promise.resolve({ landed: true, failure: null }),
+    addArtifact: () => Promise.resolve({ landed: true, failure: null }),
     isSliceLoading: false,
     dataSourceError: null,
     writebackReport: null,
@@ -169,8 +169,13 @@ function renderForm(
             lede="Logs a caring contact."
             draft={{}}
             draftTitle="a draft"
-            notice={props.notice}
-            justRecorded={props.justRecorded}
+            recorder={{
+              saving: false,
+              notice: props.notice ?? null,
+              written: props.justRecorded ?? [],
+              failure: null,
+              saveRest: null,
+            }}
           >
             <p>the form</p>
           </WorkflowForm>

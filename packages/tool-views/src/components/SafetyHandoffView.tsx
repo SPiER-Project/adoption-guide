@@ -10,7 +10,7 @@ import {
   HANDOFF_CONTENT_ITEMS,
 } from '@spier/core/lib/handoffs'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { nowLocalIso, toIsoOrNow, isoDay } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -51,7 +51,7 @@ const DEFAULT_CONTENT = [
 ]
 
 export function SafetyHandoffView() {
-  const { addArtifact, activePatientId, communications } = usePatient()
+  const { activePatientId, communications } = usePatient()
 
   const handoffs = useMemo(() => safetyHandoffs(communications), [communications])
 
@@ -61,7 +61,7 @@ export function SafetyHandoffView() {
   const [contentCodes, setContentCodes] = useState<string[]>(DEFAULT_CONTENT)
   const [summary, setSummary] = useState('')
   const [note, setNote] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const params = useMemo(
     () => ({
@@ -84,9 +84,11 @@ export function SafetyHandoffView() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const handoff = buildSafetyHandoff({ id: `safety-handoff-${makeId()}`, ...params })
-    addArtifact(handoff)
-    report('Handoff recorded. It is now the index transition for the follow-up measures.', handoff)
-    setNote('')
+    recorder.record(
+      'Handoff recorded. It is now the index transition for the follow-up measures.',
+      [handoff],
+      () => setNote(''),
+    )
   }
 
   return (
@@ -116,8 +118,7 @@ export function SafetyHandoffView() {
       }
       draft={draft}
       draftTitle="Live FHIR Communication (safety handoff)"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         handoffs.length > 0 ? (
           <RecordedList title="Handoffs on this chart">
