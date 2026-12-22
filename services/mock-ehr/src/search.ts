@@ -83,19 +83,29 @@ function referenceId(value: unknown): string | undefined {
   if (typeof ref !== 'string') return undefined
   // 'Patient/patient-011' | 'patient-011' | 'https://host/fhir/Patient/patient-011'
   const match = ref.match(/(?:^|\/)Patient\/([^/?]+)$/)
-  return match ? match[1] : (ref.includes('/') ? undefined : ref)
+  // A bare id is a patient; a contained (`#x`) or `urn:` reference names no one here.
+  return match ? match[1] : (/[/#:]/.test(ref) ? undefined : ref)
 }
 
-/** Does `resource` belong to `patientId`, by the element its type actually uses? */
-export function belongsToPatient(resource: MockResource, patientId: string): boolean {
+/**
+ * Every patient `resource` belongs to, by the element its type actually uses.
+ * One id for every type but Appointment, which names its patients as
+ * participants and may name several.
+ */
+export function patientsOf(resource: MockResource): string[] {
+  if (resource.resourceType === ROSTER_TYPE) return resource.id ? [String(resource.id)] : []
   const link = PATIENT_LINK[resource.resourceType]
-  if (!link) return false
-  if (link === 'appointment-participant') {
-    const participants = resource.participant
-    if (!Array.isArray(participants)) return false
-    return participants.some(p => referenceId((p as { actor?: unknown })?.actor) === patientId)
-  }
-  return referenceId(resource[link]) === patientId
+  if (!link) return []
+  const references = link === 'appointment-participant'
+    ? (Array.isArray(resource.participant) ? resource.participant : [])
+        .map(p => (p as { actor?: unknown } | null)?.actor)
+    : [resource[link]]
+  return references.map(referenceId).filter(id => id !== undefined)
+}
+
+/** Does `resource` belong to `patientId`? */
+export function belongsToPatient(resource: MockResource, patientId: string): boolean {
+  return patientsOf(resource).includes(patientId)
 }
 
 /**

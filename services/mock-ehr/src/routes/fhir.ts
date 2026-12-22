@@ -17,7 +17,7 @@ import {
   type CapabilityProfile,
 } from '../capability'
 import { HELD_TYPES, resourceByKeyAsOf, type MockResource } from '../fixtures'
-import { ROSTER_TYPE, SEARCHABLE_TYPES, applySearch, parseSearch } from '../search'
+import { ROSTER_TYPE, SEARCHABLE_TYPES, applySearch, belongsToPatient, parseSearch, patientsOf } from '../search'
 import { validateWrite, withAssignedId } from '../validate'
 import { storeFor } from '../store'
 import { authRequired, grantFor, mayCrossPatients, smartConfiguration, type Grant } from '../smart'
@@ -104,11 +104,11 @@ fhirRoutes.get('/fhir/:type/:id', async (c) => {
   const resource = (await servableFor(c)).find(r => r.resourceType === type && r.id === id)
     ?? resourceByKeyAsOf(`${type}/${id}`)
   c.header('content-type', FHIR_JSON)
-  // A token is bound to one patient. Reading a Patient it was not issued for is
-  // a 403 — otherwise "patient-scoped" would be a claim this server does not
-  // support. (Non-Patient reads are not checked here: this server's search is
-  // the patient-scoped surface, and a read-by-id is reached from one.)
-  const denied = denyForeignPatient(c, type === 'Patient' ? id : undefined)
+  // A token is bound to one patient, and so is every record here. Until
+  // 2026-12-22 only a `Patient` read was checked, on the reasoning that an id is
+  // reached from a scoped search. An id can also be guessed, or kept from an
+  // earlier launch, and any chart token could read all fourteen charts that way.
+  const denied = type === ROSTER_TYPE ? denyForeignPatient(c, id) : denyForeignRecord(c, resource)
   if (denied) return denied
   if (!resource) {
     return c.body(
@@ -193,8 +193,8 @@ fhirRoutes.get('/fhir/:type', async (c) => {
  *      anyway makes its own `/metadata` decorative, the same way an unexercised
  *      `frame-ancestors` was decorative before step 5 tested it.
  *   2. **Unparseable body → 400.**
- *   3. **Another patient's resource → 403**, via the same grant check the read
- *      path uses. A token scoped to one patient must not be able to write into
+ *   3. **Another patient's resource → 403**, whichever element or participant
+ *      names them. A token scoped to one patient must not be able to write into
  *      another's chart.
  *   4. **Anything the shared rules object to → 422**, listing EVERY problem as
  *      an OperationOutcome issue. See validate.ts for why the rules are shared
@@ -257,11 +257,13 @@ fhirRoutes.post('/fhir/:type', async (c) => {
  * an id this server has never held is a **404** now, not a 201. The app creates
  * with POST and updates against the id the server hands back.
  *
- * Same gate, same rules, same patient scoping as POST. Two differences:
+ * Same gate, same rules, same patient scoping as POST. Three differences:
  *
  *   - the id comes from the URL and is kept, so the store upserts rather than
  *     appends (see `DemoState.upsert`) — it replaces the resource already at
  *     that id;
+ *   - the resource already at that id must be this patient's too, so a body
+ *     naming the right patient cannot take over someone else's record;
  *   - 200 always, because a PUT here can only ever be a replacement.
  */
 fhirRoutes.put('/fhir/:type/:id', async (c) => {
@@ -336,6 +338,13 @@ fhirRoutes.put('/fhir/:type/:id', async (c) => {
     )
   }
 
+  // ⚠️ The record being REPLACED, not only the body replacing it. The check in
+  // `patientForWrite` reads what the client sent, so a body naming the token's
+  // own patient passed it whoever the held record belonged to, and the update
+  // moved that record onto this chart. Applied with enforcement off as well: no
+  // update may change whose record it is.
+  if (patientsOf(existing).some(owner => owner !== patientId)) return forbiddenRecord(c)
+
   const stored = await store.upsert(patientId, candidate)
   c.header('location', `${fhirBase(c.req.url)}/${type}/${id}`)
   return c.body(JSON.stringify(stored), 200)
@@ -406,7 +415,7 @@ function patientForWrite(
   c: Parameters<typeof denyForeignPatient>[0] & { get: (k: 'grant') => Grant | undefined; body: (b: string, s?: 400) => Response },
   resource: MockResource,
 ): { patientId: string } | { refusal: Response } {
-  const claimed = patientOf(resource)
+  const claimed = patientsOf(resource)
   const grant = c.get('grant')
   // ⚠️ **A worklist grant may not write, and this is a CONTEXT rule rather than
   // a new scope axis** (#404 settled that this server enforces exactly one scope
@@ -437,7 +446,7 @@ function patientForWrite(
       ),
     }
   }
-  const patientId = grant?.patient ?? claimed
+  const patientId = grant?.patient ?? claimed[0]
   if (!patientId) {
     return {
       refusal: c.body(
@@ -451,22 +460,34 @@ function patientForWrite(
       ),
     }
   }
-  const denied = denyForeignPatient(c, claimed)
-  if (denied) return { refusal: denied }
+  // Every patient it names, not the first: an Appointment lists its patients as
+  // participants, and a second one would put this write on their chart as well.
+  if (claimed.some(id => id !== patientId)) return { refusal: forbiddenRecord(c) }
   return { patientId }
 }
 
-/** The patient a resource points at, by whichever element its type uses. */
-function patientOf(resource: MockResource): string | undefined {
-  const refs: string[] = []
-  for (const key of ['subject', 'patient', 'for'] as const) {
-    const ref = (resource[key] as { reference?: string } | undefined)?.reference
-    if (typeof ref === 'string') refs.push(ref)
-  }
-  for (const p of (resource.participant as Array<{ actor?: { reference?: string } }> | undefined) ?? []) {
-    if (typeof p?.actor?.reference === 'string') refs.push(p.actor.reference)
-  }
-  return refs.map(r => /^Patient\/(.+)$/.exec(r)?.[1]).find((id): id is string => !!id)
+/**
+ * 403 when a record the server holds belongs to someone other than the token's
+ * patient. A record with no patient is refused too: this server holds none, so
+ * one would mean the link was lost, and that is no reason to serve it.
+ */
+function denyForeignRecord(
+  c: Parameters<typeof denyForeignPatient>[0],
+  resource: MockResource | undefined,
+): Response | null {
+  const grant = c.get('grant')
+  if (!grant || !resource || mayCrossPatients(grant)) return null
+  return grant.patient && belongsToPatient(resource, grant.patient) ? null : forbiddenRecord(c)
+}
+
+/** The refusal for a record of another patient. It names the token's patient, never the record's. */
+function forbiddenRecord(c: Parameters<typeof denyForeignPatient>[0]): Response {
+  const own = c.get('grant')?.patient
+  const scope = own ? `This access token is scoped to patient '${own}', and this` : 'This'
+  return c.body(
+    JSON.stringify(operationOutcome('error', 'forbidden', `${scope} record belongs to another patient.`)),
+    403,
+  )
 }
 
 /**

@@ -107,8 +107,10 @@ What is actually verified, because a stub that skips these proves nothing:
   whatever URI was asked for is the open-redirect bug.
 - **`aud`** — must name this server's FHIR base, or the parameter is decorative.
 - **Patient binding** — a token is issued for one patient, and reaching for
-  another is a `403`. Otherwise one token reads all 14 charts and
-  "patient-scoped" is a claim this server does not support.
+  another is a `403`: a search, a read by id of any type, a create naming them,
+  or an update to a record that is theirs (`patientAccess.test.ts`).
+  Otherwise one token reads all 14 charts and "patient-scoped" is a claim this
+  server does not support.
 - **Code replay** — best effort only, and honestly so: see below.
 
 `/fhir` requires a bearer token by default (`MOCK_AUTH_ENFORCE=off` reopens it
@@ -495,7 +497,7 @@ about the frame, so the query now asks the frame.
 | Route | |
 |---|---|
 | `POST /fhir/{Type}` | create — capability-gated, validated, patient-scoped. 201 + representation + `Location`, with a **server-minted** id (`srv-N`) |
-| `PUT /fhir/{Type}/{id}` | **update only** — 200, or **404** if this server does not already hold that id |
+| `PUT /fhir/{Type}/{id}` | **update only** — 200, or **404** if this server does not already hold that id, **403** if the record it holds is another patient's |
 | `GET /_admin/writes` | the server's own account of what it stored |
 | `POST /_admin/reset` | discard the writes; the capability profile survives |
 
