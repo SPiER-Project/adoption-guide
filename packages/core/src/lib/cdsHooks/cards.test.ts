@@ -183,7 +183,7 @@ describe('link form — deep link in the app, SMART launch for a host', () => {
     const link = card.links![0]
     expect(link.type).toBe('absolute')
     expect(link.url).toBe(
-      'https://spier-project.github.io/adoption-guide/#/patient/assessments/cssrs-screener',
+      'https://guide.thespierproject.org/#/patient/assessments/cssrs-screener',
     )
     expect(card.extension?.['spier-router-paths']?.[link.url]).toBe(
       '/patient/assessments/cssrs-screener',

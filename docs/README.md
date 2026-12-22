@@ -94,7 +94,7 @@ Each plan carries its own status table, which is the source of truth for what ha
 * **Pathway stages**: defined once in `ig/input/fsh/spier-codesystem.fsh` and assembled into PlanDefinitions in `ig/input/fsh/pathway-stages.fsh`.
 * **Questionnaires**: the JSON is in `ig/input/resources/questionnaires/`. Reference material and licensing memos are in [`instruments/`](instruments/README.md), one folder per tool.
 * **The apps**: `apps/guide/` and `apps/clinical/`, built from the repository root on the shared code in `packages/`.
-* **The Workers**: `services/guide/` serves the guide and the rendered IG, `services/cds/` serves the CDS Hooks endpoint, `services/clinical/` serves the clinical apps, and `services/mock-ehr/` is the host the demo launches from. Each has its own README and its own `npm run verify`.
+* **The Workers**: `services/guide/` redirects the guide's old address to its domain (the guide and the rendered IG are on GitHub Pages), `services/cds/` serves the CDS Hooks endpoint, `services/clinical/` serves the clinical apps, and `services/mock-ehr/` is the host the demo launches from. Each has its own README and its own `npm run verify`.
 
 ## Roadmap and issue tracking
 

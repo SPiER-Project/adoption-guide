@@ -49,7 +49,7 @@ import type { Card, CdsIndicator, CdsLink, Coding } from './types'
 // about SPiER's SPA routing) can still open the tool. HashRouter → the router
 // path lives after the `#`. The host comes from deploy-origins.json (repo
 // root) like every other hosted origin; `check:origins` fails a literal here.
-const APP_BASE_URL = `${DEPLOY_ORIGINS.pages}/`
+const APP_BASE_URL = `${DEPLOY_ORIGINS.guide}/`
 const SOURCE_LABEL = 'SPiER Suicide-Safer Pathway'
 
 /**

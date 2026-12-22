@@ -271,16 +271,16 @@ nothing failing. `chartPage.test.ts` pins the ordering.
 
 ```
 # services/mock-ehr/.dev.vars
-MOCK_PANEL_BASE_URL=http://localhost:8788/
-MOCK_REDIRECT_URIS=http://localhost:8788/
+MOCK_PANEL_BASE_URL=http://localhost:8789/
+MOCK_REDIRECT_URIS=http://localhost:8789/
 
-# services/guide/.dev.vars
+# services/clinical/.dev.vars
 PANEL_FRAME_ANCESTORS='self' http://localhost:8787
 ```
 
-Then `npm run dev -- --port 8787` here and `npm run dev -- --port 8788` in
-`services/guide` (`.claude/launch.json` has both as `mock-ehr` and
-`panel-worker`). Both halves are needed: an unregistered `redirect_uri` is
+Then `npm run dev -- --port 8787` here and `npm run dev -- --port 8789` in
+`services/clinical` (`.claude/launch.json` has both as `mock-ehr` and
+`clinical-worker`). Both halves are needed: an unregistered `redirect_uri` is
 refused **without a `Location` header**, and a panel whose `frame-ancestors` does
 not name this origin renders as a blocked frame. ⚠️ `wrangler dev` does **not**
 hot-reload `.dev.vars` — restart it.

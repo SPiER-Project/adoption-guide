@@ -39,8 +39,8 @@ export function workerAliases() {
     { find: /^@spier\/demo-population$/, replacement: here('../demo-population/src/index.ts') },
     { find: '@spier/demo-population/', replacement: here('../demo-population/src/') },
     // The Worker-side HTTP layer: the Static Assets catch-all and the
-    // `frame-ancestors` policy, shared by services/guide and services/clinical
-    // so the header cannot differ between them (scripts/check-worker-csp.mjs).
+    // `frame-ancestors` policy, in one place so no Worker carries its own copy
+    // (scripts/check-worker-csp.mjs).
     { find: '@spier/worker-http/', replacement: here('../worker-http/src/') },
     // The React-free domain layer (#389). Prefix alias: every consumer imports
     // `@spier/core/<path>`, mirroring the package's own structure.

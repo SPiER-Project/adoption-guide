@@ -1,8 +1,8 @@
 # `apps/guide` — the Adoption Guide
 
 The case for the pathway, the published artifacts, the Data Dictionary, the
-adoption rubric, and a playground for every instrument. Served by
-`services/guide`, which also serves the rendered IG at `/ig/`.
+adoption rubric, and a playground for every instrument. Served
+by GitHub Pages at https://guide.thespierproject.org, with the rendered IG at `/ig/`.
 
 Built with `npm run build` from the repo root; the output is `dist`.
 

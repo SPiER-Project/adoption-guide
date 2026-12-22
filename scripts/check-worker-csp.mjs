@@ -3,12 +3,12 @@
  * One `frame-ancestors` policy, for every Worker that serves a SPiER SMART
  * surface.
  *
- * Two Workers serve an app build over Static Assets — `services/guide` (the
- * Adoption Guide, plus the rendered IG) and `services/clinical` (the two SMART
- * apps, which is the one a real EHR frames). The header they attach is the only thing standing between a SMART
- * app and being embedded by a page that wants the clinician's clicks, and
- * `services/clinical` is both the copy where a permissive list matters most and
- * the copy nobody would re-read after editing the other.
+ * One Worker serves an app build over Static Assets today: `services/clinical`,
+ * the two SMART apps, which is the one a real EHR frames. (`services/guide` was a
+ * second until 2026-12-22; it is a redirect now and serves no document.) The
+ * header is the only thing standing between a SMART app and being embedded by a
+ * page that wants the clinician's clicks, and the rules below are written for
+ * however many asset hosts there are.
  *
  * So the value lives once, in `packages/worker-http/src/spaAssets.ts`. This gate
  * holds five rules that keep it that way:
@@ -33,8 +33,8 @@
  *      not a literal). ⚠️ Until 2026-10-06 it checked the import only, so
  *      `app.get('/x', (c) => c.env.ASSETS.fetch(c.req.raw))` beside the real
  *      route passed.
- *   4. `not_found_handling: "none"` — the shared module's `onMiss` hook and its
- *      explicit SPA fallback both depend on a miss being a real 404. Under
+ *   4. `not_found_handling: "none"` — the shared module's explicit SPA fallback
+ *      depends on a miss being a real 404. Under
  *      `"single-page-application"` the binding answers every miss with
  *      index.html and a 200, so the 404 branch is dead code and a dropped file
  *      comes back as HTML with a 200 (#533 → #534). A wrangler edit is exactly
@@ -45,8 +45,7 @@
  *      `env.<name>.vars`. (`check:origins` holds the top-level copy too; an
  *      env-scoped `"*"` passed both gates until 2026-10-06.)
  *
- * Run from either asset-serving service's `verify` (it scans the whole repo, so
- * which one invokes it does not matter), and listed at the repo root in
+ * Run from `services/clinical`'s `verify` (it scans the whole repo), and listed at the repo root in
  * CLAUDE.md. Not in the root verify: it reads only `services/`, `packages/worker-http` and
  * `public/_headers`.
  */
@@ -185,7 +184,7 @@ for (const service of services) {
   }
 
   if (wrangler.assets.not_found_handling !== 'none') {
-    fail(`${relative(root, wranglerPath)}: assets.not_found_handling is ${JSON.stringify(wrangler.assets.not_found_handling ?? '(unset)')}, not "none". ${SHARED} tells a real 404 from an app route to decide between its onMiss hook and the SPA fallback; under SPA fallback the binding answers every miss with index.html and a 200, so that branch is dead and a dropped file is served as HTML (#533 → #534).`)
+    fail(`${relative(root, wranglerPath)}: assets.not_found_handling is ${JSON.stringify(wrangler.assets.not_found_handling ?? '(unset)')}, not "none". ${SHARED} tells a real 404 from an app route to apply the SPA fallback; under the binding's own fallback the binding answers every miss with index.html and a 200, so that branch is dead and a dropped file is served as HTML (#533 → #534).`)
   }
 }
 

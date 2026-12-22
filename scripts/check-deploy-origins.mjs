@@ -29,9 +29,10 @@
  *      names only `'self'`-style keywords and origins from the file — the
  *      clinical Worker's header is a clickjacking surface, and an override that
  *      admits an unknown host should not pass on the grounds that it is config.
- *   4. The file's own shape: five keys, each an https origin with no trailing
- *      slash and no query; only `pages` may carry a path. Consumers append
- *      their own paths, so two consumers can never disagree about a slash.
+ *   4. The file's own shape: four keys, each an https origin with no path, no
+ *      trailing slash and no query. Consumers append their own paths, so two
+ *      consumers can never disagree about a slash. (A fifth, `pages`, went on
+ *      2026-12-22, when the GitHub Pages site became the guide's own domain.)
  *   5. Every key is USED — imported as `DEPLOY_ORIGINS.<key>` / `origins.<key>`
  *      somewhere in code, or repeated in a config. An origin nobody reads is
  *      drift in the other direction.
@@ -55,10 +56,12 @@ const MIN_WRANGLER_FILES = 4
 const failures = []
 const fail = (msg) => failures.push(msg)
 
-// A hosted origin as SPiER writes one: a Cloudflare workers.dev host or a
-// GitHub Pages host, optionally with a path. Widen the host alternation when
-// the project gets a domain — and the file, and this comment.
-const ORIGIN_RE = /https?:\/\/[a-z0-9.-]+\.(?:workers\.dev|github\.io)(?:\/[^\s"'`)\]},]*)?/gi
+// A hosted origin as SPiER writes one: a Cloudflare workers.dev host, a GitHub
+// Pages host, or a SUBDOMAIN of the project's domain, optionally with a path.
+// The bare domain is excluded on purpose: `http://thespierproject.org/fhir/…` is
+// the IG's canonical base, an identifier rather than a host, and
+// `https://thespierproject.org` is the project's website, not deployed from here.
+const ORIGIN_RE = /https?:\/\/[a-z0-9.-]+\.(?:workers\.dev|github\.io|thespierproject\.org)(?:\/[^\s"'`)\]},]*)?/gi
 
 // ─── The file itself (rule 4) ───────────────────────────────────────────────
 const originsPath = join(root, ORIGINS_FILE)
@@ -68,7 +71,7 @@ if (!existsSync(originsPath)) {
 }
 const raw = JSON.parse(readFileSync(originsPath, 'utf8'))
 const origins = Object.fromEntries(Object.entries(raw).filter(([k]) => k !== '$comment'))
-const EXPECTED_KEYS = ['guide', 'clinical', 'cds', 'mockEhr', 'pages']
+const EXPECTED_KEYS = ['guide', 'clinical', 'cds', 'mockEhr']
 for (const k of EXPECTED_KEYS) if (!(k in origins)) fail(`${ORIGINS_FILE}: missing key "${k}"`)
 for (const k of Object.keys(origins)) if (!EXPECTED_KEYS.includes(k)) fail(`${ORIGINS_FILE}: unexpected key "${k}" — add it to EXPECTED_KEYS here with a reason, or it is a typo`)
 for (const [k, v] of Object.entries(origins)) {
@@ -77,7 +80,7 @@ for (const [k, v] of Object.entries(origins)) {
   if (url.protocol !== 'https:') fail(`${ORIGINS_FILE}: "${k}" must be https (${v})`)
   if (v.endsWith('/')) fail(`${ORIGINS_FILE}: "${k}" must not end in a slash — consumers append their own path (${v})`)
   if (url.search || url.hash) fail(`${ORIGINS_FILE}: "${k}" must carry no query or fragment (${v})`)
-  if (k !== 'pages' && url.pathname !== '/') fail(`${ORIGINS_FILE}: "${k}" must be a bare origin; only "pages" carries a path (${v})`)
+  if (url.pathname !== '/') fail(`${ORIGINS_FILE}: "${k}" must be a bare origin, with no path (${v})`)
 }
 const values = Object.values(origins)
 const matchesKnown = (literal) => values.some((v) => literal === v || literal.startsWith(`${v}/`))

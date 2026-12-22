@@ -1,17 +1,16 @@
 name: Deploy (GitHub Pages + Cloudflare Workers)
 
-# TWO deploy targets from ONE gated render. The `build` job renders the IG and
-# uploads the Pages artifact; the `cloudflare` job restores that same render and
-# ships it to the Worker. They are separate jobs on purpose — a Cloudflare
-# outage must not stop the Pages deploy, and vice versa.
+# The guide and the rendered IG go to GitHub Pages (`build`, then `deploy`); the
+# four Workers go to Cloudflare, a job each. They are separate jobs on purpose —
+# a Cloudflare outage must not stop the Pages deploy, and vice versa.
 #
 # ⚠️ **Cloudflare's Workers Builds git integration must stay DISCONNECTED.**
-# Both paths deploy the same Worker on push to `main`, so running both races two
+# Both paths would deploy the same Worker on push to `main`, so running both races two
 # deploys against each other. That is what got `deploy-cloudflare.yml` deleted in
-# #143 — see services/guide/README.md. Disconnected 2026-09-18.
+# #143. Disconnected 2026-09-18.
 #
-# Publishes BOTH the companion React app (served at /adoption-guide/) and the rendered
-# HL7 IG (served at /adoption-guide/ig/) as a single GitHub Pages site. The web app is
+# Publishes BOTH the companion React app (served at /) and the rendered HL7 IG
+# (served at /ig/) as a single GitHub Pages site on its own domain. The web app is
 # built with Vite; the IG is rendered with the full HL7 IG Publisher and nested
 # under the app's dist/ig directory before upload.
 #
@@ -78,13 +77,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
-    # Handed to the `cloudflare` job so it restores the SAME render cache entry
-    # this job just gated. Passed rather than re-resolved: `ig-publisher-release.mjs`
-    # is a network call, and a publisher release landing between the two jobs
-    # would change the tag, miss the cache and fail a deploy for no reason.
-    outputs:
-      pub_tag: ${{ steps.pub.outputs.tag }}
-
     steps:
       - uses: actions/checkout@v7
 
@@ -101,8 +93,8 @@ jobs:
         run: npm ci
 
       # Asked BEFORE the build, because the answer is the build's base path:
-      # `/adoption-guide` while the site is at github.io, empty once a custom
-      # domain is set in the repo's Pages settings. Reading it means setting the
+      # empty while a custom domain is set in the repo's Pages settings, and
+      # `/<repository name>` if it is ever removed. Reading it means changing the
       # domain needs a re-run of this workflow and no edit to it. The output has
       # no trailing slash, and Vite's base needs one.
       - name: Setup Pages
@@ -390,16 +382,12 @@ jobs:
   # `services/clinical` serves `dist-clinical` — the two SMART apps, no guide
   # routes, no synthetic patient — and nothing else: no /cds-services, no /ig.
   #
-  # ⚠️ **Deliberately `needs:` NOTHING.** The other Cloudflare job consumes the
-  # gated IG render and therefore has to wait for `build`; this Worker holds no
-  # IG, so making it wait would couple a clinician-facing deploy to a ~6-minute
-  # Java render it does not use, and to that render's failures. The three deploy
-  # targets fail independently, which is the rule the `cloudflare` job's own
-  # header states.
+  # ⚠️ **Deliberately `needs:` NOTHING.** This Worker holds no IG, so making it
+  # wait for `build` would couple a clinician-facing deploy to a ~6-minute Java
+  # render it does not use, and to that render's failures.
   #
   # ⚠️ **No `VITE_BASE`.** The clinical Worker serves at the origin root, so the
-  # default `/` is right — and unlike the Pages/Worker pair there is no second
-  # base for this build to be confused with.
+  # default `/` is right.
   clinical:
     name: Deploy the clinical Worker to Cloudflare
     runs-on: ubuntu-latest
@@ -438,10 +426,9 @@ jobs:
         working-directory: ./services/clinical
         run: npm run build
 
-      # The SPA half of the cap assertion the `cloudflare` job carries. There is
-      # no /ig here and therefore no Pages fallback for anything, so an oversized
-      # file is a hard failure rather than a drop: silently removing a JS bundle
-      # would ship a broken app.
+      # Static Assets has two caps, per-file size and file count, and wrangler
+      # refuses the whole upload over either. An oversized file is a hard failure
+      # rather than a drop: silently removing a JS bundle would ship a broken app.
       - name: Assert the Static Assets caps
         id: stage
         working-directory: ./services/clinical
@@ -709,22 +696,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
 
-  # ── Cloudflare Workers: the Adoption Guide SPA + the rendered IG, one origin ──
+  # ── Cloudflare Workers: the guide's OLD address, redirecting to the new one ──
   #
-  # Separate from `build` so the two targets fail independently: a wrangler
-  # outage must not block the Pages deploy, and a Pages hiccup must not block
-  # the Worker. It consumes `build`'s work rather than repeating it — the IG is
-  # restored from the cache entry `build` wrote only AFTER the CQL and QA gates
-  # passed, so ungated bytes cannot reach the Worker.
-  #
-  # ⚠️ The web app is built a SECOND time here, and that is not waste: the Pages
-  # build takes its base from the Pages settings (`/adoption-guide/` until a
-  # custom domain is set) and Cloudflare serves at the root, so
-  # the two bundles genuinely differ. Copying `dist` across from `build`
-  # would deploy Pages-based asset URLs to the Worker.
+  # `services/guide` served the guide and the rendered IG until 2026-12-22. Both
+  # are on GitHub Pages at the project's own domain now, and this Worker sends
+  # every request there. It holds no files, so it needs neither the IG render nor
+  # a root install, and waits on nothing.
   cloudflare:
-    name: Deploy to Cloudflare Workers
-    needs: build
+    name: Deploy the guide's old-address redirect to Cloudflare
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -735,139 +714,23 @@ jobs:
         with:
           node-version-file: .github/.nvmrc
 
-      # The same key `build` saves under, with the publisher tag passed through
-      # `needs` rather than re-resolved. `build` has completed by now, so on a
-      # fresh render the exact key hits and on a reuse the prefix does.
-      - name: Restore the gated IG render
-        id: ig-cache
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            ig/output
-            ig/publisher.log
-          key: ig-render-${{ hashFiles('ig/input/**', 'ig/sushi-config.yaml', 'ig/ig.ini', 'scripts/lib/sushi-version.mjs') }}-${{ needs.build.outputs.pub_tag }}-${{ github.run_id }}
-          restore-keys: |
-            ig-render-${{ hashFiles('ig/input/**', 'ig/sushi-config.yaml', 'ig/ig.ini', 'scripts/lib/sushi-version.mjs') }}-${{ needs.build.outputs.pub_tag }}-
-
-      # This job deliberately cannot render — no Java, no Ruby, no Jekyll. So a
-      # miss or a truncated entry is a hard failure rather than a fallback: the
-      # alternatives are deploying a Worker with a missing or half-written /ig,
-      # and a partial IG that returns 200s is worse than a deploy that stops.
-      # `build` succeeded (this job `needs` it), so a miss here means the key
-      # inputs disagree between the two jobs — read them before re-running.
-      - name: Assert the render is complete
-        run: |
-          matched='${{ steps.ig-cache.outputs.cache-matched-key }}'
-          if [ -z "$matched" ]; then
-            echo "::error::no cached IG render for these inputs + publisher ${{ needs.build.outputs.pub_tag }}, but the build job just gated one. The cache key inputs must agree between the two jobs — compare the `key:` lines in this file."
-            exit 1
-          fi
-          missing=''
-          for f in ig/output/index.html ig/output/qa.txt ig/publisher.log; do
-            [ -s "$f" ] || missing="$missing $f"
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::restored render $matched is incomplete (missing or empty:$missing) — refusing to deploy a partial IG"
-            exit 1
-          fi
-          echo "restored $matched"
-
-      - name: Install root dependencies
-        working-directory: .
-        run: npm ci
-
       - name: Install Worker dependencies
         working-directory: ./services/guide
         run: npm ci
 
-      # `build` here is the Worker package's own script: it builds the web app at
-      # base `/`, stages it into ./web-dist, then bundles the Worker with Vite.
-      # Note `stage:assets` starts with `rm -rf web-dist`, which is why the IG is
-      # copied in AFTER this rather than before.
-      - name: Build the Worker and stage the SPA
-        working-directory: ./services/guide
-        run: npm run build
-
-      # Static Assets has TWO caps and this step asserts both. #533 asserted only
-      # the file count and the deploy failed on the other one: `ig/output/full-ig.zip`
-      # is 36.8 MiB against a 25 MiB per-file cap. The measurement behind #533 read
-      # the largest file INSIDE that zip (8.88 MB) and missed the zip itself.
-      #
-      # Oversized files are dropped BY SIZE rather than by name, deliberately. A
-      # filename list would encode today's guess about which files are big, which
-      # is the exact shape of the mistake above; the IG Publisher's output changes
-      # with every profile added. src/index.ts redirects whatever is missing under
-      # /ig/ to the Pages render, so dropping a file costs a redirect, not a link.
-      - name: Stage the rendered IG under /ig
-        id: stage
-        run: |
-          mkdir -p services/guide/web-dist/ig
-          cp -r ig/output/. services/guide/web-dist/ig/
-
-          cap=26214400   # 25 MiB, the Static Assets per-file limit
-          # `cd` + `find .` rather than `find -printf`: -printf is GNU-only, and
-          # this block is worth being able to run on a developer machine.
-          dropped=$(cd services/guide/web-dist && find . -type f -size +${cap}c | sed 's|^\./||' | sort)
-
-          # The Worker's fallback only covers /ig/. An oversized SPA asset has
-          # nowhere to fall back to, so it is a hard failure rather than a drop:
-          # silently removing a JS bundle would ship a broken app.
-          outside=$(printf '%s\n' "$dropped" | grep -v '^ig/' | grep -v '^$' || true)
-          if [ -n "$outside" ]; then
-            echo "::error::over the 25 MiB per-file cap and NOT under /ig/, so there is no Pages fallback for it:"
-            printf '  %s\n' $outside
-            exit 1
-          fi
-
-          if [ -n "$dropped" ]; then
-            echo "dropping $(printf '%s\n' "$dropped" | wc -l | tr -d ' ') file(s) over the 25 MiB cap — the Worker redirects these to the Pages render:"
-            printf '%s\n' "$dropped" | while read -r f; do
-              [ -n "$f" ] || continue
-              printf '  %s (%s)\n' "$f" "$(du -h "services/guide/web-dist/$f" | cut -f1)"
-            done
-            find services/guide/web-dist -type f -size +${cap}c -delete
-          fi
-          echo "dropped<<EOF" >> "$GITHUB_OUTPUT"
-          printf '%s\n' "$dropped" >> "$GITHUB_OUTPUT"
-          echo "EOF" >> "$GITHUB_OUTPUT"
-
-          # Belt and braces: assert the cap actually holds after the delete, so a
-          # find/delete mismatch cannot reach wrangler as a rejected upload.
-          still=$(find services/guide/web-dist -type f -size +${cap}c | wc -l | tr -d ' ')
-          if [ "$still" != "0" ]; then
-            echo "::error::${still} file(s) still over the 25 MiB cap after the drop"
-            exit 1
-          fi
-
-          files=$(find services/guide/web-dist -type f | wc -l | tr -d ' ')
-          echo "web-dist file count: ${files}"
-          echo "files=${files}" >> "$GITHUB_OUTPUT"
-          # The other cap: 20,000 files on the free plan. Measured 4,176 on the
-          # first real deploy (2026-09-18), so this is ~5x under — asserted rather
-          # than trusted because the render grows with every profile added.
-          if [ "$files" -ge 20000 ]; then
-            echo "::error::${files} files in web-dist — at or over the 20,000 Static Assets limit for the free plan. Either prune the render or move to a paid plan (100,000)."
-            exit 1
-          fi
-
-      - name: Deploy to Cloudflare
+      - name: Build and deploy to Cloudflare
         working-directory: ./services/guide
         env:
+          CI: true
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy
+        run: npm run deploy
 
       - name: Report what shipped
         run: |
           {
-            echo "### Cloudflare Workers"
+            echo "### Cloudflare Workers — the guide's old address"
             echo ""
             echo "- Worker: \`spier-adoption-guide\`"
-            echo "- IG: restored from \`${{ steps.ig-cache.outputs.cache-matched-key }}\` (CQL + QA gated in \`build\`)"
-            echo "- Served at \`/ig/\` from Static Assets (${{ steps.stage.outputs.files }} files)"
-            dropped='${{ steps.stage.outputs.dropped }}'
-            if [ -n "$dropped" ]; then
-              echo "- Over the 25 MiB per-file cap, redirected to Pages instead:"
-              printf '  - \`%s\`\n' $dropped
-            fi
+            echo "- Serves: a 301 to the same path at the guide's own domain, and no files"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -23,7 +23,7 @@ measurements it rests on.
 | **1 — the IG is not an application** | **RESTATED**, from [`repo-and-package-boundaries.md`](repo-and-package-boundaries.md) §1, because the framing keeps recurring. §1 |
 | **2 — guide and clinical demo stay ONE app** | **UPHELD, and its scope corrected.** §5 of that doc answered a demo question, not a distribution one. §2 |
 | **3 — a third axis: build surface (`demo` / `clinical`)** | ~~SHIPPED 2026-09-15~~ → **RETIRED 2026-09-19.** It was one route table folded two ways by `IS_DEMO`; there are two apps now (`apps/guide`, `apps/clinical`) and the module that exported the flag is deleted. `VITE_SURFACE` survives as a build TARGET — which `index.html` vite starts from — read only by `vite.config.ts`. §3 |
-| **4 — the IG stays on GitHub Pages** | **PROPOSED.** §4 |
+| **4 — the IG stays on GitHub Pages** | **SHIPPED 2026-12-22**, on the project's own domain and as the only copy; the guide Worker that served a second one from 2026-09-18 is a redirect now ([`workers.md`](../internals/workers.md)). §4 |
 | **5 — mock EHR gets its own Worker** | **PROPOSED**, per [`embedded-panel-smart-launch.md`](archive/embedded-panel-smart-launch.md) §3. §4 |
 
 | Phase | State |

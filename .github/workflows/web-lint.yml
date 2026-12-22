@@ -12,8 +12,8 @@ name: Web — lint, typecheck & build
 # services/** is in the trigger list because the cds Worker imports
 # packages/core's catalog, mappers and demo-population, so a change there can
 # break it — and because until the per-service jobs below existed, a
-# service-only PR triggered NO workflow at all. `deploy.yml`'s `cloudflare` job
-# builds the Worker on deploy (Cloudflare Workers Builds' git integration is
+# service-only PR triggered NO workflow at all. `deploy.yml`
+# builds each Worker on deploy (Cloudflare Workers Builds' git integration is
 # disconnected as of 2026-09-18 — see CLAUDE.md's Workers section), but
 # `vite build` does not typecheck and does not run tests, so type errors and
 # failing tests in the production Worker would otherwise reach deploy
@@ -306,17 +306,9 @@ jobs:
   # The CDS Hooks Worker: typecheck, lint, and unit tests. Runs as its own job
   # so a service-only change gets a signal, and so a web change that breaks the
   # Worker's imports fails here rather than at deploy time.
-  # The Adoption Guide Worker: typecheck, lint, the shared-CSP gate, and unit
-  # tests.
-  #
-  # ⚠️ **No `copy-fhir` and no root install, as of the CDS split (2026-09-20).**
-  # This job used to carry the whole FHIR dance because the Worker hosted the
-  # CDS API, whose card derivation imports the catalog and the mappers. That
-  # left with the API: `services/guide` now imports `@spier/worker-http` and
-  # nothing else, so its verify is offline and takes seconds — the same property
-  # `clinical` has and the same note applies. The day something here needs the
-  # catalog is the day this job grows the cache dance back; do not add it for
-  # symmetry with `cds`.
+  # The guide's old address, a redirect Worker: typecheck, lint, the toolchain
+  # gate and unit tests. No `copy-fhir` and no root install: it imports
+  # `deploy-origins.json` and nothing else.
   guide:
     runs-on: ubuntu-latest
     timeout-minutes: 10

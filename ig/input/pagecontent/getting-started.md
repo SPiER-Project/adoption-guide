@@ -63,7 +63,7 @@ SPiER states conformance per system role, each with a CapabilityStatement:
 
 ### 4. See it working
 
-The **[companion app](https://spier-project.github.io/adoption-guide/)** is a
+The **[companion app](https://guide.thespierproject.org/)** is a
 runnable reference implementation: it captures each instrument, persists the
 QuestionnaireResponses, derives the Observations (including the harmonized
 suicide-risk concept) and walks the eight-stage pathway in a simulated chart.

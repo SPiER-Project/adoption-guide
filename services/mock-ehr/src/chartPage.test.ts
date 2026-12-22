@@ -228,7 +228,7 @@ describe('one patient chart', () => {
     // this needs an assertion rather than a default nobody re-reads.
     const { body } = await html('/chart/patient-011')
     expect(body).toContain('https://spier-clinical.spier-project.workers.dev')
-    expect(body).not.toContain('spier-adoption-guide.spier-project.workers.dev/#')
+    expect(body).not.toContain('guide.thespierproject.org/#')
   })
 
   it('points the CDS call at the CDS Worker by default — a THIRD origin', async () => {

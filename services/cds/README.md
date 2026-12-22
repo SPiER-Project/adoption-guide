@@ -28,8 +28,7 @@ Two concrete smells the move fixed:
 ⚠️ **Not folded into [`services/clinical`](../clinical/README.md), deliberately.**
 That Worker is the one a real EHR frames, and it carries a *negative* test that
 it hosts no `/cds-services` — "someone copies a route across for parity" is the
-failure being guarded. [`services/guide`](../guide/README.md) carries the same
-negative test now. A clinician-facing SMART surface and a machine-facing API have
+failure being guarded. A clinician-facing SMART surface and a machine-facing API have
 different audiences, different auth and different URLs.
 
 ## Routes

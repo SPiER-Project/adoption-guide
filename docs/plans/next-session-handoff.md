@@ -85,13 +85,14 @@ always the authority; this line is a timestamp, not a fact to maintain.
 
 - **Four Workers, one per deployable**, and the names do not match their
   directories — `services/guide` deploys as `spier-adoption-guide` and
-  serves the guide and `/ig/`; the CDS endpoint moved to its own Worker on
+  redirects the guide's old address (the guide and `/ig/` moved to GitHub Pages on
+  2026-12-22); the CDS endpoint moved to its own Worker on
   2026-09-20:
 
   | | | |
   |---|---|---|
   | Mock EHR | `services/mock-ehr` → `spier-mock-ehr` | https://spier-mock-ehr.spier-project.workers.dev |
-  | Guide + IG | `services/guide` → `spier-adoption-guide` | https://spier-adoption-guide.spier-project.workers.dev |
+  | Guide + IG | GitHub Pages (`deploy.yml`) | https://guide.thespierproject.org |
   | Clinical SMART apps | `services/clinical` → `spier-clinical` | framed by the mock EHR |
   | CDS Hooks API | `services/cds` → `spier-cds` | integration endpoint an adopter's EHR configures (#556) |
 
