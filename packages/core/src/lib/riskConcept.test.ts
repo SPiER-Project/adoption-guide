@@ -46,7 +46,7 @@ const onRiskLoinc = (system: string, code: string, extra: Record<string, unknown
  */
 function fmlTierRules(file: string): Array<{ tier: string; holds: (v: number) => boolean }> {
   const text = readFileSync(join(REPO, 'ig/input/resources/maps', file), 'utf8')
-  const rules = [...text.matchAll(/where \(([^)]*)\) -> tgt\.value = cc\('[^']+', '([^']+)'\)/g)].map(m => {
+  const rules = [...text.matchAll(/where \(([^)]*)\) -> tgt\.value = create\('CodeableConcept'\) as tier, tier\.coding = c\('[^']+', '([^']+)'\)/g)].map(m => {
     const clauses = m[1].split(/\s+and\s+/).map(clause => {
       const c = /^v\s*(=|<|<=|>|>=)\s*(-?\d+)$/.exec(clause.trim())
       if (!c) throw new Error(`${file}: cannot read the condition "${clause}" — teach this parser, do not skip it`)

@@ -1,9 +1,10 @@
 name: FML — StructureMap compile + transform parity
 
-# Gates SPiER's FHIR Mapping Language sources: every `.fml` compiles, and the
-# one map with a TypeScript twin still produces the same CarePlan the runtime
-# does. The logic lives in `scripts/check-fml.mjs`; read its header for what
-# each phase covers.
+# Gates SPiER's FHIR Mapping Language sources: every `.fml` compiles, the
+# Stanley-Brown map still produces the CarePlan the runtime does
+# (`scripts/check-fml.mjs`), and the four risk maps give the runtime's tier for
+# every score (`scripts/check-risk-maps.mjs`). Each script's header says what it
+# covers.
 #
 # ─── The "best-effort flags" caveat this replaces ───────────────────────────
 #
@@ -55,6 +56,11 @@ on:
       - 'ig/input/fsh/**'
       - 'ig/drafts/**.fml'
       - 'scripts/check-fml.mjs'
+      - 'scripts/check-risk-maps.mjs'
+      - 'scripts/lib/load-core.mjs'
+      # What the risk maps are compared with.
+      - 'packages/core/src/lib/riskConcept.ts'
+      - 'packages/core/src/lib/conceptCrosswalk.ts'
       - 'scripts/lib/validator-jar.mjs'
       - 'scripts/lib/careplan-parity.mjs'
       - 'scripts/fixtures/stanley-brown/**'
@@ -67,6 +73,11 @@ on:
       - 'ig/input/fsh/**'
       - 'ig/drafts/**.fml'
       - 'scripts/check-fml.mjs'
+      - 'scripts/check-risk-maps.mjs'
+      - 'scripts/lib/load-core.mjs'
+      # What the risk maps are compared with.
+      - 'packages/core/src/lib/riskConcept.ts'
+      - 'packages/core/src/lib/conceptCrosswalk.ts'
       - 'scripts/lib/validator-jar.mjs'
       - 'scripts/lib/careplan-parity.mjs'
       - 'scripts/fixtures/stanley-brown/**'
@@ -175,3 +186,15 @@ jobs:
 
       - name: Compile StructureMaps + check transform parity
         run: node scripts/check-fml.mjs --tx https://tx.fhir.org
+
+      # The four risk maps, run over every score against core's own derivation.
+      # Loading core needs the root install and the generated tree, which the
+      # compile step above does not.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the generated FHIR tree
+        run: npm run copy-fhir
+
+      - name: Run the risk maps over every score
+        run: node scripts/check-risk-maps.mjs
