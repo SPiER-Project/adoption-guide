@@ -256,7 +256,8 @@ function tierSpanLabel(tiers: PathwayAction[], tierCodes: string[]): string {
   const suffix = ' risk'
   if (titles.every(title => title.toLowerCase().endsWith(suffix))) {
     const names = titles.map(title => title.slice(0, -suffix.length))
-    const joined = `${names.slice(0, -1).join(', ')} and ${names[names.length - 1].toLowerCase()}`
+    const lower = names.map((name, i) => (i === 0 ? name : name.toLowerCase()))
+    const joined = `${lower.slice(0, -1).join(', ')} and ${lower[lower.length - 1]}`
     return `${joined}${suffix}`
   }
   return `${titles.slice(0, -1).join(', ')} and ${titles[titles.length - 1]}`
@@ -377,7 +378,7 @@ function TierGrid({ tiers, activeTierCode, framed, density = 'full' }: PathwayTi
                   ) : (
                     <span className="pathway-matrix__mark">
                       <Check size={16} aria-hidden="true" />
-                      <span className="pathway-matrix__hidden">Owed at this tier</span>
+                      <span className="pathway-matrix__hidden">Owed</span>
                     </span>
                   )}
                   {full && <DocumentationNotes docs={cell.action.documentation} />}
@@ -388,7 +389,7 @@ function TierGrid({ tiers, activeTierCode, framed, density = 'full' }: PathwayTi
                   className={cx('pathway-matrix__cell', 'pathway-matrix__cell--none', state([cell.tierCode]))}
                 >
                   <span aria-hidden="true">—</span>
-                  <span className="pathway-matrix__hidden">Not owed at this tier</span>
+                  <span className="pathway-matrix__hidden">Not owed</span>
                 </td>
               ),
             )}
@@ -590,7 +591,7 @@ export function PathwayPending() {
           C-SSRS scores that response pattern differently, and{' '}
           SPiER&rsquo;s shared suicide-risk tier has no historical value. <em>Open question:</em> is
           historical risk an orthogonal history flag rather than a fifth ordinal tier? The answer lands in
-          the concept layer once, and this pathway&rsquo;s branch stays low / moderate / high until it does.
+          the concept layer once, and this pathway has no historical branch until it does.
         </dd>
       </dl>
     </section>

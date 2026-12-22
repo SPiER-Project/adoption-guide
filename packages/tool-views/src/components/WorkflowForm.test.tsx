@@ -278,6 +278,55 @@ describe('the confirmation beat', () => {
     )
   })
 
+  it('says what to do at imminent risk, then offers the step after it', () => {
+    // ⚠️ The act has no form, so the one button is the NEXT step's. Without it a
+    // clinician who has just recorded an acute positive screen is offered no way
+    // to the assessment.
+    const imminentScreen: PathwayRecord = {
+      observations: [
+        {
+          resourceType: 'Observation',
+          id: 'acute-screen',
+          status: 'final',
+          meta: {
+            tag: [
+              {
+                system: 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage',
+                code: 'identify-possible-risk',
+              },
+            ],
+          },
+          code: { coding: [{ system: 'http://loinc.org', code: '93374-7' }] },
+          effectiveDateTime: new Date().toISOString(),
+          interpretation: [
+            {
+              coding: [
+                { system: 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation', code: 'POS' },
+              ],
+            },
+          ],
+          valueCodeableConcept: {
+            coding: [
+              { system: 'http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', code: 'imminent' },
+            ],
+          },
+        },
+      ],
+    } as unknown as PathwayRecord
+    const expected = evaluatePathway(imminentScreen)
+    expect(expected.primary?.kind).toBe('emergency-evaluation')
+
+    const { container } = renderForm(LOCAL_WITH_PATIENT, { notice: 'Recorded.', record: imminentScreen })
+    const beat = container.querySelector('.next-step') as HTMLElement
+    expect(beat.textContent).toContain(expected.primary?.title)
+    expect(beat.textContent).toContain(expected.primary?.description)
+    expect(beat.textContent).toContain(`Then: ${expected.alsoDue[0].title}.`)
+    expect(within(beat).getAllByRole('link').map(a => a.textContent)).toEqual([
+      expected.alsoDue[0].tool?.label,
+      'Back to chart',
+    ])
+  })
+
   it('offers no way back on a surface with no chart', () => {
     const { container } = renderForm(
       LOCAL_WITH_PATIENT,

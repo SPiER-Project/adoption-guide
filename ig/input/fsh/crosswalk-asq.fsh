@@ -20,6 +20,11 @@
 // authoritative. Equivalence is marked conservatively (`relatedto`)
 // for the positive tiers because a single ASQ disposition does not
 // resolve finer severity.
+//
+// ⚠️ TO CONFIRM FIRST: acute-positive -> imminent. Since 2026-12-22 the pathway
+// leads with an emergency evaluation at imminent risk, so this row now decides
+// what a clinician is told after an acute positive ASQ
+// (docs/decisions/pathway-not-encoded.md, "Provisional: the imminent tier").
 // =============================================================
 
 Instance: ASQDispositionToRiskTier

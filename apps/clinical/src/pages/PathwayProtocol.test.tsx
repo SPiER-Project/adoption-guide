@@ -50,11 +50,12 @@ describe('PathwayProtocol — the pathway in the embedded panel', () => {
     expect(screen.getByText('Screen for suicide risk')).toBeDefined()
     expect(screen.getByText('Assess suicide risk after a positive screen')).toBeDefined()
     expect(screen.getByText(/Apply the obligations for the patient.s current risk tier/)).toBeDefined()
-    // All three tiers in one table, no column selected: nothing here derives
+    // Every tier in one table, no column selected: nothing here derives
     // a tier, so nothing may be highlighted as though something did.
     expect(screen.getByText('Low risk')).toBeDefined()
     expect(screen.getByText('Moderate risk')).toBeDefined()
     expect(screen.getByText('High risk')).toBeDefined()
+    expect(screen.getByText('Imminent risk')).toBeDefined()
     expect(document.querySelector('.pathway-matrix')).not.toBeNull()
     expect(document.querySelector('.pathway-matrix__cell--active')).toBeNull()
     expect(document.querySelector('.pathway-matrix__cell--dimmed')).toBeNull()

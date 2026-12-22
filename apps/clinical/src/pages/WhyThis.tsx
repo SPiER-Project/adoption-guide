@@ -111,12 +111,17 @@ export function WhyThis() {
         )}
       </Card>
 
-      <SectionHeader title="If this instrument is not the right one" />
-      <StageAlternatives
-        stageId={primary.stageId}
-        isToolEnabled={isToolEnabled}
-        summary="Use a different instrument for this step"
-      />
+      {/* A step with no instrument (the emergency evaluation) has none to swap. */}
+      {primary.tool && (
+        <>
+          <SectionHeader title="If this instrument is not the right one" />
+          <StageAlternatives
+            stageId={primary.stageId}
+            isToolEnabled={isToolEnabled}
+            summary="Use a different instrument for this step"
+          />
+        </>
+      )}
 
       <p className="why-this__protocol">
         <Button to="/patient/pathway" variant="secondary" arrow>

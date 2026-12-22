@@ -26,7 +26,7 @@
  * (Brad, 2026-09-22).
  */
 import { Link } from 'react-router-dom'
-import type { PathwayEvaluation } from '@spier/core/lib/pathwayEvaluation'
+import { stepAfterPrimary, type PathwayEvaluation } from '@spier/core/lib/pathwayEvaluation'
 import { Button } from '@spier/ui/Button'
 import '../css/NextAction.css'
 
@@ -53,7 +53,11 @@ export function NextAction({
   isToolEnabled: (id: string) => boolean
 }) {
   const { primary, alsoDue, reason } = evaluation
-  const tool = primary?.tool ?? null
+  // At imminent risk the act has no form: the button is the step after it, and
+  // it is named so the button cannot read as belonging to the act above.
+  const then = stepAfterPrimary(evaluation)
+  const rest = alsoDue.filter(o => o !== then)
+  const tool = (then ?? primary)?.tool ?? null
   const launchable = tool && isToolEnabled(tool.id) ? tool : null
 
   return (
@@ -68,9 +72,15 @@ export function NextAction({
 
       {primary && <p className="next-action__instruction">{primary.description}</p>}
 
+      {then && (
+        <p className="next-action__also">
+          <span className="next-action__also-label">Then</span> {then.title}
+        </p>
+      )}
+
       {launchable && (
         <p className="next-action__launch">
-          <Button to={launchable.path} variant="primary">
+          <Button to={launchable.path} variant={then ? 'secondary' : 'primary'}>
             {launchable.label}
           </Button>
         </p>
@@ -79,10 +89,10 @@ export function NextAction({
       {/* The rest of what the tier owes, as ONE line of text. They were cards on
           the rail until the landing screen existed, which is how a chart that
           owed three things came to be longer than one that owed nothing. */}
-      {alsoDue.length > 0 && (
+      {rest.length > 0 && (
         <p className="next-action__also">
           <span className="next-action__also-label">Also due</span>{' '}
-          {alsoDue.map(o => o.title).join(' · ')}
+          {rest.map(o => o.title).join(' · ')}
         </p>
       )}
 

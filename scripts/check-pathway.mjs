@@ -55,6 +55,12 @@
  *       different stage in the catalogue), and NO risk-tier coding (the tier
  *       branch is the core protocol's alone). See the block above the floors.
  *
+ *   (h) A TIER GROUP AGREES WITH THE SCHEDULE IT POINTS AT. It references
+ *       SPiERReassessmentSchedule if, and only if, that schedule states a cadence
+ *       for its tier — a reference from `imminent` would tell a site to reassess
+ *       on an interval nobody has published. And the imminent group leads with
+ *       the emergency evaluation, which SPiER's evaluator finds by id.
+ *
  * (e) READING NOTHING IS AN ERROR. A missing generated file, zero parsed
  * actions, zero tier codes, zero stage codes or an empty canonical index all
  * exit non-zero rather than passing vacuously. That is the #232 / #261 family,
@@ -82,14 +88,13 @@ const TIER_SYSTEM = 'http://thespierproject.org/fhir/CodeSystem/spier-suicide-ri
 const DEFINITION_TYPES = new Set(['ActivityDefinition', 'PlanDefinition', 'Questionnaire'])
 
 /**
- * Tiers the branch must NOT carry, and why — the same shape (and two of the
- * same reasons) as check-reassessment.mjs's MUST_HAVE_NO_INTERVAL. Encoded
+ * Tiers the branch must NOT carry, and why — the same shape as
+ * check-reassessment.mjs's MUST_HAVE_NO_INTERVAL. `imminent` was here until
+ * 2026-12-22 (docs/decisions/pathway-not-encoded.md); rule (h) covers it now. Encoded
  * rather than left in a comment: each of these would answer an open clinical
  * question by arriving as a silent diff.
  */
 const MUST_NOT_BRANCH = {
-  imminent:
-    'imminent risk is active escalation, not a routine protocol; whether it stays on this pathway at all is an open question with the diagram author (docs/plans/suicide-safer-care-pathway.md, question 4)',
   'no-risk':
     'a no-risk patient does not enter the suicide-safer care pathway — the diagram\'s own negative-assessment branch says so',
 }
@@ -328,6 +333,40 @@ for (const { action, path } of flat) {
   checkNoTiming(action, path)
 }
 
+/* ─── (h) Tier groups vs the reassessment schedule ──────────── */
+
+const SCHEDULE_URL = 'http://thespierproject.org/fhir/PlanDefinition/SPiERReassessmentSchedule'
+const EMERGENCY_ACTION = 'imminent-emergency-evaluation'
+const scheduledTiers = new Set(
+  (docsByUrl.get(SCHEDULE_URL)?.action ?? [])
+    .flatMap((a) => a.code ?? [])
+    .flatMap((c) => c.coding ?? [])
+    .filter((c) => c.system === TIER_SYSTEM)
+    .map((c) => c.code),
+)
+if (scheduledTiers.size === 0) bail(`${SCHEDULE_URL} states no cadence for any tier — rule (h) would check nothing`)
+
+let scheduleTierCount = 0
+for (const { action, path } of flat) {
+  const tier = (action.code ?? []).flatMap((c) => c.coding ?? []).find((c) => c.system === TIER_SYSTEM)?.code
+  if (!tier) continue
+  scheduleTierCount++
+  const references = (action.action ?? []).some((a) => a.definitionCanonical?.split('|')[0] === SCHEDULE_URL)
+  if (references !== scheduledTiers.has(tier)) {
+    fail(
+      references
+        ? `${path}: points at the reassessment schedule, which states no cadence for "${tier}"`
+        : `${path}: the reassessment schedule states a cadence for "${tier}" and this group does not reference it`,
+    )
+  }
+  if (tier === 'imminent' && action.action?.[0]?.id !== EMERGENCY_ACTION) {
+    fail(`${path}: the first action must be "${EMERGENCY_ACTION}" — another step would lead for a patient who should not be left alone`)
+  }
+}
+if (!branchedTiers.has('imminent')) {
+  fail('the tier branch has no "imminent" group — a patient at that tier would be told nothing is due')
+}
+
 /* ─── (g) The setting pathways ──────────────────────────────── */
 //
 // ig/input/fsh/setting-pathways.fsh: the core protocol as it applies in one
@@ -469,6 +508,7 @@ console.log(
 console.log(`  ${stageCodeCount} stage coding(s) resolve against SPiERPathwayStage (${stageCodes.size} stages)`)
 console.log(`  ${canonicalCount} definitionCanonical(s) resolve against ${canonicals.size} generated canonicals`)
 console.log(`  ${tierConditionCount} tier condition(s) test their own branch's tier; ${conditionExtensionCount} condition extension(s) resolve`)
+console.log(`  ${scheduleTierCount} tier group(s) agree with the reassessment schedule (cadence stated for: ${[...scheduledTiers].join(', ')}); imminent leads with the emergency evaluation`)
 console.log('  0 timing[x] on any action — the reassessment cadence stays referenced, not restated')
 console.log(
   `  ${composedOf.length} setting pathway(s), listed both ways: ${settingActionCount} action(s), ` +

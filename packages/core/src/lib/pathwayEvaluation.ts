@@ -48,21 +48,23 @@
  * latest screen should probably take precedence. Change `tierHistory` and the
  * cadence's `lastAssessment` together if the answer differs.
  *
- * ── And two it deliberately does not answer ─────────────────
+ * ── The imminent tier leads, and is provisional ─────────────
+ *
+ * ⚠️ `imminent` has its own published group since 2026-12-22, and its first step
+ * — do not leave the patient alone; get an emergency evaluation — leads here
+ * whether an assessment or an acute positive SCREEN put the patient at the tier.
+ * Until then it borrowed the high group and led with a safety plan, or, after a
+ * screen, with another questionnaire. No artifact satisfies the step: SPiER
+ * records no emergency evaluation, so only a later tier retires it. Clinical
+ * confirmation is owed (docs/decisions/pathway-not-encoded.md).
+ *
+ * ── And one it deliberately does not answer ─────────────────
  *
  * - **`high-missed-appointment-outreach`** is a published high-risk obligation
  *   and this evaluator never emits it. It is gated on an event — the patient
  *   missed or no-showed a scheduled appointment — that lives in the Stage-5/6
  *   appointment rollup, not in the pathway's own tier condition. Emitting it
  *   unconditionally would tell a clinician to chase a patient who attended.
- * - **The tier `imminent`** has no group in the protocol; the tier branch
- *   covers low / moderate / high only, for the reasons `risk-episode.fsh`
- *   records. It is treated here as carrying at least the high-risk group's
- *   obligations, which is a monotonicity reading rather than an invention — the
- *   escalation CodeSystem already defines `high-risk-status` as "the patient's
- *   current risk tier is high **or imminent**". Its reassessment obligation
- *   drops out on its own, because the published schedule publishes no cadence
- *   for it.
  *
  * React-free and DOM-free (`npm run check:core-boundary`).
  */
@@ -138,10 +140,14 @@ const SAFETY_PLAN_CANONICAL =
 const SEND_CARING_CONTACT_CANONICAL =
   'http://thespierproject.org/fhir/ActivityDefinition/SendCaringContact'
 
+/** The step that leads at imminent risk. Named by id: it has no activity to name it by. */
+const EMERGENCY_EVALUATION_ACTION = 'imminent-emergency-evaluation'
+
 /** What a step asks the clinician to do. */
 export type ObligationKind =
   | 'screen'
   | 'assess'
+  | 'emergency-evaluation'
   | 'safety-plan'
   | 'crisis-resources'
   | 'stat-safety-evaluation'
@@ -591,21 +597,21 @@ function walkPathway(
   if (latestPositive && !assessments.some(a => a.at >= latestPositive.at)) {
     const realization = assessStep.children.find(c => !!c.definitionCanonical)
     const trigger = artifactPhrase(latestPositive.resource, slice, now)
-    return one(
-      obligation({
-        kind: 'assess',
-        action: assessStep,
-        reason: trigger ? `${trigger}: positive screen.` : 'A screen on this chart was positive.',
-        // A screen that already crosswalks to a high or imminent tier is not a
-        // routine "please assess": the urgency the screen found travels with
-        // the step it triggers.
-        urgency: tierCode ? urgencyForTier(tierCode) : 'elevated',
-        tool: toolForActivityDefinition(realization?.definitionCanonical),
-      }),
-      [],
-      tier,
-      null,
-    )
+    const reason = trigger ? `${trigger}: positive screen.` : 'A screen on this chart was positive.'
+    const assess = obligation({
+      kind: 'assess',
+      action: assessStep,
+      reason,
+      // A screen that already crosswalks to a high or imminent tier is not a
+      // routine "please assess": the urgency the screen found travels with
+      // the step it triggers.
+      urgency: tierCode ? urgencyForTier(tierCode) : 'elevated',
+      tool: toolForActivityDefinition(realization?.definitionCanonical),
+    })
+    // An acute positive screen crosswalks to imminent, and a patient at imminent
+    // risk is kept safe before being asked another questionnaire.
+    const emergency = tier ? emergencyEvaluation(pathway, tier, reason.replace(/\.$/, ', imminent risk.')) : null
+    return emergency ? one(emergency, [assess], tier, null) : one(assess, [], tier, null)
   }
 
   /* Row 2 — nothing on file at all. */
@@ -684,6 +690,38 @@ function one(
 }
 
 /**
+ * The step that leads at imminent risk, or null at any other tier.
+ *
+ * ⚠️ A protocol that has an imminent group without this step throws rather than
+ * returning null: the caller would then lead with whatever came next, which is
+ * how a safety plan came to head the chart of a patient who should not be alone.
+ */
+function emergencyEvaluation(
+  pathway: PathwayModel,
+  tier: NonNullable<PathwayEvaluation['tier']>,
+  reason: string,
+): PathwayObligation | null {
+  if (tier.code !== 'imminent') return null
+  const group = tierGroup(pathway, tier.code)
+  if (!group) return null
+  const action = group.children.find(c => c.id === EMERGENCY_EVALUATION_ACTION)
+  if (!action) return bail(`the imminent tier states no "${EMERGENCY_EVALUATION_ACTION}" step`)
+  return obligation({ kind: 'emergency-evaluation', action, reason, urgency: urgencyForTier(tier.code) })
+}
+
+/**
+ * The step to launch when the primary has nothing to launch, or null.
+ *
+ * An emergency evaluation has no form, so a screen that drew a button for the
+ * primary alone would offer none at all — and lose the assessment an acute
+ * positive screen still needs. The surfaces show this one after the primary.
+ */
+export function stepAfterPrimary({ primary, alsoDue }: PathwayEvaluation): PathwayObligation | null {
+  if (!primary || primary.tool) return null
+  return alsoDue.find(o => !!o.tool) ?? null
+}
+
+/**
  * The obligations a tier carries, in the order the audit's table ranks them.
  *
  * ⚠️ **The ranking is here and not in the artifact** — see the module header.
@@ -700,11 +738,7 @@ function evaluateTier(params: {
 }): Walked {
   const { pathway, slice, tier, tiers, now } = params
 
-  // `imminent` has no group of its own; it carries at least the high-risk
-  // group's obligations. See the module header for why that is a reading of the
-  // published artifacts rather than an addition to them.
-  const groupCode = tier.code === 'imminent' ? 'high' : tier.code
-  const group = tierGroup(pathway, groupCode)
+  const group = tierGroup(pathway, tier.code)
   if (!group) {
     return {
       primary: null,
@@ -738,7 +772,11 @@ function evaluateTier(params: {
   const recordedAfter = (resources: FhirResourceLike[], profile?: string): boolean =>
     dated(resources).some(d => d.at >= triggerAt && (!profile || conformsTo(d.resource, profile)))
 
+  const emergency = emergencyEvaluation(pathway, tier, reason)
   const candidates: Array<{ obligation: PathwayObligation; satisfied: boolean } | null> = [
+    // Imminent only, and first. Nothing on file retires it but a later tier.
+    emergency && { obligation: emergency, satisfied: false },
+
     // Safety plan — any Stage-4 care plan (Stanley-Brown, the CAMS
     // stabilization plan, the crisis response plan) recorded since the trigger.
     withAction(childFor(group, SAFETY_PLAN_CANONICAL), action => ({

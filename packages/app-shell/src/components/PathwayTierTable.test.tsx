@@ -86,15 +86,16 @@ describe('PathwayTierTable — which form a box gets', () => {
     boxWidth = 404
     render(<Table />)
     expect(document.querySelector('.pathway-matrix')).toBeNull()
-    // The same six rows as the grid, each naming the tiers that owe it. High
+    // The same seven rows as the grid, each naming the tiers that owe it. High
     // risk is on the page, not off the edge of a scrolling box.
     expect(cards()).toEqual([
       { title: 'Share patient-facing crisis resources', owedBy: ['Owed: All tiers'] },
-      { title: 'Complete a collaborative safety plan', owedBy: ['Owed: Moderate and high risk'] },
-      { title: 'Reassess on the published cadence for this tier', owedBy: ['Owed: All tiers'] },
-      { title: 'Ask the direct question at every contact', owedBy: ['Owed: High risk'] },
-      { title: 'STAT safety evaluation', owedBy: ['Owed: High risk'] },
-      { title: 'Missed-appointment outreach protocol', owedBy: ['Owed: High risk'] },
+      { title: 'Complete a collaborative safety plan', owedBy: ['Owed: Moderate, high and imminent risk'] },
+      { title: 'Reassess on the published cadence for this tier', owedBy: ['Owed: Low, moderate and high risk'] },
+      { title: 'Ask the direct question at every contact', owedBy: ['Owed: High and imminent risk'] },
+      { title: 'STAT safety evaluation', owedBy: ['Owed: High and imminent risk'] },
+      { title: 'Missed-appointment outreach protocol', owedBy: ['Owed: High and imminent risk'] },
+      { title: 'Do not leave the patient alone; get an emergency evaluation now', owedBy: ['Owed: Imminent risk'] },
     ])
   })
 })
@@ -107,6 +108,7 @@ describe('PathwayTierTable — the narrow form keeps what the grid says', () => 
     expect(within(gates).getByText('Low risk')).toBeDefined()
     expect(within(gates).getByText('Moderate risk')).toBeDefined()
     expect(within(gates).getByText('High risk')).toBeDefined()
+    expect(within(gates).getByText('Imminent risk')).toBeDefined()
     const crisis = [...document.querySelectorAll('.pathway-tier-list__item')]
       .find(item => item.textContent?.includes('Share patient-facing crisis resources')) as HTMLElement
     expect(within(crisis).getByText('Every tier')).toBeDefined()
@@ -118,13 +120,14 @@ describe('PathwayTierTable — the narrow form keeps what the grid says', () => 
     render(<Table inspect={false} />)
     const labels = [...document.querySelectorAll('.pathway-tier-list .pathway-notes__label')].map(l => l.textContent)
     // Implementer notes ("Every tier", "One home for the cadence", "High risk
-    // only") are gone; the clinician-facing ones remain, and carry no marker —
+    // and above", "Awaiting clinical review") are gone; the clinician-facing ones remain, and carry no marker —
     // the marker is the implementer's key, on the guide.
     expect(labels).toEqual([
       'Emotional Fire Safety Plan',
       'Review at each contact',
       'Clinical judgment',
       'Every contact',
+      'Until',
     ])
     expect(document.querySelector('.pathway-notes__audience')).toBeNull()
     expect(document.querySelector('.pathway-obligation__def')).toBeNull()
@@ -154,6 +157,7 @@ describe('PathwayTierTable — the narrow form keeps what the grid says', () => 
       ['Ask the direct question at every contact', 'dimmed'],
       ['STAT safety evaluation', 'dimmed'],
       ['Missed-appointment outreach protocol', 'dimmed'],
+      ['Do not leave the patient alone; get an emergency evaluation now', 'dimmed'],
     ])
     rerender(<Table density="summary" />)
     expect(state().every(([, s]) => s === 'neither')).toBe(true)

@@ -20,7 +20,8 @@ Four steps, in order:
    collaborative safety plan from moderate upward, reassessment on the
    published per-tier cadence, and the high-risk-only protocol (the direct
    question at every contact, the STAT safety evaluation, the
-   missed-appointment outreach protocol).
+   missed-appointment outreach protocol). At imminent risk an emergency
+   evaluation comes before all of them.
 4. **Clinician guidance**: steps the pathway *prompts* and a clinician
    performs: the problem-list entry, and the tier's frequency of patient
    contact.
@@ -72,9 +73,14 @@ clinical question:
 | **A "historical" tier** | `SPiERSuicideRiskTier` has no `historical` code: the C-SSRS itself scores that response pattern **Moderate**, and whether it belongs as a history flag rather than a tier is open |
 | **Frequency of patient contact** | whether it is one rule with the reassessment cadence or two is open, so the obligation is published as prose and no interval |
 
-The tier branch therefore covers **low, moderate and high**. `imminent` is
-active escalation rather than a routine protocol, and `no-risk` is not on the
-pathway at all.
+`no-risk` has no group, because a no-risk patient is not on the pathway at all.
+
+**The `imminent` tier is encoded ahead of clinical review.** The source diagram
+stops at high risk. SPiER added the tier so that it has a stated first action:
+do not leave the patient alone, and get an emergency evaluation. The high-tier
+obligations follow, without a routine reassessment. Still to be confirmed by a
+clinician are that first action, whether the high-tier obligations apply after
+it, and whether an acute positive ASQ belongs at this tier.
 
 ### SPiER never writes a diagnosis code
 

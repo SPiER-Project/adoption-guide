@@ -45,7 +45,7 @@
  * second, quieter one.
  */
 import { useEffect, useMemo, useRef } from 'react'
-import { evaluatePathway, type PathwayRecord } from '@spier/core/lib/pathwayEvaluation'
+import { evaluatePathway, stepAfterPrimary, type PathwayRecord } from '@spier/core/lib/pathwayEvaluation'
 import type { StoredResponse } from '@spier/core/types/fhir'
 import { Button } from '@spier/ui/Button'
 import { usePatient } from '../context/PatientContext'
@@ -94,14 +94,18 @@ export function NextStep({
     }),
     [responses, observations, carePlans, communications, procedures, episodes, documentReferences, riskAlerts, pending],
   )
-  const { primary } = useMemo(() => evaluatePathway(record), [record])
+  const evaluation = useMemo(() => evaluatePathway(record), [record])
+  const { primary } = evaluation
+  // An act with no form of its own (imminent risk) is followed by the step that has one.
+  const then = stepAfterPrimary(evaluation)
+  const tool = (then ?? primary)?.tool
 
-  // The tool's route on THIS surface. `primary.tool.path` is the catalog's
+  // The tool's route on THIS surface. `tool.path` is the catalog's
   // clinician path; the guide renders the same view somewhere else, and where
   // it renders it nowhere the button is absent rather than dead.
-  const slug = primary?.tool ? launchSlug(primary.tool.path) : undefined
+  const slug = tool ? launchSlug(tool.path) : undefined
   const href = slug ? links.launchHref(slug) : null
-  const launch = primary?.tool && href ? { href, label: primary.tool.label } : null
+  const launch = tool && href ? { href, label: tool.label } : null
 
   // Scrolled into view because a form long enough to scroll puts its own ending
   // below the fold, and a submit that appears to do nothing is the worst
@@ -128,11 +132,12 @@ export function NextStep({
           nothing under it would be the whole of what the clinician got. The
           chart's landing card makes the same call in the same words. */}
       {primary && !primary.tool && <p className="next-step__instruction">{primary.description}</p>}
+      {then && <p className="next-step__instruction">Then: {then.title}.</p>}
 
       {!preview && (
         <p className="next-step__actions">
           {launch && (
-            <Button to={launch.href} variant="primary" size="sm" arrow>
+            <Button to={launch.href} variant={then ? 'secondary' : 'primary'} size="sm" arrow>
               {launch.label}
             </Button>
           )}
