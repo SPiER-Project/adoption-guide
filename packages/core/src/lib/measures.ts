@@ -49,6 +49,7 @@ import {
   isOutreachAttempt,
 } from './followUp'
 import {
+  RISK_TIERS,
   CLOSURE_REASON_EXT,
   EPISODE_PROFILE,
   RISK_TIER_SYSTEM,
@@ -610,7 +611,7 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
   // from PlanDefinition-SPiERReassessmentSchedule; the CQL restates the same
   // numbers because a patient-context library cannot retrieve a definitional
   // resource, and check:reassessment asserts all three agree.
-  'Has A Reassessment Interval': ctx => datedAssessments(ctx).length >= 2,
+  'Has A Reassessment Interval': ctx => assessmentPair(ctx) !== undefined,
   'Reassessment Not On A Published Cadence': ctx => {
     const pair = assessmentPair(ctx)
     if (!pair) return false
@@ -626,38 +627,37 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
   },
 }
 
-/** Risk-concept Observations dated inside the period, oldest first. */
-function datedAssessments(ctx: Ctx): ObservationResource[] {
-  return ctx.riskConcepts
-    .map(o => ({ o, t: timeOf(observationEffective(o)) }))
-    .filter(x => inPeriod(ctx, x.t))
-    .sort((a, b) => a.t - b.t)
-    .map(x => x.o)
-}
+/** `RISK_TIERS` is published lowest first, so a tier's index is its rank. */
+const tierRank = (tier: string | undefined): number => RISK_TIERS.findIndex(t => t.code === tier)
 
 /**
- * The most recent completed interval: the last two assessments.
+ * The most recent completed interval: between the last two assessment TIMES in
+ * the period, not the last two records.
  *
- * Returns undefined when there is no gap to measure. Ties at the same instant
- * drop out rather than producing an arbitrary winner — matching the CQL, which
- * takes the latest assessment strictly before the most recent.
+ * One visit can record two risk levels at one instant, and a server may list
+ * them in either order. So a single instant is no interval at all, and where the
+ * assessments the clock started from share a time, the highest tier is the one
+ * that applied. The CQL states the same two rules.
  */
 function assessmentPair(
   ctx: Ctx,
 ): { preceding: number; latest: number; precedingTier: string | undefined } | undefined {
-  const dated = datedAssessments(ctx)
-  if (dated.length < 2) return undefined
-  const latest = timeOf(observationEffective(dated[dated.length - 1]))
-  const earlier = [...dated]
-    .reverse()
-    .find(o => timeOf(observationEffective(o)) < latest)
-  if (!earlier) return undefined
+  const dated = ctx.riskConcepts
+    .map(o => ({ at: timeOf(observationEffective(o)), tier: recordedTier(o) }))
+    .filter(a => inPeriod(ctx, a.at))
+  const latest = Math.max(...dated.map(a => a.at))
+  const earlier = dated.filter(a => a.at < latest)
+  if (earlier.length === 0) return undefined
+  const preceding = Math.max(...earlier.map(a => a.at))
   return {
-    preceding: timeOf(observationEffective(earlier)),
+    preceding,
     latest,
     // Read off the EARLIER assessment: the interval a site owed is the one that
     // applied when the clock started, not the patient's tier today.
-    precedingTier: recordedTier(earlier),
+    precedingTier: earlier
+      .filter(a => a.at === preceding)
+      .map(a => a.tier)
+      .sort((a, b) => tierRank(b) - tierRank(a))[0],
   }
 }
 

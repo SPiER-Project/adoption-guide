@@ -1131,8 +1131,8 @@ describe('reassessment on time', () => {
       riskConcept({ id: 'a2', effective: '2026-07-20T09:00:00.000Z', stage: 'clarify-risk', tier: 'high' }),
     ]
     const g = groupOf(evaluateMeasure(spec, slice, PERIOD), GROUP)
-    // Two assessments exist, so the denominator criterion is met, but no
-    // preceding assessment can be identified — so it cannot be called on time.
+    // One instant is one assessment: no gap exists, so there is nothing to miss.
+    expect(g.inDenominator).toBe(false)
     expect(g.inNumerator).toBe(false)
   })
 })

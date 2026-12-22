@@ -38,9 +38,9 @@ patient. What it cannot see:
   what the TypeScript is designed to answer so a fixture that misses its edge
   fails as a fixture rather than agreeing on both engines.
 - **a divergence in `KNOWN_DIVERGENCES`.** That ledger holds the real
-  disagreements still open — five root causes, from an unprofiled risk-concept
+  disagreements still open — six root causes, from an unprofiled risk-concept
   Observation (which the CQL ignores) to whole days versus elapsed time on the
-  reassessment cadence. The safety-plan date was a sixth until the mappers began
+  reassessment cadence. The safety-plan date was another until the mappers began
   writing `period.start` and both engines read only that. Each line is a patient the published
   measure and the dashboard score differently. It is exact both ways: a new
   divergence fails, and so does a line that has stopped diverging. Do not add a
@@ -113,3 +113,15 @@ once each: is the record believed (`EnteredInError` in the CQL, `isRetracted` in
 contact marked `not-done` is believed and still excludes. Neither engine follows
 `derivedFrom` from a retracted form to a result left `final`; the pathway
 evaluator does, so for that chart the measures and the chart can differ.
+
+⚠️ **No answer may depend on the order a server lists records in.** Until
+2026-12-22 the reassessment measure paired the last two *records*, sorted by
+date, so two risk levels recorded at one instant were settled by list order. The
+parity test agreed on most of that because it hands both engines the same list,
+and disagreed on one case no patient reached: with nothing but tied assessments,
+the CQL excluded the patient and `measures.ts` scored a miss. Both now pair the
+last two *times*, and where the earlier assessments tie, the highest tier sets the
+interval. The parity test also reverses every patient's records and fails an
+answer that moves. Two things it does not cover: two episodes starting at one
+instant, which no patient has, and the pathway evaluator, whose current tier is
+still the last-listed of a tie (`tierHistory` in `pathwayEvaluation.ts`).
