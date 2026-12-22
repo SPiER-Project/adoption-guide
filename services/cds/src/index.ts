@@ -122,7 +122,16 @@ app.post(`/cds-services/${SERVICE_ID}`, cdsJwt(), async (c) => {
       500,
     )
   }
-  return c.json(buildPatientViewResponse(request, { smartLaunchUrl }))
+  const result = buildPatientViewResponse(request, { smartLaunchUrl })
+  // ⚠️ 412 is the spec's answer to a request without the data it needs, and an
+  // empty card list is not: a clinician reads that as "nothing is due".
+  if (!result.ok) {
+    return c.json(
+      { error: `This service needs the patient's record. Not supplied in prefetch: ${result.missing.join(', ')}.` },
+      412,
+    )
+  }
+  return c.json(result.response)
 })
 
 // Feedback — accepted per spec but not persisted (stateless service).

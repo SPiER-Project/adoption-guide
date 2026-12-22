@@ -121,6 +121,7 @@ function invoke(token: string, policy?: CdsJwtEnv) {
         hook: 'patient-view',
         hookInstance: crypto.randomUUID(),
         context: { patientId: 'patient-003' },
+        prefetch: { questionnaireResponses: null, surveyObservations: null },
       }),
     },
     env(policy),

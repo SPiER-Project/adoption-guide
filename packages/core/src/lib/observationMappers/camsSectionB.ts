@@ -1,17 +1,7 @@
 import { derivedId, responseTime } from '../fromResponse'
 import { walkItems, getCodingAnswer, getYesNoBoolean, type MapperResult, type RiskAlert, type ConditionResource, type QuestionnaireResponseResource } from './shared'
+import { CAMS_DRIVER_CATEGORY } from '../camsDriverCategory'
 import { suicideRiskCategory } from '../conceptDomain'
-
-/**
- * The marker category every CAMS driver Condition carries (the profile's
- * `driverCategory` slice, 1..1). Exported because it is also how the driver is
- * read BACK: `SmartDataSource` searches Condition by this token, so a server's
- * wider problem list stays out of the slice's `conditions` bucket.
- */
-export const CAMS_DRIVER_CATEGORY = {
-  system: 'http://thespierproject.org/fhir/CodeSystem/cams-driver-category',
-  code: 'suicide-driver',
-} as const
 
 export function mapCAMSSectionB(response: QuestionnaireResponseResource): MapperResult {
   const items = response?.item || []

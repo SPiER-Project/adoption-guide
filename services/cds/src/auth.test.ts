@@ -111,6 +111,7 @@ const invokeBody = JSON.stringify({
   hook: 'patient-view',
   hookInstance: 'test',
   context: { patientId: 'patient-003' },
+  prefetch: { questionnaireResponses: null, surveyObservations: null },
 })
 
 function invoke(headers: Record<string, string>, policy: CdsJwtEnv) {

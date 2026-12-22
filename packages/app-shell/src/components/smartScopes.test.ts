@@ -42,8 +42,8 @@ import { resolve } from 'node:path'
  */
 const here = __dirname
 const SMART_LAUNCH = readFileSync(resolve(here, 'SmartLaunch.tsx'), 'utf8')
-const SMART_DATA_SOURCE = readFileSync(
-  resolve(here, '../../../core/src/lib/dataSource/smartDataSource.ts'),
+const CHART_READS = readFileSync(
+  resolve(here, '../../../core/src/lib/dataSource/chartReads.ts'),
   'utf8',
 )
 const LIFECYCLE_TYPES = readFileSync(
@@ -70,7 +70,7 @@ function requestedScopes(access: 'read' | 'write'): Set<string> {
  * the refactor, which is the whole reason that assertion exists.
  */
 function searchedTypes(): string[] {
-  const block = /const SLICE_READS: SliceRead\[\] = \[([\s\S]*?)\n\]/.exec(SMART_DATA_SOURCE)
+  const block = /const SLICE_READS: SliceRead\[\] = \[([\s\S]*?)\n\]/.exec(CHART_READS)
   if (!block) throw new Error('could not find SLICE_READS — has it been renamed?')
   return [...new Set([...block[1].matchAll(/type: '([A-Za-z]+)'/g)].map(m => m[1]))]
 }

@@ -357,8 +357,8 @@ void refreshAllWrites()
 setInterval(() => { if (!dock.hidden) void refreshAllWrites() }, 4000)
 
 // ── CDS Hooks patient-view ────────────────────────────────────────────────────
-// No prefetch: see the header of chartPage.ts. hookInstance must be unique per
-// call.
+// The page sends context only; this host attaches the patient's record
+// (`cdsPrefetch.ts`). hookInstance must be unique per call.
 //
 // Posted to this HOST, not to the service. The host signs a JWT with the key it
 // publishes at /.well-known/jwks.json and invokes the service itself, which is

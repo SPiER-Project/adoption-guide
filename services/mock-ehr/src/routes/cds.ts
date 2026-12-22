@@ -4,7 +4,8 @@
  */
 import { Hono } from 'hono'
 import { DEFAULT_CDS_CLIENT_ID, JWKS_PATH, mintCdsToken, publicJwks, signingKeyFor } from '../cdsClient'
-import { QR_PREFETCH_KEY, questionnaireResponseBundle } from '../cdsPrefetch'
+import { patientViewPrefetch } from '../cdsPrefetch'
+import { fhirBase, servableFor } from '../fhirResponses'
 import { storeFor } from '../store'
 import { CDS_SERVICE_PATH, cdsOriginFor, envOf, type AppEnv } from '../env'
 
@@ -57,7 +58,7 @@ cdsRoutes.get(JWKS_PATH, async (c) => {
  * ⚠️ **The PREFETCH is this host's, not the caller's, and that direction is the
  * point.** In CDS Hooks the prefetch is the EHR's statement about its own
  * record; a browser supplying one would be the page telling the service what
- * the chart holds. So whatever arrives under the service's own prefetch key is
+ * the chart holds. So whatever arrives under the service's own prefetch keys is
  * replaced by what this server actually has. Other keys are left alone: no
  * caller sends any today, and dropping an unknown one would be this route
  * deciding what a future hook may ask for.
@@ -79,12 +80,8 @@ cdsRoutes.post('/_admin/cds', async (c) => {
 
   // ── Attach the chart ──────────────────────────────────────────────────────
   //
-  // ⚠️ **Without this the service answers about a FIXTURE.** Its live path runs
-  // the prefetched responses through the same mappers the app runs on a
-  // submitted form; with nothing prefetched it falls back to the bundled
-  // population scenario for the patient id, which stops being this chart the
-  // moment anything is written to it. The host's card then recommends a screen
-  // the panel has already recorded — audit §1.14.
+  // Without this the service refuses the call: it holds no patient data, and
+  // this host's record is the only thing it can recommend from.
   //
   // ⚠️ A body with no `context.patientId` is passed through untouched rather
   // than rejected. This route is a signing proxy for whatever hook the page
@@ -98,7 +95,7 @@ cdsRoutes.post('/_admin/cds', async (c) => {
       ...body,
       prefetch: {
         ...body.prefetch,
-        [QR_PREFETCH_KEY]: await questionnaireResponseBundle(patientId, store, `${selfOrigin}/fhir`),
+        ...patientViewPrefetch(patientId, await servableFor(c), fhirBase(c.req.url)),
       },
     }
   }

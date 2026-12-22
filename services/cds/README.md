@@ -47,13 +47,30 @@ which makes it load-bearing now rather than incidental.
 
 ### How CDS cards are derived
 
-- **Live path** — when the CDS client includes the patient's completed
-  `QuestionnaireResponse`s in `prefetch`, they run through the app's observation
-  mappers to produce risk alerts + a pathway stage. Behaves like a connected EHR:
-  no curated narrative fallback.
-- **Fallback path** — no prefetch → the bundled population scenario for
-  `context.patientId` (`patient-001` … `patient-011`), including that patient's
-  curated `recommendedNextStep`. Unknown ids return `{ cards: [] }`.
+The service holds no patient data and queries no FHIR server. The CDS client
+sends the patient's record in `prefetch`, and the record goes through the code
+the Care Team App's chart uses: the same assembly (`chartSlice.ts`), the same
+pathway evaluation, the same card builder.
+
+- **It asks for eight searches**, listed in the discovery document: every read of
+  the chart's table (`SLICE_READS` in `packages/core/src/lib/dataSource/chartReads.ts`)
+  that the pathway is evaluated from. A read marked `pathway` there is published
+  here and answered by the mock EHR without further wiring.
+- **`null` or an empty Bundle means the patient has none.** With nothing on file,
+  the card says to screen.
+- **A missing key means the client did not look.** Without `questionnaireResponses`
+  or `surveyObservations` the answer is **412**, naming what is missing. An empty
+  card list would read as "nothing is due". The other six degrade to "none", as
+  they do on the chart, so a client that omits `carePlans` may be told to make a
+  safety plan that exists.
+- **Send every match, not the first page.** The service cannot follow a `next` link.
+
+⚠️ **Two defects this replaced (2026-12-22).** The service asked for completed
+forms only, so its cards ignored the results, plans and contacts on file and
+disagreed with the chart for demo patients. And a call with no forms was answered
+from the bundled demo patient with the same id. The test that holds both is
+`services/mock-ehr/src/cdsMatchesChart.test.ts`: the real host, the real service
+and the app's own reads, for every demo patient.
 
 ## ⚠️ `SMART_LAUNCH_URL` is required
 
@@ -233,7 +250,8 @@ curl -s localhost:8790/cds-services | jq
 # "Local development" above for the override.
 curl -s -X POST localhost:8790/cds-services/spier-patient-view \
   -H 'Content-Type: application/json' \
-  -d '{"hook":"patient-view","hookInstance":"1","context":{"patientId":"patient-006"}}' | jq
+  -d '{"hook":"patient-view","hookInstance":"1","context":{"patientId":"p1"},
+       "prefetch":{"questionnaireResponses":null,"surveyObservations":null}}' | jq
 ```
 
 ## Deploy (Cloudflare Workers)
