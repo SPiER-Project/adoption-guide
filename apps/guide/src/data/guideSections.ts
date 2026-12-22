@@ -38,8 +38,8 @@
 // invariant the groups encode.** The one that did — Tool Configuration — left
 // for /settings on 2026-09-15. A new section that writes state another surface
 // reads does not belong in this list; it belongs in the app that owns that
-// state. Read the rule precisely: Adoption Rubric persists its scores to
-// localStorage and is still here, because nothing else reads them. See the
+// state. Read the rule precisely: Adoption Rubric holds its scores in
+// page memory and is still here, because nothing else reads them. See the
 // note on the 'evaluate' group for why that is a standing question rather
 // than a settled one.
 //
@@ -81,12 +81,12 @@ export const GUIDE_GROUPS: GuideGroup[] = [
   // and the apps rather than before them.
   //
   // ⚠️ **'Evaluate' held the rubric alone and is gone (2026-09-20).** The
-  // rubric is still the one section here that WRITES state — it persists scores
-  // to localStorage — which makes it the odd one out against the read-only
+  // rubric is still the one section here that holds a visitor's answers — in
+  // page memory, discarded on refresh — which makes it the odd one out against the read-only
   // invariant above, and it is the standing argument for the rubric becoming
   // its own surface beside /settings rather than a guide page. Not acted on,
-  // because where those answers live is a product question: browser storage
-  // does not survive a laptop, and a readiness score is something an adopter
+  // because where those answers live is a product question: the guide
+  // saves nothing (2026-12-22), and a readiness score is something an adopter
   // shares with a vendor. Moving it into Reference did not settle that; it
   // stopped a one-row group from being a third heading in a seven-row sidebar.
   { id: 'reference', label: 'Reference' },

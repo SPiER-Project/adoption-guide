@@ -1,6 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { RUBRIC_CRITERIA, RUBRIC_TOOLS, STAGE_ORDER, STAGE_DESCRIPTIONS } from '../data/ehrAdoptionData'
-import { useLocalStorage } from '@spier/app-shell/hooks/useLocalStorage'
 import '../css/EhrAdoptionRubric.css'
 import { cx } from '@spier/ui/cx'
 import { Pill } from '@spier/ui/Pill'
@@ -15,8 +14,21 @@ interface RubricState {
 
 const EMPTY_STATE: RubricState = { supported: {}, stageScores: {} }
 
+/**
+ * The answers so far, kept here so a visit to another page does not clear them.
+ * Page memory only, like everything else a visitor enters (`data/guideStore.ts`).
+ */
+let answers = EMPTY_STATE
+
+function updateAnswers(update: (prev: RubricState) => RubricState): RubricState {
+  answers = update(answers)
+  return answers
+}
+
 export function EhrAdoptionRubric() {
-  const [state, setState] = useLocalStorage<RubricState>('spier-ehr-rubric-v3', EMPTY_STATE)
+  const [state, setShown] = useState(answers)
+
+  const setState = (update: (prev: RubricState) => RubricState) => setShown(updateAnswers(update))
 
   const isSupported = (toolId: string) => state.supported[toolId] ?? false
 
@@ -89,7 +101,7 @@ export function EhrAdoptionRubric() {
     }
   }, [state, stageStats])
 
-  const resetAll = () => setState(EMPTY_STATE)
+  const resetAll = () => setState(() => EMPTY_STATE)
 
   return (
     <div className="ehr-rubric">
@@ -105,6 +117,7 @@ export function EhrAdoptionRubric() {
           Organizational Self-Study
         </a>{' '}
         for the leadership and workforce layers, which are deliberately outside SPiER&rsquo;s scope.
+        Your answers are not saved: refreshing or closing the page clears them.
       </p>
 
       {/* Overall summary */}

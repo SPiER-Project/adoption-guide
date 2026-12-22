@@ -273,6 +273,7 @@ export class LocalDataSource implements FhirDataSource {
   private seeds: SeedRecord
   private readonly patients: readonly RegistryPatient[]
   private readonly scenarios: Readonly<Record<string, PatientSlice>>
+  private readonly persist: boolean
   private readonly listeners = new Set<() => void>()
 
   /**
@@ -289,15 +290,27 @@ export class LocalDataSource implements FhirDataSource {
    * the clinical app reads its cohort from the server. The parameter stays
    * because the seeding machinery is real and its tests exercise it — and
    * because a future offline demo would inject rather than import.
+   *
+   * `persist: false` keeps everything in page memory: nothing is read from or
+   * written to localStorage, and a refresh starts empty. The guide uses it —
+   * its fillers take free text, and SPiER keeps nothing a visitor types there.
    */
   constructor(
     seed: {
       patients?: readonly RegistryPatient[]
       scenarios?: Readonly<Record<string, PatientSlice>>
     } = {},
+    { persist = true }: { persist?: boolean } = {},
   ) {
     this.patients = seed.patients ?? []
     this.scenarios = seed.scenarios ?? {}
+    this.persist = persist
+    if (!persist) {
+      this.store = {}
+      this.blankSlice = EMPTY_SLICE
+      this.seeds = {}
+      return
+    }
     // BEFORE any read: the reads below hand slices straight to the app, so a
     // slice migrated afterwards would still be stale for this page load.
     migrateCanonicalUrls()
@@ -306,12 +319,17 @@ export class LocalDataSource implements FhirDataSource {
     this.seeds = readJson<SeedRecord>(SEEDS_KEY) ?? {}
   }
 
+  /** The one path to storage, so a memory-only source has none. */
+  private write(key: string, value: unknown): void {
+    if (this.persist) writeJson(key, value)
+  }
+
   /** Seed (or re-seed) a patient from its scenario and record the fingerprint. */
   private seedFrom(patientId: string, scenario: PatientSlice, fingerprint: string): PatientSlice {
     this.store[patientId] = scenario
     this.seeds[patientId] = fingerprint
-    writeJson(STORE_KEY, this.store)
-    writeJson(SEEDS_KEY, this.seeds)
+    this.write(STORE_KEY, this.store)
+    this.write(SEEDS_KEY, this.seeds)
     return scenario
   }
 
@@ -390,20 +408,20 @@ export class LocalDataSource implements FhirDataSource {
   ): void {
     if (patientId === null) {
       this.blankSlice = updater(this.blankSlice)
-      writeJson(BLANK_SLICE_KEY, this.blankSlice)
+      this.write(BLANK_SLICE_KEY, this.blankSlice)
     } else {
       this.store = {
         ...this.store,
         [patientId]: updater(this.store[patientId] ?? EMPTY_SLICE),
       }
-      writeJson(STORE_KEY, this.store)
+      this.write(STORE_KEY, this.store)
       // The slice is the user's now, not the fixture's (#301). Dropping the seed
       // record is what protects their work from a later fixture refresh — it has
       // to happen on EVERY write, which is why it lives here in the one funnel
       // rather than in each of saveResponse/saveArtifact.
       if (this.seeds[patientId] !== undefined) {
         delete this.seeds[patientId]
-        writeJson(SEEDS_KEY, this.seeds)
+        this.write(SEEDS_KEY, this.seeds)
       }
     }
     this.notify()

@@ -350,6 +350,7 @@ that is why the config's comments say "alias entry" and not the property name.
 ## Routing and base path
 
 `HashRouter` (see `apps/guide/src/main.tsx`) — GitHub Pages compatible. The
-Vite `base` is env-driven (`/adoption-guide/` on Pages, `/` on the Workers,
-see `vite.config.ts`); never hardcode an absolute asset path. Which host serves
+Vite `base` is env-driven (see `vite.config.ts`): `/` on the Workers, and on Pages whatever the
+repo's Pages settings say — `/adoption-guide/` on github.io, `/` on a custom
+domain, which `deploy.yml` reads before it builds. Never hardcode an absolute asset path. Which host serves
 what, and why both still do, is in [`workers.md`](workers.md).
