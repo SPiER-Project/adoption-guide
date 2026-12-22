@@ -1,0 +1,224 @@
+/**
+ * @vitest-environment jsdom
+ *
+ * A recorder says "recorded" only when the EHR took it — asserted on the eleven
+ * real views, because the defect was in each view's submit handler: until
+ * 2026-12-22 every one set its success sentence in the line after the write
+ * without waiting for the answer.
+ */
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import type { ComponentType } from 'react'
+import type { SaveOutcome } from '@spier/core/lib/dataSource/failure'
+import { buildEpisode, buildFlag, buildSafetyTask } from '@spier/core/lib/riskEpisode'
+import { PatientContext, type PatientContextType } from '../context/PatientContext'
+import { PresentationProvider } from '../context/PresentationProvider'
+import { SurfaceLinksContext, type SurfaceLinks } from '../context/SurfaceLinksContext'
+import { CaringContactView } from '../components/CaringContactView'
+import { CrisisResourcesView } from '../components/CrisisResourcesView'
+import { DischargePacketView } from '../components/DischargePacketView'
+import { FollowUpAppointmentView } from '../components/FollowUpAppointmentView'
+import { LethalMeansCounselingView } from '../components/LethalMeansCounselingView'
+import { OutreachAttemptView } from '../components/OutreachAttemptView'
+import { RiskEpisodeView } from '../components/RiskEpisodeView'
+import { SafetyHandoffView } from '../components/SafetyHandoffView'
+import { SafetyReferralView } from '../components/SafetyReferralView'
+import { SafetyTaskView } from '../components/SafetyTaskView'
+import { SharingConsentView } from '../components/SharingConsentView'
+
+const LANDED: SaveOutcome = { landed: true, failure: null }
+const REFUSED: SaveOutcome = { landed: false, failure: { kind: 'save-failed', detail: 'HTTP 422' } }
+const addArtifact = vi.fn<PatientContextType['addArtifact']>()
+
+afterEach(() => {
+  cleanup()
+  addArtifact.mockReset()
+})
+Element.prototype.scrollIntoView = () => {}
+
+const LINKS: SurfaceLinks = {
+  parent: { label: 'Patient Chart', href: '/patient/record' },
+  chartHref: '/patient/record',
+  registryHref: null,
+  launchHref: () => null,
+}
+
+const EPISODE = buildEpisode({
+  id: 'episode-1',
+  patientId: 'patient-001',
+  entryReason: 'clinical-judgment',
+  startDate: '2026-12-01',
+})
+const FLAG = buildFlag({ id: 'flag-1', patientId: 'patient-001', startDate: '2026-12-01' })
+
+function tree(View: ComponentType, chart: Partial<PatientContextType> = {}) {
+  const value = {
+    addArtifact,
+    activePatientId: 'patient-001',
+    isSmartSession: false,
+    isSmartConnected: false,
+    responses: [],
+    observations: [],
+    carePlans: [],
+    communications: [],
+    procedures: [],
+    conditions: [],
+    episodes: [],
+    flags: [],
+    tasks: [],
+    encounters: [],
+    documentReferences: [],
+    serviceRequests: [],
+    appointments: [],
+    consents: [],
+    riskAlerts: [],
+    ...chart,
+  } as unknown as PatientContextType
+  return (
+    <MemoryRouter>
+      <PresentationProvider initialMode="ehr">
+        <PatientContext.Provider value={value}>
+          <SurfaceLinksContext.Provider value={LINKS}>
+            <View />
+          </SurfaceLinksContext.Provider>
+        </PatientContext.Provider>
+      </PresentationProvider>
+    </MemoryRouter>
+  )
+}
+
+const submit = () => fireEvent.submit(document.querySelector('form')!)
+const success = () => document.querySelector('.notice--success')
+const saved = () => addArtifact.mock.calls.map(([r]) => r.resourceType)
+
+const RECORDERS: Array<[string, ComponentType, Partial<PatientContextType>?]> = [
+  ['caring contact', CaringContactView],
+  ['crisis resources', CrisisResourcesView],
+  ['discharge packet', DischargePacketView],
+  ['follow-up appointment', FollowUpAppointmentView],
+  ['lethal-means counseling', LethalMeansCounselingView],
+  ['outreach attempt', OutreachAttemptView],
+  // With one open: the form that needs no trigger picked first.
+  ['risk episode', RiskEpisodeView, { episodes: [EPISODE], flags: [FLAG] }],
+  ['safety handoff', SafetyHandoffView],
+  ['safety referral', SafetyReferralView],
+  ['safety task', SafetyTaskView],
+  ['sharing consent', SharingConsentView],
+]
+
+describe.each(RECORDERS)('%s', (_name, View, chart) => {
+  it('claims nothing until the EHR answers, then says it was recorded', async () => {
+    let answer!: (outcome: SaveOutcome) => void
+    addArtifact.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)))
+    addArtifact.mockResolvedValue(LANDED)
+    render(tree(View, chart))
+    submit()
+
+    await screen.findByText('Saving…')
+    expect(success()).toBeNull()
+    expect(document.querySelector('fieldset')!.disabled).toBe(true)
+    // A second press while the first is in flight writes nothing more.
+    submit()
+    expect(addArtifact).toHaveBeenCalledTimes(1)
+
+    answer(LANDED)
+    await waitFor(() => expect(success()).not.toBeNull())
+  })
+
+  it('says a refused entry was not saved', async () => {
+    addArtifact.mockResolvedValue(REFUSED)
+    render(tree(View, chart))
+    submit()
+
+    await screen.findByText('Not saved to the EHR.')
+    expect(success()).toBeNull()
+    expect(addArtifact).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('what a refusal leaves behind', () => {
+  it('keeps what was typed, and clears it once the entry lands', async () => {
+    addArtifact.mockResolvedValueOnce(REFUSED).mockResolvedValue(LANDED)
+    render(tree(CaringContactView))
+    const note = () => screen.getByLabelText<HTMLTextAreaElement>(/Internal note/)
+    fireEvent.change(note(), { target: { value: 'asked for letters' } })
+    submit()
+
+    await screen.findByText('Not saved to the EHR.')
+    expect(note().value).toBe('asked for letters')
+
+    submit()
+    await waitFor(() => expect(success()).not.toBeNull())
+    expect(note().value).toBe('')
+  })
+
+  it('does not clear the banner over an episode the EHR would not close', async () => {
+    addArtifact.mockResolvedValue(REFUSED)
+    render(tree(RiskEpisodeView, { episodes: [EPISODE], flags: [FLAG] }))
+    submit()
+
+    await screen.findByText('Not saved to the EHR.')
+    expect(saved()).toEqual(['EpisodeOfCare'])
+  })
+
+  it('sends only the part that did not land when the rest is saved', async () => {
+    addArtifact
+      .mockResolvedValueOnce(LANDED)
+      .mockResolvedValueOnce(REFUSED)
+      .mockResolvedValue(LANDED)
+    render(tree(RiskEpisodeView, { episodes: [EPISODE], flags: [FLAG] }))
+    submit()
+
+    await screen.findByText('Saved to the chart, but not everything.')
+    expect(success()).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Save the rest' }))
+
+    await waitFor(() => expect(success()).not.toBeNull())
+    expect(saved()).toEqual(['EpisodeOfCare', 'Flag', 'Flag'])
+  })
+
+  it('still reports a lost link after the rest is saved', async () => {
+    addArtifact
+      .mockResolvedValueOnce({ landed: true, failure: { kind: 'partly-saved', detail: 'HTTP 403' } })
+      .mockResolvedValueOnce(REFUSED)
+      .mockResolvedValue(LANDED)
+    render(tree(RiskEpisodeView, { episodes: [EPISODE], flags: [FLAG] }))
+    submit()
+    fireEvent.click(await screen.findByRole('button', { name: 'Save the rest' }))
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Save the rest' })).toBeNull())
+    await screen.findByText('Saved to the chart, but not everything.')
+    expect(success()).toBeNull()
+  })
+
+  it('reports a refused change made from the list, not only from the form', async () => {
+    addArtifact.mockResolvedValue(REFUSED)
+    const task = buildSafetyTask({
+      id: 'task-1',
+      patientId: 'patient-001',
+      episodeId: 'episode-1',
+      taskType: 'reassessment-due',
+      escalationTriggers: [],
+      authoredOn: '2026-12-01T12:00:00Z',
+    })
+    render(tree(SafetyTaskView, { episodes: [EPISODE], tasks: [task] }))
+    fireEvent.click(screen.getByRole('button', { name: 'Mark complete' }))
+
+    await screen.findByText('Not saved to the EHR.')
+  })
+})
+
+it('an answer for one patient is not reported on the next patient’s form', async () => {
+  let answer!: (outcome: SaveOutcome) => void
+  addArtifact.mockImplementationOnce(() => new Promise(resolve => (answer = resolve)))
+  const { rerender } = render(tree(CaringContactView))
+  submit()
+  await screen.findByText('Saving…')
+
+  rerender(tree(CaringContactView, { activePatientId: 'patient-002' }))
+  expect(screen.queryByText('Saving…')).toBeNull()
+  answer(LANDED)
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(success()).toBeNull()
+})

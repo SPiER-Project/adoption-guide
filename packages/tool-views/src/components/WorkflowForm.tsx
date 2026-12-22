@@ -61,9 +61,12 @@ import { useTrail } from '../context/useTrail'
 import { CodeDrawer } from './CodeDrawer'
 import { PatientChartHint } from './PatientChartHint'
 import { FhirJsonViewer } from './FhirJsonViewer'
+import { DataSourceErrorNotice } from './DataSourceErrorNotice'
 import { NextStep } from './NextStep'
 import { PageHeader } from '@spier/ui/PageHeader'
+import { Button } from '@spier/ui/Button'
 import { Notice } from '@spier/ui/Notice'
+import type { RecorderStatus } from '../lib/useRecorder'
 import type { PathwayRecord } from '@spier/core/lib/pathwayEvaluation'
 import type {
   CarePlanResource,
@@ -130,8 +133,7 @@ export function WorkflowForm({
   fhirNote,
   draft,
   draftTitle,
-  notice,
-  justRecorded,
+  recorder,
   recorded,
   children,
 }: {
@@ -155,22 +157,19 @@ export function WorkflowForm({
   /** The drawer's caption — "Live FHIR Communication". */
   draftTitle: string
   /**
-   * Set after a successful submit; rendered above the confirmation beat — one
-   * next action and one way back (`NextStep`, clinical-app audit §4.6).
+   * How the most recent submit went — the whole of what `useRecorder` returns.
+   *
+   * Its `written` is what this submit put on the chart, so the beat's next
+   * action is computed from the chart INCLUDING it rather than from the chart
+   * as it was a round trip ago. See `pendingRecord` above for why that covers
+   * every recorder and not only the three whose output the protocol reads today.
    */
-  notice?: ReactNode
-  /**
-   * The resources this recorder just wrote, so the beat's next action is
-   * computed from the chart INCLUDING them rather than from the chart as it
-   * was a round trip ago. See `pendingRecord` above for why every recorder
-   * passes this and not only the three whose output the protocol reads today.
-   */
-  justRecorded?: FhirResource[]
+  recorder: RecorderStatus
   /** What is already on the chart — a `RecordedList` or two — rendered after the notice. */
   recorded?: ReactNode
   children: ReactNode
 }) {
-  const pending = useMemo(() => pendingRecord(justRecorded ?? []), [justRecorded])
+  const pending = useMemo(() => pendingRecord(recorder.written), [recorder.written])
   // This frame reads no surface route of its own any more: the header's trail
   // comes from `useTrail`, and the caseload link in the chart hint went with
   // that hint into `PatientChartHint`. Both still resolve through
@@ -200,20 +199,46 @@ export function WorkflowForm({
               same question on their results screen (clinical-app audit §1.8). */}
           <PatientChartHint />
 
-          {children}
+          {/* Disabled as a group while the EHR answers, so the entry cannot
+              change or be sent twice under a save already in flight. */}
+          <fieldset className="workflow-form__fields" disabled={recorder.saving}>
+            {children}
+          </fieldset>
+
+          {recorder.saving && <Notice tone="info">Saving…</Notice>}
+          {recorder.failure && (
+            <ScrolledIntoView>
+              <DataSourceErrorNotice
+                error={recorder.failure}
+                action={
+                  recorder.saveRest && (
+                    <p>
+                      <Button size="sm" onClick={recorder.saveRest}>
+                        Save the rest
+                      </Button>
+                    </p>
+                  )
+                }
+              />
+            </ScrolledIntoView>
+          )}
 
           {/* ⚠️ **One action, and it is the pathway's.** The notice used to
               carry "View in chart" and, on one recorder, a second link beside
               it; §4.6 makes the beat after a submit the same shape everywhere —
               what was recorded, then one next step and one way back. */}
-          {notice && (
-            <WorkflowNotice>
-              {notice}
-              <NextStep pending={pending} />
-            </WorkflowNotice>
+          {recorder.notice && (
+            <ScrolledIntoView>
+              <Notice tone="success">
+                {recorder.notice}
+                <NextStep pending={pending} />
+              </Notice>
+            </ScrolledIntoView>
           )}
 
-          {recorded}
+          <fieldset className="workflow-form__fields" disabled={recorder.saving}>
+            {recorded}
+          </fieldset>
         </div>
 
         <CodeDrawer>
@@ -265,20 +290,16 @@ export function WorkflowField({
 }
 
 /**
- * The success notice. Scrolls itself into view on mount: a form long enough
- * to scroll puts the notice below the fold, and a submit that appears to do
- * nothing is the worst outcome on a suicide-safer-care recorder.
+ * How a submit went, brought into view on mount: a form long enough to scroll
+ * puts the notice below the fold, and a submit that appears to do nothing is
+ * the worst outcome on a suicide-safer-care recorder.
  */
-function WorkflowNotice({ children }: { children: ReactNode }) {
+function ScrolledIntoView({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     ref.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
   }, [])
-  return (
-    <Notice tone="success" ref={ref}>
-      {children}
-    </Notice>
-  )
+  return <div ref={ref}>{children}</div>
 }
 
 /** "Caring contacts on this chart" — a heading and the list of what is already recorded. */

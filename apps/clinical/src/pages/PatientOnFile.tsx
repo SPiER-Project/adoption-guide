@@ -17,7 +17,7 @@ import { PageHeader } from '@spier/ui/PageHeader'
 import { Notice } from '@spier/ui/Notice'
 import { usePatient } from '@spier/tool-views/context/PatientContext'
 import { OnFileList } from '../components/OnFileList'
-import { DataSourceErrorNotice } from '../components/DataSourceErrorNotice'
+import { DataSourceErrorNotice } from '@spier/tool-views/components/DataSourceErrorNotice'
 import { useOnFileGroups } from '../lib/onFileGroups'
 
 export function PatientOnFile() {

@@ -10,7 +10,7 @@ import {
 } from '@spier/core/lib/handoffs'
 import { displayFor } from '@spier/core/lib/codedOption'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { todayLocalIso, isoDay } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -38,14 +38,14 @@ function oneYearOut(): string {
 }
 
 export function SharingConsentView() {
-  const { addArtifact, activePatientId, consents } = usePatient()
+  const { activePatientId, consents } = usePatient()
 
   const [decision, setDecision] = useState(CONSENT_DECISIONS[0].code)
   const [recipient, setRecipient] = useState('')
   const [date, setDate] = useState(todayLocalIso())
   const [expiry, setExpiry] = useState(oneYearOut())
   const [deniedActor, setDeniedActor] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const current = useMemo(() => currentSharingConsent(consents), [consents])
 
@@ -74,8 +74,7 @@ export function SharingConsentView() {
       expiry: expiry || undefined,
       deniedActor: deniedActor.trim() || undefined,
     })
-    addArtifact(consent)
-    report('Information-sharing consent recorded.', consent)
+    recorder.record('Information-sharing consent recorded.', [consent])
   }
 
   return (
@@ -101,8 +100,7 @@ export function SharingConsentView() {
       }
       draft={draft}
       draftTitle="Live FHIR Consent"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         <>
           {consents.length > 1 && (

@@ -21,6 +21,8 @@
  *                      ladder attempted was refused, the floor included.
  * - `save-failed`    — a save that failed part-way, or at a point where what
  *                      reached the chart cannot be said from here.
+ * - `partly-saved`   — the form itself is on the chart; something filed after it
+ *                      (the episode a positive screen opens, say) is not.
  * - `not-loaded`     — the chart could not be read.
  * - `not-authorized` — the server refused this session (401 / 403), on a read
  *                      or a write.
@@ -29,6 +31,7 @@
 export type DataSourceFailureKind =
   | 'nothing-saved'
   | 'save-failed'
+  | 'partly-saved'
   | 'not-loaded'
   | 'not-authorized'
   | 'no-patient'
@@ -37,6 +40,17 @@ export interface DataSourceFailure {
   kind: DataSourceFailureKind
   /** The thrown message, verbatim. Wire vocabulary — inspection only. */
   detail: string
+}
+
+/**
+ * How one save ended. `landed` is whether the thing being saved is on the
+ * chart, which is not the same as "no failure": a screen can land and the
+ * episode it opens be refused. A caller offering a retry must read `landed`,
+ * or it writes a second copy of a screen the chart already holds.
+ */
+export interface SaveOutcome {
+  landed: boolean
+  failure: DataSourceFailure | null
 }
 
 /** An Error that already knows which kind of failure it is. */

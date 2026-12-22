@@ -12,7 +12,7 @@ import {
 import { displayFor } from '@spier/core/lib/codedOption'
 import type { ServiceRequestResource } from '@spier/core/types/fhir'
 import { WorkflowForm, WorkflowField, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { isoDay } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -36,7 +36,7 @@ function nowIso(): string {
 }
 
 export function SafetyReferralView() {
-  const { addArtifact, activePatientId, serviceRequests } = usePatient()
+  const { activePatientId, serviceRequests } = usePatient()
 
   const [reason, setReason] = useState(REFERRAL_REASONS[0].code)
   const [performer, setPerformer] = useState('')
@@ -45,7 +45,7 @@ export function SafetyReferralView() {
   // sending it. `draft` stays available for a referral being prepared.
   const [status, setStatus] = useState('active')
   const [note, setNote] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const openReferrals = useMemo(() => serviceRequests.filter(isReferralOpen), [serviceRequests])
 
@@ -76,17 +76,14 @@ export function SafetyReferralView() {
       serviceText,
       note: note.trim() || undefined,
     })
-    addArtifact(referral)
-    report('Referral recorded.', referral)
-    setNote('')
+    recorder.record('Referral recorded.', [referral], () => setNote(''))
   }
 
   function advance(referral: ServiceRequestResource, next: string) {
     // Same id ⇒ the store upserts, so the referral moves through its lifecycle
     // instead of leaving a stale "sent" copy behind it.
     const advanced = setReferralStatus(referral, next)
-    addArtifact(advanced)
-    report(`Referral marked ${displayFor(REFERRAL_STATUSES, next).toLowerCase()}.`, advanced)
+    recorder.record(`Referral marked ${displayFor(REFERRAL_STATUSES, next).toLowerCase()}.`, [advanced])
   }
 
   return (
@@ -111,8 +108,7 @@ export function SafetyReferralView() {
       }
       draft={draft}
       draftTitle="Live FHIR ServiceRequest"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         <>
           {serviceRequests.length > 0 && (

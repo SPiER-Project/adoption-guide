@@ -307,7 +307,7 @@ Two things this cost, both worth knowing:
   answers from the chart as it was BEFORE the submit — so a clinician who has
   just completed the screen is told, for as long as the write takes, to
   complete the screen. Every recorder passes what it wrote
-  (`useRecorderNotice`'s `report(notice, ...resources)` → `justRecorded`),
+  (`useRecorder`'s `record(notice, resources)` → the frame's `recorder`),
   including the eight whose output the protocol does not read today: which
   resource kinds it reads is the EVALUATOR's business and has moved once
   already.
@@ -380,7 +380,7 @@ restored verbatim rather than a synthetic defect:
   `<WorkflowForm>`", which is right today and is why the detection throws rather
   than passing when it matches nothing — but a recorder built on some other
   frame is outside the rule.
-- **A string a recorder builds in code.** `report(\`Appointment marked …\`)`
+- **A string a recorder builds in code.** `record(\`Appointment marked …\`)`
   is an argument, not an attribute or JSXText, so a save notice is outside the
   rule; `check:jargon` reads it, under `ALSO_ENGLISH`.
 - **`QuestionnaireView` and the fillers.** They render no lede, so there is
@@ -553,6 +553,22 @@ instrument silently. The recommendation still renders — same sentence, same
 `evaluatePathway` over the record with the submit folded in — without the button
 that leaves.
 
+⚠️ **"Saved to the chart" is the EHR's answer, not the button's.** Until
+2026-12-22 the press set the saved phase itself, so a refused write still read
+as a saved screen; and a refused `Encounter` aborted the save before the form
+was sent at all. The mock EHR hid both, because every profile that takes writes
+takes Encounters. `addResponse` and `addCarePlan` now resolve to a `SaveOutcome`:
+`landed` decides whether the view says saved and whether a retry may write
+again, and `failure` is worded by `DataSourceErrorNotice`. The Encounter is
+correlation, so `useCorrelatedSave` saves without one when the EHR refuses it.
+
+The recorders had the same defect and have the same answer, in one place:
+`useRecorder` owns the write, so no recorder calls `addArtifact` itself. It
+writes a submit's resources in the order the view gives them and stops at the
+first refusal, keeps what was typed until something lands, and offers **Save the
+rest** when only part did — the form's own button would record the first part
+twice. `WorkflowForm` disables its controls while the EHR answers.
+
 ⚠️ **The one real defect this uncovered, found in the browser and not by any
 gate: the 18 fillers are ONE component instance.** `TOOL_VIEWS` holds one
 `<QuestionnaireView>` element per slug and both apps render them from the same
@@ -664,7 +680,7 @@ passed for free.
 | which chart a submit lands in, for fillers and recorders alike | `packages/tool-views/src/components/PatientChartHint.tsx` |
 | a filler's fill → review → save phases | `packages/tool-views/src/components/QuestionnaireView.tsx` |
 | every computed item is hidden in the published artifact | `tests/questionnaireComputedItems.test.ts` |
-| a recorder's success sentence + what it wrote, as one state | `packages/tool-views/src/lib/useRecorderNotice.ts` |
+| a recorder's save, its outcome and what it wrote | `packages/tool-views/src/lib/useRecorder.ts` |
 | tool → launch path | `packages/core/src/data/catalog/tool-ui-metadata.ts` |
 | tool → stage, Questionnaire, licensing | `ig/input/fsh/` (derived in `tools.ts`) |
 

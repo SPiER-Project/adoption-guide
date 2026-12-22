@@ -134,7 +134,7 @@ type Probe = { submit: (qr: QuestionnaireResponseResource) => void; error: DataS
 function Harness({ onProbe }: { onProbe: (p: Probe) => void }) {
   const { addResponse, dataSourceError } = usePatient()
   useEffect(() => {
-    onProbe({ submit: qr => addResponse('C-SSRS Screener', qr), error: dataSourceError })
+    onProbe({ submit: qr => void addResponse('C-SSRS Screener', qr), error: dataSourceError })
   }, [addResponse, dataSourceError, onProbe])
   return null
 }
@@ -224,11 +224,11 @@ const CASES: Array<{
     title: 'The EHR refused access.',
   },
   {
-    name: 'a save that fails before the form is written',
-    faults: { post: { types: ['Encounter'], status: [422, 'Unprocessable Entity'] } },
+    name: 'a save where the form lands and the episode it opens does not',
+    faults: { post: { types: ['EpisodeOfCare'], status: [422, 'Unprocessable Entity'] } },
     submit: true,
-    kind: 'save-failed',
-    title: 'Not saved to the EHR.',
+    kind: 'partly-saved',
+    title: 'Saved to the chart, but not everything.',
   },
 ]
 

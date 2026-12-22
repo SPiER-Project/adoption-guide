@@ -17,7 +17,7 @@ import {
 } from '@spier/core/lib/followUp'
 import { displayFor } from '@spier/core/lib/codedOption'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { nowLocalIso, toIsoOrNow } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -41,7 +41,7 @@ import { Button } from '@spier/ui/Button'
  */
 
 export function OutreachAttemptView() {
-  const { addArtifact, activePatientId, communications, appointments } = usePatient()
+  const { activePatientId, communications, appointments } = usePatient()
 
   const attempts = useMemo(() => outreachAttempts(communications), [communications])
   const streak = useMemo(() => unreachedStreak(communications), [communications])
@@ -57,7 +57,7 @@ export function OutreachAttemptView() {
   )
   const [safetyConcern, setSafetyConcern] = useState(false)
   const [note, setNote] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const sentIso = useMemo(() => {
     return toIsoOrNow(sent)
@@ -90,10 +90,10 @@ export function OutreachAttemptView() {
       safetyConcern,
       note: note.trim() || undefined,
     })
-    addArtifact(attempt)
-    report('Outreach attempt recorded.', attempt)
-    setNote('')
-    setSafetyConcern(false)
+    recorder.record('Outreach attempt recorded.', [attempt], () => {
+      setNote('')
+      setSafetyConcern(false)
+    })
   }
 
   return (
@@ -118,8 +118,7 @@ export function OutreachAttemptView() {
       }
       draft={draft}
       draftTitle="Live FHIR Communication (outreach attempt)"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         <>
           {attempts.length > 0 && (

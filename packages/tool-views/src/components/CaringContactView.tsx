@@ -10,7 +10,7 @@ import {
 } from '@spier/core/lib/followUp'
 import { displayFor } from '@spier/core/lib/codedOption'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
-import { useRecorderNotice } from '../lib/useRecorderNotice'
+import { useRecorder } from '../lib/useRecorder'
 import { nowLocalIso, toIsoOrNow, isoDay } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
@@ -40,7 +40,7 @@ import { Button } from '@spier/ui/Button'
 const DEFAULT_MESSAGE = 'Thinking of you and hoping things are going well. No reply needed.'
 
 export function CaringContactView() {
-  const { addArtifact, activePatientId, communications } = usePatient()
+  const { activePatientId, communications } = usePatient()
 
   const contacts = useMemo(() => caringContacts(communications), [communications])
   const alreadyOptedOut = useMemo(
@@ -53,7 +53,7 @@ export function CaringContactView() {
   const [message, setMessage] = useState(DEFAULT_MESSAGE)
   const [optOut, setOptOut] = useState(false)
   const [note, setNote] = useState('')
-  const { notice, written, report } = useRecorderNotice()
+  const recorder = useRecorder()
 
   const sentIso = useMemo(() => {
     return toIsoOrNow(sent)
@@ -79,14 +79,13 @@ export function CaringContactView() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const contact = buildCaringContact({ id: `caring-contact-${makeId()}`, ...params })
-    addArtifact(contact)
-    report(
+    recorder.record(
       optOut
         ? 'Caring contact recorded, and the patient is now opted out of the series.'
         : 'Caring contact recorded.',
-      contact,
+      [contact],
+      () => setNote(''),
     )
-    setNote('')
   }
 
   return (
@@ -109,8 +108,7 @@ export function CaringContactView() {
       }
       draft={draft}
       draftTitle="Live FHIR Communication (caring contact)"
-      notice={notice}
-      justRecorded={written}
+      recorder={recorder}
       recorded={
         <>
           {contacts.length > 0 && (

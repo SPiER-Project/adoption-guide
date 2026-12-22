@@ -222,7 +222,7 @@ line with the server's OperationOutcome appended — rendered verbatim on the
 care pathway and *What's on file* until 2026-10-07. `check:jargon` reads this
 app's literals; the message was assembled in `SmartDataSource`. It is now a
 `DataSourceFailure` (`packages/core/src/lib/dataSource/failure.ts`): a `kind`
-the clinical app words in `DataSourceErrorNotice`, and the original as
+the view layer words in `DataSourceErrorNotice`, and the original as
 `detail`, which nothing on the clinical surface renders — not even behind
 `useInspect()`, which is never on there (the scorecard's first fix of the same
 leak was that dead branch). The rule for the class: **an error or outcome that

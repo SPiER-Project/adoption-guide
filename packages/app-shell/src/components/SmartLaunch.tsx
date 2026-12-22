@@ -184,7 +184,7 @@ const COPY: Record<SmartLaunchFailureKind, { title: string; body: string }> = {
  * console, where both pages already log the raw error;
  * `apps/clinical/src/pages/smartLaunchError.test.tsx` drives the real library.
  *
- * Here rather than in `apps/clinical` (where the chart's `DataSourceErrorNotice`
+ * Here rather than in `packages/tool-views` (where the chart's `DataSourceErrorNotice`
  * lives) because both apps mount `/launch` and `/redirect` from this package;
  * and in THIS file, which `SmartRedirect` imports it from, because
  * `check:template` lets a bare error page's `<h2>` stand only in a route

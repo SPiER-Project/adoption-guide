@@ -25,6 +25,7 @@ import { FhirJsonViewer } from './FhirJsonViewer'
 import { PageHeader } from '@spier/ui/PageHeader'
 import { InstrumentHeader } from './InstrumentHeader'
 import { CarePlanDisplay } from './CarePlanDisplay'
+import { DataSourceErrorNotice } from './DataSourceErrorNotice'
 import { NextStep } from './NextStep'
 import { PatientChartHint } from './PatientChartHint'
 import { RiskPill } from './RiskPill'
@@ -37,6 +38,7 @@ import { stripCanonicalVersion } from '@spier/core/data/catalog'
 import { stampLaunchStage } from '../lib/launchStage'
 import type { GeneratedCarePlan } from '@spier/core/lib/carePlanMappers'
 import type { RiskAlert } from '@spier/core/lib/observationMappers'
+import type { DataSourceFailure, SaveOutcome } from '@spier/core/lib/dataSource/failure'
 import type { PathwayRecord } from '@spier/core/lib/pathwayEvaluation'
 import type { FhirResource, ObservationResource, QuestionnaireResource, QuestionnaireResponseResource } from '@spier/core/types/fhir'
 import { Button } from '@spier/ui/Button'
@@ -88,7 +90,24 @@ interface QuestionnaireViewProps {
  * ⚠️ **`review` is a state the form did not have before 2026-09-22, and adding
  * it moved the write.** See the component header.
  */
-type Phase = 'filling' | 'review' | 'saved'
+type Phase = 'filling' | 'review' | 'saving' | 'saved'
+
+/**
+ * How the save of ONE response is going. It names the response it is about
+ * because a save outlives a render: the instrument can change under this
+ * component while the EHR is answering, and that answer must not mark the next
+ * instrument's results saved.
+ */
+interface SaveState {
+  of: QuestionnaireResponseResource
+  phase: 'review' | 'saving' | 'saved'
+  /**
+   * Set once the form is on the chart, so a retry does not write it a second
+   * time — and so what failed alongside it is still reported after the retry.
+   */
+  form: SaveOutcome | null
+  failure: DataSourceFailure | null
+}
 
 /**
  * Everything one submit produced, computed BEFORE anything is written.
@@ -158,6 +177,11 @@ interface SubmitResult {
  * here would discard a completed suicide-risk instrument silently — which is why
  * `NextStep` renders in `preview` mode on that screen: the recommendation in
  * words, and no button that leaves.
+ *
+ * ⚠️ **"Saved to the chart" is the EHR's answer, not the button's.** Until
+ * 2026-12-22 the press itself set `saved`, so a refused write still read as a
+ * saved screen. The view waits for the outcome now, and a save that did not land
+ * stays on the results screen with the failure and the button to try again.
  */
 export function QuestionnaireView({ title, questionnaireUrl, persistName, carePlanMapper, PrintAction }: QuestionnaireViewProps) {
   // Resolved here rather than passed in — see `questionnaireUrl` above. The
@@ -173,8 +197,10 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
     [questionnaire],
   )
   const [response, setResponse] = useState<QuestionnaireResponseResource | null>(null)
-  const [phase, setPhase] = useState<Phase>('filling')
   const [result, setResult] = useState<SubmitResult | null>(null)
+  const [saveState, setSaveState] = useState<SaveState | null>(null)
+  const save = result && saveState?.of === result.response ? saveState : null
+  const phase: Phase = !result ? 'filling' : (save?.phase ?? 'review')
   /**
    * Which instrument the state above belongs to.
    *
@@ -198,7 +224,6 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
     setFilledInstrument(questionnaireUrl)
     setResponse(null)
     setResult(null)
-    setPhase('filling')
   }
   const [searchParams] = useSearchParams()
   const { addResponse, addCarePlan, writebackReport, activePatientId } = usePatient()
@@ -213,7 +238,8 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
 
   // The form is long enough to scroll and the results replace it, so without
   // this a submit at the bottom of a C-SSRS leaves the reader looking at the
-  // middle of a screen whose content has entirely changed.
+  // middle of a screen whose content has entirely changed. A failed save scrolls
+  // too: its notice is at the top and the button that was pressed is not.
   const reviewRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (phase !== 'filling') reviewRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
@@ -289,7 +315,6 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
         carePlans: plan && !plan.isEmpty ? [plan.resource] : [],
       },
     })
-    setPhase('review')
   }
 
   /**
@@ -299,18 +324,36 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
    * `addResponse` runs the whole writeback (QuestionnaireResponse first, then
    * the Observations derived from it, then the correlation Encounter and any
    * episode a positive screen opens). The CarePlan is a separate artifact and
-   * follows, as it always has.
+   * follows once the form has landed: a plan with no form behind it is not what
+   * the clinician asked to save.
    */
-  function handleSave() {
+  async function handleSave() {
     // The phase guard is the double-press: two clicks inside one frame would
     // otherwise run the whole ladder twice and put two of the same screen on
-    // the chart. React commits `saved` before the second event dispatches, so
+    // the chart. React commits `saving` before the second event dispatches, so
     // this is belt-and-braces — but the cost of being wrong is a duplicate
     // suicide-risk assessment in a patient's record.
     if (phase !== 'review' || !result || !persistName) return
-    addResponse(persistName, result.response)
-    if (result.carePlan) addCarePlan(result.carePlan.resource)
-    setPhase('saved')
+    const of = result.response
+    const settle = (next: Omit<SaveState, 'of'>) =>
+      setSaveState(current => (current?.of === of ? { of, ...next } : current))
+
+    const landedBefore = save?.form ?? null
+    setSaveState({ of, phase: 'saving', form: landedBefore, failure: null })
+
+    const form = landedBefore ?? (await addResponse(persistName, of))
+    if (!form.landed) {
+      settle({ phase: 'review', form: null, failure: form.failure })
+      return
+    }
+    if (result.carePlan) {
+      const plan = await addCarePlan(result.carePlan.resource)
+      if (!plan.landed) {
+        settle({ phase: 'review', form, failure: plan.failure })
+        return
+      }
+    }
+    settle({ phase: 'saved', form, failure: form.failure })
   }
 
   /**
@@ -325,7 +368,6 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
   function handleRestart() {
     setResult(null)
     setResponse(null)
-    setPhase('filling')
   }
 
   // ⚠️ **The mapper's `suggestedAction` is deliberately not rendered here any
@@ -352,7 +394,8 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
     )
   }
 
-  const reviewing = phase === 'review'
+  const reviewing = phase === 'review' || phase === 'saving'
+  const saving = phase === 'saving'
 
   return (
     <div className="form-view">
@@ -395,7 +438,10 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
           ) : (
             result && (
               <div className="submit-review" ref={reviewRef}>
-                {phase === 'saved' && <Notice tone="success">Saved to the chart.</Notice>}
+                {phase === 'saved' && !save?.failure && (
+                  <Notice tone="success">Saved to the chart.</Notice>
+                )}
+                <DataSourceErrorNotice error={save?.failure ?? null} />
 
                 {result.riskAlert && (
                   <div className={`submit-result-summary ${LEVEL_CONFIG[result.riskAlert.level].className}`}>
@@ -461,15 +507,21 @@ export function QuestionnaireView({ title, questionnaireUrl, persistName, carePl
                 {reviewing && (
                   <>
                     <PatientChartHint />
-                    <Notice tone="warning" title="Not in the chart yet">
-                      These results are on this screen only. Add them to the chart to keep them, or
-                      start the form again.
-                    </Notice>
+                    {save?.form ? (
+                      <Notice tone="warning" title="The plan is not in the chart yet">
+                        The completed form is in the chart. Save again to add the plan.
+                      </Notice>
+                    ) : (
+                      <Notice tone="warning" title="Not in the chart yet">
+                        These results are on this screen only. Add them to the chart to keep them,
+                        or start the form again.
+                      </Notice>
+                    )}
                     <p className="submit-review__actions">
-                      <Button variant="primary" accent onClick={handleSave}>
-                        Save to the chart
+                      <Button variant="primary" accent disabled={saving} onClick={() => void handleSave()}>
+                        {saving ? 'Saving…' : 'Save to the chart'}
                       </Button>
-                      <Button variant="link" onClick={handleRestart}>
+                      <Button variant="link" disabled={saving} onClick={handleRestart}>
                         Start over
                       </Button>
                     </p>

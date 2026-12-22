@@ -3,7 +3,7 @@ import type { PatientDisplay } from '../data/demoPatient'
 import type { RiskAlert } from '@spier/core/lib/observationMappers'
 import type { RegistryPatient } from '@spier/core/lib/registry'
 import type { FhirDataSource } from '@spier/core/lib/dataSource/types'
-import type { DataSourceFailure } from '@spier/core/lib/dataSource/failure'
+import type { DataSourceFailure, SaveOutcome } from '@spier/core/lib/dataSource/failure'
 import type { WritebackReport } from '@spier/core/lib/writeback/types'
 import type {
   AppointmentResource,
@@ -81,9 +81,11 @@ export interface PatientContextType {
    */
   walkthrough: ScenarioEncounter[]
   carePlans: CarePlanResource[]
-  addCarePlan: (carePlan: CarePlanResource) => void
+  /** Resolves when the write has settled; never rejects. */
+  addCarePlan: (carePlan: CarePlanResource) => Promise<SaveOutcome>
   responses: StoredResponse[]
-  addResponse: (name: string, resource: QuestionnaireResponseResource) => void
+  /** Resolves when the write has settled; never rejects. Say "saved" only on `landed`. */
+  addResponse: (name: string, resource: QuestionnaireResponseResource) => Promise<SaveOutcome>
   observations: ObservationResource[]
   communications: CommunicationResource[]
   /** Stage-7 (Track Risk Over Time) artifacts — see lib/riskEpisode.ts helpers. */
@@ -115,8 +117,11 @@ export interface PatientContextType {
    * Append a non-Questionnaire workflow artifact, routing it into the right
    * slice array by `resourceType`. Stamps `_savedAt`. (QuestionnaireResponses
    * go through `addResponse`, which also derives Observations.)
+   *
+   * Resolves when the write has settled; never rejects. A recorder saves through
+   * `useRecorder`, which waits for this before it says anything was recorded.
    */
-  addArtifact: (resource: FhirResource) => void
+  addArtifact: (resource: FhirResource) => Promise<SaveOutcome>
   /**
    * True while an async data source (SMART) is fetching the chart slice.
    * Always false for the synchronous local source.
