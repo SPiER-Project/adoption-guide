@@ -9,7 +9,7 @@ form, dated **05-02-2024**, in its order and its words.
 ⚠️ Until 2026-12-01 SPiER carried a **seventh** step ("the one thing most
 important to me and worth living for"), which appears on no edition of the form
 in this folder. The authors require the form unchanged, so it was removed with
-the 2.0.0 rebuild; the `reason-for-living` section code remains, because the
+the 2026-12-01 rebuild; the `reason-for-living` section code remains, because the
 Crisis Response Plan uses it.
 
 | | |
@@ -22,7 +22,7 @@ Crisis Response Plan uses it.
 
 | File | What it is |
 |---|---|
-| `stanley-brown-questionnaire.json` | The FHIR R4 Questionnaire (2.0.0) — the six steps as groups, every numbered line of the form its own repeating group (see *Field structure* below) |
+| `stanley-brown-questionnaire.json` | The FHIR R4 Questionnaire (rebuilt 2026-12-01) — the six steps as groups, every numbered line of the form its own repeating group (see *Field structure* below) |
 | `Hybrid_CarePlan.json` | A hand-authored CarePlan template embedding the safety text directly in activity descriptions. Kept for reference; the conformance target is the `SPiERStanleyBrownSafetyPlan` profile |
 | `docs/instruments/Stanley-Brown/docs/data-mapping.md` | A pointer at the StructureMap, the runtime mapper and the golden file that hold the QR→CarePlan transformation, plus the reasoning for embedding the text rather than referencing the response |
 | `references/original-forms/` | The current form (05-02-2024) and the 8-6-21 form it replaced |

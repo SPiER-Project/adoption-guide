@@ -52,17 +52,17 @@ uses "http://hl7.org/fhir/StructureDefinition/CarePlan" alias SafetyPlan as targ
 // `Patient/demo-patient` and began carrying the response's subject through, as
 // this map does; it is compared now.
 //
-// QUESTIONNAIRERESPONSE SHAPE (Questionnaire 2.0.0)
+// QUESTIONNAIRERESPONSE SHAPE (as rebuilt 2026-12-01)
 //
 // Every numbered line on the form is a one-occurrence-per-entry repeating
 // group, nested in its step group, so every read is
 // `src.item.item.where(linkId = '<entry group>')` — step, then entry. The
 // fields of an entry are its own `item`s, read relatively inside `select()`.
 //
-// Until 2.0.0 the contact steps were also read in the non-conformant
+// Until that rebuild the contact steps were also read in the non-conformant
 // `answer.item` shape, and every lookup reached any depth with
 // `(src.item | src.item.item | src.item.item.item)`. Both are gone: no response
-// to 2.0.0's linkIds was ever written in that shape, and the depth-agnostic
+// to the current linkIds was ever written in that shape, and the depth-agnostic
 // union could merge two identical entries (union removes duplicates). The
 // runtime mapper walks to any depth; a response that does not nest its entries
 // in their steps is not a response to this Questionnaire.

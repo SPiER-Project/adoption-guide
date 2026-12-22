@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "CAMS-SSF5-OutcomeDisposition",
   "url": "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-OutcomeDisposition",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "CAMS_SSF5_OutcomeDisposition",
   "title": "CAMS SSF-5: Outcome / Disposition (Final Session)",
   "status": "draft",

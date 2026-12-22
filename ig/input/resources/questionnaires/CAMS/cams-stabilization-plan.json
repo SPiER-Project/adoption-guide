@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "CAMS-Stabilization-Plan",
   "url": "http://thespierproject.org/fhir/Questionnaire/CAMS-Stabilization-Plan",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "CAMS_Stabilization_Plan",
   "title": "CAMS Stabilization Plan",
   "status": "draft",

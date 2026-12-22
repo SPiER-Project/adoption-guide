@@ -127,7 +127,7 @@ form groups them: name and contact, place and address, the professional's
 name, phone and emergency contact, the emergency department's three fields),
 an "add another" under every list, nothing pre-filled, and the authors' notice
 at the foot of the form, on the CarePlan, and on a print view laid out like
-the PDF. The Questionnaire is version 2.0.0. The authors' permission is still
+the PDF. The Questionnaire was rebuilt on 2026-12-01. The authors' permission is still
 required for use in an EHR; the rebuild is what SPiER will show them in asking
 for it.
 

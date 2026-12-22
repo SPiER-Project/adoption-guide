@@ -5,7 +5,7 @@
 // cutoffs (≥7 general population, ≥8 psychiatric inpatient).
 //
 // Existing Questionnaire:
-//   http://thespierproject.org/fhir/Questionnaire/SBQ-R|1.0.0
+//   http://thespierproject.org/fhir/Questionnaire/SBQ-R
 // =============================================================
 
 
@@ -69,7 +69,7 @@ Usage: #definition
 * code = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "SBQ-R questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/SBQ-R|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/SBQ-R"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #unknown

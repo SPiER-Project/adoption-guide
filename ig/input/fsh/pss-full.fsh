@@ -17,7 +17,7 @@
 // 2026-07-15). See docs/instruments/PSS-Full/licensing/MEMO.md.
 //
 // Existing Questionnaire:
-//   http://thespierproject.org/fhir/Questionnaire/PSS-Full|1.0.1
+//   http://thespierproject.org/fhir/Questionnaire/PSS-Full
 // =============================================================
 
 
@@ -66,7 +66,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-014"
 * name = "AdministerPSSFull"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Administer Patient Safety Screener / Suicide Risk Screener (Full)"
 * status = #draft
 * experimental = true
@@ -78,7 +78,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "Patient Safety Screener / Suicide Risk Screener (Full) questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/PSS-Full|1.0.1"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/PSS-Full"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #unknown

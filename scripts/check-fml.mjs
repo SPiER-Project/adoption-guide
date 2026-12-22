@@ -86,10 +86,10 @@ const GENERATED_DIR = join(root, 'ig/fsh-generated/resources')
 
 const FIXTURES_DIR = join(root, 'scripts/fixtures/stanley-brown')
 /**
- * The response the map is executed over. ONE since Questionnaire 2.0.0
- * (2026-12-01), which nests every entry as a conformant repeating group: the
+ * The response the map is executed over. ONE since the Questionnaire's
+ * 2026-12-01 rebuild, which nests every entry as a conformant repeating group: the
  * non-conformant `answer.item` shape a second fixture covered (#419) cannot
- * occur under 2.0.0's linkIds, and the map no longer reads it.
+ * occur under its linkIds, and the map no longer reads it.
  *
  * ⚠️ Keep the fixture what SPiER's own form EMITS — the lesson of #419 is that
  * a fixture agreeing with its reader proves nothing when both disagree with the

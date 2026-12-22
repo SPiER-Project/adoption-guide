@@ -207,7 +207,7 @@ Usage: #definition
 // independent of this ActivityDefinition.
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "ASQ Screening Tool questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/ASQ-Screening-Tool|1.1.0-pilot"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/ASQ-Screening-Tool"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #public-domain

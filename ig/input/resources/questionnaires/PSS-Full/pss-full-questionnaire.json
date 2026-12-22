@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "PSS-Full",
   "url": "http://thespierproject.org/fhir/Questionnaire/PSS-Full",
-  "version": "1.0.1",
+  "version": "0.1.0",
   "name": "PSSFull",
   "title": "Patient Safety Screener / Suicide Risk Screener (Full)",
   "status": "draft",

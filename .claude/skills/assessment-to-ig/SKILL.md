@@ -60,7 +60,7 @@ If a LOINC binding can't be verified, flag it explicitly in the artifact (`// TO
 Place at `ig/input/resources/questionnaires/<INSTRUMENT>/<form>.json`. Follow the structural conventions already in the repo:
 
 - `url`: `http://thespierproject.org/fhir/Questionnaire/<INSTRUMENT>` (no version suffix in the `url`; carry version in `version`)
-- `version`: Start at `1.0.0`. Bump on material changes.
+- `version`: The IG's version from `ig/sushi-config.yaml` (the publisher overwrites any other; `npm run check:versions` fails it). Do not pin `|version` on references.
 - `status: draft`, `experimental: true` until verified end-to-end.
 - `subjectType: ["Patient"]`
 - `code`: panel-level LOINC on the root.

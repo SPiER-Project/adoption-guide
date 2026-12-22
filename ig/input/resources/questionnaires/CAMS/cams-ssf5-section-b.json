@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "CAMS-SSF5-SectionB",
   "url": "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionB",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "SSF5_SectionB",
   "title": "CAMS Suicide Status Form (SSF-5) - Section B (Clinician Risk Assessment)",
   "status": "draft",

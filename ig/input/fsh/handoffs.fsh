@@ -354,7 +354,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-009"
 * name = "RecordTransitionCheckpoint"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Record Suicide-Safety Handoff / Transition Checkpoint"
 * status = #draft
 * experimental = true
@@ -376,7 +376,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-030"
 * name = "GenerateDischargeSafetyPacket"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Generate Discharge Safety Packet / Transition Bundle"
 * status = #draft
 * experimental = true
@@ -398,7 +398,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-017"
 * name = "SendRapidReferral"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Send Referral or Next Provider Handoff"
 * status = #draft
 * experimental = true
@@ -420,7 +420,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-031"
 * name = "ScheduleFollowUpAppointment"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Schedule Next Appointment / Follow-Up Visit"
 * status = #draft
 * experimental = true
@@ -442,7 +442,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-032"
 * name = "RecordConsentSharingStatus"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Record Consent / Information-Sharing Status"
 * status = #draft
 * experimental = true

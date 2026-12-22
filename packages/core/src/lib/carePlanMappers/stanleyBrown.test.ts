@@ -24,7 +24,7 @@ function response(...steps: QuestionnaireResponseItem[]): QuestionnaireResponseR
   return {
     resourceType: 'QuestionnaireResponse',
     status: 'completed',
-    questionnaire: 'http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan|2.0.0',
+    questionnaire: 'http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan',
     item: steps,
   }
 }

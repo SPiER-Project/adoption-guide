@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "C-SSRS-Since-Last-Contact",
   "url": "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Since-Last-Contact",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "CSSRS_Since_Last_Contact",
   "title": "Columbia-Suicide Severity Rating Scale: Since Last Visit / Since Last Contact",
   "status": "draft",

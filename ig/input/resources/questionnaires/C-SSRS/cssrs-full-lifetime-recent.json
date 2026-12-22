@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "C-SSRS-Full-Lifetime-Recent",
   "url": "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Full-Lifetime-Recent",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "CSSRS_Full_Lifetime_Recent",
   "title": "Columbia-Suicide Severity Rating Scale: Full (Lifetime/Recent)",
   "status": "draft",

@@ -9,7 +9,7 @@
  * (the FHIR R4 conformance field — see
  * https://hl7.org/fhir/R4/questionnaireresponse-definitions.html#QuestionnaireResponse.questionnaire).
  * Version-tolerant via `stripCanonicalVersion` so submissions tagged with
- * `…|1.1.0-pilot` and bare URLs both resolve to the same mapper.
+ * `…|0.1.0` and bare URLs both resolve to the same mapper.
  *
  * When the canonical doesn't match (a QR authored by a foreign EHR), a
  * three-tier fallback recognizes the instrument from its data (LOINC item

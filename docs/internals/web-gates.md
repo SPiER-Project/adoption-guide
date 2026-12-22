@@ -241,10 +241,16 @@ npm run check:catalog    # tool-catalog wiring (stubs / UI metadata / ActivityDe
                          # from a pasted-in duplicate, and the catalog merges the
                          # group either way, so the second tool does not go missing
                          # loudly — it goes missing inside the first one.
-                         # Check C also holds a PINNED reference (`…/PHQ-9|1.0.0`, which every
-                         # AD uses) to the Questionnaire's own `version` (2026-10-06): it stripped
-                         # the pin, so a version bump left every AD naming a version that exists
-                         # nowhere
+                         # Check C also holds a PINNED reference to the Questionnaire's own
+                         # `version` (2026-10-06). ⚠️ That compares two SOURCES, and the
+                         # publisher overwrites both, so it was green while every pin was
+                         # broken as published: check:versions is the rule that holds
+npm run check:versions   # every declared `version` and every `|version` pin on a SPiER
+                         # canonical is the IG's (sushi-config `version`), because
+                         # `apply-version` publishes everything at that one. Until
+                         # 2026-12-22 all 20 pins in the package named a version that
+                         # existed nowhere. ⚠️ It reads sources and SUSHI output, not
+                         # the published package
 npm run check:stages     # stage ids in population data vs canonical FSH stage list.
                          # ⚠️ scripts/lib/stage-codes.mjs strips FSH comments first (a
                          # block-commented stage was still "a stage" until 2026-10-06) and, when

@@ -5,7 +5,7 @@
 // SPiER pathway (any positive value advances to Clarify Risk).
 //
 // Existing Questionnaire:
-//   http://thespierproject.org/fhir/Questionnaire/PHQ-9|1.0.0
+//   http://thespierproject.org/fhir/Questionnaire/PHQ-9
 // =============================================================
 
 
@@ -88,7 +88,7 @@ Usage: #definition
 * code = http://loinc.org#44249-1 "PHQ-9 quick depression assessment panel [Reported.PHQ]"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "PHQ-9 questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/PHQ-9|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/PHQ-9"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #public-domain

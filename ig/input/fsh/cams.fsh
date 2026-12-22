@@ -10,10 +10,10 @@
 //   Interim Session                     -> reuses Section A Questionnaire
 //
 // Existing Questionnaires (post placeholder-URL cleanup):
-//   http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionA|1.0.0
-//   http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionB|1.0.0
-//   http://thespierproject.org/fhir/Questionnaire/CAMS-Therapeutic-Worksheet|1.0.0
-//   http://thespierproject.org/fhir/Questionnaire/CAMS-Stabilization-Plan|1.0.0
+//   http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionA
+//   http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionB
+//   http://thespierproject.org/fhir/Questionnaire/CAMS-Therapeutic-Worksheet
+//   http://thespierproject.org/fhir/Questionnaire/CAMS-Stabilization-Plan
 // =============================================================
 
 
@@ -482,7 +482,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "CAMS SSF-5 Section A questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionA|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionA"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCAMS
 
@@ -507,7 +507,7 @@ Usage: #definition
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "CAMS SSF-5 Section B questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionB|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionB"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCAMS
 
@@ -533,7 +533,7 @@ Usage: #definition
 * code = http://snomed.info/sct#735324008 "Treatment escalation plan (record artifact)"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "CAMS Therapeutic Worksheet"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-Therapeutic-Worksheet|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-Therapeutic-Worksheet"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCAMS
 
@@ -559,7 +559,7 @@ Usage: #definition
 * code = http://snomed.info/sct#735324008 "Treatment escalation plan (record artifact)"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "CAMS Stabilization Plan template"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-Stabilization-Plan|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-Stabilization-Plan"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCAMS
 
@@ -585,7 +585,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "CAMS SSF-5 Section A questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionA|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-SectionA"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCAMS
 
@@ -602,7 +602,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-020"
 * name = "AdministerCAMSOutcomeDisposition"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Administer CAMS SSF-5 Outcome/Disposition (Final Session)"
 * status = #draft
 * experimental = true
@@ -614,7 +614,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "CAMS SSF-5 Outcome/Disposition questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-OutcomeDisposition|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CAMS-SSF5-OutcomeDisposition"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCAMS
 

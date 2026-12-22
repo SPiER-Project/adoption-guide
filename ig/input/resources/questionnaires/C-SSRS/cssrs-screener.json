@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "C-SSRS-Screener",
   "url": "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Screener",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "CSSRS_Screener",
   "title": "Columbia-Suicide Severity Rating Scale: Screener (Recent)",
   "status": "draft",

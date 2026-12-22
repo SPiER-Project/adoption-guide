@@ -53,6 +53,7 @@ npm run check:core-boundary     # packages/core stays React-free and DOM-free
 npm run check:dupes             # no function is defined twice — apps, packages, services AND scripts: same name + same body across files fails, and so does a renamed copy of 5+ lines
 npm run check:guide-boundary    # the Adoption Guide holds no patient data and no SMART session (walks the whole guide app from main.tsx, by resolved path)
 npm run check:catalog           # tool-catalog wiring; every launch path and landing route resolves
+npm run check:versions          # every declared version and pinned canonical is the IG's own version, the only one published
 npm run check:tool-view-routes  # the 29 tool views are ONE definition and EVERY app's route table agrees, both ways
 npm run check:eager-forms       # the 18 Questionnaires stay OUT of the entry chunk (walks STATIC imports)
 npm run check:surface-links     # every in-app link and <Navigate> target on EACH app resolves on THAT app's route table (both apps walked; shared views hold no route literal)

@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "SBQ-R",
   "url": "http://thespierproject.org/fhir/Questionnaire/SBQ-R",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "SBQR",
   "title": "Suicide Behaviors Questionnaire-Revised (SBQ-R)",
   "status": "draft",
