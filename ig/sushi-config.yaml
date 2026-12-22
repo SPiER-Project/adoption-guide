@@ -85,6 +85,11 @@ parameters:
   apply-contact: true
   apply-jurisdiction: true
   apply-publisher: true
+  # Every artifact is published at the IG's `version` above, whatever its source
+  # says. The base template sets this already; it is stated here because
+  # `npm run check:versions` holds every declared version and pinned reference
+  # to it. Bumping `version` means bumping the sources with it.
+  apply-version: true
   # Pin an unversioned canonical to the latest loaded version, but only when
   # more than one version is loaded. US Core 9.0.0 brings in
   # smart-app-launch 2.2.0, which depends on the R5-era hl7.terminology 5.5.0,

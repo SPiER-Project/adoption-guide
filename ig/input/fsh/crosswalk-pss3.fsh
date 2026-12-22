@@ -21,7 +21,7 @@ Title: "PSS-3 Result → SPiER Suicide Risk Tier"
 Description: "Maps the two PSS-3 results (negative / positive) to the common SPiER suicide-risk tiers. Proposed crosswalk pending clinical sign-off."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ConceptMap/PSS3ResultToRiskTier"
-* version = "1.0.0"
+* version = "0.1.0"
 * name = "PSS3ResultToRiskTier"
 * status = #draft
 * experimental = true

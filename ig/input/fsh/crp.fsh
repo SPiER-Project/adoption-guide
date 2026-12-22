@@ -18,7 +18,7 @@
 // this repo used to assert here (issue #220).
 //
 // Existing Questionnaire:
-//   http://thespierproject.org/fhir/Questionnaire/CrisisResponsePlan|1.0.0
+//   http://thespierproject.org/fhir/Questionnaire/CrisisResponsePlan
 //
 // Licensing: the CRP is a published clinical technique (Bryan & Rudd).
 // Used under the permission/license held by the SPiER project (maintainer-
@@ -101,7 +101,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-015"
 * name = "AuthorCrisisResponsePlan"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Author Crisis Response Plan / Crisis Planning"
 * status = #draft
 * experimental = true
@@ -113,7 +113,7 @@ Usage: #definition
 * code = http://snomed.info/sct#735324008 "Treatment escalation plan (record artifact)"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "Crisis Response Plan template"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CrisisResponsePlan|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/CrisisResponsePlan"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #registration

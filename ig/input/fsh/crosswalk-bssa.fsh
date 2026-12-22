@@ -27,7 +27,7 @@ Title: "BSSA Disposition → SPiER Suicide Risk Tier"
 Description: "Maps the four BSSA dispositions (emergency psychiatric evaluation / further evaluation necessary / non-urgent follow-up / no intervention) to the common SPiER suicide-risk tiers. Proposed crosswalk pending clinical sign-off."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/ConceptMap/BSSADispositionToRiskTier"
-* version = "1.0.0"
+* version = "0.1.0"
 * name = "BSSADispositionToRiskTier"
 * status = #draft
 * experimental = true

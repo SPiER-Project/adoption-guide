@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "SAFE-T",
   "url": "http://thespierproject.org/fhir/Questionnaire/SAFE-T",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "SAFET",
   "title": "SAFE-T: Suicide Assessment Five-Step Evaluation and Triage",
   "status": "draft",

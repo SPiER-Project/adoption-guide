@@ -436,7 +436,7 @@
         "resourceType": "QuestionnaireResponse",
         "id": "p011-sb",
         "status": "completed",
-        "questionnaire": "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan|2.0.0",
+        "questionnaire": "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan",
         "subject": {
           "reference": "Patient/patient-011"
         },

@@ -173,7 +173,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-011"
 * name = "AdministerPSS3"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Administer Patient Safety Screener-3 (PSS-3)"
 * status = #draft
 * experimental = true
@@ -185,7 +185,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "Patient Safety Screener 3 questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/PSS-3|1.0.1"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/PSS-3"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #unknown

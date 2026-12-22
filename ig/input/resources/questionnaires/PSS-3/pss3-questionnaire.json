@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "PSS-3",
   "url": "http://thespierproject.org/fhir/Questionnaire/PSS-3",
-  "version": "1.0.1",
+  "version": "0.1.0",
   "name": "PSS3",
   "title": "PSS-3: Patient Safety Screener 3",
   "status": "draft",

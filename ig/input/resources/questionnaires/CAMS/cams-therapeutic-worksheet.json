@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "CAMS-Therapeutic-Worksheet",
   "url": "http://thespierproject.org/fhir/Questionnaire/CAMS-Therapeutic-Worksheet",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "CAMS_Therapeutic_Worksheet",
   "title": "CAMS Therapeutic Worksheet: Understanding Your Suicidality",
   "status": "draft",

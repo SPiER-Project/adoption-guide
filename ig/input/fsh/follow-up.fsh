@@ -204,7 +204,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-033"
 * name = "RecordFollowUpOutreach"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Record Follow-Up Outreach / Contact Attempt"
 * status = #draft
 * experimental = true
@@ -226,7 +226,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-010"
 * name = "SendCaringContact"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Send Caring Contact"
 * status = #draft
 * experimental = true
@@ -268,7 +268,7 @@ Description: "When caring contacts are due after a care transition: a first cont
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERCaringContactSchedule"
 * name = "SPiERCaringContactSchedule"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "SPiER Caring Contact Schedule"
 * status = #draft
 * experimental = true
@@ -331,7 +331,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-034"
 * name = "TrackFollowUpAppointment"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Track Follow-Up Appointment"
 * status = #draft
 * experimental = true
@@ -353,7 +353,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-035"
 * name = "FollowUpMissedAppointment"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Follow Up on a Missed Appointment / No-Show"
 * status = #draft
 * experimental = true
@@ -375,7 +375,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-036"
 * name = "EscalateFollowUp"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Run Follow-Up Escalation Workflow"
 * status = #draft
 * experimental = true

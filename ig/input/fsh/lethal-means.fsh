@@ -145,7 +145,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-008"
 * name = "ProvideMeansSafetyCounseling"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Provide Lethal Means Safety Counseling / Means Safety Actions"
 * status = #draft
 * experimental = true

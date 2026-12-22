@@ -89,7 +89,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-013"
 * name = "ShareCrisisResources"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Share Patient-Facing Crisis Resources / Coping Supports"
 * status = #draft
 * experimental = true

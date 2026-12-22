@@ -22,7 +22,7 @@
 // be withdrawn (they do not exist; issue #220).
 //
 // Existing Questionnaire:
-//   http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan|2.0.0
+//   http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan
 // =============================================================
 
 
@@ -120,7 +120,7 @@ Usage: #definition
 * code = http://snomed.info/sct#735324008 "Treatment escalation plan (record artifact)"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "Stanley-Brown Safety Plan template"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan|2.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #registration
@@ -181,7 +181,7 @@ Title: "Example: Stanley-Brown Safety Plan QuestionnaireResponse"
 Description: "Source Stanley-Brown Safety Plan QuestionnaireResponse carrying the same content as the ExampleStanleyBrownSafetyPlan CarePlan. Each numbered line of the form is one occurrence of a repeating group nested in its step. It is the input the StanleyBrownQRToCarePlan StructureMap transforms into a safety-plan CarePlan."
 Usage: #example
 * status = #completed
-* questionnaire = "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan|2.0.0"
+* questionnaire = "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan"
 * subject = Reference(Patient/example)
 * authored = "2026-08-08T14:00:00Z"
 * item[+].linkId = "step-1-warning-signs"

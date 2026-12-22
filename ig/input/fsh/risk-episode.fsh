@@ -474,7 +474,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-037"
 * name = "MaintainRiskRegistry"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Maintain Active Suicide-Safer Care Work Queue"
 * status = #draft
 * experimental = true
@@ -496,7 +496,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-038"
 * name = "TrackRiskEpisodeStatus"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Track Suicide-Risk Episode / Pathway Status"
 * status = #draft
 * experimental = true
@@ -518,7 +518,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-039"
 * name = "ScheduleRiskReassessment"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Schedule Reassessment / Risk Review"
 * status = #draft
 * experimental = true
@@ -579,7 +579,7 @@ Description: "Per-tier suicide-risk reassessment cadence: how long after the las
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERReassessmentSchedule"
 * name = "SPiERReassessmentSchedule"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "SPiER Reassessment Schedule"
 * status = #draft
 * experimental = true
@@ -624,7 +624,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-040"
 * name = "TrackOpenSafetyActions"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Track Open Safety Actions / Care Gaps"
 * status = #draft
 * experimental = true
@@ -646,7 +646,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-041"
 * name = "EscalateOverdueRisk"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Run Risk Escalation / Overdue Workflow"
 * status = #draft
 * experimental = true

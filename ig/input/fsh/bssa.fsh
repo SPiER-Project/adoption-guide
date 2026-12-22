@@ -182,7 +182,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-005"
 * name = "AdministerBSSA"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Administer NIMH Brief Suicide Safety Assessment (BSSA)"
 * status = #draft
 * experimental = true
@@ -194,7 +194,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "Brief Suicide Safety Assessment questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/BSSA|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/BSSA"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #public-domain

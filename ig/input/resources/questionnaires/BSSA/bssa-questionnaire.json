@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "BSSA",
   "url": "http://thespierproject.org/fhir/Questionnaire/BSSA",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": "BSSA",
   "title": "BSSA: Brief Suicide Safety Assessment (NIMH)",
   "status": "draft",

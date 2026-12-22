@@ -11,8 +11,8 @@
 // shared SPiER-local CodeSystem (none/low/moderate/high).
 //
 // Existing Questionnaires:
-//   http://thespierproject.org/fhir/Questionnaire/C-SSRS-Screener|1.0.0
-//   http://thespierproject.org/fhir/Questionnaire/C-SSRS-Full-Lifetime-Recent|1.0.0
+//   http://thespierproject.org/fhir/Questionnaire/C-SSRS-Screener
+//   http://thespierproject.org/fhir/Questionnaire/C-SSRS-Full-Lifetime-Recent
 // =============================================================
 
 
@@ -175,7 +175,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "C-SSRS Screener questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Screener|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Screener"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCSSRS
 
@@ -203,7 +203,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "C-SSRS Full (Lifetime/Recent) questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Full-Lifetime-Recent|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Full-Lifetime-Recent"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCSSRS
 
@@ -224,7 +224,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-019"
 * name = "AdministerCSSRSSinceLastContact"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Administer C-SSRS Since Last Visit / Since Last Contact"
 * status = #draft
 * experimental = true
@@ -236,7 +236,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "C-SSRS Since Last Visit / Since Last Contact questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Since-Last-Contact|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Since-Last-Contact"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCSSRS
 
@@ -259,7 +259,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-027"
 * name = "AdministerCSSRSPediatric"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Administer C-SSRS Pediatric / Adolescent Version"
 * status = #draft
 * experimental = true
@@ -271,7 +271,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "C-SSRS Pediatric / Adolescent questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Pediatric|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/C-SSRS-Pediatric"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingCSSRS
 

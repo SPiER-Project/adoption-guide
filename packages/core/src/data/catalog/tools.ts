@@ -152,7 +152,7 @@ const PLAN_DEFS: PlanDefinitionDoc[] = Object.values(pdModules).map((m) => m.def
 /**
  * Strip the optional `|version` suffix from a canonical URL so lookups
  * tolerate both `http://thespierproject.org/fhir/Questionnaire/ASQ-Screening-Tool` and
- * `http://thespierproject.org/fhir/Questionnaire/ASQ-Screening-Tool|1.1.0-pilot`.
+ * `http://thespierproject.org/fhir/Questionnaire/ASQ-Screening-Tool|0.1.0`.
  */
 export function stripCanonicalVersion(canonical: string): string {
   const pipe = canonical.indexOf('|')
@@ -249,7 +249,7 @@ const CLINICAL_OVERRIDES: Record<
 
 // The ActivityDefinitions reference their source Questionnaire via a
 // `depends-on` relatedArtifact whose `resource` is the Questionnaire canonical
-// (carrying a `|version` suffix, e.g. `.../Questionnaire/PHQ-9|1.0.0`). Match on
+// (which may carry a `|version` suffix). Match on
 // the `/Questionnaire/` path so a future non-Questionnaire `depends-on` artifact
 // isn't mistaken for one, and strip the version suffix so stored URLs line up
 // with the (typically unversioned) lookups in `toolForQuestionnaireUrl`.

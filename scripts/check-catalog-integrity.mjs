@@ -400,11 +400,11 @@ for (const ad of activityDefs) {
       fail(`ActivityDefinition ${ad.id}: questionnaire "${canonical}" resolves to no Questionnaire JSON in ig/input/resources/questionnaires/`)
       continue
     }
-    // ⚠️ A PINNED version must be the Questionnaire's version (2026-10-06). Every
-    // AD reference is pinned (`…/PHQ-9|1.0.0`), and this rule used to strip the
-    // pin and compare the rest — so bumping the Questionnaire to 1.1.0 left the
-    // AD naming a version that exists nowhere, with every gate green. A consumer
-    // resolving canonical|version gets nothing.
+    // ⚠️ A PINNED version must be the Questionnaire's version (2026-10-06). This
+    // compares two SOURCES, and the publisher overwrites both with the IG's
+    // version, so it stayed green while all 20 pins were broken as published.
+    // `check:versions` holds the sources to the published version, and no AD
+    // pins one since 2026-12-22.
     const pinned = canonical.includes('|') ? canonical.slice(canonical.indexOf('|') + 1) : undefined
     if (pinned !== undefined && pinned !== questionnaireVersions.get(stripped)) {
       fail(

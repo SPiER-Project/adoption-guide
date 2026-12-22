@@ -90,7 +90,7 @@ A Questionnaire that doesn't declare its clinical context is harder for EHR FHIR
 ### 6. Publication status and experimental flags
 
 - `status: draft` and `experimental: true` are correct during development but will prevent some EHR FHIR clients from operating against the resource. Plan the transition to `active` / `false` and name what gates that transition (typically: validation passes, coded bindings verified, at least one successful round-trip through QuestionnaireResponse).
-- `version` should move with material changes. A pilot artifact's version history is itself a useful communication artifact for collaborators.
+- In this repo `version` is always the IG's (`ig/sushi-config.yaml`): the publisher overwrites any other, and `npm run check:versions` fails it. Record a form's own history in its `docs/instruments/<Tool>/` README.
 
 ### 7. Downstream transformation clarity
 

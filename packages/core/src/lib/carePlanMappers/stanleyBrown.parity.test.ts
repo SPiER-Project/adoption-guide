@@ -37,10 +37,10 @@ const GOLDEN_CARE_PLAN = 'scripts/fixtures/stanley-brown/careplan-expected.json'
 /**
  * The response both sides are executed over: what SPiER's own form emits.
  *
- * ⚠️ There were two until Questionnaire 2.0.0 — the conformant `item.item` and
+ * ⚠️ There were two until the 2026-12-01 rebuild — the conformant `item.item` and
  * the legacy `answer.item` shape, after #419, where a fixture that agreed with
  * its reader and disagreed with the Questionnaire kept parity green while a real
- * safety plan lost its contacts. 2.0.0 renamed every linkId, so no response in
+ * safety plan lost its contacts. The rebuild renamed every linkId, so no response in
  * the legacy shape can answer it, and neither side reads that shape any more.
  */
 const FIXTURE_QRS = [

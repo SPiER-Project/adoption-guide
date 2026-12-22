@@ -147,7 +147,7 @@ Description: "The population criteria for all eight SPiER suicide-safer care mea
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * name = "SPiERSuicideSaferCareMeasures"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "SPiER Suicide-Safer Care Measure Logic"
 * status = #draft
 * experimental = true
@@ -173,7 +173,7 @@ Description: "Proportion of patients with a positive suicide-risk screen who rec
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERScreenToAssessment"
 * name = "SPiERScreenToAssessment"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Positive Screen Followed by Suicide-Risk Assessment"
 * status = #draft
 * experimental = true
@@ -215,7 +215,7 @@ Description: "Proportion of patients in a suicide-safer care episode carrying a 
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERRiskStatusDocumented"
 * name = "SPiERRiskStatusDocumented"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Current Risk Level Documented"
 * status = #draft
 * experimental = true
@@ -269,7 +269,7 @@ Description: "Proportion of patients whose care transition was preceded by a com
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERSafetyPlanBeforeDischarge"
 * name = "SPiERSafetyPlanBeforeDischarge"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Safety Plan Completed Before Discharge"
 * status = #draft
 * experimental = true
@@ -340,7 +340,7 @@ Description: "Proportion of patients in a suicide-safer care episode who receive
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERLethalMeansCounselingCompleted"
 * name = "SPiERLethalMeansCounselingCompleted"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Lethal Means Counseling Completed"
 * status = #draft
 * experimental = true
@@ -418,7 +418,7 @@ Description: "Proportion of patients with outreach within 48 hours, and an atten
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERFollowUpTimeliness"
 * name = "SPiERFollowUpTimeliness"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Follow-Up Timeliness After a Care Transition"
 * status = #draft
 * experimental = true
@@ -516,7 +516,7 @@ Description: "Proportion of patients sent a caring contact within 30 days of a c
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERCaringContactAdherence"
 * name = "SPiERCaringContactAdherence"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Caring Contact Adherence"
 * status = #draft
 * experimental = true
@@ -567,7 +567,7 @@ Description: "Proportion of patients whose suicide-safety referrals were tracked
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERReferralCompletion"
 * name = "SPiERReferralCompletion"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Suicide-Safety Referral Loop Closure"
 * status = #draft
 * experimental = true
@@ -649,7 +649,7 @@ Description: "Proportion of patients whose most recent suicide-risk reassessment
 Usage: #definition
 * url = "http://thespierproject.org/fhir/Measure/SPiERReassessmentOnTime"
 * name = "SPiERReassessmentOnTime"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Risk Reassessment On Time"
 * status = #draft
 * experimental = true
@@ -707,7 +707,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-042"
 * name = "ReportSuicideSaferCareMeasures"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Report Suicide-Safer Care KPIs / Measures"
 * status = #draft
 * experimental = true
@@ -729,7 +729,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-043"
 * name = "ProvideReportingDashboard"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Provide Reporting Dashboard / Aggregate View"
 * status = #draft
 * experimental = true
@@ -751,7 +751,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-044"
 * name = "ExportSuicideSaferCareData"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Export Data / Analytics Extract"
 * status = #draft
 * experimental = true
@@ -773,7 +773,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-045"
 * name = "ShareSuicideSaferCareData"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Share Data / Interoperability Output"
 * status = #draft
 * experimental = true

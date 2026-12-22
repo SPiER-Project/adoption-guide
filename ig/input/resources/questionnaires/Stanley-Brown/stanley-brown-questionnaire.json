@@ -2,7 +2,7 @@
   "resourceType": "Questionnaire",
   "id": "StanleyBrownSafetyPlan",
   "url": "http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan",
-  "version": "2.0.0",
+  "version": "0.1.0",
   "name": "StanleyBrownSafetyPlan",
   "title": "Stanley-Brown Safety Plan",
   "status": "draft",

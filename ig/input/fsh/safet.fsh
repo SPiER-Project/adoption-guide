@@ -141,7 +141,7 @@ Usage: #definition
 * identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
 * identifier[=].value = "TL-006"
 * name = "AdministerSAFET"
-* version = "1.0.0"
+* version = "0.1.0"
 * title = "Administer SAFE-T"
 * status = #draft
 * experimental = true
@@ -153,7 +153,7 @@ Usage: #definition
 * code = http://loinc.org#93374-7 "Suicide risk level"
 * relatedArtifact[+].type = #depends-on
 * relatedArtifact[=].display = "SAFE-T questionnaire"
-* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/SAFE-T|1.0.0"
+* relatedArtifact[=].resource = "http://thespierproject.org/fhir/Questionnaire/SAFE-T"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
 * extension[=].valueCode = #public-domain

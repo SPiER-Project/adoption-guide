@@ -281,6 +281,16 @@ canonical gate also holds CLAUDE.md's **no CodeSystem in the JSON tree** rule
 now; a new CodeSystem with a fresh URL collides with nothing, so uniqueness
 alone never caught it.
 
+⚠️ **There is one version, the IG's.** `apply-version` makes the publisher
+overwrite every resource's `version` with the one in `sushi-config.yaml`, so a
+Questionnaire cannot be published at a version of its own. Declare the IG's
+version in the source, leave `|version` off references, and record a form's own
+history in its `docs/instruments/<Tool>/` README. A saved form carries the IG
+version it was answered under, so a change to a form's linkIds needs an IG
+version bump to be visible in stored responses. `npm run check:versions` is the
+gate. Separate per-instrument versions would mean turning `apply-version` off
+and versioning all 240-odd artifacts by hand.
+
 ⚠️ **These folders hold resource JSON and nothing else.** Reference material —
 READMEs, licensing memos, PDFs, transcripts, spreadsheets — lives in
 `docs/instruments/<Tool>/`, and that separation is what lets the recursive `/*`
