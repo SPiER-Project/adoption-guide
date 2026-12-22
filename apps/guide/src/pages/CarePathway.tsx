@@ -238,11 +238,9 @@ export function CarePathway() {
           </li>
           <li className="care-pathway__step">
             <p className="care-pathway__para">
-              <strong>Tier the response.</strong> The tier decides what the patient is owed. Crisis resources
-              are owed at every tier. From moderate upward, a collaborative safety plan is completed and
-              reviewed at each contact. At high risk the protocol adds a direct question at every contact, an
-              immediate safety evaluation with lethal-means counselling, and an outreach protocol for a missed
-              appointment. Try it below.
+              <strong>Tier the response.</strong> The tier decides what the patient is owed: crisis resources
+              at every tier, a collaborative safety plan from moderate upward, and closer safety work at high
+              risk. At imminent risk, an emergency evaluation comes first. Try it below.
             </p>
           </li>
           <li className="care-pathway__step">

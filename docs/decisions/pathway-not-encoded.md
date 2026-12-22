@@ -20,7 +20,7 @@ milestone-event window, a minimum time in tier and psychiatric-consultant
 agreement — and the streak length is asymmetric (30 days at low and moderate,
 90 at high) in a way nobody has confirmed is intentional. Publishing it would
 tell a site to de-escalate risk on an unreviewed rule. The tier branch
-therefore covers low, moderate and high only, with no step-down actions.
+carries no step-down actions at any tier.
 
 ## Milestone events
 
@@ -46,11 +46,45 @@ diverge at the lower ones. Whether that is one rule or two is an open
 question, so the pathway publishes the obligation as prose on the clinician
 guidance step and no interval.
 
-## `imminent` and `no-risk`
+## `no-risk`
 
-The tier branch omits both for the reasons the reassessment schedule already
-records: a patient at imminent risk is in active escalation rather than on a
-routine protocol, and a no-risk patient is not on the pathway at all.
+The tier branch omits it: a no-risk patient is not on the pathway at all.
+
+## Provisional: the imminent tier
+
+**Decided:** 2026-12-22, ahead of clinical review. Until then the branch omitted
+`imminent` too, on the ground that such a patient is in active escalation rather
+than on a routine protocol.
+
+Leaving it out did not keep the question open. The app had to show something,
+and it borrowed the high-risk group: a chart whose BSSA said "send to the
+emergency department; do not leave alone" led with a safety plan, and an acute
+positive ASQ led with another questionnaire. So the tier now has a group. Its
+first step is *do not leave the patient alone; get an emergency evaluation now*,
+in words SPiER already published (the BSSA's emergency disposition and the
+tier's own definition). The high-risk obligations follow. There is no
+reassessment step, because the schedule still states no interval for this tier.
+
+**To confirm with a clinician.** Each of these is SPiER's proposal, not a
+settled rule:
+
+- [ ] **The first action.** Is "do not leave the patient alone; get an emergency
+      evaluation" right in every setting, including primary care?
+- [ ] **What follows it.** Do the high-risk obligations still apply at imminent
+      risk, or does emergency care replace them?
+- [ ] **An acute positive ASQ.** Is it imminent risk, or sometimes high? The
+      crosswalk row (`ASQDispositionToRiskTier`) is still pending sign-off, and
+      the app now leads with the emergency step on the strength of it.
+- [ ] **When the step stops being due.** SPiER records no emergency evaluation,
+      so today only a later result at a different tier clears it. A patient who
+      was transferred, or who left before being seen, keeps it; and a later
+      negative *screen* clears it, by the open question in
+      `packages/core/src/lib/pathwayEvaluation.ts` about which tier counts.
+
+If the answers differ, the group is in
+`ig/input/fsh/suicide-safer-care-pathway.fsh`, the screen rule is in
+`packages/core/src/lib/pathwayEvaluation.ts`, and `check:pathway` rule (h) holds
+the group's first step.
 
 ## Why the cadence is referenced and never restated
 
@@ -67,6 +101,7 @@ fails the build if one appears in the pathway. Both gates are described in
 
 ## What would reopen it
 
-Clinical review confirming (or correcting) the step-down asymmetry; a closed
+Clinical review of the imminent tier, or confirming (or correcting) the
+step-down asymmetry; a closed
 milestone vocabulary; a decision on whether "historical" is a flag or a tier;
 or a ruling that contact frequency and reassessment cadence are one rule.

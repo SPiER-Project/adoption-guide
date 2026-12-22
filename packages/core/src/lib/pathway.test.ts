@@ -92,6 +92,10 @@ describe('the published pathway artifact', () => {
       'high-safety-plan: Review at each contact',
       'high-reassessment: Clinical judgment',
       'high-every-contact-question: Every contact',
+      'imminent-emergency-evaluation: Until',
+      'imminent-share-crisis-resources: Emotional Fire Safety Plan',
+      'imminent-safety-plan: Review at each contact',
+      'imminent-every-contact-question: Every contact',
       'problem-list-entry: Usual entries',
       'problem-list-entry: ICD-10-CM crosswalk (billing)',
       'send-caring-contacts: Opt-out',
@@ -123,9 +127,9 @@ describe('the published pathway artifact', () => {
     ])
   })
 
-  it('finds the tier branch structurally, covering low / moderate / high', () => {
+  it('finds the tier branch structurally, covering low / moderate / high / imminent', () => {
     expect(model.tierBranch.group.id).toBe('tier-branch')
-    expect(model.tierBranch.tiers.map(t => t.tier?.code)).toEqual(['low', 'moderate', 'high'])
+    expect(model.tierBranch.tiers.map(t => t.tier?.code)).toEqual(['low', 'moderate', 'high', 'imminent'])
     // Every tier group is gated, and on the same episode extension.
     for (const tier of model.tierBranch.tiers) {
       expect(tier.conditions).toHaveLength(1)

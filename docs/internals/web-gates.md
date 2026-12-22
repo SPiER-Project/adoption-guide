@@ -285,6 +285,12 @@ npm run check:pathway    # the Suicide Safer Care Pathway PlanDefinition is almo
                          # went red. ⚠️ It cannot see whether a setting pathway's CONTENT is
                          # settled — the inpatient one is a draft awaiting clinical review, and
                          # that is page copy and an FSH comment, not anything a gate reads
+                         # Rule (h), 2026-12-22: a tier group points at the reassessment schedule
+                         # if and only if that schedule states a cadence for its tier, and the
+                         # `imminent` group exists and LEADS with the emergency evaluation the
+                         # evaluator finds by id. ⚠️ It cannot see that the content is
+                         # provisional — docs/decisions/pathway-not-encoded.md lists what a
+                         # clinician still has to confirm
 npm run check:readers    # every observation mapper's answer READS vs the Questionnaire's
                          # declared item `type` — see fhir-conformance.md.
                          # ⚠️ And every `.answer` / `.value<Type>` access in a mapper must be one

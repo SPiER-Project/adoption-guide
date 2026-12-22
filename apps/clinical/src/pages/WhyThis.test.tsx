@@ -111,6 +111,13 @@ describe('the page behind the landing card', () => {
     expect(protocol.getAttribute('href')).toBe('/patient/pathway')
   })
 
+  it('offers no alternative instrument for a step that has none — the emergency evaluation', () => {
+    const { container } = renderWhy('patient-005')
+    expect(container.querySelector('.page-header__lede')!.textContent).toMatch(/not leave the patient alone/i)
+    expect(container.querySelector('details.pathway-stage__alternatives')).toBeNull()
+    expect(screen.queryByText('If this instrument is not the right one')).toBeNull()
+  })
+
   it('returns to the chart when there is nothing to explain', () => {
     const clear = Object.keys(POPULATION_SCENARIOS).find(id => !evaluatePathway(recordFor(id)).primary)
     expect(clear, 'no demo chart is clear — the redirect would be unchecked').toBeDefined()

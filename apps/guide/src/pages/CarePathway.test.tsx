@@ -143,7 +143,7 @@ describe('CarePathway — the explainer', () => {
     expect(link.getAttribute('href')).toBe('/guide/pathway/protocol')
   })
 
-  it('draws the tier table from the artifact: three tiers, six obligations, spanning cells — and no notes', () => {
+  it('draws the tier table from the artifact: four tiers, seven obligations, spanning cells — and no notes', () => {
     renderPage()
     expect(screen.getByText('Low risk')).toBeDefined()
     expect(screen.getByText('Moderate risk')).toBeDefined()
@@ -160,20 +160,21 @@ describe('CarePathway — the explainer', () => {
       'Ask the direct question at every contact',
       'STAT safety evaluation',
       'Missed-appointment outreach protocol',
+      'Do not leave the patient alone; get an emergency evaluation now',
     ])
-    // The diagram's spanning row: crisis resources is ONE cell across all three.
+    // The diagram's spanning row: crisis resources is ONE cell across all four.
     const crisis = matrix().getByText('Share patient-facing crisis resources').closest('tr')!
     const owed = crisis.querySelectorAll('td.pathway-matrix__cell--owed')
     expect(owed).toHaveLength(1)
-    expect(owed[0].getAttribute('colspan')).toBe('3')
+    expect(owed[0].getAttribute('colspan')).toBe('4')
     // A span is a band, named by the tiers it covers; a single tier is a check
-    // whose word ("Owed at this tier") is for a screen reader only.
+    // whose word ("Owed") is for a screen reader only.
     expect(owed[0].querySelector('.pathway-matrix__band')?.textContent).toBe('Owed: All tiers')
     const plan = matrix().getByText('Complete a collaborative safety plan').closest('tr')!
-    expect(plan.querySelector('.pathway-matrix__band')?.textContent).toBe('Owed: Moderate and high risk')
-    const stat = matrix().getByText('STAT safety evaluation').closest('tr')!
-    expect(stat.querySelector('.pathway-matrix__band')).toBeNull()
-    expect(stat.querySelector('.pathway-matrix__mark')?.textContent).toBe('Owed at this tier')
+    expect(plan.querySelector('.pathway-matrix__band')?.textContent).toBe('Owed: Moderate, high and imminent risk')
+    const emergency = matrix().getByText(/get an emergency evaluation now/).closest('tr')!
+    expect(emergency.querySelector('.pathway-matrix__band')).toBeNull()
+    expect(emergency.querySelector('.pathway-matrix__mark')?.textContent).toBe('Owed')
     expect(document.querySelector('.pathway-matrix .pathway-notes')).toBeNull()
     expect(document.querySelector('.pathway-matrix .pathway-stage-chip')).toBeNull()
   })
@@ -208,7 +209,7 @@ describe('CarePathway simulator', () => {
     toggle('Q5')
     expect(derivedTier()).toBe('high')
     // The panel beside the questions names the tier and lists what it owes —
-    // read off the same matrix the table draws, so all six rows apply at high.
+    // read off the same matrix the table draws, so every row but the imminent-only one applies at high.
     expect(resultPanel().title).toBe('High risk')
     expect(resultPanel().owed).toEqual([
       'Share patient-facing crisis resources',
@@ -223,7 +224,7 @@ describe('CarePathway simulator', () => {
     expect(flagged).not.toBeNull()
     expect(within(flagged as HTMLElement).getByText('High risk')).toBeDefined()
     expect(within(flagged as HTMLElement).getByText('simulated result')).toBeDefined()
-    // ...the high-only protocol lights up, and the spanning crisis row does too,
+    // ...the high-risk protocol lights up, and the spanning crisis row does too,
     // because it covers the lit tier.
     const stat = matrix().getByText('STAT safety evaluation').closest('tr')!
     expect(stat.querySelector('td.pathway-matrix__cell--owed')?.classList.contains('pathway-matrix__cell--active')).toBe(true)

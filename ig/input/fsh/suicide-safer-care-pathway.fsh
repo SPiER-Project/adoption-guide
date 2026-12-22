@@ -67,9 +67,23 @@
 //      C-SSRS scores that response pattern as *Moderate* — the diagram's fourth
 //      tier is diagram-level structure the instrument does not assert. Whether
 //      it is an orthogonal history flag rather than an ordinal tier is the open
-//      question; the tier branch below therefore covers low / moderate / high
-//      only, and `imminent` and `no-risk` stay out for the same reasons
-//      risk-episode.fsh records for the reassessment schedule.
+//      question, so the tier branch below has no historical group. `no-risk`
+//      stays out because such a patient is not on the pathway.
+//
+// ─── Encoded AHEAD of clinical review: the imminent tier ─────
+//
+// ⚠️ `imminent` WAS on the list above until 2026-12-22. Leaving it out did not
+// leave the question open: a consumer with no group for the tier falls back to
+// something, and SPiER's own fell back to the high group and led with a safety
+// plan, on a chart whose BSSA said "send to the emergency department; do not
+// leave alone". So it is encoded, provisionally (Brad, 2026-12-22), from words
+// SPiER already publishes: the BSSA's emergency disposition (bssa.fsh) and the
+// tier's own definition (concept-layer.fsh).
+//
+// TO CONFIRM with a clinician (docs/decisions/pathway-not-encoded.md, §
+// "Provisional: the imminent tier"): that this is the right first action, that
+// the high-risk obligations still follow it, and that an acute positive ASQ
+// belongs at this tier at all (crosswalk-asq.fsh, still PENDING sign-off).
 //
 // The Care Pathway IG page (ig/input/pagecontent/care-pathway.md) states all
 // three as pending, from page copy — not from this artifact.
@@ -88,7 +102,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "One ordered course of suicide-safer care: screen every patient with an instrument carrying a suicidality item, proceed on a positive result, clarify the risk with a suicide-risk assessment, and then apply the obligations that the resulting harmonized risk tier carries. Those obligations are crisis resources at every tier, collaborative safety planning at moderate and high, and reassessment on the published per-tier cadence. Steps are coded by what they accomplish and gated on the instrument-agnostic concept layer, so a site using different instruments satisfies the same protocol; the PHQ-9 and C-SSRS Screener referenced here are the demonstrated realization, not the requirement."
+* description = "One ordered course of suicide-safer care: screen every patient with an instrument carrying a suicidality item, proceed on a positive result, clarify the risk with a suicide-risk assessment, and then apply the obligations that the resulting harmonized risk tier carries. Those obligations are crisis resources at every tier, collaborative safety planning from moderate upward, reassessment on the published cadence at low, moderate and high, and an emergency evaluation first at imminent. Steps are coded by what they accomplish and gated on the instrument-agnostic concept layer, so a site using different instruments satisfies the same protocol; the PHQ-9 and C-SSRS Screener referenced here are the demonstrated realization, not the requirement."
 * purpose = "Make an organization's suicide-safer care protocol machine-readable, so that the step a patient is owed can be derived from their record rather than remembered, and so that the same protocol can be rendered, evaluated by a CDS engine, and measured against the same published definition."
 // A protocol, not a menu of stage capabilities — see the header. The stage PDs
 // in pathway-stages.fsh are #workflow-definition; this one is the course of care
@@ -243,9 +257,9 @@ Usage: #definition
 // expression shape, same system, so a CDS engine that can evaluate one can
 // evaluate the other.
 //
-// low / moderate / high ONLY. `imminent` and `no-risk` are out for the reasons
-// risk-episode.fsh records; `historical` does not exist as a tier at all. See
-// the header.
+// low / moderate / high / imminent. `imminent` is provisional and goes beyond the
+// source diagram; `no-risk` is out, and `historical` does not exist as a tier at
+// all. See the header.
 //
 // ⚠️ The three obligations every tier repeats — crisis resources, the safety
 // plan, the reassessment — carry IDENTICAL title, description and documentation
@@ -415,8 +429,8 @@ Usage: #definition
       * description = "At EVERY CONTACT, ask: \"Are you having thoughts of killing yourself right now?\""
       * code[+] = SPiERPathwayStage#track-follow-up "Track Follow-Up"
       * documentation[+].type = #documentation
-      * documentation[=].label = "High risk only"
-      * documentation[=].display = "The source diagram prints this obligation in the high-risk column only."
+      * documentation[=].label = "High risk and above"
+      * documentation[=].display = "The source diagram prints this at high risk, its top tier."
       * documentation[+].type = #documentation
       * documentation[=].label = "Every contact"
       * documentation[=].display = "Ask it at every contact, regardless of where the reassessment cadence currently sits."
@@ -427,17 +441,97 @@ Usage: #definition
       * description = "Conduct a STAT safety evaluation: counsel the patient on lethal means reduction; assess for immediate supports and engage them if possible; and alert the primary care provider and/or the psychiatric provider responsible for the patient's care."
       * code[+] = SPiERPathwayStage#document-safety-actions "Document Safety Actions"
       * documentation[+].type = #documentation
-      * documentation[=].label = "High risk only"
-      * documentation[=].display = "The lethal-means half of this evaluation has a modeled activity of its own (ActivityDefinition/ProvideMeansSafetyCounseling) and a Stage-8 Measure; the supports assessment and the provider alert do not, so the step is published as protocol rather than as a definition that would only cover a third of it."
+      * documentation[=].label = "High risk and above"
+      * documentation[=].display = "The lethal-means part of this evaluation has a modeled activity of its own (ActivityDefinition/ProvideMeansSafetyCounseling) and a Stage-8 Measure; the supports assessment and the provider alert do not, so the step is published as protocol rather than as a definition that would only cover a third of it."
     * action[+]
       * id = "high-missed-appointment-outreach"
       * title = "Missed-appointment outreach protocol"
       * description = "If the patient misses or no-shows a scheduled appointment: call immediately at the time of contact; consider outreach to emergency and safety-plan contacts within the hour; and consult with a supervisor if possible, considering a wellness check."
       * code[+] = SPiERPathwayStage#track-follow-up "Track Follow-Up"
       * documentation[+].type = #documentation
-      * documentation[=].label = "High risk only"
-      * documentation[=].display = "The source diagram prints this protocol in the high-risk column only. Its \"within the hour\" and \"immediately\" language is the diagram's own urgency wording for an outreach attempt, not a reassessment cadence."
+      * documentation[=].label = "High risk and above"
+      * documentation[=].display = "The source diagram prints this at high risk, its top tier. Its \"within the hour\" and \"immediately\" language is the diagram's own urgency wording for an outreach attempt, not a reassessment cadence."
 
+  // ── Imminent (provisional — see the header) ──
+  // The first action below is the group's own. The rest are the high group's,
+  // verbatim, minus the reassessment: the published schedule has no interval for
+  // this tier (risk-episode.fsh), and `npm run check:pathway` fails a group that
+  // points at a cadence the schedule does not state.
+  * action[+]
+    * id = "tier-imminent"
+    * title = "Imminent risk"
+    * description = "Obligations for a patient whose current suicide-risk tier is imminent. Puts an emergency evaluation before the high-tier obligations."
+    * insert TierBranch(imminent, "Imminent risk")
+    * action[+]
+      * id = "imminent-emergency-evaluation"
+      * title = "Do not leave the patient alone; get an emergency evaluation now"
+      * description = "Arrange an emergency psychiatric evaluation. Outside an emergency department, send the patient to one."
+      * code[+] = SPiERPathwayStage#document-safety-actions "Document Safety Actions"
+      // The review note sits on the STEP: neither app draws a tier group's own
+      // documentation, so on the group it would be published and never read.
+      * documentation[+].type = #documentation
+      * documentation[=].label = "Awaiting clinical review"
+      * documentation[=].display = "The source diagram stops at high risk. SPiER added this tier, using the Brief Suicide Safety Assessment's emergency wording; a clinician has not yet confirmed it."
+      * documentation[+].type = #documentation
+      * documentation[=].label = "Until"
+      * documentation[=].display = "Stays due until a later result records a different level of risk."
+      * documentation[=].extension[ClinicianFacing].valueBoolean = true
+    * action[+]
+      * id = "imminent-share-crisis-resources"
+      * title = "Share patient-facing crisis resources"
+      * description = "Provide the patient with crisis resources and record what was shared."
+      * code[+] = SPiERPathwayStage#document-safety-actions "Document Safety Actions"
+      * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ShareCrisisResources"
+      * documentation[+].type = #documentation
+      * documentation[=].label = "Every tier"
+      * documentation[=].display = "Crisis resources are owed at EVERY tier. The diagram states this as one row spanning all of them. Kept a standalone, composable step so a future non-suicide care path can include the same segment unchanged."
+      * documentation[+].type = #documentation
+      * documentation[=].label = "Emotional Fire Safety Plan"
+      * documentation[=].url = "https://www.nowmattersnow.org/wp-content/uploads/2018/10/0.-NowMattersNow.org-Safety-Plan-Website-Version.pdf"
+      * documentation[=].display = "The NowMattersNow Emotional Fire Safety Plan is offered at every tier, alongside the Stanley-Brown plan from the moderate tier upward."
+      * documentation[=].extension[ClinicianFacing].valueBoolean = true
+      * documentation[+].type = #documentation
+      * documentation[=].display = "The source diagram names it at every tier. It is third-party patient-education material, not a SPiER instrument, so it is referenced here as documentation rather than modeled as an activity."
+    * action[+]
+      * id = "imminent-safety-plan"
+      * title = "Complete a collaborative safety plan"
+      * description = "Complete a Stanley-Brown Safety Plan with the patient, and record it as their safety plan."
+      * code[+] = SPiERPathwayStage#document-safety-actions "Document Safety Actions"
+      * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerStanleyBrown"
+      * documentation[+].type = #documentation
+      * documentation[=].label = "Review at each contact"
+      * documentation[=].display = "The plan is not a one-time artifact: review it at EACH contact and modify as needed."
+      * documentation[=].extension[ClinicianFacing].valueBoolean = true
+      * documentation[+].type = #documentation
+      * documentation[=].display = "The source diagram attaches this instruction to the moderate and high tiers together."
+    * action[+]
+      * id = "imminent-every-contact-question"
+      * title = "Ask the direct question at every contact"
+      * description = "At EVERY CONTACT, ask: \"Are you having thoughts of killing yourself right now?\""
+      * code[+] = SPiERPathwayStage#track-follow-up "Track Follow-Up"
+      * documentation[+].type = #documentation
+      * documentation[=].label = "High risk and above"
+      * documentation[=].display = "The source diagram prints this at high risk, its top tier."
+      * documentation[+].type = #documentation
+      * documentation[=].label = "Every contact"
+      * documentation[=].display = "Ask it at every contact, regardless of where the reassessment cadence currently sits."
+      * documentation[=].extension[ClinicianFacing].valueBoolean = true
+    * action[+]
+      * id = "imminent-stat-safety-evaluation"
+      * title = "STAT safety evaluation"
+      * description = "Conduct a STAT safety evaluation: counsel the patient on lethal means reduction; assess for immediate supports and engage them if possible; and alert the primary care provider and/or the psychiatric provider responsible for the patient's care."
+      * code[+] = SPiERPathwayStage#document-safety-actions "Document Safety Actions"
+      * documentation[+].type = #documentation
+      * documentation[=].label = "High risk and above"
+      * documentation[=].display = "The lethal-means part of this evaluation has a modeled activity of its own (ActivityDefinition/ProvideMeansSafetyCounseling) and a Stage-8 Measure; the supports assessment and the provider alert do not, so the step is published as protocol rather than as a definition that would only cover a third of it."
+    * action[+]
+      * id = "imminent-missed-appointment-outreach"
+      * title = "Missed-appointment outreach protocol"
+      * description = "If the patient misses or no-shows a scheduled appointment: call immediately at the time of contact; consider outreach to emergency and safety-plan contacts within the hour; and consult with a supervisor if possible, considering a wellness check."
+      * code[+] = SPiERPathwayStage#track-follow-up "Track Follow-Up"
+      * documentation[+].type = #documentation
+      * documentation[=].label = "High risk and above"
+      * documentation[=].display = "The source diagram prints this at high risk, its top tier. Its \"within the hour\" and \"immediately\" language is the diagram's own urgency wording for an outreach attempt, not a reassessment cadence."
 
 // ─── Step 4 — Clinician guidance (documentation only) ────────
 //

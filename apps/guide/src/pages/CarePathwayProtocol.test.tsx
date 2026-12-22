@@ -72,7 +72,7 @@ describe('CarePathwayProtocol — the published protocol', () => {
     fireEvent.click(summary)
     const drawer = summary.closest('details')!
     const exprs = [...drawer.querySelectorAll('pre')].map(pre => pre.textContent ?? '')
-    expect(exprs.filter(e => FHIRPATH.test(e))).toHaveLength(3)
+    expect(exprs.filter(e => FHIRPATH.test(e))).toHaveLength(4)
     expect(exprs.some(e => e.includes('%phq9Item9Observation.value >= 1'))).toBe(true)
     expect(exprs.some(e => e.includes('44260-8'))).toBe(true)
     expect(exprs).toContain('http://thespierproject.org/fhir/ActivityDefinition/ShareCrisisResources')

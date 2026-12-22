@@ -86,6 +86,21 @@ describe('one primary, and it is the pathway’s first unsatisfied step', () => 
     expect(routerPathsOf(before[0])).toEqual(['/patient/assessments/cssrs-screener'])
   })
 
+  it('an acute positive ASQ: the emergency evaluation leads, critical, then the assessment with its link', () => {
+    for (const id of ['patient-005', 'patient-013', 'patient-014']) {
+      const [first, second, ...rest] = actionCards(build(recordFor(id)))
+      expect(first.extension?.['spier-card-id'], id).toBe('cds-pathway-imminent-emergency-evaluation')
+      expect(first.extension?.['spier-primary'], id).toBe(true)
+      expect(first.extension?.['spier-narrative-only'], id).toBe(true)
+      expect(first.indicator, id).toBe('critical')
+      // Nothing to launch, so the card has to say what to do in words.
+      expect(first.links, id).toBeUndefined()
+      expect(first.detail, id).toContain('send the patient to one')
+      expect(routerPathsOf(second), id).toEqual(['/patient/assessments/cssrs-screener'])
+      expect(rest, id).toEqual([])
+    }
+  })
+
   it('nothing due → no action cards at all', () => {
     // patient-012: a negative ASQ. The patient does not enter the pathway.
     expect(actionCards(build(recordFor('patient-012')))).toEqual([])

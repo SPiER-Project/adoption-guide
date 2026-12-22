@@ -8,7 +8,7 @@ import { RISK_TIER_SYSTEM } from './riskEpisode'
  *
  * The first reads the PUBLISHED artifact and asserts the property the table
  * exists to show: the obligations every tier repeats are stated identically in
- * each, so the matrix draws each of them as ONE cell spanning all three tiers
+ * each, so the matrix draws each of them as ONE cell spanning every tier that owes it
  * — the source diagram's spanning row. ⚠️ A tier-specific sentence on one of
  * those obligations is a legitimate rendering (two cells, not a bug), so a
  * failure here means the artifact changed what it says, and the question is
@@ -54,26 +54,33 @@ describe('the published tier branch, as a matrix', () => {
       'Ask the direct question at every contact',
       'STAT safety evaluation',
       'Missed-appointment outreach protocol',
+      'Do not leave the patient alone; get an emergency evaluation now',
     ])
   })
 
-  it('draws the obligations every tier repeats as ONE cell spanning all three', () => {
-    for (const r of [row(/crisis resources/), row(/Reassess on the published cadence/)]) {
-      expect(r.cells).toHaveLength(1)
-      expect(r.cells[0]).toMatchObject({ kind: 'owed', span: 3, tierCodes: ['low', 'moderate', 'high'] })
-    }
+  it('draws crisis resources as ONE cell spanning every tier', () => {
+    const r = row(/crisis resources/)
+    expect(r.cells).toHaveLength(1)
+    expect(r.cells[0]).toMatchObject({ kind: 'owed', span: 4, tierCodes: ['low', 'moderate', 'high', 'imminent'] })
   })
 
-  it('draws the safety plan as one cell over moderate and high, and none at low', () => {
+  it('draws the reassessment over the three tiers the schedule covers, and none at imminent', () => {
+    const r = row(/Reassess on the published cadence/)
+    expect(r.cells.map(c => c.kind)).toEqual(['owed', 'none'])
+    expect(r.cells[0]).toMatchObject({ span: 3, tierCodes: ['low', 'moderate', 'high'] })
+  })
+
+  it('draws the safety plan as one cell from moderate upward, and none at low', () => {
     const r = row(/collaborative safety plan/)
     expect(r.cells.map(c => c.kind)).toEqual(['none', 'owed'])
-    expect(r.cells[1]).toMatchObject({ span: 2, tierCodes: ['moderate', 'high'] })
+    expect(r.cells[1]).toMatchObject({ span: 3, tierCodes: ['moderate', 'high', 'imminent'] })
   })
 
-  it('draws the high-risk-only protocol in the high column alone', () => {
+  it('draws the high-risk protocol over high and imminent, and the emergency step at imminent alone', () => {
+    expect(row(/emergency evaluation/).cells.map(c => c.kind)).toEqual(['none', 'none', 'none', 'owed'])
     for (const r of [row(/direct question/), row(/STAT safety/), row(/Missed-appointment/)]) {
       expect(r.cells.map(c => c.kind)).toEqual(['none', 'none', 'owed'])
-      expect(r.cells[2]).toMatchObject({ span: 1, tierCodes: ['high'] })
+      expect(r.cells[2]).toMatchObject({ span: 2, tierCodes: ['high', 'imminent'] })
     }
   })
 
@@ -87,7 +94,7 @@ describe('the published tier branch, as a matrix', () => {
     expect(row(/STAT safety/).definitionCanonical).toBeUndefined()
     for (const r of rows) {
       const width = r.cells.reduce((n, c) => n + (c.kind === 'owed' ? c.span : 1), 0)
-      expect(width).toBe(3)
+      expect(width).toBe(4)
     }
   })
 })

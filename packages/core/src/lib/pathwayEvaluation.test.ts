@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { POPULATION_SCENARIOS } from '@spier/demo-population'
-import { evaluatePathway, type PathwayRecord } from './pathwayEvaluation'
+import { evaluatePathway, stepAfterPrimary, type PathwayRecord } from './pathwayEvaluation'
 import { RISK_TIER_SYSTEM } from './riskEpisode'
 import { CRISIS_RESOURCES_PROFILE } from './crisisResources'
 import { deriveFromResponse } from './deriveFromResponse'
@@ -346,27 +346,73 @@ describe('what a tier owes, and what retires it', () => {
     expect(evaluate(recordFor('patient-007')).tier?.code).toBe('moderate')
   })
 
-  it('treats imminent as carrying at least the high group’s obligations', () => {
-    const record = sarahPlusCssrs('moderate')
-    const imminent: ObservationResource = {
+  /** A concept Observation at this tier, recorded by an assessment. */
+  const conceptAt = (id: string, code: string, effectiveDateTime: string): ObservationResource =>
+    ({
       resourceType: 'Observation',
-      id: 'imminent',
+      id,
       status: 'final',
       code: { coding: [{ system: 'http://loinc.org', code: '93374-7' }] },
-      effectiveDateTime: '2026-09-10T10:00:00.000Z',
-      valueCodeableConcept: { coding: [{ system: RISK_TIER_SYSTEM, code: 'imminent' }] },
-    } as unknown as ObservationResource
-    const { primary, alsoDue, tier, reassessment } = evaluate({
+      effectiveDateTime,
+      valueCodeableConcept: { coding: [{ system: RISK_TIER_SYSTEM, code }] },
+    }) as unknown as ObservationResource
+
+  const atImminent = (...later: ObservationResource[]): PathwayRecord => {
+    const record = sarahPlusCssrs('moderate')
+    return {
       ...record,
-      observations: [...(record.observations ?? []), imminent],
-    })
+      observations: [
+        ...(record.observations ?? []),
+        conceptAt('imminent', 'imminent', '2026-09-10T10:00:00.000Z'),
+        ...later,
+      ],
+    }
+  }
+
+  it('leads with the emergency evaluation at imminent risk, then the high group’s obligations', () => {
+    const evaluation = evaluate(atImminent())
+    const { primary, alsoDue, tier, reassessment } = evaluation
     expect(tier?.code).toBe('imminent')
-    expect(primary?.kind).toBe('safety-plan')
-    expect(primary?.urgency).toBe('urgent')
-    expect(alsoDue.map(o => o.kind)).toContain('stat-safety-evaluation')
+    expect(primary).toMatchObject({
+      kind: 'emergency-evaluation',
+      actionId: 'imminent-emergency-evaluation',
+      urgency: 'urgent',
+      tool: null,
+      standing: false,
+    })
+    expect(primary?.title).toMatch(/not leave the patient alone/i)
+    expect(alsoDue.map(o => o.kind)).toEqual([
+      'safety-plan',
+      'crisis-resources',
+      'stat-safety-evaluation',
+      'direct-question',
+    ])
+    expect(stepAfterPrimary(evaluation)?.kind).toBe('safety-plan')
     // No published cadence for imminent, so no reassessment obligation.
     expect(reassessment?.kind).toBe('no-cadence')
-    expect(alsoDue.map(o => o.kind)).not.toContain('reassess')
+  })
+
+  it('keeps the emergency evaluation until a later assessment records a different tier', () => {
+    const { primary } = evaluate(atImminent(conceptAt('later', 'high', '2026-09-11T10:00:00.000Z')))
+    expect(primary?.kind).toBe('safety-plan')
+  })
+
+  it('leads with it after an acute positive screen too, with the assessment next', () => {
+    for (const id of ['patient-005', 'patient-013', 'patient-014']) {
+      const evaluation = evaluate(recordFor(id))
+      expect(evaluation.primary?.kind, id).toBe('emergency-evaluation')
+      expect(evaluation.primary?.reason, id).toMatch(/positive screen, imminent risk\.$/)
+      expect(evaluation.alsoDue.map(o => o.kind), id).toEqual(['assess'])
+      expect(stepAfterPrimary(evaluation)?.tool?.label, id).toBe('Launch C-SSRS Screener')
+    }
+  })
+
+  it('never emits it below imminent', () => {
+    for (const id of Object.keys(POPULATION_SCENARIOS)) {
+      const { primary, alsoDue, tier } = evaluate(recordFor(id))
+      if (tier?.code === 'imminent') continue
+      expect([primary, ...alsoDue].map(o => o?.kind), id).not.toContain('emergency-evaluation')
+    }
   })
 
   it('reads a CAMS chart through the CAMS crosswalk', () => {

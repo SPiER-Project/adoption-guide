@@ -440,16 +440,16 @@
 /* ── The tier branch: one table, obligation × tier ───────────────
    Drawn by `DataTable`, which owns the cell padding, the header type and the
    dividers, and scrolls the table inside its own box when it is wider than the
-   page. What this sheet adds is LAYOUT on the table (a minimum width, so four
+   page. What this sheet adds is LAYOUT on the table (a minimum width, so its
    columns never crush below a readable measure) and the two things the table
    is about: which tier a column is, and which column the simulator lit. */
 .pathway-branch {
   margin-top: var(--space-4);
 }
 
-/* Four columns at a floor of ~11rem each. Below that the notes in a cell wrap
+/* Five columns at a floor of ~8rem each. Below that the notes in a cell wrap
    to one word a line; above it the table takes the page width it is given. */
-/* `fixed` so the three tier columns share what the obligation column leaves
+/* `fixed` so the tier columns share what the obligation column leaves
    equally; sized by content, Low risk was squeezed to a third of High's width
    because its gate sentence happened to be the shortest. */
 .pathway-matrix {
@@ -466,7 +466,7 @@
 }
 
 /* The tier's colour, as a dot beside its name — the one place the risk colours
-   appear on the table, so the column reads as "low / moderate / high" at a
+   appear on the table, so the columns read as an ascending scale at a
    glance without colouring the text below contrast. */
 .pathway-matrix__swatch {
   display: inline-block;
@@ -481,6 +481,7 @@
 .pathway-matrix__tier--low .pathway-matrix__swatch { background-color: var(--risk-low-edge); }
 .pathway-matrix__tier--moderate .pathway-matrix__swatch { background-color: var(--risk-moderate-edge); }
 .pathway-matrix__tier--high .pathway-matrix__swatch { background-color: var(--risk-high-edge); }
+.pathway-matrix__tier--imminent .pathway-matrix__swatch { background-color: var(--risk-acute-edge); }
 
 .pathway-matrix__flag {
   font: var(--type-label);
@@ -582,7 +583,7 @@
 /* The simulator's result: the column it produced at full strength on the brand
    tint, the others faded. A spanning cell that covers the lit tier is lit — the
    obligation applies — and a dash in the lit column stays legible, because
-   "not owed at this tier" is part of the answer. */
+   "not owed" is part of the answer. */
 .pathway-matrix__cell--dimmed {
   opacity: 0.5;
 }
@@ -662,6 +663,7 @@
 .pathway-tier-chip--low::before { background-color: var(--risk-low-edge); }
 .pathway-tier-chip--moderate::before { background-color: var(--risk-moderate-edge); }
 .pathway-tier-chip--high::before { background-color: var(--risk-high-edge); }
+.pathway-tier-chip--imminent::before { background-color: var(--risk-acute-edge); }
 
 .pathway-tier-list__items {
   display: flex;

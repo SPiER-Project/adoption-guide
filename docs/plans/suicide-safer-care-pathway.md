@@ -478,7 +478,9 @@ Owner: Brad to route (Kelly's team). Each blocks the item named; nothing else.
    high/imminent boundary and the ASQ acute-positive → imminent mapping both
    still `PENDING SME sign-off` in the crosswalks. Does publishing the
    pathway force those sign-offs? *(Blocks marking the crosswalk comments
-   settled; not the artifact.)*
+   settled; not the artifact.)* **Encoded provisionally 2026-12-22**, still to be
+   confirmed: [`pathway-not-encoded.md`](../decisions/pathway-not-encoded.md)
+   § *Provisional: the imminent tier*.
 5. **Emotional Fire Safety Plan** — keep as an external NowMattersNow
    patient-education link inside the crisis-resources segment, substitute, or
    drop? *(Blocks the final wording of the tier groups' safety-planning
