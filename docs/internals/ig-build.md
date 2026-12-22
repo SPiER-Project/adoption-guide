@@ -68,7 +68,7 @@ node scripts/check-ig-narrative.mjs # what the IG's PROSE may say, and whether
 (how-to-read.md's "## The menu", checks A and B, #409/#410), because that
 restatement had drifted twice with nothing going red — two live Guidance
 sub-entries missing, and a **Downloads** bullet describing a page
-`fhir.base.template#current` never emits, so `/ig/downloads.html` was a 404 for
+`fhir.base.template` never emits, so `/ig/downloads.html` was a 404 for
 the guide's whole life while its own map sent readers to it. The IG cleanup
 (2026-09-16) removed the restatement rather than keep gating it: the navigation
 bar is the menu, and Home's "Find what you need" table sends readers by task,
@@ -224,7 +224,7 @@ the harmonization table is still hand-kept for that.
 published in the page source, so they name no script — check E would fail them.
 
 ⚠️ **`^purpose` is invisible on a profile, code system or value set page.**
-`fhir.base.template#current` renders `purpose` in the narrative of PlanDefinition
+`fhir.base.template` renders `purpose` in the narrative of PlanDefinition
 and ConceptMap pages and nowhere else — on a StructureDefinition or CodeSystem it
 appears only in the raw JSON/XML/Turtle views. Probed 2026-09-16 with marker text
 on one of each: only the PlanDefinition's reached an `-html.xhtml` fragment. So
@@ -411,10 +411,14 @@ skipped. Two properties hold that up, and both must survive any edit there:
 - `publisher.log` is cached beside `output/`, so the CQL and QA gates re-run
   identically on the hit path. Skipping the render never skips the checks.
 
-The one input the key cannot see is `template = fhir.base.template#current` in
-`ig/ig.ini` — `#current` moves without any change here, so a template release is
-not picked up until some `ig/` input changes. `gh workflow run deploy.yml -f
-force_ig_render=true` forces it. Every run prints whether it rendered or reused,
+⚠️ **The template is pinned in `ig/ig.ini`** (`fhir.base.template#1.0.0`, since
+2026-12-22), like SUSHI, the publisher and the FHIR packages. It was `#current`,
+which HL7 updates without a release: a template change could alter every page or
+break a build with no change here, and the render cache could not see it. The pin
+is in `ig.ini`, which the cache key hashes, so a bump re-renders on its own. Bump
+it in its own PR, and let the IG Publisher job run on it. `gh workflow run
+deploy.yml -f force_ig_render=true` still forces a render of unchanged input.
+Every run prints whether it rendered or reused,
 plus the rendered size, to the job summary.
 
 Running the IG Publisher locally is worth it before a substantial `ig/` change,

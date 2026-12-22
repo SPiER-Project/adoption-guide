@@ -562,7 +562,7 @@ pages:
 # not in `pagecontent/`, which is why `check-ig-menu.mjs` allowlists it.
 #
 # US Core also carries a Downloads entry and this IG deliberately does not:
-# `fhir.base.template#current` emits no `downloads.html` (that is a US Core
+# `fhir.base.template` emits no `downloads.html` (that is a US Core
 # template convention), so declaring one here would render a broken link. The
 # package is still published — `package.tgz` and `full-ig.zip` sit at the IG
 # root — and `getting-started.md` is where readers are pointed at it.

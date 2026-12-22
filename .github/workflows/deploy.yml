@@ -48,12 +48,10 @@ name: Deploy (GitHub Pages + Cloudflare Workers)
 # because a green gate you never see run is the failure mode this repo keeps
 # rediscovering (see the fml-validate.yml and ig-publish.yml headers).
 #
-# ⚠️ One input the key cannot see: `ig/ig.ini` pins
-# `template = fhir.base.template#current`, and `#current` moves without any
-# change here. A template release therefore does NOT invalidate the cache; the
-# deployed IG keeps the older template's rendering until some ig/ input changes.
-# That is cosmetic rather than a conformance risk, and `workflow_dispatch` takes
-# a `force_ig_render` input for when you want it picked up immediately.
+# The template is pinned in `ig/ig.ini`, which the key hashes, so a template bump
+# re-renders on its own. Keep it pinned: under `#current` a template change did
+# NOT invalidate this cache. `workflow_dispatch` takes a `force_ig_render` input
+# for re-rendering unchanged input.
 
 on:
   push:
@@ -62,7 +60,7 @@ on:
   workflow_dispatch:
     inputs:
       force_ig_render:
-        description: 'Re-render the IG even if the cached render is current (picks up a fhir.base.template#current update)'
+        description: 'Re-render the IG even if the cached render is current'
         type: boolean
         default: false
 
