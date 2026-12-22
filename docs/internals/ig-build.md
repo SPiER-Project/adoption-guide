@@ -240,6 +240,7 @@ different classes of problem, and a clean SUSHI run implies none of the others:
 | `node scripts/validate-fhir.mjs` | resource-level conformance: cardinality, extension context, required items, `display` vs CodeSystem, QR structure against its Questionnaire | `ig.yml` (`validate` job) |
 | IG Publisher | FHIRPath invariants, narrative link integrity, **everything about the StructureMaps** (element names, FHIRPath typeability, `import` target types), **and CQL→ELM translation** of `ig/input/cql` (gated on `path-binary` — see below) | `ig-publish.yml`, and the same gates in `deploy.yml` on every push to main |
 | `node scripts/check-fml.mjs` | FML syntax + the Stanley-Brown map still producing the CarePlan the runtime produces | `fml-validate.yml` |
+| `node scripts/check-risk-maps.mjs` | the four risk maps, RUN over every score: they execute, agree with `riskConceptFor`, and conform to the risk concept | `fml-validate.yml` |
 | `check:codings` + `validate-fhir --tx` | **external** terminology: LOINC, SNOMED and terminology.hl7.org codes that don't exist, and displays that don't match the publishing authority — including codings written in TypeScript, which no other gate reads | `terminology.yml` (weekly, every terminology-authoring PR, + `workflow_dispatch`) |
 
 ⚠️ **`check-fml.mjs` is a parser, not a profile checker.** It catches FML syntax
@@ -248,11 +249,13 @@ untypeable FHIRPath expression, or an `import` pointing at the wrong resource
 type. Promoting the four draft maps in #92 surfaced sixteen such errors that
 were all invisible to it and all fatal to `ig-publish.yml`. After touching an
 `.fml`, a green `fml-validate` is necessary and not sufficient — let the
-publisher run. `ig/input/resources/maps/README.md` has the specifics, including
+publisher run. And neither one RUNS the risk maps: two of the four threw in every
+engine for ten weeks with both green, which is why `check-risk-maps.mjs` exists.
+`ig/input/resources/maps/README.md` has the specifics, including
 the two FHIRPath spellings (`repeat()` and `answer.valueString`) that execute
 correctly but fail the publisher's static analyser.
 
-That fourth row exists because of issue #220: seven LOINC codes SPiER emitted for
+That last row exists because of issue #220: seven LOINC codes SPiER emitted for
 safety-plan sections were fabricated or misused, and no gate could see them. Six
 did not exist in LOINC; `81344-4` resolved to healthcare-agent disclosure
 authority rather than "reason for living", so it validated cleanly while meaning

@@ -99,7 +99,7 @@ npx fsh-sushi .                 # compile FSH → fsh-generated/resources/  (the
 ```
 
 **A clean SUSHI run is not a quiet one, and `sushi` does not validate everything.**
-Five gates cover five classes of problem; what each catches, why the publisher's
+Six gates cover six classes of problem; what each catches, why the publisher's
 CQL compile hangs on one config line, and the two traps in running the publisher
 locally: [`docs/internals/ig-build.md`](docs/internals/ig-build.md).
 
@@ -122,6 +122,7 @@ node scripts/check-worker-csp.mjs            # ONE frame-ancestors policy across
 node scripts/check-service-toolchain.mjs     # ONE Worker toolchain: identical devDependencies, every config consumes worker-tooling
 node scripts/validate-fhir.mjs               # HL7 validator_cli over the generated tree, the Questionnaires and the scenarios (Java 17+)
 node scripts/check-fml.mjs --tx https://tx.fhir.org   # FHIR Mapping Language gate (Java + network)
+node scripts/check-risk-maps.mjs             # RUNS the four risk maps over every score, against core's derivation (Java + network; after copy-fhir)
 ```
 
 - The IG and docs gates, and the traps behind them: [`ig-build.md`](docs/internals/ig-build.md), [`docs-gates.md`](docs/internals/docs-gates.md).

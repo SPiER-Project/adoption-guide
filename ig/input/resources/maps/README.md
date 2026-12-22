@@ -46,15 +46,21 @@ because SUSHI never sees them.
   published IG — everything between the `map` line and the first `uses`. Write
   it for an implementer reading the IG. Repo mechanics go in an
   "Implementation notes" block *after* the `uses` lines, which is not published.
-- **A map that `translate()`s declares the SPiER profiles in `uses`, not base
-  `Observation`, AND translates the bound element itself.** The IG Publisher
-  checks a ConceptMap only against a `required` binding on the source and
-  target variables. Base `Observation.value[x]` has none, and inside a profile
-  that binds `value[x]` the `Coding`s under it still have none. So
-  `translate(value, …, 'CodeableConcept')`, never `translate(value.coding, …,
-  'Coding')`. The ASQ and C-SSRS maps did both of the wrong things until
-  2026-10-13 and drew two "does not have a required binding, so this concept
-  map can't be checked" warnings each; fixing `uses` alone left all four.
+- **`translate()` takes a `Coding`, never a whole `CodeableConcept`.** Neither
+  engine tried can translate a CodeableConcept: matchbox 5.0.3 and the HL7
+  validator 6.10.0 both throw "Unable to translate source CodeableConcept". The
+  ASQ and C-SSRS maps were changed to that form on 2026-10-13 to clear four IG
+  Publisher warnings ("does not have a required binding, so this concept map
+  can't be checked") and ran nowhere until 2026-12-22. **Expect those warnings;
+  do not fix them that way again.** `npm run check:crosswalk` checks the
+  ConceptMaps' codes instead.
+- **`reference(x)` returns a string.** Write
+  `tgt.derivedFrom as ref, ref.reference = reference(src)`. Assigning it to the
+  Reference itself leaves the element null, and nothing reports it.
+- **Build a coded `value[x]` with `create('CodeableConcept')` and `c()`, and
+  declare the target profile in `uses`.** `cc()` into a choice element fails in
+  the HL7 engine, and so does the `create()` form when the target is base
+  `Observation`. `cc()` is fine for `code`, `category` and `interpretation`.
 - **Do not `imports` a ConceptMap.** `StructureMap.import` is
   `canonical(StructureMap)`; `translate()` resolves the ConceptMap from its own
   argument.
@@ -77,12 +83,15 @@ because SUSHI never sees them.
 
 Run locally with `node scripts/check-fml.mjs --tx https://tx.fhir.org`
 (needs Java 17+ and `ig/fsh-generated/resources/` populated by
-`npx fsh-sushi .`). CI runs it in `.github/workflows/fml-validate.yml`.
+`npx fsh-sushi .`) and `node scripts/check-risk-maps.mjs` (also needs
+`npm install` and `npm run copy-fhir`). CI runs both in
+`.github/workflows/fml-validate.yml`.
 
 | Gate | Catches | Misses |
 |---|---|---|
 | `check-fml.mjs` compile phase | FML syntax, unparseable header, name/filename mismatch, unresolvable imports | misspelled target elements, untypeable FHIRPath, wrong `import` type |
 | `check-fml.mjs` parity phase | the Stanley-Brown map drifting from the CarePlan the runtime produces, run over **both** QuestionnaireResponse shapes against one golden (#419) | anything about the other four maps |
+| `check-risk-maps.mjs` | the four risk maps failing to run, disagreeing with the app on any score or result, or producing a non-conformant risk concept | engines other than HL7's; whether a tier is clinically right |
 | `stanleyBrown.parity.test.ts` | the *runtime* drifting from the declared map — offline, in `npm run verify` | the map itself |
 | IG Publisher (`ig-publish.yml`) | element and FHIRPath conformance: wrong `import` target type, untypeable expressions, invalid element names | — this is the strict one |
 
@@ -92,6 +101,25 @@ seven `evaluate` errors, two wrong-typed `import`s, seven untypeable FHIRPath
 expressions — was invisible to it and visible to the IG Publisher. If you change
 an `.fml`, a green `check-fml.mjs` is necessary and not sufficient; let
 `ig-publish.yml` run.
+
+## Engines tried
+
+| Engine | Risk maps | When |
+|---|---|---|
+| HL7 validator 6.10.0 | every score and result, on every PR that touches them | CI |
+| matchbox 5.0.3 | all 27 scores and results agree with the app | by hand, 2026-12-22 |
+
+## Undecided: sources the maps should perhaps refuse
+
+The maps translate whatever they are given, and a caller has to filter first.
+SPiER's app does; an adopter running a map alone may not.
+
+- **A retracted source.** The output is always `status: final`, so an
+  `entered-in-error` screen becomes a live tier.
+- **No usable value.** A source with no score yields a concept with no tier. An
+  unknown ASQ code or an out-of-range item 9 yields one marked `POS` with no tier.
+- **No profile claim.** The output carries no `meta.profile`, and SPiER's
+  measures count only Observations that claim the risk-concept profile.
 
 ## Clinical status
 

@@ -29,7 +29,7 @@ map "http://thespierproject.org/fhir/StructureMap/PHQ9Item9ToSuicideRiskConcept"
 // decisions.
 
 uses "http://hl7.org/fhir/StructureDefinition/Observation" alias PHQ9Item9 as source
-uses "http://hl7.org/fhir/StructureDefinition/Observation" alias Concept as target
+uses "http://thespierproject.org/fhir/StructureDefinition/spier-suicide-risk-concept" alias Concept as target
 
 // ─── Implementation notes (not published — see README.md) ────────────
 //
@@ -51,15 +51,20 @@ group phq9Item9ToConcept(source src : PHQ9Item9, target tgt : Concept) {
   // copy of a choice element leaves the target type unresolvable.
   src.effective : dateTime as eff -> tgt.effective = eff "carry-effective-datetime";
   src.effective : Period as eff -> tgt.effective = eff "carry-effective-period";
-  src -> tgt.derivedFrom = reference(src) "derived-from";
+  // reference() returns a STRING, so it goes in Reference.reference. Assigned to
+  // derivedFrom itself it leaves the element empty.
+  src -> tgt.derivedFrom as ref, ref.reference = reference(src) "derived-from";
   src -> tgt.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'survey') "cat-survey";
   src -> tgt.category = cc('http://thespierproject.org/fhir/CodeSystem/spier-concept-domain', 'suicide-risk') "cat-domain";
 
   // --- value: Item-9 ordinal -> common tier ---
-  src.value : integer as v where (v = 0) -> tgt.value = cc('http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', 'no-risk') "tier-0";
-  src.value : integer as v where (v = 1) -> tgt.value = cc('http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', 'low') "tier-1";
-  src.value : integer as v where (v = 2) -> tgt.value = cc('http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', 'moderate') "tier-2";
-  src.value : integer as v where (v = 3) -> tgt.value = cc('http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', 'high') "tier-3";
+  // create() + c(), not cc(): HL7's own engine cannot assign the CodeableConcept
+  // cc() returns to the choice element value[x], and needs the target profile
+  // declared in `uses` to type it.
+  src.value : integer as v where (v = 0) -> tgt.value = create('CodeableConcept') as tier, tier.coding = c('http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', 'no-risk') "tier-0";
+  src.value : integer as v where (v = 1) -> tgt.value = create('CodeableConcept') as tier, tier.coding = c('http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', 'low') "tier-1";
+  src.value : integer as v where (v = 2) -> tgt.value = create('CodeableConcept') as tier, tier.coding = c('http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', 'moderate') "tier-2";
+  src.value : integer as v where (v = 3) -> tgt.value = create('CodeableConcept') as tier, tier.coding = c('http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', 'high') "tier-3";
 
   // --- interpretation: NEG only for 0, POS for any endorsement ---
   src.value : integer as v where (v = 0) -> tgt.interpretation = cc('http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation', 'NEG') "interp-neg";

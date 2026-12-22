@@ -41,17 +41,22 @@ group cssrsRiskLevelToConcept(source src : CSSRSRiskLevel, target tgt : Concept)
   src.effective : Period as eff -> tgt.effective = eff "carry-effective-period";
 
   // --- provenance: the concept is DERIVED from the risk-level Observation ---
-  src -> tgt.derivedFrom = reference(src) "derived-from";
+  // reference() returns a STRING, so it goes in Reference.reference. Assigned to
+  // derivedFrom itself it leaves the element empty.
+  src -> tgt.derivedFrom as ref, ref.reference = reference(src) "derived-from";
 
   // --- domain + survey category (Gravity cross-instrument filtering pattern) ---
   src -> tgt.category = cc('http://terminology.hl7.org/CodeSystem/observation-category', 'survey') "cat-survey";
   src -> tgt.category = cc('http://thespierproject.org/fhir/CodeSystem/spier-concept-domain', 'suicide-risk') "cat-domain";
 
   // --- value: translate the C-SSRS risk level to the common tier ---
-  // The whole CodeableConcept, not its coding: the profiles bind value[x]
-  // `required`, a Coding inside it carries no binding of its own, and the
-  // publisher can only check the ConceptMap against bound elements.
-  src.value : CodeableConcept as level -> tgt.value = translate(level, 'http://thespierproject.org/fhir/ConceptMap/CSSRSRiskLevelToRiskTier', 'CodeableConcept') "map-value";
+  // One Coding at a time. No engine tested translates a whole CodeableConcept:
+  // matchbox and the HL7 validator both throw "Unable to translate source
+  // CodeableConcept". Only the instrument's own coding is translated; a result
+  // may also carry a LOINC answer code, which the ConceptMap does not cover.
+  src.value : CodeableConcept as level -> tgt.value = create('CodeableConcept') as tier then {
+    level.coding as c where (system = 'http://thespierproject.org/fhir/CodeSystem/cssrs-risk-level') -> tier.coding = translate(c, 'http://thespierproject.org/fhir/ConceptMap/CSSRSRiskLevelToRiskTier', 'Coding') "translate-tier";
+  } "map-value";
 
   // --- interpretation: NEG for a 'none' risk level, POS otherwise ---
   src.value : CodeableConcept as level where (coding.code = 'none') ->
