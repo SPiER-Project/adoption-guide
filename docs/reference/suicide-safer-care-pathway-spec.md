@@ -420,3 +420,39 @@ problem-list row (page copy, CDS card text, etc.) must use the corrected pair
 (`Z91.51` / `Z91.52`) and cite this section plus the dashboard spec's
 verification table — no gate checks ICD-10 literals (see that doc and
 `suicide-safer-care-pathway.md` Phase 1d for why).
+
+### Attempt code and tracking limits (added 2026-12-22)
+
+The diagram names no code for a current attempt. The pathway now adds
+`T14.91XA`. All four codes it shows were looked up on 2026-12-22 in
+tx.fhir.org's ICD-10-CM (version 2026-04-01) and NLM's Clinical Tables, which
+agree:
+
+| Code | Display |
+|---|---|
+| `R45.851` | Suicidal ideations |
+| `T14.91XA` | Suicide attempt, initial encounter |
+| `Z91.51` | Personal history of suicidal behavior |
+| `Z91.52` | Personal history of nonsuicidal self-harm |
+
+Bare `T14.91` is a non-selectable header; the valid codes are `T14.91XA`,
+`T14.91XD` (subsequent encounter) and `T14.91XS` (sequela).
+
+The limits the pathway and the IG's Care Pathway page state, and what each
+rests on:
+
+- **A positive screen alone does not support `R45.851`.** SPiER's own rule is
+  that a screen never becomes a `Condition`. The
+  [FY 2027 coding guidelines](https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/ICD-10-CM-October-1-2026-FY27-Guidelines.pdf)
+  § IV.H also bar outpatient coding of a "suspected" or "probable" diagnosis.
+- **The codes are not a tracking record.** None carries a risk tier, and
+  § I.C.21.c.4 describes a personal history code as a past condition no longer
+  under treatment, so it does not lapse when an episode closes.
+- **Coded data undercounts.** In a
+  [single-site pediatric ED study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12445346)
+  (205 encounters), suicidality codes as a group had 53.4% sensitivity against
+  chart review. `R45.851` was not measured alone, and the result may not
+  transfer to adults or other settings.
+
+Not published, because it was not confirmed in the official tabular list: the
+Excludes1 note between `R45.851` and `T14.91`, which AAPC's listing shows.

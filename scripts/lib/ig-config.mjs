@@ -34,7 +34,7 @@ export const rel = (p) => p.slice(ROOT.length + 1)
 /**
  * Menu and link targets with no `pagecontent/*.md` behind them, and why each is
  * legitimate. Verified against the rendered IG, not assumed — `artifacts.html`
- * is 200 and `downloads.html` is 404 under `fhir.base.template#current`. Add an
+ * is 200 and `downloads.html` is 404 under `fhir.base.template`. Add an
  * entry only after confirming the publisher really emits the page.
  */
 export const GENERATED_PAGES = {

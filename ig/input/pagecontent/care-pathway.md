@@ -92,6 +92,16 @@ carry is the verified coding: SNOMED CT as primary, which is what US problem
 lists store, with the billable ICD-10-CM crosswalk named in the documentation
 text for sites that need it.
 
+**Those ICD-10-CM codes are for billing and for finding patients who may need
+review, not for tracking.** They carry no risk tier, a history code stays true
+after care ends, and a search on codes misses patients whose risk appears only
+in the notes. Track who is in active care with the
+[suicide-risk episode](StructureDefinition-spier-suicide-risk-episode.html), and
+current risk with the
+[SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html).
+`T14.91` needs its seventh character: `T14.91XA` for the initial encounter,
+`T14.91XD` for a subsequent encounter, `T14.91XS` for sequela.
+
 ### Measurement, and the KPI gaps
 
 The source diagram states three KPIs. The pathway names the Stage-8 Measures

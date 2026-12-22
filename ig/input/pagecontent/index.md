@@ -4,7 +4,7 @@
 |---|---|
 | **Standards status** | Draft (continuous build), *not yet balloted or published* |
 | **Maturity** | FMM 0–1 (pre–Trial-Use) |
-| **Version** | 0.1.0 |
+| **Version** | 0.1.0, unchanged between builds ([Change Log](change-log.html#versions)) |
 | **FHIR version** | R4 (4.0.1) |
 | **Realm** | US |
 
@@ -41,12 +41,15 @@ the artifacts.
 | Run the pathway as a protocol | [Care Pathway](care-pathway.html) |
 | Understand the model and the clinical terms | [Reading the artifacts](how-to-read.html) |
 | See how the pathway relates to Zero Suicide | [Zero Suicide ↔ SPiER mapping](zero-suicide-mapping.html) |
+| See what changed since you last looked | [Change Log](change-log.html) |
 | Browse everything | [Artifacts](artifacts.html), in eight groups |
 
 ### Status
 
 Everything here is `draft` / `experimental` and may change before Trial-Use;
-if you implement now, pin version `0.1.0`. Two things to know before relying
+the version stays `0.1.0` as the content changes, so if you implement now,
+keep the copy of the package you built against and follow the
+[Change Log](change-log.html#versions). Two things to know before relying
 on it: the risk-tier harmonization is a **proposed reference model** that
 suicide-prevention subject-matter experts have not yet reviewed, so validate
 the tier assignments against your own clinical protocols; and seven

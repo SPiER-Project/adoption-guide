@@ -38,7 +38,7 @@ export const RUBRIC_CRITERIA: RubricCriterion[] = [
       { level: 0, label: 'No Data', description: 'No discrete data captured' },
       { level: 1, label: 'Manual Abstraction', description: 'Key results manually entered into flowsheet or note' },
       { level: 2, label: 'Partial Extraction', description: 'Some observations auto-extracted from form' },
-      { level: 3, label: 'Full Discrete', description: 'All outputs as FHIR resources (Observation, RiskAssessment, CarePlan)' },
+      { level: 3, label: 'Full Discrete', description: 'All outputs as FHIR resources (Observation, CarePlan)' },
     ],
   },
   {

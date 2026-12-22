@@ -566,7 +566,7 @@ Usage: #definition
     * documentation[=].resource = "http://thespierproject.org/fhir/ValueSet/spier-suicide-related-problem-vs"
     // ⚠️ ICD-10-CM literals. NO GATE CHECKS THESE — the nightly terminology
     // check covers LOINC, SNOMED and terminology.hl7.org only — so the
-    // verification record IS the control. Both codes below are verified in
+    // verification record IS the control. Every code below is verified in
     // docs/reference/suicide-safer-care-pathway-spec.md, "ICD-10 correction
     // (Phase 1d)", which cites the slide-13 verification table in
     // docs/reference/suicide-care-dashboard-spec.md.
@@ -578,17 +578,21 @@ Usage: #definition
     // to share one upstream source. NO SPiER ARTIFACT, PAGE OR CARD MAY EVER
     // SHOW Z91.82. The corrected pair is Z91.51 / Z91.52; bare Z91.5 is a valid
     // category but not billable at that specificity.
+    //
+    // What to track with instead is on care-pathway.md, "SPiER never writes a
+    // diagnosis code": the guide's protocol page renders every note here and
+    // is at its word budget.
     * documentation[+].type = #documentation
     // Split at the sentence boundary (the rule for a note with two readers):
     // the codes are the clinician's — a billing code is a word a clinician
     // meets, unlike a SNOMED CT id — and the verification claim is the
     // implementer's.
     * documentation[=].label = "ICD-10-CM crosswalk (billing)"
-    * documentation[=].display = "Where a billable code is also required: R45.851 (Suicidal ideations) for current ideation; for history, Z91.51 (Personal history of suicidal behavior) or Z91.52 (Personal history of nonsuicidal self-harm)."
+    * documentation[=].display = "R45.851 (Suicidal ideations) for documented ideation, not a screen alone; T14.91XA (Suicide attempt, initial encounter) for a current attempt; Z91.51 (Personal history of suicidal behavior) or Z91.52 (Personal history of nonsuicidal self-harm) for history."
     * documentation[=].extension[ClinicianFacing].valueBoolean = true
     * documentation[+].type = #documentation
     * documentation[=].label = "ICD-10-CM verification"
-    * documentation[=].display = "These ICD-10-CM codes are verified. SPiER surfaces them as guidance and never writes them."
+    * documentation[=].display = "Verified; SPiER never writes them. Not for tracking active care or risk."
   * action[+]
     * id = "contact-frequency"
     * title = "Maintain the tier's frequency of patient contact"

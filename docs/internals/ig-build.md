@@ -68,7 +68,7 @@ node scripts/check-ig-narrative.mjs # what the IG's PROSE may say, and whether
 (how-to-read.md's "## The menu", checks A and B, #409/#410), because that
 restatement had drifted twice with nothing going red — two live Guidance
 sub-entries missing, and a **Downloads** bullet describing a page
-`fhir.base.template#current` never emits, so `/ig/downloads.html` was a 404 for
+`fhir.base.template` never emits, so `/ig/downloads.html` was a 404 for
 the guide's whole life while its own map sent readers to it. The IG cleanup
 (2026-09-16) removed the restatement rather than keep gating it: the navigation
 bar is the menu, and Home's "Find what you need" table sends readers by task,
@@ -224,7 +224,7 @@ the harmonization table is still hand-kept for that.
 published in the page source, so they name no script — check E would fail them.
 
 ⚠️ **`^purpose` is invisible on a profile, code system or value set page.**
-`fhir.base.template#current` renders `purpose` in the narrative of PlanDefinition
+`fhir.base.template` renders `purpose` in the narrative of PlanDefinition
 and ConceptMap pages and nowhere else — on a StructureDefinition or CodeSystem it
 appears only in the raw JSON/XML/Turtle views. Probed 2026-09-16 with marker text
 on one of each: only the PlanDefinition's reached an `-html.xhtml` fragment. So
@@ -396,6 +396,13 @@ publisher's QA does not.
 `<h2>`, and 2.3.5's WCAG check fails a page whose content puts a `#` or `##`
 beside it. A leading `#` that repeats the page title is redundant. Drop it.
 
+⚠️ **A change an implementer would notice gets a line in
+`ig/input/pagecontent/change-log.md`, in the same PR.** The version stays `0.1.0`
+until a first numbered release, so that page is the only way a reader can tell
+two builds apart. No gate checks it. Include a changed code, canonical,
+cardinality, Questionnaire item, dependency or pathway step, and say what to do
+about it; leave out wording and layout.
+
 ⚠️ **`deploy.yml` caches the rendered IG, so a push to main usually does not
 re-render it.** Pages replaces the whole site with one artifact, so the SPA
 cannot ship without a rendered IG under `dist/ig` — the two cannot be
@@ -411,10 +418,14 @@ skipped. Two properties hold that up, and both must survive any edit there:
 - `publisher.log` is cached beside `output/`, so the CQL and QA gates re-run
   identically on the hit path. Skipping the render never skips the checks.
 
-The one input the key cannot see is `template = fhir.base.template#current` in
-`ig/ig.ini` — `#current` moves without any change here, so a template release is
-not picked up until some `ig/` input changes. `gh workflow run deploy.yml -f
-force_ig_render=true` forces it. Every run prints whether it rendered or reused,
+⚠️ **The template is pinned in `ig/ig.ini`** (`fhir.base.template#1.0.0`, since
+2026-12-22), like SUSHI, the publisher and the FHIR packages. It was `#current`,
+which HL7 updates without a release: a template change could alter every page or
+break a build with no change here, and the render cache could not see it. The pin
+is in `ig.ini`, which the cache key hashes, so a bump re-renders on its own. Bump
+it in its own PR, and let the IG Publisher job run on it. `gh workflow run
+deploy.yml -f force_ig_render=true` still forces a render of unchanged input.
+Every run prints whether it rendered or reused,
 plus the rendered size, to the job summary.
 
 Running the IG Publisher locally is worth it before a substantial `ig/` change,

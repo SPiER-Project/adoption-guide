@@ -14,6 +14,8 @@ From zero to validating your own resources against SPiER.
   Download it as [package.tgz](package.tgz) and load that file into your FHIR
   tooling (SUSHI, the HL7 validator, a Firely or HAPI server). The package is
   not yet in the FHIR package registry, so tooling cannot fetch it by name.
+  Keep the copy you build against: its version number does not change between
+  builds (see [How versions work](change-log.html#versions)).
   The whole rendered guide is also downloadable, as [full-ig.zip](full-ig.zip).
 - **Licensing**: the package is CC0, but several instruments in it are
   copyrighted by their developers. Contact SPiER about licensing before you

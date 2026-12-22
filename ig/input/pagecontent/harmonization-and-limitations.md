@@ -49,6 +49,23 @@ assignment above is **illustrative reference logic**. Adopters SHALL validate
 tier assignments against their own clinical protocols before using the
 harmonized tier to drive care decisions.
 
+### Why the tier is an Observation {#why-observation}
+
+FHIR has a [RiskAssessment](https://hl7.org/fhir/R4/riskassessment.html)
+resource and says risk assessments SHOULD use it, while allowing an Observation
+for a single risk. SPiER uses an Observation on purpose:
+
+- **A tier is not a prediction.** RiskAssessment records an outcome and how
+  likely it is. The tier states how severe and urgent the risk is now, and the
+  instruments behind it do not give a probability.
+- **US Core profiles the Observation.** The tier conforms to US Core Observation
+  Screening Assessment. US Core has no RiskAssessment profile.
+
+RiskAssessment would not remove the need for the crosswalks above. A system
+MAY use one for a clinician's overall judgment drawn from several sources, but
+SPiER does not profile it, and it does not replace the
+[SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html).
+
 ### Known limitations {#known-limitations}
 
 **Instrument results and the harmonized tier share one code.** Seven

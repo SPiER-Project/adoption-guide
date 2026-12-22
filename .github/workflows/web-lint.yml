@@ -276,8 +276,8 @@ jobs:
       # post-step saves even when a later step failed.
       #
       # One entry per fingerprint, and no `github.run_id` suffix. deploy.yml
-      # needs the run id because its key cannot see `fhir.base.template#current`
-      # moving, so the newest render has to win a prefix match. Here the key
+      # needs the run id because `force_ig_render` re-renders unchanged input, so
+      # the newest render has to win a prefix match. Here the key
       # fully determines the content, so a second entry for the same key could
       # only be a duplicate.
       - name: Cache the generated FHIR tree

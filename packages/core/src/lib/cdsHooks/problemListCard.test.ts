@@ -181,7 +181,17 @@ describe('buildProblemListGuidanceCard — content comes from the artifact', () 
     expect(card.detail).toContain('R45.851')
     expect(card.detail).toContain('Z91.51')
     expect(card.detail).toContain('Z91.52')
+    expect(card.detail).toContain('T14.91XA')
+    // Bare T14.91 is a non-selectable header, never a code to enter.
+    expect(card.detail).not.toMatch(/T14\.91(?!X[ADS])/)
     expect(card.detail).not.toContain('Z91.82')
+  })
+
+  it('tells the clinician a screen alone is not enough, and the implementer not to track by code', () => {
+    expect(card.detail).toContain('not a screen alone')
+    const notes = card.extension?.['spier-implementer-notes'] ?? []
+    expect(notes.some(n => n.display?.includes('Not for tracking active care or risk'))).toBe(true)
+    expect(card.detail).not.toContain('Not for tracking')
   })
 
   it('says, in the card itself, that SPiER does not add the problem-list entry', () => {
