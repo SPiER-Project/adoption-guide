@@ -84,7 +84,7 @@ function asyncSource(slices: Record<string, PatientSlice>, failFor: string[] = [
       failFor.includes(String(id))
         ? Promise.reject(new Error('403 foreign patient'))
         : Promise.resolve(slices[String(id)] ?? EMPTY),
-    saveResponse: () => Promise.resolve(),
+    saveResponse: () => Promise.resolve({ refused: null, resultsStored: false }),
     saveArtifact: () => Promise.resolve(),
     subscribe: () => () => {},
   }

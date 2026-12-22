@@ -562,6 +562,15 @@ takes Encounters. `addResponse` and `addCarePlan` now resolve to a `SaveOutcome`
 again, and `failure` is worded by `DataSourceErrorNotice`. The Encounter is
 correlation, so `useCorrelatedSave` saves without one when the EHR refuses it.
 
+A form can land without its results: the writeback stores the response first and
+the Observations after it. `saveResponse` reports a refused part in its
+`ResponseSave`, and the view says the save was partial; a part the server never
+accepts is left to the scorecard, since that is every save there. The pathway
+does not depend on it either way: `unscoredResponses.ts` reads the risk of a
+completed form whose result is missing from the form's own answers, and a stored
+result always wins over them. Until 2026-12-22 a positive PHQ-9 in that state
+read "no risk identified", which now needs a stated negative.
+
 The recorders had the same defect and have the same answer, in one place:
 `useRecorder` owns the write, so no recorder calls `addArtifact` itself. It
 writes a submit's resources in the order the view gives them and stops at the

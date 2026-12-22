@@ -70,7 +70,8 @@ import { toolForActivityDefinition, type Tool } from '../data/catalog'
 import { bestArtifactDate, shortDate } from './artifactDate'
 import { tierForCodings } from './conceptCrosswalk'
 import { conformsTo, instrumentName, timeOf } from './recordQueries'
-import { isRiskConcept, PHQ9_ITEM9_LOINC } from './riskConcept'
+import { isRiskConcept } from './riskConcept'
+import { isPhq9Item9, resultsFromUnscoredResponses } from './unscoredResponses'
 import { CRISIS_RESOURCES_PROFILE } from './crisisResources'
 import { COUNSELING_PROFILE } from './lethalMeans'
 import { loadPathway, type PathwayAction, type PathwayModel } from './pathway'
@@ -247,10 +248,16 @@ export interface EvaluatePathwayOptions {
 
 /* ─── Reading the record ────────────────────────────────────── */
 
+/**
+ * The record as the walk reads it: what is stored, plus the results of any form
+ * that is on file without them (`unscoredResponses.ts`).
+ */
 function asSlice(record: PathwayRecord): PatientSlice {
+  const responses = record.responses ?? []
+  const stored = record.observations ?? []
   return {
-    responses: record.responses ?? [],
-    observations: record.observations ?? [],
+    responses,
+    observations: [...stored, ...resultsFromUnscoredResponses(responses, stored)],
     carePlans: record.carePlans ?? [],
     riskAlerts: record.riskAlerts ?? [],
     communications: record.communications ?? [],
@@ -325,9 +332,7 @@ function assessmentArtifacts(slice: PatientSlice): Dated<FhirResourceLike>[] {
 function positiveScreens(slice: PatientSlice): Array<{ resource: FhirResourceLike; at: number }> {
   const positives: ObservationResource[] = []
   for (const o of slice.observations ?? []) {
-    const codings = (o as { code?: { coding?: Array<{ system?: string; code?: string }> } }).code?.coding
-    const isItem9 = codings?.some(c => c.system === 'http://loinc.org' && c.code === PHQ9_ITEM9_LOINC)
-    if (isItem9 && typeof o.valueInteger === 'number' && o.valueInteger >= 1) {
+    if (isPhq9Item9(o) && typeof o.valueInteger === 'number' && o.valueInteger >= 1) {
       positives.push(o)
       continue
     }
@@ -339,6 +344,16 @@ function positiveScreens(slice: PatientSlice): Array<{ resource: FhirResourceLik
       return { resource: o, at: Number.isFinite(at) ? at : Number.NEGATIVE_INFINITY }
     })
     .sort((a, b) => a.at - b.at)
+}
+
+/** Whether item 9 was answered zero at, or after, the latest screen on file. */
+function latestScreenIsNegative(
+  slice: PatientSlice,
+  latestScreen: Dated<FhirResourceLike> | undefined,
+): boolean {
+  return dated((slice.observations ?? []).filter(isPhq9Item9)).some(
+    o => o.resource.valueInteger === 0 && o.at >= (latestScreen?.at ?? Number.NEGATIVE_INFINITY),
+  )
 }
 
 /** One harmonized tier on the record, with the Observation that carries it. */
@@ -602,7 +617,7 @@ function walkPathway(
     )
   }
 
-  /* Row 2b — assessed, but the result records no suicide-risk level.
+  /* Row 2b — screened or assessed, but nothing records a suicide-risk level.
    *
    * ⚠️ **Not the same as a negative assessment, and saying so matters.** The
    * tier branch is the whole rest of the protocol and it is gated on the
@@ -612,14 +627,19 @@ function walkPathway(
    * reaches this today: the CAMS Section A mapper records its overall risk as a
    * bare integer on LOINC 93374-7, so the published CAMS crosswalk — which is
    * keyed on a coded rating — has nothing to translate.
+   *
+   * ⚠️ **A screen needs a stated negative too** (2026-12-22). This row covered
+   * assessments only, so a screen on file with no result at all — abandoned, or
+   * retracted — was reported as "no risk identified". The one screen that is
+   * negative without a level is another system's PHQ-9 with item 9 at zero.
    */
-  if (assessments.length > 0 && !tierCode) {
-    const phrase = artifactPhrase(assessments.at(-1)?.resource, slice, now)
+  if (!tierCode && (assessments.length > 0 || !latestScreenIsNegative(slice, latestScreen))) {
+    const phrase = artifactPhrase(assessments.at(-1)?.resource ?? latestScreen?.resource, slice, now)
     return {
       primary: null,
       alsoDue: [],
       reason:
-        `${phrase ? `${phrase} is on file, but it` : 'The assessment on file'} records no suicide-risk ` +
+        `${phrase ? `${phrase} is on file, but it` : 'What is on file'} records no suicide-risk ` +
         'level, so the pathway cannot say what is owed.',
       tier,
       reassessment: null,

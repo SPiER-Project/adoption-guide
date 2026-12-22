@@ -3,7 +3,9 @@ import { POPULATION_SCENARIOS } from '@spier/demo-population'
 import { evaluatePathway, type PathwayRecord } from './pathwayEvaluation'
 import { RISK_TIER_SYSTEM } from './riskEpisode'
 import { CRISIS_RESOURCES_PROFILE } from './crisisResources'
-import { riskConceptFor } from './riskConcept'
+import { deriveFromResponse } from './deriveFromResponse'
+import { isRiskConcept, riskConceptFor } from './riskConcept'
+import { nativeQr } from './observationMappers/__fixtures__/nativeQr'
 import type {
   CarePlanResource,
   CommunicationResource,
@@ -446,4 +448,105 @@ describe('the caseload reads the same evaluation the chart does', () => {
   it('has no primary when nothing is due', () => {
     expect(evaluate(sarahPlusCssrs('no-risk')).primary).toBeNull()
   })
+})
+
+/**
+ * A form whose results are not on the chart: the EHR stored the response and
+ * refused (or does not accept) the Observations. Until 2026-12-22 a positive
+ * PHQ-9 in that state read "Nothing is due … no risk identified".
+ */
+describe('a completed form with no stored result', () => {
+  const AT = '2026-09-01T10:00:00.000Z'
+  const LOINC_ANSWERS = ['LA6568-5', 'LA6569-3', 'LA6570-1', 'LA6571-9']
+
+  function answeredPhq9(item9: number, status = 'completed'): PathwayRecord {
+    const scores = [0, 0, 0, 0, 0, 0, 0, 0, item9]
+    const resource = {
+      resourceType: 'QuestionnaireResponse',
+      id: 'phq9-unscored',
+      status,
+      questionnaire: PHQ9_URL,
+      authored: AT,
+      item: scores.map((n, i) => ({
+        linkId: `q${i + 1}`,
+        answer: [{ valueCoding: { system: 'http://loinc.org', code: LOINC_ANSWERS[n] } }],
+      })),
+    } as unknown as QuestionnaireResponseResource
+    return { responses: [{ id: 'phq9-unscored', questionnaireName: 'PHQ-9', completedAt: AT, resource }] }
+  }
+
+  function answeredCssrs(): PathwayRecord {
+    const resource = {
+      ...nativeQr(CSSRS_SCREENER_URL, { q1: true, q2: true, q3: true, q4: true, q5: true, q6: false }),
+      id: 'cssrs-unscored',
+      authored: AT,
+    }
+    return { responses: [{ id: 'cssrs-unscored', questionnaireName: 'C-SSRS', completedAt: AT, resource }] }
+  }
+
+  it('a positive PHQ-9 is a positive screen, read from its own answers', () => {
+    const result = evaluate(answeredPhq9(2))
+    expect(result.primary?.kind).toBe('assess')
+    expect(result.tier?.code).toBe('moderate')
+    expect(result.reason).toBe('PHQ-9 on Sep 1: positive screen.')
+  })
+
+  it('…and still is when the total landed and item 9 did not', () => {
+    const total = {
+      resourceType: 'Observation',
+      id: 'total',
+      status: 'final',
+      code: { coding: [{ system: 'http://loinc.org', code: '44261-6' }] },
+      effectiveDateTime: AT,
+      derivedFrom: [{ reference: 'QuestionnaireResponse/phq9-unscored' }],
+      valueInteger: 2,
+    } as unknown as ObservationResource
+    expect(evaluate({ ...answeredPhq9(2), observations: [total] }).primary?.kind).toBe('assess')
+  })
+
+  it('a high C-SSRS owes what high risk owes', () => {
+    const result = evaluate(answeredCssrs())
+    expect(result.tier?.code).toBe('high')
+    expect(result.primary?.kind).toBe('safety-plan')
+  })
+
+  it('…also when the EHR kept the instrument’s result and refused the harmonized level', () => {
+    const record = answeredCssrs()
+    const derived = deriveFromResponse(record.responses![0].resource)!.observations
+    const kept = derived.filter(o => !isRiskConcept(o))
+    expect(kept.length).toBeLessThan(derived.length)
+    expect(evaluate({ ...record, observations: kept }).tier?.code).toBe('high')
+  })
+
+  it('a negative PHQ-9 is still a negative one', () => {
+    const result = evaluate(answeredPhq9(0))
+    expect(result.primary).toBeNull()
+    expect(result.reason).toContain('no risk identified')
+  })
+
+  it('a stored result wins over the answers — a corrected one, or a retracted one', () => {
+    const corrected = {
+      resourceType: 'Observation',
+      id: 'item9',
+      status: 'final',
+      code: { coding: [{ system: 'http://loinc.org', code: '44260-8' }] },
+      effectiveDateTime: AT,
+      derivedFrom: [{ reference: 'https://ehr.example/fhir/QuestionnaireResponse/phq9-unscored/_history/1' }],
+      valueInteger: 0,
+    } as unknown as ObservationResource
+    const result = evaluate({ ...answeredPhq9(2), observations: [corrected] })
+    expect(result.primary).toBeNull()
+    expect(result.tier).toBeNull()
+    expect(result.reason).toContain('no risk identified')
+  })
+
+  it.each(['in-progress', 'stopped', 'entered-in-error'])(
+    'a %s form is not scored, and is not called "no risk" either',
+    status => {
+      const result = evaluate(answeredPhq9(2, status))
+      expect(result.tier).toBeNull()
+      expect(result.reason).toContain('records no suicide-risk level')
+      expect(result.reason).not.toContain('no risk identified')
+    },
+  )
 })

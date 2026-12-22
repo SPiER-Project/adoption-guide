@@ -224,6 +224,13 @@ const CASES: Array<{
     title: 'The EHR refused access.',
   },
   {
+    name: 'a save where the form lands and its results do not',
+    faults: { post: { types: ['Observation'], status: [422, 'Unprocessable Entity'] } },
+    submit: true,
+    kind: 'partly-saved',
+    title: 'Saved to the chart, but not everything.',
+  },
+  {
     name: 'a save where the form lands and the episode it opens does not',
     faults: { post: { types: ['EpisodeOfCare'], status: [422, 'Unprocessable Entity'] } },
     submit: true,
