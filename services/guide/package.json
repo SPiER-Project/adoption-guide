@@ -3,23 +3,16 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "SPiER's Adoption Guide Worker — the guide SPA and the rendered HL7 IG over Static Assets. The CDS Hooks API moved to services/cds on 2026-09-20, which is why this no longer imports the catalog and its verify is offline.",
+  "description": "The Adoption Guide's old workers.dev address: a Worker that redirects every request to the project's own domain. The guide and the rendered IG are served by GitHub Pages.",
   "scripts": {
-    "build:web": "npm --prefix ../.. run build",
-    "stage:assets": "rm -rf web-dist && cp -R ../../dist ./web-dist",
-    "build:worker": "vite build",
-    "build": "npm run build:web && npm run stage:assets && npm run build:worker",
-    "dev": "npm run build:web && npm run stage:assets && npm run build:worker && wrangler dev",
-    "deploy": "test -n \"$CI\" || { echo 'Refusing to deploy outside CI: stage:assets does not render the IG, so a local deploy ships a Worker whose /ig/* 404s. Push to main and let deploy.yml run this instead.' >&2; exit 1; }; npm run build && wrangler deploy",
+    "build": "vite build",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "test -n \"$CI\" || { echo 'Refusing to deploy outside CI: push to main and let deploy.yml run this instead.' >&2; exit 1; }; npm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "check:csp": "node ../../scripts/check-worker-csp.mjs",
-    "verify": "npm run typecheck && npm run lint && npm run check:csp && npm run check:toolchain && npm run test",
+    "verify": "npm run typecheck && npm run lint && npm run check:toolchain && npm run test",
     "check:toolchain": "node ../../scripts/check-service-toolchain.mjs"
-  },
-  "dependencies": {
-    "hono": "^5.0.3"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

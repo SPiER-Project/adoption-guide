@@ -4,11 +4,10 @@
  *   node scripts/add-ig-notice.mjs dist/ig
  *
  * For the GitHub Pages build: Pages serves files and runs nothing, so the notice
- * the guide Worker adds per response has to be in the files there.
+ * has to be in the files.
  *
  * ⚠️ **Point it at a COPY, never at `ig/output`.** That directory is what the
- * render cache holds and what the Worker's job restores; it stays the
- * publisher's own output.
+ * render cache holds; it stays the publisher's own output.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'

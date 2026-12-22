@@ -87,21 +87,15 @@ const MOCK_EHR = {
 /**
  * The published HL7 IG is a sibling static site, not a hash route — link it with
  * a plain anchor built from the Vite base path so it follows whichever base is
- * active: `/ig/` on Cloudflare, `/adoption-guide/ig/` on GitHub Pages, whose
- * deploy workflow sets `VITE_BASE`. See the note in `vite.config.ts`.
+ * active: `/ig/` on the guide's own domain. `deploy.yml` nests the render there
+ * and sets `VITE_BASE`. See the note in `vite.config.ts`.
  *
- * ⚠️ **Both hosts serve it for real as of 2026-09-18.** Cloudflare answered this
- * href with a 302 to Pages until then, so the link worked but left the origin;
- * `deploy.yml`'s `cloudflare` job now stages the render into the Worker's own
- * Static Assets. Nothing here changed — recorded because the href looking
- * untouched is exactly what makes the behaviour change easy to miss.
- *
- * ⚠️ It stays a NEW-TAB link even though Cloudflare now serves it same-origin.
+ * ⚠️ It stays a NEW-TAB link even though it is served same-origin.
  * The IG is ~4,000 static pages with its own navigation; following it in place
  * strands the reader outside the SPA with only Back to get home. Same-origin is
  * a hosting fact, not a reason to merge two documents.
  *
- * ⚠️ Local `npm run dev` serves NEITHER — nothing renders the IG locally, so
+ * ⚠️ Local `npm run dev` does not serve it — nothing renders the IG locally, so
  * this link 404s in dev on purpose.
  */
 const IG = {
@@ -247,7 +241,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
         {/* ⚠️ **The spec link is DEMO-ONLY, and that is a broken-link fix rather
             than a tidy-up.** `IG.href` is `${import.meta.env.BASE_URL}ig/`, which
-            `services/guide` serves for real and `services/clinical` does not
+            the guide's site serves for real and `services/clinical` does not
             hold at all — so on the clinical Worker it fell through to the SPA
             fallback and opened SPiER again in a new tab, titled "The SPiER
             Project" instead of the IG. Verified against both deploys 2026-09-18.

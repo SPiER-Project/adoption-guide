@@ -3,14 +3,11 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
-// `base` is env-driven so one codebase serves at the domain root (Cloudflare and
-// local dev — the default `/`) and wherever GitHub Pages puts it: deploy.yml sets
-// VITE_BASE from the repo's Pages settings, so it is /adoption-guide/ on
-// github.io and `/` on a custom domain. In-app asset + IG links read
-// import.meta.env.BASE_URL, so they follow whichever base is active.
-//
-// Neither host is legacy: both are deployed from deploy.yml on every push to
-// main, and both serve the rendered IG at <base>ig/ since 2026-09-18.
+// `base` is env-driven so one codebase serves at the domain root (the clinical
+// Worker, local dev — the default `/`) and wherever GitHub Pages puts the guide:
+// deploy.yml sets VITE_BASE from the repo's Pages settings, so it is `/` on the
+// custom domain and /<repository name>/ without one. In-app asset + IG links
+// read import.meta.env.BASE_URL, so they follow whichever base is active.
 
 /**
  * Which app this build is for.

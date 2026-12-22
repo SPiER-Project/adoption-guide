@@ -186,10 +186,10 @@ one file.
 See [`.github/NODE-VERSION.md`](../../.github/NODE-VERSION.md).
 
 ⚠️ **Dormant since 2026-09-18, not retired.** Workers Builds was disconnected
-when the Cloudflare deploy moved into `deploy.yml`'s `cloudflare` job, which gets
-its Node version from `.github/.nvmrc` like every other job. The rule above costs
+when the Cloudflare deploys moved into `deploy.yml`, whose jobs each get their
+Node version from `.github/.nvmrc` like every other job. The rule above costs
 nothing to keep and is the one that bites if anyone reconnects the dashboard
-integration — which `services/guide/README.md` says not to do.
+integration, which [`workers.md`](workers.md) says not to do.
 
 ### Why the floor is load-bearing, and why 20 → 22 lowers risk rather than raising it
 

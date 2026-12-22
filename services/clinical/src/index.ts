@@ -5,13 +5,12 @@
  * API here and no rendered IG; see `wrangler.jsonc` for why each is somewhere
  * else. Everything this file does about *being an asset host* — the Static
  * Assets catch-all, the explicit SPA fallback, the `frame-ancestors` CSP — is
- * `packages/worker-http`, shared with `services/guide`.
+ * `packages/worker-http`.
  *
  * ⚠️ **The shared module is not a tidiness move.** This is the Worker a real
- * EHR frames, so a `frame-ancestors` list that drifts from the guide Worker's
- * is a clickjacking surface here specifically — and here is the copy nobody
- * thinks to re-read after editing the other one. `scripts/check-worker-csp.mjs`
- * fails if either Worker grows its own.
+ * EHR frames, so a second, drifting `frame-ancestors` list is a clickjacking
+ * surface here specifically. `scripts/check-worker-csp.mjs` fails if any Worker
+ * grows its own.
  *
  * ⚠️ **Hono for one catch-all is deliberate.** It is two lines heavier than a
  * bare `export default { fetch }` and it means the next route added here is
@@ -25,9 +24,7 @@ import type { SpaAssetsEnv } from '@spier/worker-http/spaAssets'
 
 const app = new Hono<{ Bindings: SpaAssetsEnv }>()
 
-// No `onMiss`: the guide Worker passes one to send an oversized /ig/ download
-// to the Pages render, and there is no /ig here to have a miss under. Every
-// miss takes the SPA fallback.
+// Every miss takes the SPA fallback.
 app.all('*', (c) => serveSpaAsset(c.req.raw, c.env))
 
 export default app

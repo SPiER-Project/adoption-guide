@@ -1,8 +1,8 @@
 # The four Workers
 
 the repo root's `npm run verify` covers none of them. Each has its own CI-gated verify;
-the mock EHR has a CSS gate no CSS linter could provide, and the two that serve
-Static Assets share a CSP gate.
+the mock EHR has a CSS gate no CSS linter could provide, and the clinical Worker,
+the one that serves Static Assets, runs the CSP gate.
 
 ## Three offerings, four deployables
 
@@ -17,15 +17,17 @@ The **CDS Hooks service** is the fourth deployable and belongs to the standard
 rather than to either demo — its URL is an integration contract an adopter
 configures inside their own EHR.
 
-| Offering | Worker | Serves |
+| Offering | Host | Serves |
 |---|---|---|
-| Implementation Guide | `spier-adoption-guide` (`services/guide`) | the rendered IG at `/ig/*` |
-| Adoption Guide | `spier-adoption-guide` (`services/guide`) | the guide SPA |
+| Implementation Guide | GitHub Pages, https://guide.thespierproject.org/ig/ | the rendered IG |
+| Adoption Guide | GitHub Pages, https://guide.thespierproject.org | the guide SPA |
 | Clinical demonstration | `spier-clinical` (`services/clinical`) | the two SMART apps |
 | CDS Hooks service | `spier-cds` (`services/cds`) | `/cds-services/*`, JSON only |
 
-⚠️ The IG and the Adoption Guide share one Worker and are still two offerings —
+⚠️ The IG and the Adoption Guide share one site and are still two offerings —
 one is the published standard, the other is a site explaining how to adopt it.
+The fourth Worker, `spier-adoption-guide` (`services/guide`), is neither: it is
+the guide's old address, and redirects to the new one.
 The mock EHR (`spier-mock-ehr`) is not an offering at all: it is the demo host.
 
 Moved out of `CLAUDE.md`, which keeps the commands and the rules and links
@@ -36,9 +38,9 @@ and was false. See [`docs/internals/README.md`](README.md).
 ## All four deploy from `main` — since 2026-09-21
 
 `.github/workflows/deploy.yml` carries a job per Worker: `clinical`, `cds`,
-`mock-ehr` and `cloudflare` (the guide + IG). Each does its own checkout,
-install and `wrangler deploy`, and each `needs:` nothing except the guide's,
-which consumes the gated IG render. All four `npm run deploy` scripts refuse to
+`mock-ehr` and `cloudflare` (the guide's old address). Each does its own checkout,
+install and `wrangler deploy`, and none waits on the IG render; only `mock-ehr`
+`needs:` another job (`cds`, whose Worker it binds). All four `npm run deploy` scripts refuse to
 run outside CI.
 
 ⚠️ **`services/mock-ehr` was the fourth job for a day short of a month, and the
@@ -147,19 +149,35 @@ the `.d.mts` files describe those objects structurally. Moving a `defineConfig`
 call INTO the package would look tidier and silently build every service's
 config from the wrong package versions.
 
-In `services/guide/` — **the guide SPA and the rendered IG:**
+## The guide's old address: a redirect, since 2026-12-22
+
+In `services/guide/`:
 ```
-npm install && npm run verify   # typecheck + eslint + check:csp + vitest
+npm install && npm run verify   # typecheck + eslint + check:toolchain + vitest
 ```
 the repo root's `npm run verify` does NOT cover this package, but the `guide` CI
-job does.
+job does. It is offline: the Worker imports `deploy-origins.json` and nothing
+else.
 
-⚠️ **Its verify became OFFLINE at the CDS split (2026-09-20).** It used to import
-the web catalog — a change to `tool-ui-metadata.ts` or the population scenarios
-could break it — because the Worker hosted the CDS API, whose card derivation
-reads both. That left with the API. This Worker now imports
-`@spier/worker-http` and nothing else, so it needs neither `copy-fhir` nor a root
-install. Do not add the FHIR dance back for symmetry with `services/cds`.
+The guide and the rendered IG had two hosts from 2026-09-18, this Worker and
+GitHub Pages. They have one now: Pages, on the project's own domain
+(`guide.thespierproject.org`), which needed only a DNS record beside the
+project's existing site. A Worker's custom domain needs the whole zone on
+Cloudflare. The Worker keeps its name because that name IS the old URL, and it
+answers every path with a 301 to the same path at the new one. `app.test.ts`
+types the target host rather than importing it, so the file ever naming the old
+host again (a redirect loop) fails.
+
+⚠️ **Pages cannot send a `frame-ancestors` header**, so any site can frame the
+guide. That is accepted: the guide holds no patient data, no session and nothing
+a click could change. The clinical apps stay on a Worker, which can.
+
+⚠️ **The custom domain is a repo setting, not a file.** `deploy.yml` asks
+`configure-pages` for the base path before it builds, so setting or removing the
+domain needs a re-run of the workflow; until that finishes the page loads assets
+from the wrong path and renders blank. GitHub's cache can hold the old page for up to ten
+minutes after that. If the domain is ever removed, `deploy-origins.json`'s
+`guide` has to change with it.
 
 In `services/cds/` — **the CDS Hooks service, on its own origin:**
 ```
@@ -202,8 +220,8 @@ is the day it grows the FHIR-cache dance the other two carry; until then, adding
 it for symmetry buys a slower job and nothing else.
 
 ⚠️ **Its negative tests are the load-bearing ones.** `/cds-services` and `/ig/`
-both resolve on the adoption-guide Worker, so the failure being guarded is
-someone copying a route across for parity — which would put a second CDS
+are served elsewhere, and both once shared a Worker with an app, so the failure
+being guarded is someone copying a route across for parity — which would put a second CDS
 endpoint on an origin `CDS_JWT_AUDIENCE` does not name, and ~4,000 files of
 implementer documentation inside a clinician's app. They assert that the path
 reaches the ASSETS binding **like any other path**, not that it 404s: under the
@@ -211,11 +229,10 @@ SPA fallback a miss is a 200 either way, so a 404 assertion would pass
 vacuously. `services/clinical/README.md` has the table of what lives where.
 
 ⚠️ **One `frame-ancestors` policy, in `packages/worker-http/src/spaAssets.ts`.**
-Two Workers now serve a SPiER SMART surface over Static Assets, and a header
-that drifts between them is a clickjacking surface on the clinical one
-specifically — which is also the copy nobody thinks to re-read after editing the
-guide's. `node scripts/check-worker-csp.mjs` runs from both services' verify
-(it scans the whole repo, so either caller is sufficient) and holds six rules:
+The clinical Worker is the one a real EHR frames, so a second copy of that
+header, drifting, is a clickjacking surface. (The guide Worker was a second
+caller until 2026-12-22.) `node scripts/check-worker-csp.mjs` runs from
+`services/clinical`'s verify, scans the whole repo, and holds six rules:
 
 1. **Liveness** — the shared module still sets the header. Without it the other
    four pass trivially against a module that does nothing.
@@ -236,8 +253,7 @@ guide's. `node scripts/check-worker-csp.mjs` runs from both services' verify
    the match while the Worker attached no CSP at all. A type import is erased at
    build time; it cannot set a header.
 4. **`not_found_handling: "none"`** on every such Worker. The shared module's
-   `onMiss` hook and its explicit SPA fallback both depend on a miss being a real
-   404; under `"single-page-application"` the binding answers every miss with
+   explicit SPA fallback depends on a miss being a real 404; under `"single-page-application"` the binding answers every miss with
    index.html and a 200, so that branch is dead code and a dropped file comes
    back as HTML (#533 → #534). A wrangler edit is exactly how that returns.
 5. **No wider override** — `PANEL_FRAME_ANCESTORS` may name only `'self'`,
@@ -320,12 +336,10 @@ guessing. The window without `CLIENT` is minutes, and CDS still runs in it: the
 binding is optional, but the mock EHR's tokens cannot be verified until
 `cds-bind` lands. An adopter deploying to their own account gets the same path.
 
-⚠️ **Two importers read the JSON relatively, and that is the alias cost of
-#387 showing through, not a shortcut.** `packages/worker-http/src/spaAssets.ts`
-builds `DEFAULT_FRAME_ANCESTORS` from `origins.mockEhr`, and
-`services/guide/src/index.ts` builds its IG fallback from `origins.pages`; both
-are bundled by Workers that have no `@spier/core` alias and are meant to stay
-importable by an asset host that knows nothing about the domain layer. The
+⚠️ **Two importers read the JSON relatively, deliberately.**
+`packages/worker-http/src/spaAssets.ts` builds `DEFAULT_FRAME_ANCESTORS` from
+`origins.mockEhr`, and `services/guide/src/index.ts` builds its redirect from
+`origins.guide`; neither should depend on the domain layer. The
 gate's rule 1 forbids the literal either way, so a relative import is the only
 form left to a module in that position.
 
@@ -339,18 +353,15 @@ clickjacking surface and "it is config" is not a reason to let an unknown host
 through it.
 
 ⚠️ **The mock EHR's SMART registration is built from the file.** Its
-`DEFAULT_REDIRECT_URIS` (`services/mock-ehr/src/smart.ts`) lists the three
-hosted SMART origins from `deploy-origins.json` plus the localhost dev ports, so
-a fourth hosted origin is added to the file and the registration follows;
+`DEFAULT_REDIRECT_URIS` (`services/mock-ehr/src/smart.ts`) takes the one hosted
+SMART origin, `clinical`, from `deploy-origins.json`, plus the localhost dev
+ports. The guide's origins left the list on 2026-12-22: it runs no SMART session.
 `/authorize` refuses an unregistered `redirect_uri` outright, so an origin
 missing there fails at the first launch rather than silently.
 
-⚠️ **GitHub Pages is a dependency, not a spare copy.** `services/guide/src/index.ts`
-redirects any IG download over the Workers per-file size cap to the Pages
-render, so the `pages` key is load-bearing for every link on the IG's Downloads
-page. Retiring Pages is a change to that route and to `deploy.yml`'s Pages job,
-made together, not the removal of one key — and `check:origins` rule 5 would
-fail the orphaned key the moment nothing read it.
+On 2026-12-22 the `pages` key went: the Pages site became the guide's own domain,
+so `guide` names it. The gate's host pattern now covers subdomains of
+`thespierproject.org` and not the bare domain, which is the IG's canonical base.
 
 ⚠️ **The mock EHR is deliberately NOT styled like SPiER**, and that is a demo
 claim rather than a preference. Its pages say *"Everything below this bar is
@@ -384,9 +395,8 @@ could carry any title and still pass.
 ⚠️ **The CDS API left the guide Worker on 2026-09-20** (`services/cds`,
 `spier-cds`). Two smells drove it: `CDS_JWT_AUDIENCE` was pinned to the
 *adoption-guide* Worker's URL — a service's audience should be its own identity
-— and every guide deploy redeployed the endpoint. `services/guide` and
-`services/clinical` each carry a NEGATIVE test that they host no
-`/cds-services`.
+— and every guide deploy redeployed the endpoint. `services/clinical` carries a
+NEGATIVE test that it hosts no `/cds-services`.
 
 ⚠️ **`CDS_JWT_ENFORCE` is `require`, and the mock EHR is the registered
 client.** It ran in `warn` from #147 to 2026-09-20 — `warn` verifies, logs the
@@ -412,16 +422,11 @@ in-process, and the published endpoint is its own Worker) and no `/ig/`.
 route across for parity" is the failure. The mock EHR frames **this** Worker,
 not the guide one (`DEFAULT_PANEL_BASE_URL` in `services/mock-ehr/src/env.ts`).
 
-⚠️ **The SPA Worker also serves the rendered IG at `/ig/`, and CI is the only
-thing that can put it there.** `deploy.yml`'s `cloudflare` job stages the IG
-Publisher's render into `web-dist/ig` and runs `wrangler deploy`; a local
-`npm run deploy` in `services/guide` refuses to run outside CI for exactly this
-reason (`stage:assets` begins with `rm -rf web-dist` and nothing local renders
-the IG, so the Worker it would ship 404s `/ig/*`). Cloudflare's **Workers
-Builds** git integration is disconnected on purpose (2026-09-18) — reconnecting
-it races a second, IG-less deploy against the Actions one. `index.ts` must NOT
-regain an `/ig` route; `run_worker_first` means any such handler shadows
-~4,000 real files, and `app.test.ts` gates it.
+⚠️ **The rendered IG is put at `/ig/` by CI and nothing else.** `deploy.yml`'s
+`build` job nests the IG Publisher's render into `dist/ig`, writes the
+under-development notice into that copy, and uploads the whole site to Pages.
+Cloudflare's **Workers Builds** git integration is disconnected on purpose
+(2026-09-18): reconnecting it races a second deploy against the Actions one.
 
 ⚠️ **The mock EHR's favicon is its own, too.** The host serves a slate
 record-card mark from `/favicon.svg` (`FAVICON_SVG` in `hostChrome.ts`, a

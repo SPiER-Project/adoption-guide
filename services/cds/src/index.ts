@@ -27,8 +27,7 @@
  * NEGATIVE test that it hosts no `/cds-services` — because "someone copies a
  * route across for parity" is the failure this is guarding. A clinician-facing
  * SMART surface and a machine-facing API have different audiences, different
- * auth and different URLs. `services/guide/src/app.test.ts` now carries the
- * same negative test, for the same reason.
+ * auth and different URLs.
  *
  * ─── ⚠️ SMART_LAUNCH_URL is REQUIRED, and that is the point ─────────────────
  *

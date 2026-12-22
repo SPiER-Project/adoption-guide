@@ -2,7 +2,7 @@
 
 SPiER helps make the technology behind suicide care work the way high-quality care is intended to work. This repository holds SPiER's open, vendor-neutral FHIR standard for suicide care and two working demonstrations built from it.
 
-**[Implementation Guide](https://spier-project.github.io/adoption-guide/ig/)** · **[Guide](https://spier-project.github.io/adoption-guide/)** · **[Clinical demo](https://spier-mock-ehr.spier-project.workers.dev)** · **[Issues](https://github.com/SPiER-Project/adoption-guide/issues)**
+**[Implementation Guide](https://guide.thespierproject.org/ig/)** · **[Guide](https://guide.thespierproject.org/)** · **[Clinical demo](https://spier-mock-ehr.spier-project.workers.dev)** · **[Issues](https://github.com/SPiER-Project/adoption-guide/issues)**
 
 ## Why this work matters
 
@@ -45,8 +45,8 @@ SPiER publishes three things from this repository. Both demonstrations read the 
 
 | Offering | What it is | Source |
 |---|---|---|
-| [Implementation Guide](https://spier-project.github.io/adoption-guide/ig/) | The published FHIR R4 standard: profiles, value sets, code systems, activity and plan definitions, measures, and the instrument Questionnaires | [`ig/`](ig/README.md) |
-| [Guide](https://spier-project.github.io/adoption-guide/) | A site that explains the pathway and the published artifacts, with a data dictionary and a working form for every instrument. It holds no patient data. | [`apps/guide/`](apps/guide/README.md) |
+| [Implementation Guide](https://guide.thespierproject.org/ig/) | The published FHIR R4 standard: profiles, value sets, code systems, activity and plan definitions, measures, and the instrument Questionnaires | [`ig/`](ig/README.md) |
+| [Guide](https://guide.thespierproject.org/) | A site that explains the pathway and the published artifacts, with a data dictionary and a working form for every instrument. It holds no patient data. | [`apps/guide/`](apps/guide/README.md) |
 | [Clinical demo](https://spier-mock-ehr.spier-project.workers.dev) | Two SMART on FHIR apps, a patient record and a caseload view, launched from a mock EHR with synthetic patients | [`apps/clinical/`](apps/clinical/README.md), [`services/mock-ehr/`](services/mock-ehr/README.md) |
 
 The **CDS Hooks service** belongs to the standard rather than to either demonstration. An organization points its own EHR at the service and receives the cards without installing anything from SPiER. See [`services/cds/`](services/cds/README.md).

@@ -1,6 +1,6 @@
 # Vite worker bundle
 dist/
-# Staged copy of the web app build (assets served by the Worker)
+# Left by builds from when this Worker staged the guide and the IG
 web-dist/
 # wrangler local state (dev cache, logs)
 .wrangler/

@@ -1,19 +1,17 @@
 /**
  * Serving a SPiER SMART surface from Cloudflare Static Assets.
  *
- * Two Workers serve a build of one of the two apps over a Static Assets binding — the
- * adoption-guide Worker (`services/guide`, the `demo` surface plus the CDS
- * Hooks API and the rendered IG) and the clinical Worker (`services/clinical`,
- * the `clinical` surface and nothing else). Everything they share about *being
- * an asset host* lives here.
+ * The clinical Worker (`services/clinical`) serves its app build over a Static
+ * Assets binding, and everything about *being an asset host* lives here. The
+ * guide Worker was a second caller until 2026-12-22, when the guide moved to
+ * GitHub Pages.
  *
  * ⚠️ **The `frame-ancestors` value is the reason this file exists, not a
- * convenience.** The clinical Worker is the one a real EHR frames, so it is the
- * one where a permissive or stale list is an actual clickjacking surface — and
- * it is also the one nobody would think to re-check after editing the guide's
- * copy. A constant in two files is a policy that can differ; a constant in one
- * file is a policy. `scripts/check-worker-csp.mjs` holds the rule that keeps a
- * copy from coming back.
+ * convenience.** The clinical Worker is the one a real EHR frames, so a
+ * permissive or stale list there is an actual clickjacking surface. A constant
+ * in two files is a policy that can differ; a constant in one file is a policy.
+ * `scripts/check-worker-csp.mjs` holds the rule that keeps a copy from coming
+ * back.
  *
  * ⚠️ **React-free and DOM-free, like `packages/core`** — its consumers are
  * Workers. `Request`/`Response`/`URL` are the fetch API, present in workerd; no
@@ -39,16 +37,14 @@
  * The one permitted ancestor is the mock EHR's origin, read from
  * `deploy-origins.json` at the repo root rather than typed here — the file
  * every hosted origin comes from. Imported RELATIVELY, not as
- * `@spier/core/lib/deployOrigins`, because the two Workers that bundle this
- * module (`services/guide`, `services/clinical`) are the ones with no
- * `@spier/core` alias, and this module must stay importable by an asset host
- * that knows nothing about the domain layer.
+ * `@spier/core/lib/deployOrigins`, because this module must stay importable by
+ * an asset host that knows nothing about the domain layer.
  */
 import origins from '../../../deploy-origins.json'
 
 export const DEFAULT_FRAME_ANCESTORS = `'self' ${origins.mockEhr}`
 
-/** The Static Assets binding, as both Workers declare it. */
+/** The Static Assets binding, as a Worker declares it. */
 export interface AssetsBinding {
   fetch: (request: Request) => Promise<Response>
 }
@@ -86,29 +82,18 @@ export function withFrameAncestors(asset: Response, env: SpaAssetsEnv): Response
  * ⚠️ **This depends on `not_found_handling: "none"` in the caller's
  * `wrangler.jsonc`** — the one SPA setting nobody expects. Under
  * `"single-page-application"` the binding answers *every* miss with index.html
- * and a 200, so `asset.status === 404` is never true and `onMiss` never runs.
- * That is not hypothetical: it is how a missing `/ig/full-ig.zip` came back as
- * HTML that a browser saved as a `.zip` (#533 → #534). With `"none"` a miss is
- * a real 404, which is what lets the two cases be told apart at all.
- *
- * @param onMiss  Consulted before the SPA fallback, for a 404 the caller wants
- *                to answer differently — the guide Worker sends an IG path it
- *                does not hold to the Pages render. Return `undefined` to take
- *                the SPA fallback. Its response is returned as-is, WITHOUT the
- *                CSP: a redirect has no document to frame.
+ * and a 200, so `asset.status === 404` is never true. That is not hypothetical:
+ * it is how a missing `/ig/full-ig.zip` came back as HTML that a browser saved
+ * as a `.zip` when the guide Worker held the IG (#533 → #534).
  */
 export async function serveSpaAsset(
   request: Request,
   env: SpaAssetsEnv,
-  onMiss?: (url: URL) => Response | undefined,
 ): Promise<Response> {
   const url = new URL(request.url)
   const asset = await env.ASSETS.fetch(request)
 
   if (asset.status === 404) {
-    const handled = onMiss?.(url)
-    if (handled) return handled
-
     // The SPA fallback the binding used to do for us. Both apps are
     // HashRouters, so this is near-vestigial — but removing it would turn a
     // stray /foo from "the app loads" into a 404.

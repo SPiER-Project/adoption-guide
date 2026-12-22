@@ -77,8 +77,8 @@ export interface SmartEnv {
 
 /**
  * Registered redirect URIs. The app computes its own as
- * `import.meta.env.BASE_URL` resolved against its origin, so the hosted forms
- * differ by path: `/` on either Worker, `/adoption-guide/` on GitHub Pages.
+ * `import.meta.env.BASE_URL` resolved against its origin, which is `/` on every
+ * hosted one.
  *
  * ⚠️ **Exact match, and the list is the registration.** `authorize` refuses an
  * unregistered `redirect_uri` outright rather than redirecting an error to it,
@@ -87,19 +87,18 @@ export interface SmartEnv {
  * authorization server does, and it is why every origin SPiER is served from
  * has a line.
  *
- * Three hosted origins now: the clinical Worker (what the chart actually frames
- * — see DEFAULT_PANEL_BASE_URL), the adoption-guide Worker, and GitHub Pages.
+ * One hosted origin: the clinical Worker, which is what the chart frames (see
+ * DEFAULT_PANEL_BASE_URL). The guide is not here because it mounts no SMART
+ * session: a launch that reaches it is handed to the clinical app, whose own
+ * origin is the redirect URI.
  * The localhost entries are `vite dev` (5173), `vite preview` (4173), the
  * clinical preview in .claude/launch.json (4174) and `wrangler dev` for
  * services/clinical (8789).
  */
 const DEFAULT_REDIRECT_URIS = [
-  // The hosted SPiER SMART origins come from deploy-origins.json (repo root),
-  // the one file that names them. A fourth host is added THERE; a literal
-  // typed here instead fails `npm run check:origins`.
+  // The hosted SMART origin comes from deploy-origins.json (repo root), the one
+  // file that names them. A literal typed here fails `npm run check:origins`.
   `${DEPLOY_ORIGINS.clinical}/`,
-  `${DEPLOY_ORIGINS.guide}/`,
-  `${DEPLOY_ORIGINS.pages}/`,
   'http://localhost:5173/',
   'http://localhost:4173/',
   'http://localhost:4174/',

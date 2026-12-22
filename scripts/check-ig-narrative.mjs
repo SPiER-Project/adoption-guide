@@ -50,8 +50,8 @@
  *      used, resolves.
  *
  *   G. Every link into the demo app resolves to a live route ON THE APP ITS HOST
- *      SERVES. The host is read from `deploy-origins.json` (`guide` and `pages`
- *      serve `apps/guide`, `clinical` serves `apps/clinical`); a bare `#/…`
+ *      SERVES. The host is read from `deploy-origins.json` (`guide` serves
+ *      `apps/guide`, `clinical` serves `apps/clinical`); a bare `#/…`
  *      with no host resolves against either. `#/<route>` must match a
  *      NON-LEGACY route in that app's `App.tsx`, and `#/guide/<x>` must
  *      also be a section in `apps/guide/src/data/guideSections.ts`. A link that
@@ -485,17 +485,15 @@ for (const [app, file] of Object.entries(APPS)) {
 }
 
 // Which app a host serves — from deploy-origins.json, never a typed literal.
-// `pages` is the GitHub Pages copy of the guide build (`npm run build`).
 const ORIGINS_FILE = resolve(ROOT, 'deploy-origins.json')
 const origins = JSON.parse(readFileSync(ORIGINS_FILE, 'utf8'))
-const APP_FOR_ORIGIN = { guide: 'guide', pages: 'guide', clinical: 'clinical' }
-/** `https://host/path` prefix → app, longest first so `pages`' repo path wins. */
+const APP_FOR_ORIGIN = { guide: 'guide', clinical: 'clinical' }
+/** `https://host` prefix → app. */
 const hostApps = Object.entries(APP_FOR_ORIGIN)
   .map(([key, app]) => {
     if (typeof origins[key] !== 'string') bail(`${rel(ORIGINS_FILE)} has no "${key}" origin — check G cannot place a link on an app`)
     return [origins[key].replace(/\/$/, ''), app]
   })
-  .sort((a, b) => b[0].length - a[0].length)
 
 /**
  * Values a `:param` segment may take in a link, per param name. A param route
@@ -591,7 +589,7 @@ const guideSections = parseGuideSections(readFileSync(GUIDE_SECTIONS_TS, 'utf8')
 for (const doc of pageDocs) {
   doc.lines.forEach((line, i) => {
     // The prose links the deployed app absolutely
-    // (`https://…/adoption-guide/#/guide/…`), so match the HashRouter fragment
+    // (`https://…/#/guide/…`), so match the HashRouter fragment
     // wherever it appears, and read the URL in front of it for the host.
     for (const m of line.matchAll(/(https?:\/\/[^\s)<>"'#]*)?#(\/[A-Za-z0-9/_:-]*)/g)) {
       const route = m[2].replace(/\/$/, '')

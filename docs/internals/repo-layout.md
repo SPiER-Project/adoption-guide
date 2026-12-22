@@ -99,7 +99,7 @@ The 14 demo patients + scenario slices (#388), and SUSHI's output
 
 ## `apps/guide/` and `apps/clinical/`
 
-The Adoption Guide, served by `services/guide`, and the two SMART apps, served
+The Adoption Guide, served by GitHub Pages, and the two SMART apps, served
 by `services/clinical` and framed by the mock EHR.
 
 ⚠️ **The guide carries no patient data and no SMART session; its one data source

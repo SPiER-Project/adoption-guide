@@ -151,8 +151,7 @@ const THO_PREFIX = 'http://terminology.hl7.org/CodeSystem/'
  * third party's website.)
  *
  * `import.meta.env.BASE_URL` keeps that following whichever base is active —
- * `/ig/` on Cloudflare, `/adoption-guide/ig/` on the legacy Pages deploy — the
- * same idiom the header's IG link uses (see EhrShell.tsx).
+ * `/ig/` on the guide's own domain — the same idiom the header's IG link uses (see EhrShell.tsx).
  *
  * Returns undefined when there is nowhere honest to point. `check:catalog`
  * fails the build if a SPiER-local system has no published CodeSystem, so an
