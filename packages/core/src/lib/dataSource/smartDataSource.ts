@@ -27,6 +27,7 @@
 import type { SmartClient } from '../../types/smartClient'
 import { toolForQuestionnaireUrl, stripCanonicalVersion } from '../../data/catalog'
 import { deriveFromResponse } from '../deriveFromResponse'
+import { derivedFromTargets, isRetracted } from '../standing'
 import { stageForArtifact, PATHWAY_STAGE_SYSTEM } from '../patientPathway'
 import type { RiskAlert } from '../observationMappers'
 import { CAMS_DRIVER_CATEGORY } from '../observationMappers/camsSectionB'
@@ -327,8 +328,12 @@ function assembleSlice(buckets: SliceBuckets): PatientSlice {
 
   // Recompute risk alerts from the QRs in chronological order, keeping the
   // latest alert per tool — the same upsert semantics as the local store.
+  // A withdrawn form raises none, and nor does a form any of whose results was
+  // withdrawn: recomputing from its answers would restate what the EHR took back.
   let riskAlerts: RiskAlert[] = []
+  const withdrawnForms = new Set(observations.filter(isRetracted).flatMap(derivedFromTargets))
   for (const r of responses) {
+    if (isRetracted(r.resource) || withdrawnForms.has(`QuestionnaireResponse/${r.resource.id}`)) continue
     const derived = deriveFromResponse(r.resource)
     if (!derived) continue
     riskAlerts = [...riskAlerts.filter(a => a.tool !== derived.riskAlert.tool), derived.riskAlert]

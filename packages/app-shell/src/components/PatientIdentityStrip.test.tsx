@@ -57,9 +57,9 @@ describe('PatientIdentityStrip — the caseload’s level, for every demo chart'
     expect(pill.title).toBe('Current suicide-risk level: Acute')
   })
 
-  it('says "no screening on file" — not "none" — for a chart with nothing on it', () => {
+  it('says "no level on file" — not "none" — for a chart with nothing on it', () => {
     const pill = pillFor({ responses: [], observations: [], carePlans: [], riskAlerts: [] })
     expect(pill.textContent).toBe('Unknown')
-    expect(pill.title).toMatch(/no suicide-risk screening/i)
+    expect(pill.title).toMatch(/no suicide-risk level/i)
   })
 })

@@ -44,6 +44,7 @@ export function OnFileList({ groups }: { groups: OnFileGroup[] }) {
                     {row.href ? <Link to={row.href}>{row.name}</Link> : row.name}
                   </span>
                   <span className="on-file__meta">
+                    {row.withdrawn && <Pill size="sm" tone="neutral">{row.withdrawn}</Pill>}
                     {row.instrument && <span className="on-file__instrument">{row.instrument}</span>}
                     <span className="on-file__when">
                       {row.when ? formatDate(row.when) : 'No date recorded'}

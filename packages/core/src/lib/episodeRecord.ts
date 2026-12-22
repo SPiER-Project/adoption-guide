@@ -15,7 +15,7 @@
  * an episode — the whole point of retiring the heuristics was to stop pretending
  * we know things we do not.
  */
-import { TRIGGER_EXT } from './riskEpisode'
+import { episodeTrigger } from './riskEpisode'
 import type { FhirResourceLike } from './patientPathway'
 
 /** The buckets this reads. Loose on purpose, matching the rest of the chart. */
@@ -114,17 +114,6 @@ function periodStartOf(resource: FhirResourceLike): string {
   return String((resource as { period?: { start?: string } }).period?.start ?? '')
 }
 
-function triggerRefOf(episode: FhirResourceLike): string | undefined {
-  const exts = (episode as { extension?: { url?: string; valueReference?: { reference?: string } }[] })
-    .extension
-  for (const ext of exts ?? []) {
-    if (ext?.url === TRIGGER_EXT && typeof ext.valueReference?.reference === 'string') {
-      return ext.valueReference.reference
-    }
-  }
-  return undefined
-}
-
 /**
  * Every artifact in the slice, flattened. QuestionnaireResponses are unwrapped
  * from their `StoredResponse` so they group like any other resource.
@@ -206,7 +195,7 @@ export function groupByEpisode(input: EpisodeRecordInput): EpisodeGrouping {
 
     // The trigger belongs to the record even if it is not reachable through one
     // of this episode's contacts — it predates the episode by construction.
-    const triggerRef = triggerRefOf(episode)
+    const triggerRef = episodeTrigger(episode)
     const trigger = triggerRef
       ? artifacts.find(r => `${r.resourceType}/${r.id}` === triggerRef)
       : undefined

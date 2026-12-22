@@ -27,6 +27,7 @@ import { displayFor } from '@spier/core/lib/codedOption'
 import {
   carePlanDisplayName,
   lifecycleWord,
+  withdrawnWord,
   workflowArtifactDisplay,
   type ArtifactBuckets,
   type RenderableResource,
@@ -68,7 +69,7 @@ export function ArtifactCards({
           <div key={r.id} className="stage-artifact stage-artifact--response">
             <div className="stage-artifact-body">
               <ArtifactName resource={r.resource}>{r.questionnaireName}</ArtifactName>
-              <ArtifactMeta when={formatDateTime(r.completedAt)} />
+              <ArtifactMeta state={withdrawnWord(r.resource)} when={formatDateTime(r.completedAt)} />
             </div>
           </div>
         )
@@ -96,7 +97,7 @@ export function ArtifactCards({
           <div key={obs.id ?? `obs-${idx}`} className="stage-artifact stage-artifact--observation">
             <div className="stage-artifact-body">
               <ArtifactName resource={rawObs}>{name}</ArtifactName>
-              <ArtifactMeta when={when ? formatDate(when) : null} />
+              <ArtifactMeta state={withdrawnWord(rawObs)} when={when ? formatDate(when) : null} />
             </div>
           </div>
         )

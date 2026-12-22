@@ -82,7 +82,8 @@ import {
   reassessmentStatusLabel,
   type ReassessmentState,
 } from './reassessment'
-import { episodeCurrentTier, findOpenEpisode, RISK_TIERS } from './riskEpisode'
+import { RISK_TIERS, standingEpisodeTier } from './riskEpisode'
+import { standingRecord } from './standing'
 import { displayFor } from './codedOption'
 import {
   CARING_CONTACT_SCHEDULE_URL,
@@ -250,12 +251,16 @@ export interface EvaluatePathwayOptions {
 
 /**
  * The record as the walk reads it: what is stored, plus the results of any form
- * that is on file without them (`unscoredResponses.ts`).
+ * that is on file without them (`unscoredResponses.ts`), less anything that has
+ * been withdrawn (`standing.ts`).
+ *
+ * ⚠️ **In that order.** A retracted result has to be seen beside its form, or
+ * the form looks unscored and its answers bring back the result just retracted.
  */
 function asSlice(record: PathwayRecord): PatientSlice {
   const responses = record.responses ?? []
   const stored = record.observations ?? []
-  return {
+  return standingRecord({
     responses,
     observations: [...stored, ...resultsFromUnscoredResponses(responses, stored)],
     carePlans: record.carePlans ?? [],
@@ -264,9 +269,8 @@ function asSlice(record: PathwayRecord): PatientSlice {
     procedures: record.procedures ?? [],
     episodes: record.episodes ?? [],
     documentReferences: record.documentReferences ?? [],
-  }
+  })
 }
-
 
 /** Resources at a stage, newest last, each paired with its parsed date. */
 interface Dated<T> {
@@ -513,6 +517,8 @@ function evaluateCaringContacts(
 ): { state: CaringContactState; obligation: PathwayObligation | null } {
   const now = options.now ?? new Date()
   const pathway = options.pathway ?? loadPathway()
+  // The record as stored: the schedule reads each contact's status itself,
+  // because an opt-out counts on a contact that was not made.
   const state = caringContactState(record, now)
   const action = childFor(stepAtStage(pathway, 'track-follow-up'), CARING_CONTACT_SCHEDULE_URL)
   if (!action || state.kind !== 'scheduled' || !caringContactDue(state)) return { state, obligation: null }
@@ -555,7 +561,9 @@ function walkPathway(
   const assessments = assessmentArtifacts(slice)
   const tiers = tierHistory(slice)
   const latestTier = tiers.at(-1) ?? null
-  const openEpisodeTier = episodeCurrentTier(findOpenEpisode(slice.episodes ?? []))
+  // Off the record as stored: whether the episode's tier still has a basis is a
+  // question about a result the slice may no longer hold.
+  const openEpisodeTier = standingEpisodeTier(record)
   // The Observation wins over the episode's extension: the extension is
   // documented as a denormalized cache of the latest concept Observation, so
   // where both exist the Observation is the fresher of the two.

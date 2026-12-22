@@ -40,6 +40,7 @@
 import type { CommunicationResource, DocumentReferenceResource } from '../types/fhir'
 import { caringContactOptedOut, CARING_CONTACT_PROFILE } from './followUp'
 import { conformsTo, timeOf } from './recordQueries'
+import { isRetracted, isStanding } from './standing'
 
 export const CARING_CONTACT_SCHEDULE_URL =
   'http://thespierproject.org/fhir/PlanDefinition/SPiERCaringContactSchedule'
@@ -197,9 +198,11 @@ export interface CaringContactRecord {
 /** When a care transition happened, per record, by the schedule's own definition. */
 function transitionTimes(record: CaringContactRecord, profiles: string[]): number[] {
   const communications = (record.communications ?? [])
+    .filter(isStanding)
     .filter(c => profiles.some(p => conformsTo(c, p)))
     .map(c => timeOf(c.sent))
   const documents = (record.documentReferences ?? [])
+    .filter(isStanding)
     .filter(d => profiles.some(p => conformsTo(d, p)))
     .map(d => timeOf((d as { date?: string }).date))
   return [...communications, ...documents].filter(Number.isFinite)
@@ -226,10 +229,10 @@ export function caringContactState(
   const anchor = Math.max(...times)
   const transitionDate = isoOf(anchor)
 
-  const contacts = (record.communications ?? []).filter(c => conformsTo(c, CARING_CONTACT_PROFILE))
+  const contacts = (record.communications ?? []).filter(c => conformsTo(c, CARING_CONTACT_PROFILE) && !isRetracted(c))
   if (contacts.some(caringContactOptedOut)) return { kind: 'opted-out', transitionDate }
 
-  const sentAt = contacts.map(c => timeOf(c.sent)).filter(n => Number.isFinite(n) && n >= anchor)
+  const sentAt = contacts.filter(isStanding).map(c => timeOf(c.sent)).filter(n => Number.isFinite(n) && n >= anchor)
   const nowMs = now.getTime()
   const total = schedule.slots.length
 

@@ -5,6 +5,7 @@
  */
 import { bestArtifactDate } from '@spier/core/lib/artifactDate'
 import { displayFor } from '@spier/core/lib/codedOption'
+import { isRetracted } from '@spier/core/lib/standing'
 import { RISK_TIERS } from '@spier/core/lib/riskEpisode'
 import { tierForCodings } from '@spier/core/lib/conceptCrosswalk'
 import { CONCEPT_DOMAIN_SYSTEM } from '@spier/core/lib/conceptDomain'
@@ -125,6 +126,17 @@ const LIFECYCLE_WORD: Record<string, string> = {
 /** The clinician's word for a lifecycle code, or null when there is none. */
 export function lifecycleWord(status: string | undefined): string | null {
   return status ? (LIFECYCLE_WORD[status] ?? null) : null
+}
+
+/**
+ * The word that marks a record no longer to be relied on, or null. A withdrawn
+ * result stays on the chart, and a row naming it with nothing beside it reads
+ * as a live one.
+ */
+export function withdrawnWord(resource: FhirResourceLike): string | null {
+  if (!isRetracted(resource)) return null
+  // A document is `current` and withdrawn at once: its content says so separately.
+  return resource.docStatus === 'entered-in-error' ? 'Entered in error' : lifecycleWord(String(resource.status))
 }
 
 /**

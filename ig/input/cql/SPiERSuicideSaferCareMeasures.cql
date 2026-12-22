@@ -172,6 +172,17 @@ define function ConformsTo(resource DomainResource, profileUrl String):
       where P.value = profileUrl
   )
 
+/* A record entered in error is not believed. FHIR keeps it on the chart and says
+   so in its status, so every define that reads one has to ask. */
+define function EnteredInError(status String):
+  status = 'entered-in-error'
+
+/* A Communication is believed even when it was not made: an opt-out recorded on
+   a contact marked not-done is a real opt-out. It counts as SENT only when it
+   was. */
+define function WasSent(status String):
+  not (status in { 'entered-in-error', 'not-done', 'preparation' })
+
 define function TaggedStage(resource DomainResource, stageCode String):
   exists (
     resource.meta.tag T
@@ -199,6 +210,7 @@ define function BooleanExtension(resource DomainResource, extensionUrl String):
 define "Suicide Safer Care Episodes":
   [EpisodeOfCare] E
     where ConformsTo(E, "Suicide Risk Episode Profile")
+      and not EnteredInError(E.status.value)
       and E.period overlaps "Measurement Period"
 
 define "Has An Active Suicide Safer Care Episode":
@@ -292,12 +304,14 @@ define "Risk Tier Documented During Episode":
 define "Safety Handoffs In Period":
   [Communication] C
     where ConformsTo(C, "Safety Handoff Profile")
+      and WasSent(C.status.value)
       and C.sent.value during "Measurement Period"
     return C.sent.value
 
 define "Discharge Packets In Period":
   [DocumentReference] D
     where ConformsTo(D, "Discharge Packet Profile")
+      and not EnteredInError(D.status.value)
       and D.date.value during "Measurement Period"
     return D.date.value
 
@@ -341,6 +355,7 @@ define "Patient Copy Of Safety Plan Documented":
     and exists (
       [DocumentReference] D
         where ConformsTo(D, "Discharge Packet Profile")
+          and not EnteredInError(D.status.value)
           and D.date.value during "Measurement Period"
           and exists (
             D.extension E
@@ -396,7 +411,8 @@ define "Discharge Disposition System": 'http://terminology.hl7.org/CodeSystem/di
 
 define "Episode Encounters":
   [Encounter] E
-    where E.period overlaps "Most Recent Episode".period
+    where not EnteredInError(E.status.value)
+      and E.period overlaps "Most Recent Episode".period
 
 define "Transferred Or Left Before Means Counseling":
   exists (
@@ -420,6 +436,7 @@ define "Excluded From Follow Up Measurement":
 define "Outreach Attempts":
   [Communication] C
     where ConformsTo(C, "Outreach Attempt Profile")
+      and WasSent(C.status.value)
 
 /* Counts an ATTEMPT, not a successful contact: the attempt is what the care
    team controls. For a stricter reached-only variant, add a filter on the
@@ -458,6 +475,7 @@ define "Follow Up Visit Within 30 Days":
 define "Caring Contacts":
   [Communication] C
     where ConformsTo(C, "Caring Contact Profile")
+      and not EnteredInError(C.status.value)
 
 define "Opted Out Of Caring Contacts":
   exists (
@@ -472,7 +490,8 @@ define "Caring Contact Within 30 Days":
   "Has A Documented Care Transition"
     and exists (
       "Caring Contacts" C
-        where C.sent.value during Interval["Index Transition Date", "Index Transition Date" + 30 days]
+        where WasSent(C.status.value)
+          and C.sent.value during Interval["Index Transition Date", "Index Transition Date" + 30 days]
     )
 
 // ─── Measure 7 — Referral loop closure ───────────────────────

@@ -144,6 +144,22 @@ function caringAt(id: string, offset: number, within: boolean): BoundaryPatient 
   }
 }
 
+const withStatus = (r: FhirResource, status: string): FhirResource => ({ ...r, status })
+
+/** A transition at T0 followed a day later by one contact in the given status. */
+function contactMarked(id: string, contact: FhirResource, status: string, expectTs: Record<string, boolean>): BoundaryPatient {
+  const b = transitionAtT0()
+  return {
+    id,
+    why: `a ${contact.id} contact marked ${status}`,
+    slice: slice({ ...b, communications: [...(b.communications ?? []), withStatus(contact, status)] }),
+    expectTs,
+  }
+}
+
+const optOut = (sent: string) =>
+  buildCaringContact({ id: 'caring', patientId: null, sent, channel: 'PHONE', optOut: true }) as FhirResource
+
 function assessedAt(id: string, offset: number, within: boolean): BoundaryPatient {
   return {
     id,
@@ -200,6 +216,61 @@ export const BOUNDARY_PATIENTS: BoundaryPatient[] = [
   // ── Measure 6: the 30-day caring-contact window ──
   caringAt('bp-caring-30d', 30 * DAY, true),
   caringAt('bp-caring-31d', 31 * DAY, false),
+
+  // ── A record that was withdrawn, or that says the thing did not happen ──
+  contactMarked('bp-caring-in-error', caringContact(at(DAY)), 'entered-in-error', { 'Caring Contact Within 30 Days': false }),
+  contactMarked('bp-caring-not-done', caringContact(at(DAY)), 'not-done', { 'Caring Contact Within 30 Days': false }),
+  contactMarked('bp-opt-out-in-error', optOut(at(DAY)), 'entered-in-error', { 'Excluded From Caring Contact Measurement': false }),
+  contactMarked('bp-opt-out-not-done', optOut(at(DAY)), 'not-done', { 'Excluded From Caring Contact Measurement': true }),
+  contactMarked('bp-outreach-in-error', outreach(at(DAY)), 'entered-in-error', { 'Outreach Within 48 Hours Of Transition': false }),
+  contactMarked('bp-outreach-not-done', outreach(at(DAY)), 'not-done', { 'Outreach Within 48 Hours Of Transition': false }),
+  {
+    id: 'bp-handoff-in-error',
+    why: 'the only care transition was entered in error',
+    slice: slice({ communications: [withStatus(handoff(at(0)), 'entered-in-error')] }),
+    expectTs: { 'Has A Documented Care Transition': false },
+  },
+  {
+    id: 'bp-packet-in-error',
+    why: 'a retracted packet neither marks a transition nor documents a copy of the plan',
+    slice: slice({
+      communications: [handoff(at(0))],
+      documentReferences: [
+        withStatus(
+          buildDischargePacket({ id: 'packet', patientId: null, date: at(DAY), title: 'Packet', contentCodes: ['safety-plan-copy'] }),
+          'entered-in-error',
+        ),
+      ],
+    }),
+    expectTs: { 'Has A Documented Care Transition': true, 'Patient Copy Of Safety Plan Documented': false },
+  },
+  {
+    id: 'bp-episode-in-error',
+    why: 'the only episode was entered in error',
+    slice: slice({ episodes: [withStatus(episode({ start: at(0) }), 'entered-in-error')] }),
+    expectTs: { 'Has An Active Suicide Safer Care Episode': false },
+  },
+  {
+    id: 'bp-encounter-in-error',
+    why: 'a transfer recorded in error grants no exception',
+    slice: slice({
+      episodes: [episode({ start: at(0) })],
+      encounters: [
+        {
+          resourceType: 'Encounter',
+          id: 'ed',
+          status: 'entered-in-error',
+          period: { start: at(0), end: at(HOUR) },
+          hospitalization: {
+            dischargeDisposition: {
+              coding: [{ system: 'http://terminology.hl7.org/CodeSystem/discharge-disposition', code: 'psy' }],
+            },
+          },
+        },
+      ],
+    }),
+    expectTs: { 'Transferred Or Left Before Means Counseling': false },
+  },
 
   // ── Measure 1: the 24-hour assessment window ──
   assessedAt('bp-assess-23h', 23 * HOUR, true),

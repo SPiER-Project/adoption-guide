@@ -571,6 +571,12 @@ completed form whose result is missing from the form's own answers, and a stored
 result always wins over them. Until 2026-12-22 a positive PHQ-9 in that state
 read "no risk identified", which now needs a stated negative.
 
+A record the EHR has withdrawn stays listed on the chart, marked, and has no say
+in what is due. `standing.ts` is the one place that decides it, and it follows
+`derivedFrom`, so retracting a form also withdraws the results read from it. New
+code that acts on a record reads it through `standingRecord`; code that lists
+what is on file does not.
+
 The recorders had the same defect and have the same answer, in one place:
 `useRecorder` owns the write, so no recorder calls `addArtifact` itself. It
 writes a submit's resources in the order the view gives them and stops at the

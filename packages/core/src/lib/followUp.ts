@@ -25,6 +25,7 @@ import { stageTag } from './stageTag'
 import type { AppointmentResource, CommunicationResource } from '../types/fhir'
 import { suicideRiskCategory } from './conceptDomain'
 import { patientReference } from './patientReference'
+import { isRetracted } from './standing'
 
 // `satisfies StageId`: the literal keeps its type, and a stage renamed in the
 // CodeSystem (stage-ids.generated.ts follows it) is a compile error here rather
@@ -200,8 +201,7 @@ export function isOutreachAttempt(resource: CommunicationResource): boolean {
 
 export function outreachAttempts(communications: CommunicationResource[]): CommunicationResource[] {
   return communications
-    .filter(isOutreachAttempt)
-    .slice()
+    .filter(c => isOutreachAttempt(c) && !isRetracted(c))
     .sort((a, b) => {
       const sa = a.sent ?? ''
       const sb = b.sent ?? ''
@@ -290,12 +290,7 @@ export function caringContactOptedOut(resource: CommunicationResource): boolean 
  */
 export function caringContacts(communications: CommunicationResource[]): CommunicationResource[] {
   return communications
-    .filter(c =>
-      (c.meta?.profile ?? []).includes(
-        CARING_CONTACT_PROFILE,
-      ),
-    )
-    .slice()
+    .filter(c => (c.meta?.profile ?? []).includes(CARING_CONTACT_PROFILE) && !isRetracted(c))
     .sort((a, b) => {
       const sa = a.sent ?? ''
       const sb = b.sent ?? ''
@@ -355,7 +350,7 @@ export function deriveAppointmentTracking(
   now: Date = new Date(),
 ): AppointmentTracking {
   const nowMs = now.getTime()
-  const dated = appointments.filter(a => !Number.isNaN(startMs(a)))
+  const dated = appointments.filter(a => !isRetracted(a) && !Number.isNaN(startMs(a)))
 
   const upcoming = dated
     .filter(a => startMs(a) >= nowMs && UPCOMING_STATUSES.has(appointmentStatus(a)))

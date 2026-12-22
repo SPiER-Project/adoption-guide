@@ -40,6 +40,7 @@ import {
 } from '../pathwayEvaluation'
 import { makeUuid, truncateSummary } from './cardShape'
 import { buildProblemListGuidanceCard } from './problemListCard'
+import { standingRecord } from '../standing'
 import type { Card, CdsIndicator, CdsLink, Coding } from './types'
 
 // Deployed app base — links point here so a real CDS client (which has no idea
@@ -227,7 +228,7 @@ export function buildCdsCards({
   // Last on purpose — it is a documentation prompt, and the actionable cards
   // above are what a clinician should reach first. It carries no link, so it
   // can never be a duplicate of one.
-  const guidance = buildProblemListGuidanceCard(record.observations ?? [])
+  const guidance = buildProblemListGuidanceCard(standingRecord(record).observations ?? [])
   if (guidance) cards.push(guidance)
 
   return cards

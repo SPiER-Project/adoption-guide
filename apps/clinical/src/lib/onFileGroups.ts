@@ -49,7 +49,7 @@ import { instrumentName } from '@spier/core/lib/recordQueries'
 import { bestArtifactDate } from '@spier/core/lib/artifactDate'
 import type { FhirResourceLike } from '@spier/core/lib/patientPathway'
 import type { PatientSlice } from '@spier/core/types/fhir'
-import { artifactLabel } from './chartDisplay'
+import { artifactLabel, withdrawnWord } from './chartDisplay'
 import { recordPath } from './recordKeys'
 
 /** One thing on file, resolved for reading. */
@@ -59,6 +59,8 @@ export interface OnFileRow {
   name: string
   /** The instrument behind it, when it is not the row's own name. */
   instrument: string | null
+  /** How a record that no longer stands is marked, or null for one that does. */
+  withdrawn: string | null
   when: string | undefined
   /** Sortable stamp; `NaN` for an undated artifact, which sorts last. */
   at: number
@@ -99,6 +101,7 @@ function rowFor(resource: FhirResourceLike, slice: PatientSlice, index: number):
     // A questionnaire's response IS its instrument; repeating the name beside
     // itself is the noise the resource-type meta used to be.
     instrument: instrument && instrument !== name ? instrument : null,
+    withdrawn: withdrawnWord(resource),
     when,
     at: timeOf(when),
   }
