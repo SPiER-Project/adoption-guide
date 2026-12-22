@@ -1,6 +1,7 @@
 import { STAGES, toolForQuestionnaireUrl, type Tool } from '../data/catalog'
 import type { CarePlanProfileUrl } from '@spier/fhir-artifacts/generated/care-plan-profiles.generated'
 import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
+import { isStanding, withdrawnIn } from './standing'
 
 export type StageStatus = 'not-started' | 'active' | 'complete'
 
@@ -275,7 +276,11 @@ function everyResource(artifacts: PatientArtifacts): FhirResourceLike[] {
 
 export function derivePathwayStatus(artifacts: PatientArtifacts): DerivedPathway {
   const directlyTouched = new Set<string>()
-  for (const resource of everyResource(artifacts)) {
+  const resources = everyResource(artifacts)
+  const withdrawn = withdrawnIn(resources)
+  for (const resource of resources) {
+    // A stage is not reached by a record that was taken back, or never happened.
+    if (!isStanding(resource) || withdrawn(resource)) continue
     const stage = stageForArtifact(resource, artifacts)
     if (stage) directlyTouched.add(stage)
   }

@@ -14,11 +14,13 @@ import { displayFor, type CodedOption } from './codedOption'
 import { stageTag } from './stageTag'
 import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
 import type { RiskAlert } from './observationMappers'
+import { referenceTarget, withdrawnFrom } from './standing'
 import type {
   EpisodeOfCareResource,
   FlagResource,
   ObservationResource,
   TaskResource,
+  PatientSlice,
 } from '../types/fhir'
 import { suicideRiskCategory } from './conceptDomain'
 import { patientReference } from './patientReference'
@@ -142,6 +144,27 @@ export function episodeCurrentTier(episode: EpisodeOfCareResource | undefined): 
   if (!episode) return undefined
   const exts = (episode as { extension?: { url?: string; valueCodeableConcept?: { coding?: { code?: string }[] } }[] }).extension
   return exts?.find(e => e.url === CURRENT_TIER_EXT)?.valueCodeableConcept?.coding?.[0]?.code
+}
+
+/** The reference to whatever opened the episode, when it names one. */
+export function episodeTrigger(episode: object | undefined): string | undefined {
+  const exts = (episode as { extension?: unknown } | undefined)?.extension as { url?: string; valueReference?: { reference?: string } }[] | undefined
+  return exts?.find(e => e?.url === TRIGGER_EXT)?.valueReference?.reference
+}
+
+/**
+ * The tier the open episode carries, unless the result that opened it was
+ * withdrawn. The episode's tier is a cached copy of a result, so it has no
+ * basis once that result has none.
+ */
+export function standingEpisodeTier(record: Partial<PatientSlice>): string | undefined {
+  const open = findOpenEpisode(record.episodes ?? [])
+  const trigger = referenceTarget(episodeTrigger(open))
+  const source = [...(record.responses ?? []).map(r => r.resource), ...(record.observations ?? [])].find(
+    r => `${r.resourceType}/${r.id}` === trigger,
+  )
+  if (trigger && source && withdrawnFrom(record)(source)) return undefined
+  return episodeCurrentTier(open)
 }
 
 // ─── Task predicates ─────────────────────────────────────────

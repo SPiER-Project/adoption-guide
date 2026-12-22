@@ -540,7 +540,7 @@ describe('a completed form with no stored result', () => {
     expect(result.reason).toContain('no risk identified')
   })
 
-  it.each(['in-progress', 'stopped', 'entered-in-error'])(
+  it.each(['in-progress', 'stopped'])(
     'a %s form is not scored, and is not called "no risk" either',
     status => {
       const result = evaluate(answeredPhq9(2, status))

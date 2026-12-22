@@ -182,3 +182,14 @@ describe('the problem list', () => {
   })
 })
 
+describe('a withdrawn record', () => {
+  it('stays on the list, marked, and the live ones carry no mark', () => {
+    const [first, ...rest] = scenario.observations
+    const { groups, getAllByText } = renderList({
+      observations: [{ ...first, status: 'entered-in-error' }, ...rest],
+    })
+    const rows = groups.flatMap(g => g.rows)
+    expect(rows.filter(r => r.withdrawn).map(r => r.resource.id)).toEqual([first.id])
+    expect(getAllByText('Entered in error')).toHaveLength(1)
+  })
+})

@@ -14,6 +14,7 @@ import {
   RISK_TIERS,
 } from '@spier/core/lib/riskEpisode'
 import { displayFor } from '@spier/core/lib/codedOption'
+import { standingRecord } from '@spier/core/lib/standing'
 import { WorkflowForm, WorkflowField, WorkflowHint } from './WorkflowForm'
 import { useRecorder } from '../lib/useRecorder'
 import { todayLocalIso } from '../lib/dates'
@@ -36,7 +37,12 @@ import { Button } from '@spier/ui/Button'
  */
 
 export function RiskEpisodeView() {
-  const { activePatientId, episodes, flags, observations, responses } = usePatient()
+  const { activePatientId, episodes, flags, observations: stored, responses: forms } = usePatient()
+  // A withdrawn result cannot be what opens an episode.
+  const { observations, responses } = useMemo(
+    () => standingRecord({ observations: stored, responses: forms }),
+    [stored, forms],
+  )
   // ⚠️ **The success notice's "Open the risk registry" link is gone (2026-09-21).**
   // Opening an episode left a clinician with three places to go — the registry,
   // the chart, and whatever the pathway owed next — which is clinical-app audit

@@ -20,6 +20,7 @@ import { tierForCodings } from './conceptCrosswalk'
 import { deriveFromResponse } from './deriveFromResponse'
 import { timeOf } from './recordQueries'
 import { isRiskConcept, PHQ9_ITEM9_LOINC, RISK_CONCEPT_LOINC, tierForResult } from './riskConcept'
+import { derivedFromTargets as sourcesOf, isRetracted } from './standing'
 import type { ObservationResource, StoredResponse } from '../types/fhir'
 
 /** PHQ-9 item 9, the item the published positive-screen gate reads. */
@@ -39,23 +40,14 @@ function readable(o: ObservationResource): boolean {
  * beside it. A readable one does, and so does one that states the risk level in
  * terms nothing translates (an uncoded CAMS rating, a screen marked not done).
  * One that WOULD translate does not: that is an instrument's own result whose
- * harmonized tier was the part the EHR refused.
+ * harmonized tier was the part the EHR refused — unless the EHR has since
+ * withdrawn it, which is an answer about this form's risk and not a gap.
  */
 function settles(o: ObservationResource): boolean {
   if (readable(o)) return true
+  if (isRetracted(o) && tierForResult(o)) return true
   const codings = (o as { code?: { coding?: Array<{ code?: string }> } }).code?.coding
   return !!codings?.some(c => c.code === RISK_CONCEPT_LOINC) && !tierForResult(o)
-}
-
-/** The `Type/id` in a relative, absolute or versioned reference. */
-function targetOf(reference: string | undefined): string | undefined {
-  return reference?.match(/([A-Za-z]+\/[^/]+)(?:\/_history\/[^/]+)?$/)?.[1]
-}
-
-function sourcesOf(o: ObservationResource): string[] {
-  return ((o as { derivedFrom?: Array<{ reference?: string }> }).derivedFrom ?? [])
-    .map(d => targetOf(d.reference))
-    .filter((t): t is string => !!t)
 }
 
 /** Only a finished form is an answer; an abandoned or retracted one is not. */

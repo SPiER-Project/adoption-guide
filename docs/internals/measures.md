@@ -104,3 +104,12 @@ the same and the golden file carries both, and the Stanley-Brown and CRP
 profiles require `period.start` (the validator rejects a plan without one). The
 TypeScript reads `period.start` only. `measures.test.ts` holds both halves: a
 plan with `created` alone misses, and a plan from `generateCarePlan` counts.
+
+⚠️ **A record's status is part of every criterion that reads it.** Until
+2026-12-22 a caring contact entered in error passed its measure on both engines,
+so the parity test agreed and saw nothing. Both now ask two questions, written
+once each: is the record believed (`EnteredInError` in the CQL, `isRetracted` in
+`standing.ts`), and did the act happen (`WasSent`, `isStanding`). An opt-out on a
+contact marked `not-done` is believed and still excludes. Neither engine follows
+`derivedFrom` from a retracted form to a result left `final`; the pathway
+evaluator does, so for that chart the measures and the chart can differ.

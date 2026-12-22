@@ -307,6 +307,23 @@ describe('saveResponse — what the caller is told', () => {
   })
 })
 
+describe('getSlice — a risk alert does not outlive the record behind it', () => {
+  it.each(['QuestionnaireResponse', 'Observation'])('a retracted %s raises none', async type => {
+    const { client, posted } = fakeClient({ search: 'current' })
+    const source = new SmartDataSource(client as never)
+    const { entry, derived } = submission({ q1: true, q5: true })
+    await source.saveResponse(PATIENT, entry, derived)
+    expect((await source.getSlice(null)).riskAlerts).toHaveLength(1)
+
+    for (const r of posted.filter(r => r.resourceType === type)) (r as { status?: string }).status = 'entered-in-error'
+    const slice = await source.getSlice(null)
+    expect(slice.riskAlerts).toEqual([])
+    // Still on file: withdrawn is a mark, not a deletion.
+    expect(slice.responses).toHaveLength(1)
+    expect(slice.observations.length).toBeGreaterThan(0)
+  })
+})
+
 describe('saveResponse — total failure', () => {
   it('throws when not one resource landed, so the UI shows a save error', async () => {
     const { client } = fakeClient({ reject: ALL_TYPES })

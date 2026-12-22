@@ -16,8 +16,8 @@ import { derivePathwayStatus, type PatientArtifacts, type FhirResourceLike } fro
 import { highestRiskLevel } from './observationMappers'
 import type { RiskAlert } from './observationMappers'
 import {
-  episodeCurrentTier,
   findOpenEpisode,
+  standingEpisodeTier,
   isTaskOpen,
   isTaskOverdue,
   taskDueDate,
@@ -46,6 +46,7 @@ import type { CaringContactState } from './caringContactSchedule'
 // One definition of "when was this recorded", shared with the pathway evaluator.
 import { bestArtifactDate } from './artifactDate'
 import { evaluatePathway, type PathwayEvaluation } from './pathwayEvaluation'
+import { standingRecord } from './standing'
 import type { PatientSlice } from '../types/fhir'
 
 
@@ -125,18 +126,17 @@ export type RegistryRiskLevel = RiskAlert['level'] | 'unknown'
  * ⚠️ **And `unknown` below the fallback, which `highestRiskLevel` cannot say.**
  * It returns `none` for an empty alert set, so a patient nobody has ever
  * screened would read exactly like one screened and cleared — the distinction
- * `riskLabel.ts` calls clinical. The alert guard is belt-and-braces: a slice
- * carrying alerts but no artifacts is malformed, and reading it as "never
- * screened" would be the louder error of the two.
+ * `riskLabel.ts` calls clinical.
  */
 export function chartRiskLevel(
-  evaluation: Pick<PathwayEvaluation, 'tier' | 'screened'>,
+  evaluation: Pick<PathwayEvaluation, 'tier'>,
   riskAlerts: RiskAlert[],
 ): RegistryRiskLevel {
   const tierLevel = evaluation.tier ? riskLevelForTier(evaluation.tier.code) : undefined
   if (tierLevel) return tierLevel
-  const anySignal = evaluation.screened || riskAlerts.length > 0
-  return anySignal ? highestRiskLevel(riskAlerts) : 'unknown'
+  // ⚠️ Not `none` for a record that was screened and says nothing: with no tier
+  // and no alert, a retracted result read as a patient screened and cleared.
+  return riskAlerts.length > 0 ? highestRiskLevel(riskAlerts) : 'unknown'
 }
 
 
@@ -353,7 +353,8 @@ function isDerivedFromKnownResponse(resource: FhirResourceLike, responseIds: Set
 }
 
 /** Newest dated artifact across the whole slice, or null if nothing has a date. */
-function deriveLastActivity(slice: PatientSlice, now: Date): RegistryActivity | null {
+function deriveLastActivity(stored: PatientSlice, now: Date): RegistryActivity | null {
+  const slice = standingRecord(stored)
   const candidates: RegistryActivity[] = []
   const responseIds = new Set(slice.responses.map(r => r.id))
 
@@ -407,14 +408,15 @@ function deriveLastActivity(slice: PatientSlice, now: Date): RegistryActivity | 
 }
 
 /** Stage-7 rollup for one patient's slice — the registry work-queue columns. */
-function deriveEpisodeRollup(slice: PatientSlice, now: Date) {
+function deriveEpisodeRollup(stored: PatientSlice, now: Date) {
+  const slice = standingRecord(stored)
   const openEpisode = findOpenEpisode(slice.episodes ?? [])
   const episodeTasks = tasksForEpisode(slice.tasks ?? [], openEpisode?.id)
   const open = episodeTasks.filter(isTaskOpen)
   const nextDue = open.map(taskDueDate).filter((d): d is string => !!d).sort()[0] ?? null
   return {
     episodeOpen: !!openEpisode,
-    episodeTier: episodeCurrentTier(openEpisode) ?? null,
+    episodeTier: standingEpisodeTier(stored) ?? null,
     openTaskCount: open.length,
     overdueTaskCount: open.filter(t => isTaskOverdue(t, now)).length,
     nextTaskDue: nextDue,
@@ -438,7 +440,7 @@ function deriveReassessmentRollup(
   level: RiskAlert['level'],
   now: Date,
 ) {
-  const dates = (slice.observations ?? [])
+  const dates = standingRecord(slice).observations
     .filter(isRiskConcept)
     .map(o => bestArtifactDate(o))
     .filter((d): d is string => !!d)

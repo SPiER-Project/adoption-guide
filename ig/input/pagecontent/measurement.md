@@ -54,6 +54,13 @@ transferring people. It is the only exception in the set; everything else
 that leaves a denominator is an exclusion, because it never belonged in the
 cohort.
 
+**A withdrawn record is not counted.** An episode, encounter, handoff,
+discharge packet, outreach attempt or caring contact marked `entered-in-error`
+is read by no measure. A Communication marked `not-done` or `preparation` was
+not sent, so it meets no numerator and marks no transition. An opt-out recorded
+on a `not-done` contact still excludes the patient, because the opt-out itself
+is real.
+
 **Every measure is patient-based.** A patient with two positive screens or
 two referrals in one period counts once; where that matters, the criterion
 states its tie-break rule. Counting screens, episodes or referrals as the unit

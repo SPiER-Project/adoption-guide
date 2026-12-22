@@ -451,7 +451,7 @@ Usage: #definition
     * criteria.expression = "Excluded From Follow Up Measurement"
   * population[+]
     * code = http://terminology.hl7.org/CodeSystem/measure-population#numerator "Numerator"
-    * description = "A SPiEROutreachAttempt sent within 48 hours of the transition."
+    * description = "A SPiEROutreachAttempt sent within 48 hours of the transition. An attempt marked entered-in-error or not-done is not counted."
     * criteria.language = #text/cql-identifier
     * criteria.expression = "Outreach Within 48 Hours Of Transition"
 * group[+]
@@ -549,7 +549,7 @@ Usage: #definition
     * criteria.expression = "Excluded From Caring Contact Measurement"
   * population[+]
     * code = http://terminology.hl7.org/CodeSystem/measure-population#numerator "Numerator"
-    * description = "At least one SPiERCaringContact sent within 30 days of the transition."
+    * description = "At least one SPiERCaringContact sent within 30 days of the transition. A contact marked entered-in-error or not-done is not counted."
     * criteria.language = #text/cql-identifier
     * criteria.expression = "Caring Contact Within 30 Days"
 

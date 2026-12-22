@@ -61,6 +61,7 @@ import { conformsTo, timeOf } from './recordQueries'
 import { REASSESSMENT_INTERVAL_DAYS } from './reassessment'
 // What a risk concept IS lives with the concept layer, which also derives them.
 import { isRiskConcept } from './riskConcept'
+import { isRetracted, isStanding } from './standing'
 import type {
   AppointmentResource,
   CarePlanResource,
@@ -282,6 +283,7 @@ interface Ctx {
   validReferrals: ServiceRequestResource[]
   safetyPlans: CarePlanResource[]
   procedures: ProcedureResource[]
+  documents: DocumentReferenceResource[]
   /** Encounters overlapping the most recent episode — read for the disposition. */
   episodeEncounters: EncounterResource[]
 }
@@ -333,7 +335,11 @@ export const CARE_TRANSITION_PROFILES = {
 function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
   const periodStart = timeOf(period.start)
   const periodEnd = timeOf(period.end)
-  const communications = slice.communications ?? []
+  // The CQL's status clauses, one for one. `isRetracted` where the record only
+  // has to be believed, `isStanding` where the act has to have happened.
+  const communications = (slice.communications ?? []).filter(c => !isRetracted(c))
+  const sent = communications.filter(isStanding)
+  const documents = (slice.documentReferences ?? []).filter(d => !isRetracted(d))
 
   const riskConcepts = (slice.observations ?? []).filter(
     o => isRiskConcept(o) && (o as { status?: string }).status === 'final',
@@ -349,7 +355,7 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
   }
 
   const episodes = (slice.episodes ?? []).filter(e => {
-    if (!conformsTo(e, EPISODE_PROFILE)) return false
+    if (!conformsTo(e, EPISODE_PROFILE) || isRetracted(e)) return false
     const { start, end } = episodePeriod(e)
     return start <= periodEnd && end >= periodStart
   })
@@ -358,10 +364,10 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
     .sort((a, b) => episodePeriod(a).start - episodePeriod(b).start)
     .pop()
 
-  const handoffDates = communications
+  const handoffDates = sent
     .filter(c => conformsTo(c, CARE_TRANSITION_PROFILES.communication))
     .map(c => timeOf(c.sent))
-  const packetDates = (slice.documentReferences ?? [])
+  const packetDates = documents
     .filter((d: DocumentReferenceResource) => conformsTo(d, CARE_TRANSITION_PROFILES.documentReference))
     .map((d: DocumentReferenceResource) => timeOf((d as { date?: string }).date))
   const transitionDates = [...handoffDates, ...packetDates].filter(
@@ -385,7 +391,7 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
     transitionDates,
     indexTransition: transitionDates.length ? Math.max(...transitionDates) : undefined,
     appointments: (slice.appointments ?? []).filter(a => conformsTo(a, APPOINTMENT_PROFILE)),
-    outreach: communications.filter(isOutreachAttempt),
+    outreach: sent.filter(isOutreachAttempt),
     caringContacts: communications.filter(c => conformsTo(c, CARING_CONTACT_PROFILE)),
     referrals,
     validReferrals: referrals.filter(r => (r as { status?: string }).status !== 'entered-in-error'),
@@ -395,8 +401,9 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
         ['active', 'completed'].includes((p as { status?: string }).status ?? ''),
     ),
     procedures: slice.procedures ?? [],
+    documents,
     episodeEncounters: (slice.encounters ?? []).filter(e => {
-      if (!latestEpisode) return false
+      if (!latestEpisode || isRetracted(e)) return false
       const { start, end } = episodePeriod(latestEpisode)
       const p = (e as { period?: { start?: string; end?: string } }).period
       const encStart = timeOf(p?.start)
@@ -513,7 +520,7 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
   },
   'Patient Copy Of Safety Plan Documented': ctx => {
     if (ctx.indexTransition === undefined) return false
-    return (ctx.slice.documentReferences ?? []).some(
+    return ctx.documents.some(
       d =>
         conformsTo(d, PACKET_PROFILE) &&
         inPeriod(ctx, timeOf((d as { date?: string }).date)) &&
@@ -585,7 +592,7 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
   },
   'Caring Contact Within 30 Days': ctx =>
     ctx.indexTransition !== undefined &&
-    sentWithin(ctx.caringContacts, ctx.indexTransition, CARING_CONTACT_WINDOW_DAYS * DAY_MS),
+    sentWithin(ctx.caringContacts.filter(isStanding), ctx.indexTransition, CARING_CONTACT_WINDOW_DAYS * DAY_MS),
 
   // ── Measure 7: referral loop closure ──
   // Computable only because TL-017 is a ServiceRequest: a Communication records
