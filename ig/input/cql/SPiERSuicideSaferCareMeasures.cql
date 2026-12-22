@@ -556,42 +556,53 @@ define function RecordedTier(observation Observation):
       return C.code.value
   )
 
-/* Risk-concept Observations dated inside the period, oldest first, so the last
- * two are the most recent completed interval. */
 define "Risk Assessments In Period":
   "Risk Concept Observations" O
     where "Effective Interval"(O.effective) during "Measurement Period"
 
-/* Sorted in a second define rather than inline: a `sort by` clause needs a
-   query source it can alias, and a parenthesised query is not one. */
-define "Dated Assessments":
+/* The interval is measured between the last two TIMES, not the last two
+ * records. One visit can record two risk levels at one instant, and a server may
+ * list them in either order, so nothing below may depend on which comes last. */
+define "Assessment Times":
   "Risk Assessments In Period" A
-    sort by start of "Effective Interval"(effective)
+    return start of "Effective Interval"(A.effective)
 
-/* A patient needs TWO assessments before an interval exists. One assessment is
- * not a late reassessment; it is a patient who has not been reassessed yet, and
- * whether they are currently OVERDUE is a question for the work queue rather
- * than for a measure, which scores what happened. */
+define "Latest Assessment Time":
+  Max("Assessment Times")
+
+/* When the clock started: the latest time strictly before the most recent. */
+define "Preceding Assessment Time":
+  Max("Assessment Times" T where T < "Latest Assessment Time")
+
+/* A patient needs assessments at TWO times before an interval exists. One
+ * assessment is not a late reassessment; it is a patient who has not been
+ * reassessed yet, and whether they are currently OVERDUE is a question for the
+ * work queue rather than for a measure, which scores what happened. Two records
+ * of one instant are one assessment for this purpose. */
 define "Has A Reassessment Interval":
-  Count("Dated Assessments") >= 2
-
-define "Latest Assessment":
-  Last("Dated Assessments")
-
-/* The assessment the clock started from — the latest one strictly before the
- * most recent. Ties (two assessments at the same instant) drop out rather than
- * producing an arbitrary winner. */
-define "Preceding Assessment":
-  Last(
-    "Dated Assessments" A
-      where start of "Effective Interval"(A.effective)
-        < start of "Effective Interval"("Latest Assessment".effective)
-  )
+  "Preceding Assessment Time" is not null
 
 /* Read off the EARLIER assessment: the interval a site owed is the one that
  * applied when the clock started, not the patient's tier today. */
+define "Preceding Tiers":
+  "Risk Assessments In Period" A
+    where start of "Effective Interval"(A.effective) = "Preceding Assessment Time"
+    return RecordedTier(A)
+
+/* Tie-break: where assessments sharing that time record different tiers, the
+ * highest is the one that applied. Stated on the Measure too. */
+define "Applicable Tier":
+  case
+    when 'imminent' in "Preceding Tiers" then 'imminent'
+    when 'high' in "Preceding Tiers" then 'high'
+    when 'moderate' in "Preceding Tiers" then 'moderate'
+    when 'low' in "Preceding Tiers" then 'low'
+    when 'no-risk' in "Preceding Tiers" then 'no-risk'
+    else null
+  end
+
 define "Applicable Interval Days":
-  ReassessmentIntervalDays(RecordedTier("Preceding Assessment"))
+  ReassessmentIntervalDays("Applicable Tier")
 
 /* Excluded, not failed: imminent risk is escalated rather than scheduled, and a
  * no-risk patient is off the pathway. Neither has a cadence to be late against,
@@ -601,8 +612,7 @@ define "Reassessment Not On A Published Cadence":
     and ("Applicable Interval Days" is null or "Episode Closed Administratively")
 
 define "Days Between Last Two Assessments":
-  days between start of "Effective Interval"("Preceding Assessment".effective)
-    and start of "Effective Interval"("Latest Assessment".effective)
+  days between "Preceding Assessment Time" and "Latest Assessment Time"
 
 define "Most Recent Reassessment Was On Time":
   "Has A Reassessment Interval"

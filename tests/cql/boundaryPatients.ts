@@ -188,6 +188,17 @@ function reassessedAfter(id: string, tier: string, offset: number, onTime: boole
   }
 }
 
+/** Assessments at the given offsets and tiers, in the order the server lists them. */
+function tiedAssessments(
+  id: string,
+  why: string,
+  assessments: Array<[offset: number, tier: string]>,
+  expectTs: Record<string, boolean>,
+): BoundaryPatient {
+  const observations = assessments.map(([offset, tier], i) => riskConcept({ id: `assessment-${i}`, at: at(offset), tier }))
+  return { id, why, slice: slice({ observations }), expectTs }
+}
+
 function span(ms: number): string {
   const parts: string[] = []
   let rest = ms
@@ -289,6 +300,42 @@ export const BOUNDARY_PATIENTS: BoundaryPatient[] = [
   reassessedAfter('bp-reassess-low-31d', 'low', 31 * DAY, false),
   // An hour past the cadence: late by elapsed time, on time by whole days.
   reassessedAfter('bp-reassess-high-7d-1h', 'high', 7 * DAY + HOUR, false),
+  // ── Measure 8: assessments sharing a timestamp ──
+  tiedAssessments('bp-tied-only', 'two assessments at one instant and nothing earlier: no gap exists', [[0, 'high'], [0, 'high']], {
+    'Has A Reassessment Interval': false,
+    'Reassessment Not On A Published Cadence': false,
+    'Most Recent Reassessment Was On Time': false,
+  }),
+  tiedAssessments('bp-tied-latest', 'the later assessment recorded twice', [[0, 'high'], [6 * DAY, 'low'], [6 * DAY, 'high']], {
+    'Has A Reassessment Interval': true,
+    'Most Recent Reassessment Was On Time': true,
+  }),
+  // 10 days on: late for high, on time for moderate. The higher tier applies.
+  tiedAssessments('bp-tied-earlier', 'earlier assessments tied at high and moderate', [[0, 'high'], [0, 'moderate'], [10 * DAY, 'low']], {
+    'Has A Reassessment Interval': true,
+    'Most Recent Reassessment Was On Time': false,
+  }),
+  // Imminent outranks high and has no cadence, so the patient is excluded.
+  tiedAssessments('bp-tied-earlier-imminent', 'earlier assessments tied at imminent and high', [[0, 'imminent'], [0, 'high'], [10 * DAY, 'low']], {
+    'Reassessment Not On A Published Cadence': true,
+    'Most Recent Reassessment Was On Time': false,
+  }),
+  // No-risk ranks below low, so the 30-day cadence is owed and was met.
+  tiedAssessments('bp-tied-earlier-no-risk', 'earlier assessments tied at low and no-risk', [[0, 'low'], [0, 'no-risk'], [10 * DAY, 'low']], {
+    'Reassessment Not On A Published Cadence': false,
+    'Most Recent Reassessment Was On Time': true,
+  }),
+  {
+    id: 'bp-same-day-one-without-time',
+    why: 'two assessments on one day, one dated without a time: which came first is unknown',
+    slice: slice({
+      observations: [
+        riskConcept({ id: 'dated', at: at(0).slice(0, 10), tier: 'high' }),
+        riskConcept({ id: 'timed', at: at(0), tier: 'high' }),
+      ],
+    }),
+    expectTs: { 'Has A Reassessment Interval': true },
+  },
   // No published cadence for imminent risk: excluded, never late. The only
   // patient in either cohort who reaches that exclusion.
   {

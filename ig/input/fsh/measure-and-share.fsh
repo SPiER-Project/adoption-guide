@@ -619,7 +619,7 @@ Usage: #definition
 // asserts the CQL, the TypeScript engine and the PlanDefinition all agree. Three
 // representations, one gate.
 //
-// ─── Three modelling decisions worth reviewing ───────────────
+// ─── Four modelling decisions worth reviewing ────────────────
 //
 // 1. THE INTERVAL IS THE ONE IN FORCE WHEN THE CLOCK STARTED, so the tier is
 //    read off the EARLIER assessment of a pair, not the patient's tier today. A
@@ -636,6 +636,11 @@ Usage: #definition
 //    `imminent` is handled by escalation rather than a schedule and `no-risk`
 //    patients are off the pathway, so neither has an interval to be late against.
 //    Scoring them as misses would penalise sites for correctly escalating.
+//
+// 4. TWO RECORDS OF ONE INSTANT ARE ONE ASSESSMENT. There is no gap between
+//    them, and which one a server lists last is arbitrary. Where the earlier
+//    assessments share a time and disagree on the tier, the highest applies, so
+//    the answer never depends on list order. Taking the highest is a judgment.
 //
 // A patient with only ONE assessment is not in the denominator at all: there is
 // no gap yet, so there is nothing to be on time for. Whether they are currently
@@ -655,7 +660,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "The proportion of patients with at least two SPiERSuicideRiskConcept Observations in the measurement period whose most recent interval between assessments was no longer than the cadence published for the tier recorded on the EARLIER of the two: high 7 days, moderate 14 days, low 30 days, per PlanDefinition/SPiERReassessmentSchedule. Reading the tier off the earlier assessment is deliberate: the interval a site owed is the one that applied when the clock started, not the patient's tier today. Patients whose earlier assessment records a tier with no published cadence (imminent, no-risk) are a denominator exclusion rather than a failure. Imminent risk is handled by escalation, and a no-risk patient is not on the pathway."
+* description = "The proportion of patients with SPiERSuicideRiskConcept Observations at two or more different times in the measurement period whose most recent interval between assessments was no longer than the cadence published for the tier recorded on the EARLIER of the two: high 7 days, moderate 14 days, low 30 days, per PlanDefinition/SPiERReassessmentSchedule. Reading the tier off the earlier assessment is deliberate: the interval a site owed is the one that applied when the clock started, not the patient's tier today. Assessments recorded at the same time count as one, and if they record different tiers the highest applies. Patients whose earlier assessment records a tier with no published cadence (imminent, no-risk) are a denominator exclusion rather than a failure. Imminent risk is handled by escalation, and a no-risk patient is not on the pathway."
 * purpose = "Reassessment cadence is the one pathway obligation that is invisible without a schedule: nothing about a patient's chart says a review was late. This measure makes lateness reportable, and is the reason PlanDefinition/SPiERReassessmentSchedule exists as data rather than as documentation."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -667,7 +672,7 @@ Usage: #definition
   * description = "Patients whose most recent reassessment interval was within the published cadence."
   * population[+]
     * code = http://terminology.hl7.org/CodeSystem/measure-population#initial-population "Initial Population"
-    * description = "Patients with at least two SPiERSuicideRiskConcept Observations dated in the measurement period, so that a reassessment interval exists to measure."
+    * description = "Patients with SPiERSuicideRiskConcept Observations at two or more different times in the measurement period, so that a reassessment interval exists to measure."
     * criteria.language = #text/cql-identifier
     * criteria.expression = "Has A Reassessment Interval"
   * population[+]

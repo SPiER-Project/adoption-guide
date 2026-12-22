@@ -15,7 +15,7 @@ measurement is a read.
 | [Follow-Up Timeliness](Measure-SPiERFollowUpTimeliness.html) | Outreach attempts; follow-up Appointments | Patients with a documented transition |
 | [Caring Contact Adherence](Measure-SPiERCaringContactAdherence.html) | Caring contacts; the opt-out extension | Patients with a documented transition |
 | [Referral Loop Closure](Measure-SPiERReferralCompletion.html) | Referral ServiceRequest status | Patients with a referral |
-| [Risk Reassessment On Time](Measure-SPiERReassessmentOnTime.html) | Risk-concept Observations and the tier each records | Patients with at least two risk assessments, less tiers with no published cadence |
+| [Risk Reassessment On Time](Measure-SPiERReassessmentOnTime.html) | Risk-concept Observations and the tier each records | Patients assessed at two or more different times, less tiers with no published cadence |
 
 Each `Measure.group.population.criteria` names one definition, and every
 `Measure.library` points at
@@ -69,8 +69,8 @@ IG, which is more machinery than these draft measures justify.
 
 ### Choices you may want to make differently
 
-Two criteria are judgment calls rather than settled standards, and both are
-one-line changes to the CQL:
+Three criteria are judgment calls rather than settled standards, and each is a
+small change to the CQL:
 
 - **The 48-hour group counts an outreach *attempt*, not a successful contact.**
   The attempt is what the care team controls. A stricter reading adds a filter
@@ -79,6 +79,9 @@ one-line changes to the CQL:
 - **`revoked` referrals are not excluded.** A referral withdrawn without an
   alternative arranged is a genuine loop failure; a site that revokes referrals
   for legitimate clinical reasons may want them excluded instead.
+- **Where assessments share a time, the highest tier sets the reassessment
+  interval.** One visit can record two risk levels at once. They count as one
+  assessment, and the higher of the two decides how soon the next was due.
 
 Two measures on the source list are **not** authored and are named here so the
 gap is visible: CARS-S completion (the instrument is a licensing no-go for
@@ -120,7 +123,9 @@ The `Measure` resources are validated, and the **CQL is compiled**: the
 publisher translates it to ELM on every build and fails on a translation
 error. Translation proves the logic is well-formed and its definitions
 resolve; it does not execute the CQL against data. A reference implementation
-of the same measures exists in the companion app, covered by its own test
-suite and tied to these `Measure` resources by name. That the CQL and the
-reference implementation compute equivalent answers is asserted, not yet
-tested.
+of the same measures exists in the companion app, tied to these `Measure`
+resources by name. An automated test runs it and the CQL over the same
+synthetic patients and compares every population. The two agree except in
+[six known cases](https://github.com/SPiER-Project/adoption-guide/blob/main/tests/measuresCqlParity.test.ts),
+where one reads a record more loosely than the other. None of this has been run
+against real patient data.

@@ -98,7 +98,7 @@ export const MEASURE_GAPS: Record<string, MeasureGap> = {
       'Timeliness is measured forward from a transition: a handoff sent or a discharge packet recorded. No chart here has one, so the 48-hour, 7-day and 30-day windows have no day to start from.',
   },
   SPiERReassessmentOnTime: {
-    denominator: 'patients with at least two risk assessments in the period',
+    denominator: 'patients assessed at two or more different times in the period',
     missing:
       'Being late needs two dated assessments inside the period; a patient assessed once has no gap to be late on. A narrow period empties this measure legitimately. Widen the window before reading anything into a blank score.',
   },
