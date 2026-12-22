@@ -4,7 +4,8 @@ Wording and layout changes are left out.
 ### How versions work {#versions}
 
 This is a continuous build. **The version stays `0.1.0` while the content
-changes**, so the version number alone does not say what you built against, and
+changes**, and every form and artifact carries that same version. The number
+alone does not say what you built against, and
 there is no numbered release to pin yet. If you implement now:
 
 1. Download [package.tgz](package.tgz), keep that copy, and record the date you
@@ -22,16 +23,17 @@ The entries start in September 2026. The full history is in the
 
 | Date | What changed | What to do |
 |---|---|---|
+| 2026-12-22 | References between artifacts no longer pin a version. The old ones named versions that were never published. | Remove any version suffix (such as `1.0.0` after a vertical bar) you copied from a SPiER canonical. |
 | 2026-12-22 | The [pathway](PlanDefinition-SPiERSuicideSaferCarePathway.html)'s billing guidance adds ICD-10-CM `T14.91XA` for a current suicide attempt, and says `R45.851` needs documented ideation, not a screen alone. [Care Pathway](care-pathway.html) says why these codes are not a tracking record. | Check any problem-list prompt built from this guidance. |
 | 2026-12-22 | The pathway has a group for the imminent tier. Its first step is an emergency evaluation. Provisional until a clinician confirms it. | If you treated imminent as high, use the new group. |
 | 2026-12-22 | The [measures](measurement.html) no longer count retracted records, such as a form entered in error. | Recompute results if your data holds retracted records. |
-| 2026-12-01 | The [Stanley-Brown Safety Plan](Questionnaire-StanleyBrownSafetyPlan.html) is version 2.0.0: the authors' current six steps instead of seven, one repeating group per numbered line, and a CarePlan with six activities to match. | **Breaking.** Remap stored responses and any form that uses the old items. |
+| 2026-12-01 | The [Stanley-Brown Safety Plan](Questionnaire-StanleyBrownSafetyPlan.html) is rebuilt on the authors' current form: six steps instead of seven, one repeating group per numbered line, and a CarePlan with six activities to match. | **Breaking.** Remap stored responses and any form that uses the old items. |
 
 ### November 2026
 
 | Date | What changed | What to do |
 |---|---|---|
-| 2026-11-23 | [PSS-3](Questionnaire-PSS-3.html) and [PSS-Full](Questionnaire-PSS-Full.html) are version 1.0.1, with items worded as the published screener words them. PSS-Full adds "unable to complete" and "refused" answers. Their licensing status changed from public domain to unknown. | Reload both forms, and check licensing before you deploy them. |
+| 2026-11-23 | [PSS-3](Questionnaire-PSS-3.html) and [PSS-Full](Questionnaire-PSS-Full.html) word their items as the published screener does. PSS-Full adds "unable to complete" and "refused" answers. Their licensing status changed from public domain to unknown. | Reload both forms, and check licensing before you deploy them. |
 | 2026-11-23 | Each system role states a minimum, and the CapabilityStatements mark each entry `SHALL`, `SHOULD` or `MAY`. | Check your role on [Conformance](conformance.html). |
 | 2026-11-02 | Profiles of resource types that US Core profiles now have US Core parents. | Validate your instances again: US Core's rules now apply to them. |
 
