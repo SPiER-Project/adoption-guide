@@ -333,7 +333,7 @@ export function groupArtifactsByStage(artifacts: PatientArtifacts): StageArtifac
   const at = (resource: FhirResourceLike) => stageForArtifact(resource, artifacts)
   return STAGES.map((stage) => ({
     stageId: stage.id,
-    responses: responses.filter((r) => at(r.resource as FhirResourceLike) === stage.id),
+    responses: responses.filter((r) => at(r.resource) === stage.id),
     carePlans: carePlans.filter((cp) => at(cp) === stage.id),
     observations: observations.filter((o) => at(o) === stage.id),
     communications: communications.filter((c) => at(c) === stage.id),

@@ -53,7 +53,7 @@ import {
   EPISODE_PROFILE,
   RISK_TIER_SYSTEM,
 } from './riskEpisode'
-import { stageForArtifact, type FhirResourceLike } from './patientPathway'
+import { stageForArtifact } from './patientPathway'
 import { conformsTo, timeOf } from './recordQueries'
 // The per-tier cadence, read from PlanDefinition-SPiERReassessmentSchedule.
 // reassessment.ts imports RISK_TIER_SYSTEM from riskEpisode.ts, not from here,
@@ -346,7 +346,7 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
   )
   const screens = riskConcepts.filter(
     o =>
-      stageForArtifact(o as FhirResourceLike, slice) === 'identify-possible-risk' &&
+      stageForArtifact(o, slice) === 'identify-possible-risk' &&
       inPeriodRaw(observationEffective(o)),
   )
   function inPeriodRaw(value: string | undefined): boolean {
@@ -385,7 +385,7 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
     riskConcepts,
     screens,
     positiveScreens: screens.filter(isPositive),
-    assessments: riskConcepts.filter(o => stageForArtifact(o as FhirResourceLike, slice) === 'clarify-risk'),
+    assessments: riskConcepts.filter(o => stageForArtifact(o, slice) === 'clarify-risk'),
     episodes,
     latestEpisode,
     transitionDates,

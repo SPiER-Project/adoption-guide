@@ -64,7 +64,7 @@ describe('stageForArtifact — tier 3: QuestionnaireResponse → tool → stage 
         // A known tool's response must never orphan — it must land in a real stage.
         expect(STAGE_ID_SET.has(resolved ?? '')).toBe(true)
         // stageForArtifact must agree with the dedicated QR resolver.
-        expect(stageForResponse(qr as QuestionnaireResponseResource)).toBe(resolved)
+        expect(stageForResponse(qr)).toBe(resolved)
         // For a uniquely-owned questionnaire the stage is unambiguous and must
         // match the tool's own stageId (catalog wiring intact end to end).
         if (urlOwnerCount.get(url) === 1) {
@@ -139,7 +139,7 @@ describe('deriveFromResponse — derived results carry the source QR stage', () 
       expect(expectedStage).toBeDefined()
       expect(results.length).toBeGreaterThan(0)
       for (const result of results) {
-        expect(stageForArtifact(result as FhirResourceLike)).toBe(expectedStage)
+        expect(stageForArtifact(result)).toBe(expectedStage)
       }
     },
   )
@@ -185,7 +185,7 @@ describe('write path: stampLaunchStage stamps the launching tool’s stage', () 
     const stamped = stampedSubmission()
     const tags = (stamped.meta as { tag?: { system?: string; code?: string }[] } | undefined)?.tag
     expect(tags).toContainEqual({ system: PATHWAY_STAGE_SYSTEM, code: ownerStage })
-    expect(stageForArtifact(stamped as FhirResourceLike)).toBe(ownerStage)
+    expect(stageForArtifact(stamped)).toBe(ownerStage)
   })
 
   it('derived Observations of a stamped submission resolve to the stamped stage', () => {
@@ -193,7 +193,7 @@ describe('write path: stampLaunchStage stamps the launching tool’s stage', () 
     expect(derived).not.toBeNull()
     expect(derived!.observations.length).toBeGreaterThan(0)
     for (const obs of derived!.observations) {
-      expect(stageForArtifact(obs as FhirResourceLike)).toBe(ownerStage)
+      expect(stageForArtifact(obs)).toBe(ownerStage)
     }
   })
 
@@ -211,7 +211,7 @@ describe('write path: stampLaunchStage stamps the launching tool’s stage', () 
     const derived = deriveFromResponse(rawSubmission())
     expect(derived).not.toBeNull()
     for (const obs of derived!.observations) {
-      expect(stageForArtifact(obs as FhirResourceLike)).toBe(ownerStage)
+      expect(stageForArtifact(obs)).toBe(ownerStage)
     }
   })
 
@@ -224,7 +224,7 @@ describe('write path: stampLaunchStage stamps the launching tool’s stage', () 
     const out = stampLaunchStage(raw, foreignTool.id)
     expect(out).toBe(raw) // returned untouched
     // Falls back to the canonical owner, not the foreign tool's stage.
-    expect(stageForArtifact(out as FhirResourceLike)).toBe(ownerStage)
+    expect(stageForArtifact(out)).toBe(ownerStage)
   })
 })
 
