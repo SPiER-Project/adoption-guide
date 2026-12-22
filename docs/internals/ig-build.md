@@ -396,6 +396,13 @@ publisher's QA does not.
 `<h2>`, and 2.3.5's WCAG check fails a page whose content puts a `#` or `##`
 beside it. A leading `#` that repeats the page title is redundant. Drop it.
 
+⚠️ **A change an implementer would notice gets a line in
+`ig/input/pagecontent/change-log.md`, in the same PR.** The version stays `0.1.0`
+until a first numbered release, so that page is the only way a reader can tell
+two builds apart. No gate checks it. Include a changed code, canonical,
+cardinality, Questionnaire item, dependency or pathway step, and say what to do
+about it; leave out wording and layout.
+
 ⚠️ **`deploy.yml` caches the rendered IG, so a push to main usually does not
 re-render it.** Pages replaces the whole site with one artifact, so the SPA
 cannot ship without a rendered IG under `dist/ig` — the two cannot be

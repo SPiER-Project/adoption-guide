@@ -555,6 +555,8 @@ pages:
     title: Care Pathway
   measurement.md:
     title: Measures
+  change-log.md:
+    title: Change Log
 
 # Information architecture mirrors HL7 US Core (Home · Getting Started ·
 # Guidance · Conformance · Quick Starts · Artifacts) so adopters meet a familiar
@@ -594,4 +596,5 @@ menu:
     Harmonization and Limitations: harmonization-and-limitations.html
   Conformance: conformance.html
   Quick Starts: quick-starts.html
+  Change Log: change-log.html
   Artifacts: artifacts.html
