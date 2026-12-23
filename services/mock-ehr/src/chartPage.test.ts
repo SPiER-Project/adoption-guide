@@ -1067,7 +1067,7 @@ describe('the chart leads with the launch, and carries no controls', () => {
     expect((await html('/settings')).body).toContain('id="reset-writes"')
   })
 
-  it('says on the CHART when an earlier demo wrote to it, outside the drawer', async () => {
+  it('says on the CHART when it has been written to, outside the drawer', async () => {
     // ⚠️ The defect (audit §1.3): the launch card's story is static prose about
     // the fixture while writes persist for every later visitor, so Marcus Chen
     // reads as "nothing on file" and opens at step 3. The correction has to be
@@ -1093,7 +1093,10 @@ describe('the chart leads with the launch, and carries no controls', () => {
     // operator's and cannot answer "has anyone written to this chart".
     const module = await clientModule('/chart/patient-002')
     expect(module).toMatch(/\/_admin\/writes\?patient=/)
-    expect(module).toContain('added to this chart by an earlier demo')
+    expect(module).toContain('added or changed since the demo data was last reset')
+    // The log holds no author and no visit, so the line may not name one: it
+    // called a record saved a moment ago the work of "an earlier demo".
+    expect(module).not.toMatch(/earlier (demo|visitor)/)
   })
 
   it('states what the service says in the recommendation row, and retires the fixture sentence', async () => {
