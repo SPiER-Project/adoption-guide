@@ -48,6 +48,9 @@
  * latest screen should probably take precedence. Change `tierHistory` and the
  * cadence's `lastAssessment` together if the answer differs.
  *
+ * Where results of one instant disagree there is no latest, and the HIGHEST of
+ * them is the tier: the rule the reassessment measure publishes.
+ *
  * ── The imminent tier leads, and is provisional ─────────────
  *
  * ⚠️ `imminent` has its own published group since 2026-12-22, and its first step
@@ -84,7 +87,7 @@ import {
   reassessmentStatusLabel,
   type ReassessmentState,
 } from './reassessment'
-import { RISK_TIERS, standingEpisodeTier } from './riskEpisode'
+import { RISK_TIERS, standingEpisodeTier, tierRank } from './riskEpisode'
 import { standingRecord } from './standing'
 import { displayFor } from './codedOption'
 import {
@@ -296,6 +299,17 @@ interface Dated<T> {
   at: number
 }
 
+/**
+ * Oldest first. Records of one instant are put in a fixed order, because FHIR
+ * search promises none and the last one is what the card names.
+ */
+function byTime(a: { at: number; resource: FhirResourceLike }, b: { at: number; resource: FhirResourceLike }): number {
+  const ref = (r: FhirResourceLike) => `${r.resourceType}/${r.id ?? ''}`
+  // Compared, not subtracted: two undated records are both -Infinity.
+  if (a.at !== b.at) return a.at < b.at ? -1 : 1
+  return ref(b.resource).localeCompare(ref(a.resource))
+}
+
 function dated<T extends FhirResourceLike>(resources: T[]): Dated<T>[] {
   return resources
     .map(resource => {
@@ -303,7 +317,7 @@ function dated<T extends FhirResourceLike>(resources: T[]): Dated<T>[] {
       return { resource, date: date ?? '', at: timeOf(date) }
     })
     .filter(d => Number.isFinite(d.at))
-    .sort((a, b) => a.at - b.at)
+    .sort(byTime)
 }
 
 /** Every artifact that counts as a screen: a Stage-1 response or result. */
@@ -364,7 +378,7 @@ function positiveScreens(slice: PatientSlice): Array<{ resource: FhirResourceLik
       const at = timeOf(bestArtifactDate(o))
       return { resource: o, at: Number.isFinite(at) ? at : Number.NEGATIVE_INFINITY }
     })
-    .sort((a, b) => a.at - b.at)
+    .sort(byTime)
 }
 
 /** Whether item 9 was answered zero at, or after, the latest screen on file. */
@@ -385,9 +399,17 @@ interface TierPoint {
   observation: ObservationResource
 }
 
-/** Every harmonized tier on the record, oldest first. */
+/**
+ * The tier recorded at each instant, oldest first.
+ *
+ * ⚠️ **One point per instant, and the highest tier is the one that counts.** One
+ * visit can record two tiers at one time, and a server may list them in either
+ * order; until 2026-12-23 the last listed won, so the same record could read
+ * high risk or low. The losers are dropped rather than sorted below the winner:
+ * left in, a lower one would break the run of a tier the patient never left.
+ */
 function tierHistory(slice: PatientSlice): TierPoint[] {
-  return (slice.observations ?? [])
+  const points = (slice.observations ?? [])
     .filter(isRiskConcept)
     .map(o => {
       const date = bestArtifactDate(o)
@@ -399,7 +421,13 @@ function tierHistory(slice: PatientSlice): TierPoint[] {
       }
     })
     .filter((t): t is TierPoint => !!t.code && Number.isFinite(t.at))
-    .sort((a, b) => a.at - b.at)
+    .sort(
+      (a, b) =>
+        a.at - b.at ||
+        tierRank(a.code) - tierRank(b.code) ||
+        byTime({ at: a.at, resource: a.observation }, { at: b.at, resource: b.observation }),
+    )
+  return points.filter((t, i) => t.at !== points[i + 1]?.at)
 }
 
 /* ─── Finding the steps in the protocol ─────────────────────── */

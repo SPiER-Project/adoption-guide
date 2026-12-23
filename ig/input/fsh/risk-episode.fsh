@@ -226,7 +226,7 @@ Description: "Why the active suicide-safer care episode was closed. Populated wh
 Extension: EpisodeCurrentRiskTierExtension
 Id: episode-current-risk-tier
 Title: "Suicide-Risk Episode Current Risk Tier"
-Description: "The episode's CURRENT suicide-risk tier, on the shared instrument-agnostic vocabulary (concept-layer.fsh). This is a denormalized cache of the most recent SPiERSuicideRiskConcept Observation, carried on the episode so a work-queue query can filter and sort by tier without joining the observation history. The Observation history remains the source of truth; producers MUST refresh this when a newer risk Observation is recorded."
+Description: "The episode's CURRENT suicide-risk tier, on the shared instrument-agnostic vocabulary (concept-layer.fsh). This is a denormalized cache of the most recent SPiERSuicideRiskConcept Observation, carried on the episode so a work-queue query can filter and sort by tier without joining the observation history. The Observation history remains the source of truth; producers MUST refresh this when a newer risk Observation is recorded. When the most recent Observations share a time and record different tiers, the highest tier is the current one."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element

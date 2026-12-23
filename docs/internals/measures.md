@@ -122,6 +122,7 @@ and disagreed on one case no patient reached: with nothing but tied assessments,
 the CQL excluded the patient and `measures.ts` scored a miss. Both now pair the
 last two *times*, and where the earlier assessments tie, the highest tier sets the
 interval. The parity test also reverses every patient's records and fails an
-answer that moves. Two things it does not cover: two episodes starting at one
-instant, which no patient has, and the pathway evaluator, whose current tier is
-still the last-listed of a tie (`tierHistory` in `pathwayEvaluation.ts`).
+answer that moves. It does not cover two episodes starting at one instant, which
+no patient has. The chart follows the same rule since 2026-12-23 (`tierHistory`
+in `pathwayEvaluation.ts`), and `tests/recordOrder.test.ts` holds the chart and
+the caseload row to it.

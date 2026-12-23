@@ -91,6 +91,9 @@ export const RISK_TIERS: CodedOption[] = [
   { code: 'imminent', display: 'Imminent risk' },
 ]
 
+/** `RISK_TIERS` is published lowest first, so a tier's index is its rank. */
+export const tierRank = (tier: string | undefined): number => RISK_TIERS.findIndex(t => t.code === tier)
+
 export const SAFETY_TASK_TYPES: CodedOption[] = [
   { code: 'reassessment-due', display: 'Reassessment due' },
   { code: 'assessment-needed', display: 'Assessment needed' },

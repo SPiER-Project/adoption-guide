@@ -49,7 +49,7 @@ import {
   isOutreachAttempt,
 } from './followUp'
 import {
-  RISK_TIERS,
+  tierRank,
   CLOSURE_REASON_EXT,
   EPISODE_PROFILE,
   RISK_TIER_SYSTEM,
@@ -626,9 +626,6 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
     return gapDays <= interval
   },
 }
-
-/** `RISK_TIERS` is published lowest first, so a tier's index is its rank. */
-const tierRank = (tier: string | undefined): number => RISK_TIERS.findIndex(t => t.code === tier)
 
 /**
  * The most recent completed interval: between the last two assessment TIMES in

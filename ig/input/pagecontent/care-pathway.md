@@ -32,7 +32,9 @@ Each tier group is gated on an applicability condition over the episode's
 `episode-current-risk-tier` extension, which caches the most recent
 [SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html)
 Observation, LOINC `93374-7` valued from
-[SPiERSuicideRiskTier](CodeSystem-spier-suicide-risk-tier.html). It is the same
+[SPiERSuicideRiskTier](CodeSystem-spier-suicide-risk-tier.html). When the most
+recent Observations share a time and record different tiers, the highest is the
+current tier. The gate is the same
 expression shape, over the same extension and code system, that
 [PlanDefinition/SPiERReassessmentSchedule](PlanDefinition-SPiERReassessmentSchedule.html)
 uses for its cadences, so an engine that evaluates one evaluates the other.
