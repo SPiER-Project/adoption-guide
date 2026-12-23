@@ -136,7 +136,7 @@ Title: "SPiER PSS-3 Screening Result Observation"
 Description: "An Observation representing the binary suicide-risk result of a Patient Safety Screener 3. The value identifies one of two result tiers (negative / positive) using a SPiER-local CodeSystem."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource

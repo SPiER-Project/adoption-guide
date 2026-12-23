@@ -2,7 +2,9 @@ RESTful patterns for reading and writing SPiER data on a FHIR R4 server, in
 the style of [US Core Quick Starts](https://hl7.org/fhir/us/core/). They are
 illustrative: SPiER defines no server API and no SearchParameters of its own,
 and every parameter below is a standard R4 one. Replace `[base]` with the
-server's FHIR base URL and `[id]` with the patient's logical id.
+server's FHIR base URL and `[id]` with the patient's logical id. Which
+parameters each role supports, and how strongly, is in its
+[CapabilityStatement](conformance.html#searching).
 
 ### By instrument
 
@@ -16,7 +18,7 @@ result profile and a worked response; every Questionnaire canonical is
 One pattern for every form:
 
 ```
-GET [base]/QuestionnaireResponse?questionnaire=http://thespierproject.org/fhir/Questionnaire/[questionnaire-id]&subject=Patient/[id]
+GET [base]/QuestionnaireResponse?questionnaire=http://thespierproject.org/fhir/Questionnaire/[questionnaire-id]&patient=[id]
 ```
 
 | Instrument | `[questionnaire-id]` |
@@ -40,7 +42,7 @@ How a result is found depends on what it is coded with.
 **Results with a code of their own.** Search on the code:
 
 ```
-GET [base]/Observation?code=[system]|[code]&subject=Patient/[id]
+GET [base]/Observation?code=[system]|[code]&patient=[id]
 ```
 
 | Result | `[system]` | `[code]` |
@@ -60,7 +62,7 @@ system of their own; add it as `value-concept`, where a token of `system|` with
 no code matches any code in that system:
 
 ```
-GET [base]/Observation?code=http://loinc.org|93374-7&value-concept=http://thespierproject.org/fhir/CodeSystem/[value-system]|&subject=Patient/[id]
+GET [base]/Observation?code=http://loinc.org|93374-7&value-concept=http://thespierproject.org/fhir/CodeSystem/[value-system]|&patient=[id]
 ```
 
 | Result | `[value-system]` |
@@ -78,8 +80,8 @@ tier's. Only the profile tells them apart, where the server supports
 `_profile`:
 
 ```
-GET [base]/Observation?_profile=http://thespierproject.org/fhir/StructureDefinition/spier-pss-full-risk-level&subject=Patient/[id]
-GET [base]/Observation?_profile=http://thespierproject.org/fhir/StructureDefinition/spier-safet-risk-level&subject=Patient/[id]
+GET [base]/Observation?_profile=http://thespierproject.org/fhir/StructureDefinition/spier-pss-full-risk-level&patient=[id]
+GET [base]/Observation?_profile=http://thespierproject.org/fhir/StructureDefinition/spier-safet-risk-level&patient=[id]
 ```
 
 SPiER has not yet published a distinguishing code; see
@@ -94,9 +96,9 @@ SPiER has not yet published a distinguishing code; see
   are each a **CarePlan** with one activity per step or section.
 
 ```
-GET [base]/Condition?category=http://thespierproject.org/fhir/CodeSystem/cams-driver-category|suicide-driver&subject=Patient/[id]
-GET [base]/CarePlan?_profile=http://thespierproject.org/fhir/StructureDefinition/spier-stanley-brown-safety-plan&subject=Patient/[id]
-GET [base]/CarePlan?_profile=http://thespierproject.org/fhir/StructureDefinition/spier-crisis-response-plan&subject=Patient/[id]
+GET [base]/Condition?category=http://thespierproject.org/fhir/CodeSystem/cams-driver-category|suicide-driver&patient=[id]
+GET [base]/CarePlan?_profile=http://thespierproject.org/fhir/StructureDefinition/spier-stanley-brown-safety-plan&patient=[id]
+GET [base]/CarePlan?_profile=http://thespierproject.org/fhir/StructureDefinition/spier-crisis-response-plan&patient=[id]
 ```
 
 The two safety plans share a section vocabulary, so they are distinguished by
@@ -116,7 +118,7 @@ value's code system instead: the tier is always valued from
 search on `system|` with no code matches any code in that system:
 
 ```
-GET [base]/Observation?code=http://loinc.org|93374-7&value-concept=http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier|&subject=Patient/[id]
+GET [base]/Observation?code=http://loinc.org|93374-7&value-concept=http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier|&patient=[id]
 ```
 
 This still returns the PSS-Full and SAFE-T results, which are valued on the
@@ -139,24 +141,26 @@ any part of it. R4 has no cross-type search on a common parameter, so it is one
 read per type; the value is identical in every one:
 
 ```
-GET [base]/Observation?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&subject=Patient/[id]
-GET [base]/Condition?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&subject=Patient/[id]
-GET [base]/CarePlan?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&subject=Patient/[id]
-GET [base]/ServiceRequest?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&subject=Patient/[id]
-GET [base]/Communication?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&subject=Patient/[id]
-GET [base]/Procedure?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&subject=Patient/[id]
-GET [base]/DocumentReference?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&subject=Patient/[id]
-GET [base]/Consent?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=Patient/[id]
-GET [base]/Flag?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&subject=Patient/[id]
+GET [base]/Observation?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
+GET [base]/Condition?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
+GET [base]/CarePlan?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
+GET [base]/ServiceRequest?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
+GET [base]/Communication?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
+GET [base]/Procedure?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
+GET [base]/DocumentReference?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
+GET [base]/Consent?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
 ```
 
-Three exceptions, because R4 gives these types no `category`:
+Four exceptions, because R4 has no `category` search for these types:
 
 - `Appointment` carries the same coding in `serviceCategory`, so only the
   parameter **name** changes:
-  `GET [base]/Appointment?service-category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=Patient/[id]`
+  `GET [base]/Appointment?service-category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]`
 - `EpisodeOfCare` is reached by its required type:
-  `GET [base]/EpisodeOfCare?type=http://thespierproject.org/fhir/CodeSystem/spier-episode-type|suicide-safer-care&patient=Patient/[id]`
+  `GET [base]/EpisodeOfCare?type=http://thespierproject.org/fhir/CodeSystem/spier-episode-type|suicide-safer-care&patient=[id]`
+- `Flag` carries the coding in `category`, but R4 defines no parameter that
+  searches it. Read the patient's flags and filter on it:
+  `GET [base]/Flag?patient=[id]`
 - `Task` is deliberately untagged and reached by `encounter` or `based-on`
   (below).
 
@@ -174,7 +178,7 @@ hops on stock search parameters:
 
 ```
 GET [base]/Encounter?episode-of-care=EpisodeOfCare/[episode-id]
-GET [base]/Observation?encounter=Encounter/[encounter-id]&subject=Patient/[id]
+GET [base]/Observation?encounter=Encounter/[encounter-id]&patient=[id]
 GET [base]/QuestionnaireResponse?encounter=Encounter/[encounter-id]
 GET [base]/CarePlan?encounter=Encounter/[encounter-id]
 GET [base]/ServiceRequest?encounter=Encounter/[encounter-id]

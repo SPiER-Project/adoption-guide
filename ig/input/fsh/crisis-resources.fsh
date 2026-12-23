@@ -61,7 +61,7 @@ Description: "A Communication recording that one or more patient-facing crisis r
 * ^status = #draft
 * ^experimental = true
 * status 1..1
-* status = #completed (exactly)
+* status from SPiERCompletedActStatus (required)
 * subject 1..1
 * subject only Reference(Patient)
 * sent 1..1

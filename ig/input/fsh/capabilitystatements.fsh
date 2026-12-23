@@ -22,6 +22,20 @@
 // =============================================================
 
 
+// A search parameter a role supports, with how strongly. Every one is a standard
+// R4 parameter; SPiER defines none. `definition` is the last part of its URL:
+// R4 names some by type and some as shared (`clinical-patient`).
+// SHALL is kept to what finds a patient's record at all; what only narrows it is
+// SHOULD. The published queries are Quick Starts, and tests/igConformance.test.ts
+// holds the two to each other.
+RuleSet: Search(name, type, definition, expectation)
+* searchParam[+].name = "{name}"
+* searchParam[=].type = #{type}
+* searchParam[=].definition = "http://hl7.org/fhir/SearchParameter/{definition}"
+* searchParam[=].extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
+* searchParam[=].extension[=].valueCode = #{expectation}
+
+
 // Expectations (decided 2026-11-23): one instrument plus the risk concept is
 // enough to claim this role. "At least one instrument result profile" cannot
 // be said with the expectation extension, which marks one element at a time,
@@ -45,7 +59,7 @@ Usage: #definition
 * format[+] = #xml
 * rest[+]
   * mode = #server
-  * documentation = "Captures screening data and writes the SPiER resources as discrete data. The minimum is one screening or assessment instrument: its QuestionnaireResponse, its result, and the suicide-risk concept derived from it. Every other resource type is optional; a source that supports one SHALL write it to the profile listed and support the interactions listed."
+  * documentation = "Captures screening data and writes the SPiER resources as discrete data. The minimum is one screening or assessment instrument: its QuestionnaireResponse, its result, and the suicide-risk concept derived from it. Every other resource type is optional; a source that supports one SHALL write it to the profile listed, support the interactions listed, and support its search parameters as strongly as each is marked."
   * resource[+]
     * type = #QuestionnaireResponse
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -53,6 +67,10 @@ Usage: #definition
     * interaction[+].code = #create
     * interaction[+].code = #update
     * interaction[+].code = #read
+    * interaction[+].code = #search-type
+    * insert Search(patient, reference, QuestionnaireResponse-patient, SHALL)
+    * insert Search(questionnaire, reference, QuestionnaireResponse-questionnaire, SHOULD)
+    * insert Search(encounter, reference, QuestionnaireResponse-encounter, SHOULD)
   * resource[+]
     * type = #Observation
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -100,6 +118,14 @@ Usage: #definition
     * interaction[+].code = #create
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, Observation-category, SHALL)
+    * insert Search(code, token, clinical-code, SHALL)
+    * insert Search(value-concept, token, Observation-value-concept, SHOULD)
+    * insert Search(date, date, clinical-date, SHOULD)
+    * insert Search(status, token, Observation-status, SHOULD)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
+    * insert Search(_profile, uri, Resource-profile, SHOULD)
   * resource[+]
     * type = #Condition
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -113,6 +139,9 @@ Usage: #definition
     * supportedProfile[=].extension[=].valueCode = #MAY
     * interaction[+].code = #create
     * interaction[+].code = #read
+    * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, Condition-category, SHOULD)
   * resource[+]
     * type = #CarePlan
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -132,6 +161,11 @@ Usage: #definition
     * supportedProfile[=].extension[=].valueCode = #MAY
     * interaction[+].code = #create
     * interaction[+].code = #read
+    * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, CarePlan-category, SHOULD)
+    * insert Search(encounter, reference, CarePlan-encounter, SHOULD)
+    * insert Search(_profile, uri, Resource-profile, SHOULD)
   // ─── Stage 4–7 workflow resources ───
   // Required for TL-044/TL-045: an extract or a shared bundle is only as
   // complete as the resource types the source system will hand over.
@@ -146,6 +180,9 @@ Usage: #definition
     * interaction[+].code = #create
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, Procedure-category, SHOULD)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
   * resource[+]
     * type = #Communication
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -166,6 +203,9 @@ Usage: #definition
     * interaction[+].code = #create
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, Communication-patient, SHALL)
+    * insert Search(category, token, Communication-category, SHOULD)
+    * insert Search(encounter, reference, Communication-encounter, SHOULD)
   * resource[+]
     * type = #DocumentReference
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -177,6 +217,9 @@ Usage: #definition
     * interaction[+].code = #create
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, DocumentReference-category, SHOULD)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
   * resource[+]
     * type = #ServiceRequest
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -189,6 +232,9 @@ Usage: #definition
     * interaction[+].code = #update
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, ServiceRequest-category, SHOULD)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
   * resource[+]
     * type = #Appointment
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -201,6 +247,8 @@ Usage: #definition
     * interaction[+].code = #update
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, Appointment-patient, SHALL)
+    * insert Search(service-category, token, Appointment-service-category, SHOULD)
   * resource[+]
     * type = #Consent
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -212,6 +260,8 @@ Usage: #definition
     * interaction[+].code = #create
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, Consent-category, SHOULD)
   * resource[+]
     * type = #Encounter
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -224,6 +274,8 @@ Usage: #definition
     * interaction[+].code = #update
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(episode-of-care, reference, Encounter-episode-of-care, SHOULD)
   * resource[+]
     * type = #EpisodeOfCare
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -236,6 +288,9 @@ Usage: #definition
     * interaction[+].code = #update
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(type, token, clinical-type, SHOULD)
+    * insert Search(status, token, EpisodeOfCare-status, SHOULD)
   * resource[+]
     * type = #Flag
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -247,6 +302,9 @@ Usage: #definition
     * interaction[+].code = #create
     * interaction[+].code = #update
     * interaction[+].code = #read
+    * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
   * resource[+]
     * type = #Task
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -259,6 +317,9 @@ Usage: #definition
     * interaction[+].code = #update
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, Task-patient, SHALL)
+    * insert Search(encounter, reference, Task-encounter, SHOULD)
+    * insert Search(based-on, reference, Task-based-on, SHOULD)
 
 
 // Expectations (decided 2026-11-23): the minimum mirrors the source minimum,
@@ -289,6 +350,9 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, QuestionnaireResponse-patient, SHALL)
+    * insert Search(questionnaire, reference, QuestionnaireResponse-questionnaire, SHOULD)
+    * insert Search(encounter, reference, QuestionnaireResponse-encounter, SHOULD)
   * resource[+]
     * type = #Observation
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -335,6 +399,14 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, Observation-category, SHALL)
+    * insert Search(code, token, clinical-code, SHALL)
+    * insert Search(value-concept, token, Observation-value-concept, SHOULD)
+    * insert Search(date, date, clinical-date, SHOULD)
+    * insert Search(status, token, Observation-status, SHOULD)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
+    * insert Search(_profile, uri, Resource-profile, SHOULD)
   * resource[+]
     * type = #Condition
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -347,6 +419,9 @@ Usage: #definition
     * supportedProfile[=].extension[=].valueCode = #MAY
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, Condition-category, SHOULD)
   * resource[+]
     * type = #CarePlan
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -365,6 +440,11 @@ Usage: #definition
     * supportedProfile[=].extension[=].valueCode = #MAY
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, CarePlan-category, SHOULD)
+    * insert Search(encounter, reference, CarePlan-encounter, SHOULD)
+    * insert Search(_profile, uri, Resource-profile, SHOULD)
   // The Stage 4–7 workflow resources move across organizations too — a
   // transition bundle that drops the referral, the appointment, or the
   // episode loses exactly the context the receiving site needs.
@@ -378,6 +458,9 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, Procedure-category, SHOULD)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
   * resource[+]
     * type = #Communication
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -397,6 +480,9 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, Communication-patient, SHALL)
+    * insert Search(category, token, Communication-category, SHOULD)
+    * insert Search(encounter, reference, Communication-encounter, SHOULD)
   * resource[+]
     * type = #DocumentReference
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -407,6 +493,9 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, DocumentReference-category, SHOULD)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
   * resource[+]
     * type = #ServiceRequest
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -417,6 +506,9 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, ServiceRequest-category, SHOULD)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
   * resource[+]
     * type = #Appointment
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -427,6 +519,8 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, Appointment-patient, SHALL)
+    * insert Search(service-category, token, Appointment-service-category, SHOULD)
   * resource[+]
     * type = #Consent
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -438,6 +532,8 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(category, token, Consent-category, SHOULD)
   * resource[+]
     * type = #EpisodeOfCare
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -448,6 +544,9 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(type, token, clinical-type, SHOULD)
+    * insert Search(status, token, EpisodeOfCare-status, SHOULD)
   * resource[+]
     * type = #Encounter
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -459,6 +558,8 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(episode-of-care, reference, Encounter-episode-of-care, SHOULD)
   * resource[+]
     * type = #Flag
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -470,6 +571,8 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(encounter, reference, clinical-encounter, SHOULD)
   * resource[+]
     * type = #Task
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -481,6 +584,9 @@ Usage: #definition
     * interaction[+].code = #read
     * interaction[+].code = #search-type
     * interaction[+].code = #create
+    * insert Search(patient, reference, Task-patient, SHALL)
+    * insert Search(encounter, reference, Task-encounter, SHOULD)
+    * insert Search(based-on, reference, Task-based-on, SHOULD)
   // Optional. The pilot's second phase surfaces results through an HIE's
   // existing bulk infrastructure, and the definition is the one the Quality
   // Reporter names.
@@ -557,21 +663,30 @@ Usage: #definition
     * supportedProfile[=].extension[=].valueCode = #MAY
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(code, token, clinical-code, SHALL)
+    * insert Search(value-concept, token, Observation-value-concept, SHOULD)
   * resource[+]
     * type = #QuestionnaireResponse
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
     * interaction[+].code = #read
+    * interaction[+].code = #search-type
+    * insert Search(patient, reference, QuestionnaireResponse-patient, SHALL)
   * resource[+]
     * type = #Condition
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
     * interaction[+].code = #read
+    * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
   * resource[+]
     * type = #CarePlan
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
     * interaction[+].code = #read
+    * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
   // Optional higher-fidelity reads of the shared safety context (TL-045).
   // A consumer that surfaces risk at the point of care is usually also the
   // system that needs to know an episode is open and who owns follow-up.
@@ -585,6 +700,7 @@ Usage: #definition
     * supportedProfile[=].extension[=].valueCode = #MAY
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
   * resource[+]
     * type = #Encounter
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -595,12 +711,16 @@ Usage: #definition
     * supportedProfile[=].extension[=].valueCode = #MAY
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
+    * insert Search(episode-of-care, reference, Encounter-episode-of-care, SHOULD)
   * resource[+]
     * type = #Flag
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
     * documentation = "MAY read the chart banner. Note it deliberately carries no clinical detail: a consumer needing tier must read the episode or the concept Observation."
     * interaction[+].code = #read
+    * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
   * resource[+]
     * type = #Communication
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -608,6 +728,7 @@ Usage: #definition
     * documentation = "MAY read the suicide-safety handoff and follow-up contacts."
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, Communication-patient, SHALL)
   * resource[+]
     * type = #Appointment
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -615,6 +736,7 @@ Usage: #definition
     * documentation = "MAY read the follow-up appointment and its status."
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, Appointment-patient, SHALL)
   * resource[+]
     * type = #Consent
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -625,6 +747,7 @@ Usage: #definition
     * supportedProfile[=].extension[=].valueCode = #SHALL
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(patient, reference, clinical-patient, SHALL)
 
 
 // ─── Stage 8: the quality-reporting role ─────────────────────
@@ -661,6 +784,7 @@ Usage: #definition
     * documentation = "The eight SPiER suicide-safer care measures: screen-to-assessment, risk status documented, safety plan before discharge, lethal means counseling, follow-up timeliness, caring-contact adherence, referral loop closure, and reassessment on time. A reporter SHALL be able to resolve the Measure and its referenced Library in order to know what it is computing. (No supportedProfile is listed: SPiER constrains no Measure profile, it publishes Measure instances.)"
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(url, uri, Measure-url, SHOULD)
   // No #Library requirement entry of its own. SPiER DOES publish the measure
   // logic Library (Library/SPiERSuicideSaferCareMeasures, compiled from
   // ig/input/cql/ by the IG Publisher since #212), and the documentation above
@@ -675,6 +799,8 @@ Usage: #definition
     * interaction[+].code = #create
     * interaction[+].code = #read
     * interaction[+].code = #search-type
+    * insert Search(measure, reference, MeasureReport-measure, SHOULD)
+    * insert Search(period, date, MeasureReport-period, SHOULD)
   // TL-044. Named as an operation rather than a profile because an export is
   // a serialization of resources that already exist — see the
   // ExportSuicideSaferCareData ActivityDefinition.

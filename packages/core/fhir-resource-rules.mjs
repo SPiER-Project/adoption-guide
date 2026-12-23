@@ -352,15 +352,25 @@ export function validateResource(resource, { expectedType, patientId, where = 'r
     return out
   }
 
-  /** Every Coding inside a CodeableConcept | Coding | code value. */
+  /**
+   * Every Coding inside a CodeableConcept | Coding | code value. A `code` element
+   * (`status`) is a string whose system the binding implies, marked `bare` so it
+   * is not mistaken for a Coding that left its system out, which is a defect.
+   */
   function codingsOf(value) {
     if (value === null || value === undefined) return []
-    if (typeof value === 'string') return [{ code: value }]
+    if (typeof value === 'string') return [{ code: value, bare: true }]
     if (Array.isArray(value)) return value.flatMap(codingsOf)
     if (typeof value !== 'object') return []
     if (Array.isArray(value.coding)) return value.coding
     if ('code' in value || 'system' in value) return [value]
     return []
+  }
+
+  /** Whether an expanded ValueSet (`system|code` keys) holds a coding. */
+  function isMember(members, coding) {
+    if (!coding.bare) return members.has(`${coding.system ?? ''}|${coding.code}`)
+    return [...members].some((key) => key.slice(key.lastIndexOf('|') + 1) === coding.code)
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -422,8 +432,7 @@ export function validateResource(resource, { expectedType, patientId, where = 'r
         if (members) {
           for (const coding of values.flatMap(codingsOf)) {
             if (!coding?.code) continue
-            const key = `${coding.system ?? ''}|${coding.code}`
-            if (!members.has(key)) {
+            if (!isMember(members, coding)) {
               fail(
                 `${where}: ${sd.type}.${path} — ${coding.system ?? '(no system)'}#${coding.code} is not ` +
                   `in the required binding ${el.binding.valueSet}`,
@@ -451,7 +460,7 @@ export function validateResource(resource, { expectedType, patientId, where = 'r
     }
     for (const coding of values.flatMap(codingsOf)) {
       if (!coding?.code) continue
-      if (!members.has(`${coding.system ?? ''}|${coding.code}`)) {
+      if (!isMember(members, coding)) {
         fail(
           `${label} — ${coding.system ?? '(no system)'}#${coding.code} is not in the required ` +
             `binding ${binding.valueSet}`,

@@ -30,7 +30,7 @@ Title: "SPiER PSS Full Risk Level Observation"
 Description: "The site-stratified suicide-risk level from the full Patient Safety Screener / Suicide Risk Screener. Value is a common suicide-risk tier (low / moderate / high) bound directly to the shared SPiER Suicide Risk Tier ValueSet, so the combined screen lands on the concept layer without a per-instrument crosswalk."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource

@@ -104,7 +104,7 @@ Title: "SPiER SAFE-T Risk Level Observation"
 Description: "An Observation representing the clinician-determined suicide-risk level from a SAFE-T formulation. The value is a common suicide-risk tier (low / moderate / high) bound directly to the shared SPiER Suicide Risk Tier ValueSet, so SAFE-T lands on the concept layer without a per-instrument crosswalk."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource

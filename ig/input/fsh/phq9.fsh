@@ -16,7 +16,7 @@ Title: "SPiER PHQ-9 Total Score Observation"
 Description: "Integer total score (0–27) derived from a completed PHQ-9 QuestionnaireResponse. Severity tiers: 0–4 Minimal, 5–9 Mild, 10–14 Moderate, 15–19 Moderately Severe, 20+ Severe."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource
@@ -45,7 +45,7 @@ Title: "SPiER PHQ-9 Item 9 Observation"
 Description: "Discrete Observation for PHQ-9 item 9 (\"Thoughts that you would be better off dead or of hurting yourself\"). Value 0–3 reflects the four answer options; any value > 0 should advance the patient to Clarify Risk."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource

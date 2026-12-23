@@ -67,7 +67,7 @@ describe('PathwayProtocol — the pathway in the embedded panel', () => {
     // which returns null without inspection, and this page never provides it.
     // A clinician reads what the tier IS, not the expression that computes it.
     expect(document.querySelector('details')).toBeNull()
-    expect(document.body.textContent).not.toMatch(/%episode|%phq9Item9Observation/)
+    expect(document.body.textContent).not.toMatch(/%episode|%latestItem9/)
     expect(document.querySelector('.pathway-spine')!.textContent).not.toContain(
       'http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs',
     )

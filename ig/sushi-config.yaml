@@ -317,7 +317,10 @@ groups:
       - CodeSystem/spier-suicide-risk-tier
       - CodeSystem/spier-tier-derivation
       - ValueSet/spier-coding-verification-status-vs
+      - ValueSet/spier-completed-act-status
       - ValueSet/spier-concept-domain-vs
+      - ValueSet/spier-plan-status
+      - ValueSet/spier-result-status
       - ValueSet/spier-suicide-risk-tier-vs
       - ValueSet/spier-tier-derivation-vs
       - Observation/ExampleSuicideRiskConceptFromASQ

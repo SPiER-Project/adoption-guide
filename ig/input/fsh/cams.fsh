@@ -127,7 +127,7 @@ Title: "SPiER CAMS SSF Vital Observation"
 Description: "Integer rating (1–5) for one of the six Suicide Status Form (SSF) Core Assessment measures collected during CAMS Section A. Each SSF measure (psychological pain, stress, agitation, hopelessness, self-hate, overall risk) produces a separate Observation conformant to this profile so that EHRs can chart them longitudinally across CAMS sessions."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource
@@ -336,7 +336,7 @@ Description: "CarePlan capturing a CAMS Stabilization Plan, a CAMS-framework saf
 * ^status = #draft
 * ^experimental = true
 * status 1..1
-* status = #active (exactly)
+* status from SPiERPlanStatus (required)
 * intent 1..1
 * intent = #plan (exactly)
 * category 1..*
@@ -388,7 +388,7 @@ Description: "CarePlan capturing a CAMS Therapeutic Worksheet: the personal narr
 * ^status = #draft
 * ^experimental = true
 * status 1..1
-* status = #active (exactly)
+* status from SPiERPlanStatus (required)
 * intent 1..1
 * intent = #plan (exactly)
 * category 1..*
@@ -439,7 +439,7 @@ Title: "SPiER CAMS Outcome Disposition Observation"
 Description: "The disposition decision from the CAMS SSF-5 Outcome/Disposition final session. Follows the BSSA precedent: the Observation carries the generic LOINC 93374-7 ('Suicide risk level') and a SPiER-local disposition value (continue-cams / resolved / refer-adjunctive / higher-level-care). A care-disposition decision, not a risk tier."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource

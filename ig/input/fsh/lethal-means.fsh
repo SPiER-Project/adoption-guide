@@ -75,7 +75,7 @@ Description: "A Procedure recording that lethal-means safety counseling (e.g., C
 * ^status = #draft
 * ^experimental = true
 * status 1..1
-* status = #completed (exactly)
+* status from SPiERCompletedActStatus (required)
 * code 1..1
 * subject 1..1
 * subject only Reference(USCorePatientProfile)

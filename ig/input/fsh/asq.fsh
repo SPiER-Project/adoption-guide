@@ -151,7 +151,7 @@ Title: "SPiER ASQ Screening Result Observation"
 Description: "An Observation representing the disposition of an ASQ suicide-risk screen. The value identifies one of three result tiers (negative / non-acute-positive / acute-positive) using a SPiER-local CodeSystem."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 // Survey category should appear as one of the codings; not formally sliced
 // in v0.1 of the profile to keep the constraint readable. Future iterations
