@@ -349,6 +349,7 @@ describe('the write log, per patient', () => {
         patient?: string
         count: number
         byType: Record<string, number>
+        version: string
         writes: Array<{ patient: string }>
       },
     }
@@ -387,6 +388,22 @@ describe('the write log, per patient', () => {
     expect(res.status).toBe(200)
     expect(body.count).toBe(0)
     expect(body.byType).toEqual({})
+  })
+
+  it('versions one chart: an update in place moves it, another chart does not', async () => {
+    const env = await twoPatients()
+    const version = async () => (await writes(env, `?patient=${PATIENT}`)).body.version
+    const before = await version()
+    expect(await version()).toBe(before)
+
+    await env.state.add('patient-002', { resourceType: 'Observation' })
+    expect(await version()).toBe(before)
+
+    // Closing an episode is an update: same count, same types, new next step.
+    const [first] = await env.state.list()
+    await env.state.upsert(PATIENT, { ...first!.resource, status: 'completed' })
+    expect((await writes(env, `?patient=${PATIENT}`)).body.count).toBe(2)
+    expect(await version()).not.toBe(before)
   })
 
   it('still 503s with no DEMO_STORE binding, filter or not', async () => {

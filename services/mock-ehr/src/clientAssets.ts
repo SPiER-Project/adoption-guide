@@ -75,7 +75,7 @@ export function serveClientScript(file: string): Response | null {
 }
 
 /** 32-bit FNV-1a, as eight hex digits. A version tag, not a security hash. */
-function fnv1a(text: string): string {
+export function fnv1a(text: string): string {
   let hash = 0x811c9dc5
   for (let i = 0; i < text.length; i++) {
     hash ^= text.charCodeAt(i)

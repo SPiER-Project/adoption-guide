@@ -302,6 +302,16 @@ tests, which drive `app.request()` against those paths, are what proved the
 split changed nothing. `src/clientAssets.test.ts` fails a page that grows an
 inline `<script>` again.
 
+**The chart's cards follow the record, not the page load.** They were asked for
+once, so after a screen was saved in the panel the chart still recommended that
+screen until a reload. `/_admin/writes?patient=` now returns a `version`, a hash
+of that patient's stored writes, and the chart asks for cards again when it
+moves. ⚠️ Not `count`: closing an episode is a `PUT`, which changes the next step
+and leaves the count and the types alone. The poll runs only while the panel is
+open, so closing it checks once more. `tests/mockEhrCdsCards.test.ts` runs the
+whole client module in jsdom, because the defect was wiring; it sits in the root
+suite because jsdom is a root dependency.
+
 ## Hosted origins: one file, and the configs that repeat it
 
 Until 2026-09-20 the five hosted origins — four `workers.dev` Workers and the
