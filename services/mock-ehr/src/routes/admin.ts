@@ -10,6 +10,7 @@ import {
   creatableTypes,
   isCapabilityProfile,
 } from '../capability'
+import { fnv1a } from '../clientAssets'
 import { RESOURCES_BY_KEY } from '../fixtures'
 import { problemsOf } from '../chartRecord'
 import { servedConditionsFor } from '../fhirResponses'
@@ -159,6 +160,10 @@ adminRoutes.post('/_admin/launch', async (c) => {
  * answer to that question whether or not the server holds the chart — a 404
  * here would make the chart page's readout fail loudly for a patient whose
  * only sin is being clean.
+ *
+ * `version` changes whenever any of these writes does, an update in place
+ * included, which leaves `count` and `byType` as they were. The chart asks for
+ * its CDS cards again when it moves.
  */
 adminRoutes.get('/_admin/writes', async (c) => {
   const store = storeFor(envOf(c))
@@ -169,6 +174,7 @@ adminRoutes.get('/_admin/writes', async (c) => {
   return c.json({
     ...(only ? { patient: only } : {}),
     count: writes.length,
+    version: fnv1a(JSON.stringify(writes)),
     byType: writes.reduce<Record<string, number>>((acc, w) => {
       const type = String(w.resource.resourceType)
       acc[type] = (acc[type] ?? 0) + 1

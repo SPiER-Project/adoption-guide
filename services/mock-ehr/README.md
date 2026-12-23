@@ -498,7 +498,7 @@ about the frame, so the query now asks the frame.
 |---|---|
 | `POST /fhir/{Type}` | create — capability-gated, validated, patient-scoped. 201 + representation + `Location`, with a **server-minted** id (`srv-N`) |
 | `PUT /fhir/{Type}/{id}` | **update only** — 200, or **404** if this server does not already hold that id, **403** if the record it holds is another patient's |
-| `GET /_admin/writes` | the server's own account of what it stored |
+| `GET /_admin/writes` | the server's own account of what it stored; `version` moves with any create, update or reset, and is what makes an open chart ask for its CDS cards again |
 | `POST /_admin/reset` | discard the writes; the capability profile survives |
 
 Reads reflect writes: the fixtures and the store are merged keyed by `Type/id`,

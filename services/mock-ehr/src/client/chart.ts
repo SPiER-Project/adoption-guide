@@ -1,7 +1,7 @@
 /**
  * The chart page's behaviour: dock the panel over a SMART launch, subscribe to
- * the FHIRcast hub and announce this chart, ask this host for CDS cards, and
- * keep the server's own write log in view.
+ * the FHIRcast hub and announce this chart, and keep the CDS cards, the problem
+ * list and the server's own write log in step with the record.
  *
  * Was `chartScript()` in chartPage.ts — 408 lines of ES5 inside a template
  * literal, with the page's values interpolated as `var PATIENT = ${…}`. The
@@ -9,7 +9,7 @@
  * why that was the change that let this be a module.
  */
 import { errorText, must, readConfig, renderInline } from './config'
-import { rankCards } from './cdsRanking'
+import { cardRefresher, renderCards, type CdsCard } from './cdsCards'
 import { renderProblems } from './problems'
 import type { ChartClientConfig, ProblemLine } from './types'
 
@@ -89,6 +89,8 @@ must('close-panel').addEventListener('click', () => {
   // session alive would hide whether the next launch really re-authorizes.
   frame.src = 'about:blank'
   dock.hidden = true
+  // The poll below stops with the panel, so read what was saved since its last tick.
+  void refreshAllWrites()
 })
 
 interface LaunchResponse { launchUrl: string }
@@ -276,7 +278,7 @@ function postEvent(event: Record<string, unknown>, who: string): void {
 // Deliberately independent of the panel's scorecard: the ladder reporting on
 // itself and the server reporting on the same event are two statements, and
 // only two make it checkable.
-interface WritesResponse { count: number; byType: Record<string, number> }
+interface WritesResponse { count: number; byType: Record<string, number>; version: string }
 function refreshWrites(): Promise<void> {
   const out = must('writes-summary')
   return fetch('/_admin/writes')
@@ -308,13 +310,16 @@ function refreshWrites(): Promise<void> {
  * Failure is silence: the line stays hidden. An unreadable write log already
  * says so in the drawer, and a second copy of that error beside the launch
  * button would be a page shouting about its own plumbing.
+ *
+ * Returns the version of this chart's written record, or null if it could not
+ * be read, which is what decides whether the CDS cards are asked for again.
  */
-function refreshWrittenSince(): Promise<void> {
+function refreshWrittenSince(): Promise<string | null> {
   const out = must('written-since')
   return fetch('/_admin/writes?patient=' + encodeURIComponent(PATIENT))
     .then(res => (res.ok ? (res.json() as Promise<WritesResponse>) : null))
     .then((body) => {
-      if (!body || body.count === 0) { out.hidden = true; return }
+      if (!body || body.count === 0) { out.hidden = true; return body?.version ?? null }
       const n = body.count
       // Built as nodes rather than as an HTML string, the rule config.ts's
       // renderInline exists for — `n` is this server's own count and the rest
@@ -331,8 +336,9 @@ function refreshWrittenSince(): Promise<void> {
         document.createTextNode(' → Reset written data.'),
       )
       out.hidden = false
+      return body.version
     })
-    .catch(() => { out.hidden = true })
+    .catch(() => { out.hidden = true; return null })
 }
 
 /**
@@ -349,13 +355,8 @@ function refreshProblems(): Promise<void> {
 }
 
 function refreshAllWrites(): Promise<unknown> {
-  return Promise.all([refreshWrites(), refreshWrittenSince(), refreshProblems()])
+  return Promise.all([refreshWrites(), refreshWrittenSince().then(refreshCards), refreshProblems()])
 }
-void refreshAllWrites()
-// The panel writes on submit, inside a cross-origin frame we cannot observe,
-// so poll while it is open rather than pretending to know when it finished.
-setInterval(() => { if (!dock.hidden) void refreshAllWrites() }, 4000)
-
 // ── CDS Hooks patient-view ────────────────────────────────────────────────────
 // The page sends context only; this host attaches the patient's record
 // (`cdsPrefetch.ts`). hookInstance must be unique per call.
@@ -365,16 +366,7 @@ setInterval(() => { if (!dock.hidden) void refreshAllWrites() }, 4000)
 // both what CDS Hooks describes (the EHR calls the service) and the only way
 // the call can be signed at all — a browser that could sign would be a browser
 // holding the host's private key.
-interface CdsLink { type?: string; label: string; url?: string; appContext?: string }
-interface CdsCard {
-  summary?: string
-  detail?: string
-  indicator?: string
-  source?: { label?: string }
-  links?: CdsLink[]
-}
-
-fetch('/_admin/cds', {
+const loadCards = (): Promise<CdsCard[]> => fetch('/_admin/cds', {
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify({
@@ -400,140 +392,24 @@ fetch('/_admin/cds', {
     throw new Error(reason ? `HTTP ${res.status} — ${reason}` : `HTTP ${res.status}`)
   }
   return res.json() as Promise<{ cards?: CdsCard[] }>
-}).then((body) => {
-  // ⚠️ One renderer, not two. #581 also drew the top card as a sentence beside
-  // the launch button (`renderLaunchPitch` / `.launch__state`); the module's
-  // first row is now that same card, with its summary, a line of its detail AND
-  // a button that opens the panel on it — so keeping both would state one
-  // recommendation twice, two elements apart. What that function got right is
-  // kept: the ranking rule (`rankCards`) and hiding the fixture sentence.
-  renderCards(body.cards ?? [])
-}).catch((err: unknown) => {
-  // Names the SERVICE and says which hop this host was on, because the two
-  // failures a reader has to tell apart are "the service refused my identity"
-  // (401, from the service) and "this host never got there" (anything else).
-  must('cds-status').textContent =
-    `This EHR could not get recommendations from the CDS service at ${CDS_ENDPOINT} (${errorText(err)}).`
-})
+}).then(body => body.cards ?? [])
 
-/**
- * One recommendation, as a ROW inside the SPiER module.
- *
- * ⚠️ **It was a `.card` in a stack of cards, and that is the defect this
- * replaces.** Each recommendation had the same border, background and weight as
- * the launch card above it, so a chart with three of them offered a clinician
- * four equally loud things to press. Here the act is the row's title, the
- * trigger is the line under it, and the launch is one compact button at the end
- * — and only the primary one is on the page's surface at all.
- */
-function recRow(card: CdsCard): HTMLLIElement {
-  const li = document.createElement('li')
-  li.className = 'rec rec--' + (card.indicator || 'info')
+const refreshCards = cardRefresher(
+  loadCards,
+  cards => renderCards(cards, (intent, label) => { void launch(intent, label) }),
+  (err) => {
+    // Names the SERVICE and says which hop this host was on, because the two
+    // failures a reader has to tell apart are "the service refused my identity"
+    // (401, from the service) and "this host never got there" (anything else).
+    const status = must('cds-status')
+    const stale = must('cds-cards').childElementCount > 0 ? 'These recommendations may be out of date. ' : ''
+    status.textContent = stale
+      + `This EHR could not get recommendations from the CDS service at ${CDS_ENDPOINT} (${errorText(err)}).`
+    status.hidden = false
+  },
+)
 
-  const text = document.createElement('div')
-  text.className = 'rec__text'
-
-  const summary = document.createElement('p')
-  summary.className = 'rec__title'
-  summary.textContent = card.summary || ''
-  text.appendChild(summary)
-
-  if (card.detail) {
-    const detail = document.createElement('p')
-    detail.className = 'rec__why'
-    // Rendered as text, not markdown: the spec allows GFM in the detail field
-    // and a markdown renderer is not worth shipping to prove a launch works.
-    detail.textContent = card.detail
-    text.appendChild(detail)
-  }
-  li.appendChild(text)
-
-  // ⚠️ The source label used to be a third line on every card — "Source: SPiER
-  // Suicide-Safer Pathway", repeated once per recommendation, under a module
-  // whose bar already says SPiER. It is the row's title attribute now: still
-  // reachable, no longer said three times.
-  li.title = 'Source: ' + (card.source?.label || 'unknown')
-
-  const links = card.links ?? []
-  if (links.length > 0) {
-    const row = document.createElement('div')
-    row.className = 'rec__actions'
-    for (const link of links) {
-      if (link.type === 'smart') {
-        // The host mints the launch — the card supplies the app's launch URL
-        // and its appContext, never OAuth parameters.
-        const btn = document.createElement('button')
-        btn.type = 'button'
-        btn.className = 'btn btn--smart'
-        btn.textContent = link.label
-        btn.addEventListener('click', () => { void launch(intentOf(link), link.label) })
-        row.appendChild(btn)
-      } else {
-        // type: "absolute" — a plain deep link. Opened in a new tab rather
-        // than the panel: it is not a SMART launch and carries no context.
-        const a = document.createElement('a')
-        a.href = link.url ?? '#'
-        a.target = '_blank'
-        a.rel = 'noopener'
-        a.textContent = link.label + ' ↗'
-        row.appendChild(a)
-      }
-    }
-    li.appendChild(row)
-  }
-  return li
-}
-
-/**
- * The recommendations, ranked: the primary one on the surface, the rest nested.
- * The ranking rule itself is `rankCards` (cdsRanking.ts), which is a module of
- * its own so it can be tested without a DOM.
- */
-function renderCards(cards: CdsCard[]): void {
-  const status = must('cds-status')
-  const primaryList = must('cds-cards')
-  const moreList = must('cds-cards-more')
-  const more = must<HTMLDetailsElement>('cds-more')
-
-  if (cards.length === 0) {
-    // The evaluator's own answer, not an error: a patient with nothing
-    // outstanding gets no action card at all.
-    status.textContent = 'SPiER has nothing outstanding for this patient.'
-    return
-  }
-
-  const { primary, rest } = rankCards(cards)
-
-  for (const card of primary) primaryList.appendChild(recRow(card))
-  for (const card of rest) moreList.appendChild(recRow(card))
-
-  // ⚠️ The fixture sentence in the lede is now the stale half of one claim.
-  // `storyOf(patient.id).story` is static prose about the scenario ("No
-  // suicide-risk screening on file") and the row above is the live record;
-  // both would say one thing twice, in two tenses, with nothing saying which is
-  // current. Hidden rather than removed: when the service cannot be reached the
-  // fixture sentence is all there is, and that is the right fallback.
-  const story = document.getElementById('launch-story')
-  if (story) story.hidden = true
-
-  if (rest.length > 0) {
-    must('cds-more-summary').textContent = `Also due (${rest.length})`
-    more.hidden = false
-  }
-  // ⚠️ The status line is EVIDENCE once there is something on screen — "3 cards
-  // returned" is a fact about a protocol, not about this patient — so it goes
-  // quiet rather than counting. It speaks only when there is nothing to show or
-  // the call failed, which are the two cases a blank area cannot explain.
-  status.hidden = true
-}
-
-/** appContext is a JSON string per the CDS Hooks spec; tolerate anything else. */
-function intentOf(link: CdsLink): string | null {
-  if (!link.appContext) return null
-  try {
-    const parsed = JSON.parse(link.appContext) as { intent?: unknown }
-    return typeof parsed.intent === 'string' ? parsed.intent : null
-  } catch {
-    return null
-  }
-}
+void refreshAllWrites()
+// The panel writes on submit, inside a cross-origin frame we cannot observe,
+// so poll while it is open rather than pretending to know when it finished.
+setInterval(() => { if (!dock.hidden) void refreshAllWrites() }, 4000)
