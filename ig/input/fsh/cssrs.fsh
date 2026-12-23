@@ -124,7 +124,7 @@ Title: "SPiER C-SSRS Risk Level Observation"
 Description: "Derived risk-level Observation produced by either the C-SSRS Screener or the full C-SSRS Lifetime/Recent assessment. Value is one of none/low/moderate/high from the SPiER C-SSRS risk-level CodeSystem."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource

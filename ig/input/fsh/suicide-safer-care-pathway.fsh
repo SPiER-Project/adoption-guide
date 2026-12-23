@@ -95,6 +95,8 @@ InstanceOf: PlanDefinition
 Title: "Suicide Safer Care Pathway"
 Description: "The SPiER suicide-safer care clinical protocol: universal depression screening with a suicidality item, a positive-screen gate, a clarifying suicide-risk assessment, and the obligations that follow from the resulting risk tier."
 Usage: #definition
+* insert OpenEpisodeVariable
+* insert LatestItem9Variable
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERSuicideSaferCarePathway"
 * name = "SPiERSuicideSaferCarePathway"
 * version = "0.1.0"
@@ -194,7 +196,7 @@ Usage: #definition
 //
 // The FHIRPath is deliberately the exact shape SPiERClarifyRiskStage already
 // publishes for the same question (pathway-stages.fsh, `on-phq9-item9-positive`)
-// — a `%variable` bound by the action's own trigger, an `.exists()` guard, and a
+// — a `%variable` the plan declares, an `.exists()` guard, and a
 // literal comparison. That expression compiles cleanly through the IG Publisher
 // today, which is the only static analyser SPiER has for FHIRPath (#92), so
 // reusing its shape is a deliberate risk reduction rather than a copy.
@@ -220,7 +222,7 @@ Usage: #definition
   * condition[+]
     * kind = #applicability
     * expression.language = #text/fhirpath
-    * expression.expression = "%phq9Item9Observation.value.exists() and %phq9Item9Observation.value >= 1"
+    * expression.expression = "%latestItem9.entry.resource.value.exists() and %latestItem9.entry.resource.value >= 1"
   * documentation[+].type = #documentation
   * documentation[=].label = "Transportability"
   * documentation[=].display = "The gate is on a POSITIVE SCREEN, not on the PHQ-9. A site screening with a different instrument satisfies this step when that instrument's result crosswalks to a SPiERSuicideRiskTier above no-risk; the PHQ-9 item-9 condition below is the demonstrated realization of that gate."

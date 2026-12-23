@@ -16,7 +16,7 @@ Title: "SPiER SBQ-R Total Score Observation"
 Description: "Integer total score (3–18) derived from a completed SBQ-R QuestionnaireResponse. General-population clinical cutoff is ≥7 (93% sensitivity, 95% specificity); psychiatric inpatient cutoff is ≥8 (80%/91%)."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource

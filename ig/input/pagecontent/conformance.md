@@ -103,6 +103,24 @@ covers.
 Each minimum is reachable from the role upstream of it: a minimum source feeds
 a minimum intermediary, which feeds a minimum consumer.
 
+### Searching {#searching}
+
+Each role's CapabilityStatement marks every search parameter `SHALL` or
+`SHOULD`. A server SHALL support `patient` on every patient-level type it
+supports, and `category` and `code` on `Observation`. The rest narrow a search
+and are `SHOULD`; where a server lacks one, a client reads by `patient` and
+filters what comes back. All are standard R4 parameters.
+[Quick Starts](quick-starts.html) uses them.
+
+### Correcting a record {#correcting}
+
+A record keeps its profile when its status changes. The sets are
+[results](ValueSet-spier-result-status.html),
+[plans](ValueSet-spier-plan-status.html) and
+[completed acts](ValueSet-spier-completed-act-status.html). A consumer SHALL NOT
+act on a result, plan or act marked `entered-in-error`, or on a plan marked
+`revoked`.
+
 ### The concept layer is screening-level
 
 The harmonized suicide-risk tier (generic LOINC `93374-7`) is a **derived,

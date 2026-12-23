@@ -37,7 +37,7 @@ Description: "A CarePlan derived from a completed Crisis Response Plan Questionn
 * ^status = #draft
 * ^experimental = true
 * status 1..1
-* status = #active (exactly)
+* status from SPiERPlanStatus (required)
 * intent 1..1
 * intent = #plan (exactly)
 * category 1..*

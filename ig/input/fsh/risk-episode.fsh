@@ -577,6 +577,7 @@ InstanceOf: PlanDefinition
 Title: "SPiER Reassessment Schedule"
 Description: "Per-tier suicide-risk reassessment cadence: how long after the last assessment the next one is due, as a function of the patient's current risk tier."
 Usage: #definition
+* insert OpenEpisodeVariable
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERReassessmentSchedule"
 * name = "SPiERReassessmentSchedule"
 * version = "0.1.0"

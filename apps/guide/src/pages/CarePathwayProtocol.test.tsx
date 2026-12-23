@@ -25,7 +25,7 @@ import { InspectContext } from '@spier/tool-views/context/InspectContext'
 afterEach(cleanup)
 
 const CANONICAL = 'http://thespierproject.org/fhir/PlanDefinition/SPiERSuicideSaferCarePathway'
-const FHIRPATH = /%episode\.extension\('http:\/\/thespierproject\.org\/fhir\/StructureDefinition\/episode-current-risk-tier'\)/
+const FHIRPATH = /%episode\.entry\.resource\.extension\('http:\/\/thespierproject\.org\/fhir\/StructureDefinition\/episode-current-risk-tier'\)/
 
 function renderPage(inspect: boolean) {
   const page = <CarePathwayProtocol />
@@ -73,7 +73,7 @@ describe('CarePathwayProtocol — the published protocol', () => {
     const drawer = summary.closest('details')!
     const exprs = [...drawer.querySelectorAll('pre')].map(pre => pre.textContent ?? '')
     expect(exprs.filter(e => FHIRPATH.test(e))).toHaveLength(4)
-    expect(exprs.some(e => e.includes('%phq9Item9Observation.value >= 1'))).toBe(true)
+    expect(exprs.some(e => e.includes('%latestItem9.entry.resource.value >= 1'))).toBe(true)
     expect(exprs.some(e => e.includes('44260-8'))).toBe(true)
     expect(exprs).toContain('http://thespierproject.org/fhir/ActivityDefinition/ShareCrisisResources')
     expect(exprs).toContain('http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs')
@@ -85,6 +85,6 @@ describe('CarePathwayProtocol — the published protocol', () => {
     expect(document.querySelector('details')).toBeNull()
     expect(screen.queryByText('The gates and references, as written')).toBeNull()
     expect(document.body.textContent).not.toMatch(FHIRPATH)
-    expect(document.body.textContent).not.toMatch(/%phq9Item9Observation/)
+    expect(document.body.textContent).not.toMatch(/%latestItem9/)
   })
 })

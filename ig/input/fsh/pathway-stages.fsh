@@ -103,6 +103,7 @@ Title: "Suicide Safer Care Pathway: Clarify Risk Stage"
 Description: "Stage 2 of 8: after a suicide-risk signal is identified, capture what is going on clinically and whether further action is needed. The clinical picture covers suicidal thoughts, plan, intent, behavior history, access to means, and risk and protective factors. Triggered by any positive screen: a harmonized suicide-risk concept with a positive interpretation, derived from an Identify Possible Risk screen."
 Usage: #definition
 * purpose = "The fully modelled clarify-risk activities are the C-SSRS Screener with Triage Points, the C-SSRS Full, and the CAMS SSF-5 (Sections A and B, interim re-ratings and the outcome/disposition). The Screener with Triage Points is the Suicide Safer Care Pathway's demonstrated realization of this step."
+* insert LatestItem9Variable
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERClarifyRiskStage"
 * name = "SPiERClarifyRiskStage"
 * version = "0.1.0"
@@ -192,7 +193,7 @@ Usage: #definition
     * kind = #applicability
     * expression
       * language = #text/fhirpath
-      * expression = "%phq9Item9Observation.value.exists() and %phq9Item9Observation.value > 0"
+      * expression = "%latestItem9.entry.resource.value.exists() and %latestItem9.entry.resource.value > 0"
 // ⚠️ The C-SSRS Screener is a CLARIFY RISK tool, not a screen — moved here from
 // the Identify stage on 2026-09-02. PlanDefinition/SPiERSuicideSaferCarePathway
 // names AdministerCSSRSScreener as the demonstrated realization of "assess

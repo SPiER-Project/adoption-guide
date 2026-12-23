@@ -164,3 +164,22 @@ not seen at all until 2026-10-06. The gate now also inventories every
 `.answer` and `.value<Type>` access in a mapper and fails any it cannot root at
 a `walkItems(…)` call or a `const` bound to one.
 
+## What the IG promises, checked from the reader's side
+
+`tests/igConformance.test.ts` holds three things no compiler or validator does.
+All three shipped broken until 2026-12-23, with every gate green.
+
+- **A role that serves searches says which.** The CapabilityStatements declared
+  `search-type` and no `searchParam`. The test ties them to the published Quick
+  Starts queries and to the chart's own reads, both ways of drifting. It does
+  not check that a parameter exists in R4: Quick Starts had published
+  `Flag?category=`, which does not. Look a new one up in the R4 core package.
+- **A record that conforms can still be corrected.** Twenty profiles fixed
+  `status` to the code a record is first written with, so an amended result or a
+  retracted plan stopped conforming. Bind `status` to one of the three sets in
+  `concept-layer.fsh`; never fix it.
+- **An engine can evaluate the published conditions.** R4 binds no variable from
+  a trigger's `name`, so `%episode` and `%phq9Item9Observation` were undefined.
+  A condition's variables are declared by the standard `variable` extension at
+  the plan's root, and the test evaluates every condition. SPiER's own runtime
+  selects branches by `action.code`, so nothing in the app would notice.

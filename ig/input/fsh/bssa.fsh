@@ -145,7 +145,7 @@ Title: "SPiER BSSA Disposition Result Observation"
 Description: "An Observation representing the clinician-selected disposition of a NIMH Brief Suicide Safety Assessment. The value identifies one of four dispositions (emergency psychiatric evaluation / further evaluation necessary / non-urgent follow-up / no intervention) using a SPiER-local CodeSystem."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * category 1..*
 * category.coding 1..*
 // Standard `survey` category + the Gravity-pattern domain tag, so this resource

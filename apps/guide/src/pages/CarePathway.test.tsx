@@ -133,7 +133,7 @@ describe('CarePathway — the explainer', () => {
       .map(sel => document.querySelector(sel)?.textContent ?? '')
       .join(' ')
     expect(prose).not.toMatch(/PlanDefinition/)
-    expect(document.body.textContent).not.toMatch(/%episode|%phq9Item9Observation/)
+    expect(document.body.textContent).not.toMatch(/%episode|%latestItem9/)
     expect(document.body.textContent).not.toMatch(/mapCSSRSScreener/)
   })
 

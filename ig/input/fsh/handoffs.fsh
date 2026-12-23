@@ -188,7 +188,7 @@ Description: "A documented suicide-safety handoff at a transition of care: who i
 * ^status = #draft
 * ^experimental = true
 * status 1..1
-* status = #completed (exactly)
+* status from SPiERCompletedActStatus (required)
 * subject 1..1
 * subject only Reference(Patient)
 * sent 1..1
@@ -211,7 +211,6 @@ Description: "The bundle of suicide-safety material given to a patient and/or th
 * ^status = #draft
 * ^experimental = true
 * status 1..1
-* status = #current (exactly)
 * subject 1..1
 * subject only Reference(USCorePatientProfile)
 * date 1..1

@@ -38,6 +38,9 @@ current tier. The gate is the same
 expression shape, over the same extension and code system, that
 [PlanDefinition/SPiERReassessmentSchedule](PlanDefinition-SPiERReassessmentSchedule.html)
 uses for its cadences, so an engine that evaluates one evaluates the other.
+Each plan declares the data its conditions read, as a query in the standard
+[variable](http://hl7.org/fhir/StructureDefinition/variable) extension. An
+engine supplies only `%subject`, the patient the plan is applied to.
 
 The consequence is the point: **the obligations attach to the tier.** Two
 patients who reach `moderate` by different instruments are owed the same

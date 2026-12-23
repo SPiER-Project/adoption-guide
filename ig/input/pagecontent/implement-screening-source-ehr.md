@@ -80,7 +80,8 @@ the most recent.
 
 ### What every Observation carries
 
-- `status` of `final`, a subject, a date and a value.
+- `status`, a subject, a date and a value. Write `final` first;
+  [Conformance](conformance.html#correcting) covers corrections.
 - Two categories: the standard `survey`, and the SPiER `suicide-risk` domain
   category.
 - On the risk concept only: an `interpretation` and at least one

@@ -269,6 +269,47 @@ RuleSet: SuicideRiskDomainServiceCategory
 * insert SuicideRiskDomainSliceOn(serviceCategory)
 
 
+// ─── The status a record may carry ───
+// These profiles once fixed `status` to the code a record is first written with,
+// so correcting, completing or retracting one made it stop conforming. Each set
+// is that first code plus the ones that say what happened to the record since.
+// `preliminary` and `draft` stay out: a result is derived from a completed form,
+// and a plan from a finished one. SPiERMeansSafetyAction has its own rule.
+
+ValueSet: SPiERResultStatus
+Id: spier-result-status
+Title: "SPiER Result Status"
+Description: "Statuses of a result derived from a completed form: final when first written, amended or corrected if it later changes, entered-in-error if it is retracted."
+* ^status = #draft
+* ^experimental = true
+* http://hl7.org/fhir/observation-status#final "Final"
+* http://hl7.org/fhir/observation-status#amended "Amended"
+* http://hl7.org/fhir/observation-status#corrected "Corrected"
+* http://hl7.org/fhir/observation-status#entered-in-error "Entered in Error"
+
+
+ValueSet: SPiERPlanStatus
+Id: spier-plan-status
+Title: "SPiER Safety Plan Status"
+Description: "Statuses of a safety or treatment plan: active when in force, completed when a newer plan replaces it or the work ends, revoked if it is withdrawn, entered-in-error if it is retracted."
+* ^status = #draft
+* ^experimental = true
+* http://hl7.org/fhir/request-status#active "Active"
+* http://hl7.org/fhir/request-status#completed "Completed"
+* http://hl7.org/fhir/request-status#revoked "Revoked"
+* http://hl7.org/fhir/request-status#entered-in-error "Entered in Error"
+
+
+ValueSet: SPiERCompletedActStatus
+Id: spier-completed-act-status
+Title: "SPiER Completed Act Status"
+Description: "Statuses of a record that something was done: completed, or entered-in-error if the record is retracted."
+* ^status = #draft
+* ^experimental = true
+* http://hl7.org/fhir/event-status#completed "Completed"
+* http://hl7.org/fhir/event-status#entered-in-error "Entered in Error"
+
+
 Profile: SPiERSuicideRiskConcept
 Parent: USCoreObservationScreeningAssessmentProfile
 Id: spier-suicide-risk-concept
@@ -276,7 +317,7 @@ Title: "SPiER Suicide Risk Concept Observation"
 Description: "The instrument-agnostic suicide-risk concept derived from a completed screening or assessment: LOINC 93374-7, a common risk-tier value, an interpretation flag, the domain category, and a derivedFrom link to the source QuestionnaireResponse or instrument Observations. A screening-level, unconfirmed signal that flags a need for follow-up. It is not a diagnosis, and is to be verified by a care team member."
 * ^status = #draft
 * ^experimental = true
-* status = #final (exactly)
+* status from SPiERResultStatus (required)
 * code = http://loinc.org#93374-7
 // Standard `survey` category + the domain tag: retrievable with the rest of the
 // record by category alone, and conformant to
@@ -387,9 +428,31 @@ Usage: #example
 // tier groups and the reassessment schedule's per-tier actions.
 //
 // `display` is the CodeSystem display, quoted: TierBranch(low, "Low risk").
+// `%episode` is declared by OpenEpisodeVariable, so a plan that inserts this
+// inserts that at its root too.
 RuleSet: TierBranch(tier, display)
 * code[+] = SPiERSuicideRiskTier#{tier} {display}
 * condition[+]
   * kind = #applicability
   * expression.language = #text/fhirpath
-  * expression.expression = "%episode.extension('http://thespierproject.org/fhir/StructureDefinition/episode-current-risk-tier').value.coding.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier').code = '{tier}'"
+  * expression.expression = "%episode.entry.resource.extension('http://thespierproject.org/fhir/StructureDefinition/episode-current-risk-tier').value.coding.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier').code = '{tier}'"
+
+// ─── The variables the conditions read ───
+// R4 gives a condition no patient data by name: not from a trigger's `name`, and
+// not from the episode in play. The standard `variable` extension declares one. Its
+// value is the searchset Bundle, hence `.entry.resource` in the conditions.
+// `%subject` is the one name an engine supplies: the $apply parameter, a
+// reference such as `Patient/123`.
+RuleSet: OpenEpisodeVariable
+* extension[+].url = "http://hl7.org/fhir/StructureDefinition/variable"
+* extension[=].valueExpression.name = "episode"
+* extension[=].valueExpression.description = "The patient's open suicide-safer care episode, which carries the current risk tier. %subject is the subject the plan is applied to."
+* extension[=].valueExpression.language = #application/x-fhir-query
+* extension[=].valueExpression.expression = "EpisodeOfCare?patient={{%subject}}&type=http://thespierproject.org/fhir/CodeSystem/spier-episode-type|suicide-safer-care&status=planned,waitlist,active,onhold"
+
+RuleSet: LatestItem9Variable
+* extension[+].url = "http://hl7.org/fhir/StructureDefinition/variable"
+* extension[=].valueExpression.name = "latestItem9"
+* extension[=].valueExpression.description = "The patient's most recent PHQ-9 item 9 result that has not been retracted. %subject is the subject the plan is applied to."
+* extension[=].valueExpression.language = #application/x-fhir-query
+* extension[=].valueExpression.expression = "Observation?patient={{%subject}}&code=http://loinc.org|44260-8&status=final,amended,corrected&_sort=-date&_count=1"
