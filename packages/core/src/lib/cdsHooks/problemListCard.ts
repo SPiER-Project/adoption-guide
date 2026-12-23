@@ -47,10 +47,10 @@
  * React-free and DOM-free (`npm run check:core-boundary`).
  */
 import { shortDate } from '../artifactDate'
-import { observationEffective } from '../observationEffective'
 import { isRiskConcept, RISK_CONCEPT_LOINC } from '../riskConcept'
 import { loadPathway, type PathwayAction, type PathwayModel } from '../pathway'
-import { RISK_TIER_SYSTEM } from '../riskEpisode'
+import { tierHistory } from '../pathwayEvaluation'
+import { RISK_TIER_SYSTEM, tierRank } from '../riskEpisode'
 import type { ObservationResource } from '../../types/fhir'
 import { makeUuid, truncateSummary } from './cardShape'
 import type { Card, CdsIndicator } from './types'
@@ -103,7 +103,7 @@ export const KNOWN_TIER_CODES = Object.keys(TIER_INDICATOR)
 export interface RiskConceptTier {
   code: string
   display?: string
-  /** `effectiveDateTime` (or an `effectivePeriod.start`), when the resource has one. */
+  /** When it was recorded (`bestArtifactDate`), if the resource says. */
   effective?: string
 }
 
@@ -128,23 +128,23 @@ export interface RiskConceptTier {
  * provenance a clinician would weigh is one `derivedFrom` hop away; see
  * `docs/best-practices/concept-harmonization.md` §2.
  *
- * Undated observations lose to dated ones rather than being dropped: a resource
- * with no `effective[x]` still says something, it just cannot claim to be the
- * latest.
+ * ⚠️ **"Most recent" is the pathway's `tierHistory`, not a second reading.** This
+ * card had its own until 2026-12-23: on a tie it took whichever tier the server
+ * listed first, so it could say low risk beside a pathway saying high.
+ *
+ * An undated tier loses to a dated one rather than being dropped: it still says
+ * something, it just cannot claim to be the latest.
  */
 export function latestRiskConceptTier(observations: ObservationResource[]): RiskConceptTier | null {
-  let best: { tier: RiskConceptTier; at: number } | null = null
-  for (const o of observations) {
-    if (!isRiskConcept(o)) continue
-    const coding = o.valueCodeableConcept?.coding?.find(c => c.system === RISK_TIER_SYSTEM)
-    if (!coding?.code) continue
-    const effective = observationEffective(o)
-    const at = effective ? new Date(effective).getTime() : Number.NEGATIVE_INFINITY
-    if (Number.isNaN(at)) continue
-    if (best && at <= best.at) continue
-    best = { tier: { code: coding.code, display: coding.display, effective }, at }
-  }
-  return best?.tier ?? null
+  const latest = tierHistory(observations).at(-1)
+  const codingOf = (o: ObservationResource) =>
+    o.valueCodeableConcept?.coding?.find(c => c.system === RISK_TIER_SYSTEM && c.code)
+  // With no dated tier there is no latest either, so the highest stands, as on a tie.
+  const coding = latest
+    ? codingOf(latest.observation)
+    : observations.filter(isRiskConcept).map(codingOf).sort((a, b) => tierRank(b?.code) - tierRank(a?.code))[0]
+  if (!coding?.code) return null
+  return { code: coding.code, display: coding.display, effective: latest?.date }
 }
 
 /** Find one action by id anywhere in the pathway's action tree. */

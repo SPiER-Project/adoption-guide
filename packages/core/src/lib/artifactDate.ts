@@ -32,6 +32,7 @@ export function bestArtifactDate(resource: DatedResourceLike): string | undefine
   const r = resource as {
     authored?: string
     effectiveDateTime?: string
+    effectivePeriod?: { start?: string }
     issued?: string
     sent?: string
     // Stage-7: Task carries authoredOn; EpisodeOfCare/Flag carry period.start.
@@ -63,6 +64,7 @@ export function bestArtifactDate(resource: DatedResourceLike): string | undefine
   return (
     r.authored ??
     r.effectiveDateTime ??
+    r.effectivePeriod?.start ??
     r.issued ??
     r.sent ??
     r.authoredOn ??
