@@ -198,6 +198,23 @@ function matchesReadFilter(resource: FhirResource, params: string): boolean {
   return categories.some(c => c.coding?.some(cd => cd.code === code && (system === undefined || cd.system === system)))
 }
 
+/**
+ * The system SPiER's client-minted id travels under once it stops being a
+ * resource id.
+ *
+ * A business identifier is the right home for it: it is a value SPiER assigns
+ * and needs to recognise again, which is exactly what `identifier` is for,
+ * whereas `id` belongs to the server. It also makes a resource traceable back
+ * to the session that wrote it without consulting this instance's map.
+ */
+const CLIENT_ID_SYSTEM = 'http://thespierproject.org/fhir/identifier/client-id'
+
+const identifiersOf = (resource: FhirResource) =>
+  (resource as { identifier?: { system?: string; value?: string }[] }).identifier ?? []
+
+const carriesClientId = (resource: FhirResource, clientId: string): boolean =>
+  identifiersOf(resource).some(i => i.system === CLIENT_ID_SYSTEM && i.value === clientId)
+
 export class SmartDataSource implements FhirDataSource, WritebackTarget {
   private readonly listeners = new Set<() => void>()
   private readonly client: SmartClient
@@ -239,8 +256,24 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
   private readonly written = new Map<string, FhirResource>()
 
   private remember(resource: FhirResource): void {
-    if (resource.id) this.written.set(`${resource.resourceType}/${resource.id}`, resource)
+    if (!resource.id) return
+    this.written.set(`${resource.resourceType}/${resource.id}`, resource)
+    this.held.add(`${resource.resourceType}/${resource.id}`)
   }
+
+  /**
+   * `<Type>/<server id>` of every resource this session has read or written:
+   * the ids that are the server's own, so a save of one is an update.
+   *
+   * ⚠️ **An id on a resource does not say who assigned it, and assuming it was
+   * SPiER put duplicates in the chart.** The chart re-reads after every save, so
+   * by the time a clinician closes an episode it carries the server's id.
+   * `saveArtifact` took that for a new client id, found nothing under it, and
+   * POSTed a second, closed copy beside the open one. The same went for a
+   * cleared flag, a completed task, a tracked referral or appointment, and a
+   * withdrawn consent (2026-12-23).
+   */
+  private readonly held = new Set<string>()
 
   constructor(client: SmartClient, writebackConfig: WritebackConfig = {}) {
     this.client = client
@@ -276,10 +309,12 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
     )
     // flat:true yields the entry resources; filter defensively (bundles can
     // carry OperationOutcome entries or _included resources of other types).
-    return (Array.isArray(result) ? result : []).filter(
+    const rows = (Array.isArray(result) ? result : []).filter(
       (r): r is FhirResource =>
         !!r && typeof r === 'object' && (r as FhirResource).resourceType === resourceType,
     )
+    for (const row of rows) if (row.id) this.held.add(`${resourceType}/${row.id}`)
+    return rows
   }
 
   /** One of the chart's reads. A best-effort one that fails is named in `unread`. */
@@ -678,44 +713,31 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
   }
 
   /**
-   * The system SPiER's client-minted id travels under once it stops being a
-   * resource id.
-   *
-   * A business identifier is the right home for it: it is a value SPiER assigns
-   * and needs to recognise again, which is exactly what `identifier` is for,
-   * whereas `id` belongs to the server. It also makes a resource traceable back
-   * to the session that wrote it without consulting this instance's map.
-   */
-  private static readonly CLIENT_ID_SYSTEM =
-    'http://thespierproject.org/fhir/identifier/client-id'
-
-  /**
    * The server's id for a client-minted one, from this session's map and then —
-   * best effort — from a search by identifier.
+   * best effort — from a search by identifier. The search is for a create that
+   * landed without saying what id it was given.
    *
-   * ⚠️ **The search is best effort on purpose.** `?identifier=` is a standard
-   * search parameter, but not every server SPiER launches from implements it:
-   * SPiER's own mock answers an unknown search parameter with a 400 by design,
-   * *"an unknown search parameter is a 400, not an ignored one"*. A server that
-   * cannot answer leaves the in-session map, which covers open→close inside one
-   * launch — the case that actually arises. Cross-session convergence is what
-   * the search buys where it works.
+   * ⚠️ **It names the patient, and it checks the answer.** Without the patient,
+   * SPiER's own mock refused every one of these, and an EHR that requires a
+   * patient on clinical searches would too. And FHIR lets a server ignore a
+   * parameter it does not know, so one that ignores `identifier` answers with
+   * the patient's other records: taking the first would overwrite one of them.
+   *
+   * ⚠️ **The search is best effort on purpose.** `identifier` is a standard
+   * search parameter, but not every server SPiER launches from implements it.
+   * One that cannot answer leaves the in-session map and `held`, which between
+   * them cover every record the chart has shown.
    */
-  private async findServerId(resourceType: string, clientId: string): Promise<string | undefined> {
+  private async findServerId(resourceType: string, clientId: string, patientId: string): Promise<string | undefined> {
     const key = `${resourceType}/${clientId}`
     const known = this.serverIds.get(key)
     if (known) return known
     try {
-      const found = await this.client.request<unknown>(
-        `${resourceType}?identifier=${encodeURIComponent(`${SmartDataSource.CLIENT_ID_SYSTEM}|${clientId}`)}`,
-        { pageLimit: 0, flat: true },
-      )
-      const first = (Array.isArray(found) ? found : []).find(
-        (r): r is FhirResource => !!r && typeof r === 'object' && typeof (r as FhirResource).id === 'string',
-      )
-      if (first?.id) {
-        this.serverIds.set(key, first.id)
-        return first.id
+      const token = encodeURIComponent(`${CLIENT_ID_SYSTEM}|${clientId}`)
+      const found = (await this.search(resourceType, [patientId], `&identifier=${token}`)).find(r => carriesClientId(r, clientId))
+      if (found?.id) {
+        this.serverIds.set(key, found.id)
+        return found.id
       }
     } catch {
       // The server cannot answer this search. Fall through to the map.
@@ -789,6 +811,13 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
       // already the server's. No identifier lookup, and no create on a miss —
       // a miss would mint a second, active copy of the problem.
       await this.put({ ...payload, id: resource.id })
+    } else if (
+      LIFECYCLE_RESOURCE_TYPES.has(resource.resourceType)
+      && resource.id
+      && this.held.has(`${resource.resourceType}/${resource.id}`)
+    ) {
+      // Read back from the server, or written under the id it gave: an update.
+      await this.put({ ...payload, id: resource.id })
     } else if (LIFECYCLE_RESOURCE_TYPES.has(resource.resourceType) && resource.id) {
       // A lifecycle resource is MUTATED rather than appended — an episode opens
       // then closes, a flag is raised then cleared — so every transition has to
@@ -797,7 +826,7 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
       const clientId = resource.id
       const key = `${resource.resourceType}/${clientId}`
       const withIdentifier = this.withClientIdentifier(payload, clientId)
-      const serverId = await this.findServerId(resource.resourceType, clientId)
+      const serverId = await this.findServerId(resource.resourceType, clientId, pid)
       if (serverId) {
         await this.put({ ...withIdentifier, id: serverId })
       } else {
@@ -823,14 +852,10 @@ export class SmartDataSource implements FhirDataSource, WritebackTarget {
    * the lookup ambiguous on servers that reject a multi-match conditional read.
    */
   private withClientIdentifier<T extends FhirResource>(payload: T, clientId: string): T {
-    const withId = payload as T & { identifier?: { system?: string; value?: string }[] }
-    const existing = withId.identifier ?? []
-    if (existing.some(i => i.system === SmartDataSource.CLIENT_ID_SYSTEM && i.value === clientId)) {
-      return payload
-    }
+    if (carriesClientId(payload, clientId)) return payload
     return {
       ...payload,
-      identifier: [...existing, { system: SmartDataSource.CLIENT_ID_SYSTEM, value: clientId }],
+      identifier: [...identifiersOf(payload), { system: CLIENT_ID_SYSTEM, value: clientId }],
     }
   }
 

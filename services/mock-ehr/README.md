@@ -525,6 +525,13 @@ now, and says what to do instead. The app POSTs to create, PUTs against the
 server's id, and carries its own id as an `identifier` — which is why
 `?identifier=` joined the search surface.
 
+⚠️ **And the test has to update the record the way the app does.** Every update
+in the app starts from a record it read back, which carries the server's id. The
+tests reused the id SPiER had minted, so they passed while closing an episode in
+the panel left the open one behind and added a closed copy (2026-12-23). The app
+also asked for its record by `identifier` with no `patient`, which this server
+refused each time, and nothing noticed because the lookup is best effort.
+
 The CORS note survives the rewrite and is unrelated: `PUT` in `allowMethods` and
 `Prefer` in `allowHeaders` are still required, and omitting either aborts the
 save on the preflight with a console error that reads as configuration rather

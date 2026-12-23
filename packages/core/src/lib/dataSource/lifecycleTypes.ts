@@ -13,7 +13,8 @@
  * Medplum refused it outright, which blocked every write rather than just the
  * lifecycle ones (`docs/plans/medplum-spike-2026-09-17.md`). The client id
  * survives as a business `identifier`; `SmartDataSource.serverIds` holds the
- * mapping.
+ * mapping, and `held` knows the ids that were the server's to begin with, which
+ * is what a record read back from the chart carries.
  *
  * ⚠️ **Extracted into its own module because a second reader appeared, and a
  * hand-copied list of eight type names is exactly the drift `CLAUDE.md`
