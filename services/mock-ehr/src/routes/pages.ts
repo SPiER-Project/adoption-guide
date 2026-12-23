@@ -18,7 +18,7 @@ import { FAVICON_SVG } from '../hostChrome'
 import { authRequired } from '../smart'
 import { CDS_SERVICE_PATH, cdsOriginFor, envOf, panelBaseFor, type AppEnv } from '../env'
 import { liveProfile } from '../profile'
-import { fhirBase, servedConditionsFor } from '../fhirResponses'
+import { fhirBase, servableFor } from '../fhirResponses'
 import { clientScriptUrl, serveClientScript } from '../clientAssets'
 
 export const pageRoutes = new Hono<AppEnv>()
@@ -98,8 +98,8 @@ pageRoutes.get('/chart/:patientId', async (c) => {
     // demonstrate nothing.
     otherPatients: DEMO_PATIENTS.filter(p => p.id !== patient.id),
     scriptUrl: clientScriptUrl('chart'),
-    // The problem list reads what this server SERVES — see servedConditionsFor.
-    conditions: await servedConditionsFor(c, patient.id),
+    // Fixtures plus writes, the same record `/fhir` answers from.
+    served: await servableFor(c),
   }))
 })
 

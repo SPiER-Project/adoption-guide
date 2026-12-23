@@ -1,7 +1,7 @@
 /**
  * The chart page's behaviour: dock the panel over a SMART launch, subscribe to
- * the FHIRcast hub and announce this chart, and keep the CDS cards, the problem
- * list and the server's own write log in step with the record.
+ * the FHIRcast hub and announce this chart, and keep the CDS cards, the chart
+ * itself and the server's own write log in step with the record.
  *
  * Was `chartScript()` in chartPage.ts — 408 lines of ES5 inside a template
  * literal, with the page's values interpolated as `var PATIENT = ${…}`. The
@@ -9,9 +9,10 @@
  * why that was the change that let this be a module.
  */
 import { errorText, must, readConfig, renderInline } from './config'
-import { cardRefresher, renderCards, type CdsCard } from './cdsCards'
-import { renderProblems } from './problems'
-import type { ChartClientConfig, ProblemLine } from './types'
+import { renderCards, type CdsCard } from './cdsCards'
+import { loadChart, showChart } from './chartRegions'
+import { recordRefresher } from './recordRefresher'
+import type { ChartClientConfig } from './types'
 
 const config = readConfig<ChartClientConfig>()
 const PATIENT = config.patient.id
@@ -312,7 +313,8 @@ function refreshWrites(): Promise<void> {
  * button would be a page shouting about its own plumbing.
  *
  * Returns the version of this chart's written record, or null if it could not
- * be read, which is what decides whether the CDS cards are asked for again.
+ * be read, which is what decides whether the chart and its CDS cards are asked
+ * for again.
  */
 function refreshWrittenSince(): Promise<string | null> {
   const out = must('written-since')
@@ -342,21 +344,19 @@ function refreshWrittenSince(): Promise<string | null> {
 }
 
 /**
- * The problem list, re-read from the server and patched in place — see
- * problems.ts. Failure is silence, like the line above: the section the page
- * rendered stays as it was, which is the chart as of load and never wrong about
- * anything but recency.
+ * The chart itself, taken again when its record changes: see chartRegions.ts.
+ * Failure is silence, like the line above: the page stays as it was, and the
+ * next poll tries again.
  */
-function refreshProblems(): Promise<void> {
-  return fetch('/_admin/problems?patient=' + encodeURIComponent(PATIENT))
-    .then(res => (res.ok ? (res.json() as Promise<{ problems: ProblemLine[] }>) : null))
-    .then((body) => { if (body) renderProblems(body.problems) })
-    .catch(() => {})
-}
+const refreshChart = recordRefresher(() => loadChart(PATIENT), showChart, () => {})
 
 function refreshAllWrites(): Promise<unknown> {
-  return Promise.all([refreshWrites(), refreshWrittenSince().then(refreshCards), refreshProblems()])
+  return Promise.all([
+    refreshWrites(),
+    refreshWrittenSince().then(version => Promise.all([refreshCards(version), refreshChart(version)])),
+  ])
 }
+
 // ── CDS Hooks patient-view ────────────────────────────────────────────────────
 // The page sends context only; this host attaches the patient's record
 // (`cdsPrefetch.ts`). hookInstance must be unique per call.
@@ -394,7 +394,7 @@ const loadCards = (): Promise<CdsCard[]> => fetch('/_admin/cds', {
   return res.json() as Promise<{ cards?: CdsCard[] }>
 }).then(body => body.cards ?? [])
 
-const refreshCards = cardRefresher(
+const refreshCards = recordRefresher(
   loadCards,
   cards => renderCards(cards, (intent, label) => { void launch(intent, label) }),
   (err) => {

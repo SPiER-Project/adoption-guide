@@ -16,12 +16,15 @@ import { SCENARIO_ANCHOR } from '@spier/demo-population'
 import app from './app'
 import { DEMO_PATIENTS, DEMO_PATIENTS_BY_ID, HELD_RESOURCES, resourceByKeyAsOf } from './fixtures'
 import { chartRecordFor, problemsOf } from './chartRecord'
+import { servableFor } from './fhirResponses'
 import { fakeStore } from './__fixtures__/store'
 import { deriveFromResponse } from '@spier/core/lib/deriveFromResponse'
 import type { QuestionnaireResponseResource } from '@spier/core/types/fhir'
+import PHQ9_EXAMPLE from '@spier/fhir-artifacts/generated/QuestionnaireResponse-ExamplePHQ9Response.json'
 import CAMS_SECTION_B_EXAMPLE from '@spier/fhir-artifacts/generated/QuestionnaireResponse-ExampleCAMSSectionBResponse.json'
 import { esc } from './hostChrome'
 import { rankCards } from './client/cdsRanking'
+import { LIVE_REGIONS } from './client/types'
 import { TRY_IT_ORDER, storyOf } from './demoStories'
 import { SERVICE_ID } from '../../cds/src/service'
 
@@ -430,8 +433,8 @@ describe('the chart shows what this server holds about the patient', () => {
     // of patient-011's Observations are 93374-7, so the chart's richest record
     // collapsed into ONE tile — the ASQ screen, the safety assessment's
     // determination and the C-SSRS risk level counted as one measurement taken
-    // four times. `meta.profile` is the record's own statement that they are
-    // not, and it is what the key adds.
+    // four times. What each answers from (its value's code system) is what tells
+    // them apart: `sameMeasurement` in chartRecord.ts.
     const results = chartRecordFor('patient-011').results
     expect(results).toHaveLength(3)
     // The harmonized concept Observations DO share a profile, so they are one
@@ -697,9 +700,7 @@ describe('the problem list', () => {
   })
 
   it('shows what the panel saved, on THIS chart and nobody else\'s', async () => {
-    // ⚠️ The reason the section exists. The chart is otherwise fixtures-only,
-    // and a fixtures-only problem list would never render: the drivers reach
-    // this server only through a save.
+    // The drivers reach this server only through a save.
     const env = fakeStore()
     const drivers = camsDriversFor('patient-011')
     for (const driver of drivers) await env.state.add('patient-011', driver)
@@ -714,44 +715,93 @@ describe('the problem list', () => {
   })
 })
 
-describe('the problem list, live', () => {
-  // A second copy of the problem list's derivation would be a second answer to
-  // what it says, so the endpoint the chart polls is held to the page's own.
-  it('/_admin/problems returns the lines the page renders, for that patient only', async () => {
+/** Save a PHQ-9 as the panel does: the form, then the results the real mapper reads from it. */
+async function savePhq9(env: ReturnType<typeof fakeStore>, patientId: string) {
+  const form = {
+    ...PHQ9_EXAMPLE,
+    subject: { reference: `Patient/${patientId}` },
+    authored: new Date().toISOString(),
+  } as QuestionnaireResponseResource
+  const saved = await env.state.add(patientId, form as never)
+  const results = deriveFromResponse(form)?.observations ?? []
+  if (results.length === 0) throw new Error('the PHQ-9 example derived no results')
+  for (const result of results) {
+    const derivedFrom = [{ reference: `QuestionnaireResponse/${String(saved.id)}` }]
+    await env.state.add(patientId, { ...result, derivedFrom } as never)
+  }
+  return saved
+}
+
+/**
+ * ⚠️ **The chart is the served record, not the bundled one.** Until 2026-12-23
+ * only the problem list read what the panel wrote: a saved PHQ-9 never reached
+ * "Recent results", even on a reload, and the header went on saying "Episode
+ * open" after the clinician had closed it.
+ */
+describe('the chart after the panel has written to it', () => {
+  async function chartOf(env: ReturnType<typeof fakeStore>, id: string) {
+    return (await app.request(`${BASE}/chart/${id}`, {}, env)).text()
+  }
+
+  it('shows a saved result, on THIS chart and nobody else\'s', async () => {
     const env = fakeStore()
-    const drivers = camsDriversFor('patient-011')
-    for (const driver of drivers) await env.state.add('patient-011', driver)
+    const before = await chartOf(env, 'patient-004')
+    await savePhq9(env, 'patient-002')
 
-    const res = await app.request(`${BASE}/_admin/problems?patient=patient-011`, {}, env)
-    expect(res.status).toBe(200)
-    const body = (await res.json()) as { problems: Array<{ title: string; status?: string }> }
-    expect(body.problems.map(p => p.title)).toEqual(problemsOf(drivers).map(e => e.title))
-    expect(body.problems.every(p => p.status === 'active')).toBe(true)
-
-    const other = (await (await app.request(`${BASE}/_admin/problems?patient=patient-004`, {}, env)).json()) as { problems: unknown[] }
-    expect(other.problems).toEqual([])
+    const body = await chartOf(env, 'patient-002')
+    expect(body).toContain('PHQ-9 total score')
+    expect(body).not.toContain('No assessment results are on file')
+    expect(await chartOf(env, 'patient-004')).toBe(before)
   })
 
-  it('answers with no store bound, rather than failing the refresh on a read-only deployment', async () => {
-    const res = await app.request(`${BASE}/_admin/problems?patient=patient-011`)
-    expect(res.status).toBe(200)
-    expect(((await res.json()) as { problems: unknown[] }).problems).toEqual([])
+  it('trends a repeated instrument against the bundled one, under one short label', async () => {
+    const env = fakeStore()
+    // Not one that also scored 18: an unchanged value is not a trend.
+    const held = HELD_RESOURCES.find(h => h.resource.valueInteger !== 18
+      && JSON.stringify(h.resource.code ?? '').includes('44261-6'))!
+    await savePhq9(env, held.patientId)
+    const totals = chartRecordFor(held.patientId, await servableFor({ env } as never)).results
+      .filter(r => /total score/i.test(r.label))
+    expect(totals.map(r => r.label)).toEqual(['PHQ-9 total score'])
+    expect(totals[0]!.trend).toContain(`was ${String(held.resource.valueInteger)} on`)
   })
 
-  it('renders a place for the first problem on EVERY chart, and names its columns', async () => {
-    // patient-004's record is bare and patient-014's has no side column — the
-    // two charts where a newly saved problem would otherwise have nowhere to go.
-    for (const id of ['patient-004', 'patient-011', 'patient-014']) {
-      const { body } = await html(`/chart/${id}`)
-      expect(body, id).toContain('id="chart-body-anchor"')
+  it('takes a closed episode and a cleared flag out of the header', async () => {
+    const env = fakeStore()
+    expect(await chartOf(env, 'patient-011')).toContain('Episode open')
+    for (const [key, status] of [['EpisodeOfCare/p011-episode', 'finished'], ['Flag/p011-risk-flag', 'inactive']] as const) {
+      await env.state.upsert('patient-011', { ...resourceByKeyAsOf(key)!, status } as never)
     }
-    expect((await html('/chart/patient-011')).body).toContain('data-col="side"')
-    expect((await html('/chart/patient-014')).body).toContain('data-col="main"')
+    const body = await chartOf(env, 'patient-011')
+    expect(body).not.toContain('Episode open')
+    expect(body).not.toContain('Active suicide-safer care episode')
   })
 
-  it('polls the problem list from the chart module', async () => {
-    const js = await clientModule('/chart/patient-011')
-    expect(js).toContain('/_admin/problems?patient=')
+  it('does not show a result whose form was entered in error', async () => {
+    const env = fakeStore()
+    const form = await savePhq9(env, 'patient-002')
+    await env.state.upsert('patient-002', { ...form, status: 'entered-in-error' })
+    expect(await chartOf(env, 'patient-002')).toContain('No assessment results are on file')
+  })
+
+  it('shows the higher of two tiers recorded at one instant, whichever is listed first', () => {
+    const high = resourceByKeyAsOf('Observation/p011-risk-level-high')!
+    const low = {
+      ...high,
+      id: 'tied-low',
+      valueCodeableConcept: { coding: [{ system: 'http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier', code: 'low', display: 'Low risk' }] },
+    }
+    for (const served of [[high, low], [low, high]]) {
+      expect(chartRecordFor('patient-011', served).results.map(r => r.value)).toEqual(['High risk'])
+    }
+  })
+
+  it('renders a place for each part the page refreshes, on EVERY chart', async () => {
+    // The first record saved on a bare chart needs somewhere to go.
+    for (const { id } of DEMO_PATIENTS) {
+      const { body } = await html(`/chart/${id}`)
+      for (const region of LIVE_REGIONS) expect(body, id).toContain(`id="${region}"`)
+    }
   })
 })
 

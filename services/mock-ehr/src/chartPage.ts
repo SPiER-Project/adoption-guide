@@ -907,7 +907,7 @@ export function patientChartPage(
     panelOrigin,
     otherPatients,
     scriptUrl,
-    conditions,
+    served,
   }: {
     cdsEndpoint: string
     panelOrigin: string
@@ -915,8 +915,8 @@ export function patientChartPage(
     otherPatients: DemoPatient[]
     /** The built chart module, from `clientScriptUrl('chart')`. */
     scriptUrl: string
-    /** This patient's served Conditions — fixtures plus writes. See chartRecord.ts. */
-    conditions?: MockResource[]
+    /** Everything this server serves, fixtures plus writes. See chartRecord.ts. */
+    served: MockResource[]
   },
 ): string {
   // The host's one-line annotation of this chart (demoStories.ts), so the launch
@@ -925,15 +925,12 @@ export function patientChartPage(
   // Everything clinical on this page, derived from the resources this server
   // serves for this patient. See chartRecord.ts: nothing here may come from
   // anywhere else.
-  const record = chartRecordFor(patient.id, conditions ? { conditions } : {})
+  const record = chartRecordFor(patient.id, served)
   const chips = record.chips.map(chip => `
           <span class="chip chip--${esc(chip.tone)}"${chip.detail ? ` title="${esc(chip.detail)}"` : ''}>${esc(chip.label)}</span>`).join('')
   // ⚠️ The EMPTY columns are dropped here rather than rendered blank. See the
   // note on `.chart-body__cols--single`: a two-track grid with nothing in its
   // second track reads as a column that failed to load.
-  // Named, because the client module needs to find the SIDE column to put a
-  // newly saved problem in — and which column survived the filter is not
-  // something it could otherwise tell.
   const columns = ([['main', record.main], ['side', record.side]] as const)
     .filter(([, sections]) => sections.length > 0)
   const tiles = record.results.map(result => `
@@ -969,7 +966,7 @@ export function patientChartPage(
             <p class="chart-header__meta">MRN ${esc(patient.mrn)} &middot; Born ${esc(formatDate(patient.birthDate))}</p>
           </div>
         </div>
-        ${chips.length > 0 ? `<div class="chart-header__chips">${chips}</div>` : ''}
+        <div class="chart-header__chips" id="chart-chips">${chips}</div>
       </header>
 
       <!-- The vendor-configured activity, and the one thing to do on this page.
@@ -1020,9 +1017,9 @@ export function patientChartPage(
            recorded" is this chart's actual finding for several of the fourteen
            and is the reason their story is worth opening. -->
       <h2>Recent results</h2>
-      ${record.results.length > 0
+      <div id="chart-results">${record.results.length > 0
     ? `<ul class="tiles">${tiles}</ul>`
-    : `<p class="lede">No assessment results are on file for ${esc(patient.name)}.</p>`}
+    : `<p class="lede">No assessment results are on file for ${esc(patient.name)}.</p>`}</div>
 
       <!-- The record itself, in the two columns a chart uses. Every section is
            dropped when it is empty (chartRecord.ts) — nine of the fourteen have
@@ -1031,11 +1028,9 @@ export function patientChartPage(
            An empty COLUMN goes the same way, and so does the whole block: a
            patient with nothing on file gets nothing here rather than a grid of
            blank panels. -->
-      <!-- ⚠️ The anchor is ALWAYS rendered, even empty. The problem list
-           refreshes live (client/chart.ts), and the first problem saved on a
-           chart with no side column — or no chart body at all — has to be put
-           somewhere; it builds the column there rather than the server
-           rendering an empty one. -->
+      <!-- ⚠️ ALWAYS rendered, even empty, as #chart-chips and #chart-results
+           are: client/chartRegions.ts refills the three as the record changes,
+           and the first record saved on a bare chart needs somewhere to go. -->
       <div id="chart-body-anchor">${columns.length > 0
     ? `<div class="chart-body">
         <div class="chart-body__cols${columns.length === 1 ? ' chart-body__cols--single' : ''}">
