@@ -308,9 +308,20 @@ screen until a reload. `/_admin/writes?patient=` now returns a `version`, a hash
 of that patient's stored writes, and the chart asks for cards again when it
 moves. ⚠️ Not `count`: closing an episode is a `PUT`, which changes the next step
 and leaves the count and the types alone. The poll runs only while the panel is
-open, so closing it checks once more. `tests/mockEhrCdsCards.test.ts` runs the
+open, so closing it checks once more. `tests/mockEhrChart.test.ts` runs the
 whole client module in jsdom, because the defect was wiring; it sits in the root
 suite because jsdom is a root dependency.
+
+**The chart itself is the served record, and it refreshes by asking for itself.**
+Everything but the problem list was drawn from the bundled record until
+2026-12-23, so a saved PHQ-9 never reached "Recent results", even on a reload,
+and the header said "Episode open" after the episode was closed. The page now
+draws from `servableFor`, and when the version moves `client/chartRegions.ts`
+fetches the page and swaps in three regions. The panel's frame is not one of
+them. Do not add a browser-side renderer or an endpoint for one section: the
+problem list had both, and it was the only section that moved. A saved result
+differs from a bundled one (it claims a profile, and its `code.text` is the long
+LOINC name), so test a chart change with what the real mapper emits.
 
 ## Hosted origins: one file, and the configs that repeat it
 

@@ -24,26 +24,19 @@
  * resource behind it does not get rendered — which is why patient-002's chart is
  * nearly bare, and why that is the correct output rather than a gap to fill.
  *
- * ⚠️ **Fixtures only, deliberately, for now.** `heldResourcesAsOf()` is the
- * bundled scenario set, dated as of today; resources the panel WRITES land in
- * the Durable Object and are not read back here, so a chart can be behind what
- * the panel just recorded. The launch card already says so (`#written-since`, outside the drawer) and
- * that line is the reason this is a known limit rather than a lie. Reading the
- * store would make every chart render await KV.
- *
- * ⚠️ **Except the Problems section, which is handed its Conditions** (decided
- * 2026-10-12). No demo patient's record holds a Condition, so a fixtures-only
- * problem list is empty on every chart and, by `sectionsOf`, never drawn. The
- * problems that matter here are the ones a clinician just recorded in the panel
- * — CAMS Section B's suicide drivers — so the page route collects this
- * patient's Conditions from what the server SERVES (fixtures plus writes, the
- * same search the FHIR API answers) and passes them in. One store read per
- * chart render, on a route that was already async. While the panel is open the
- * chart keeps it current without a reload: `client/problems.ts` polls
- * `/_admin/problems`, which returns these same lines.
+ * ⚠️ **From what the server SERVES, never from the bundled set alone.** A write
+ * lands in the Durable Object and replaces the bundled resource of the same id
+ * (`servableFor`), so a chart drawn from the fixtures disagrees with its own
+ * `/fhir`. It was drawn that way until 2026-12-23, Problems excepted: a saved
+ * PHQ-9 never reached "Recent results", even on a reload, and the header went on
+ * saying "Episode open" after the clinician had closed it. While the panel is
+ * open `client/chartRegions.ts` keeps the page current without a reload.
  */
 import { CONCEPT_DOMAIN_SYSTEM } from '@spier/core/lib/conceptDomain'
+import { tierRank } from '@spier/core/lib/riskEpisode'
+import { withdrawnIn } from '@spier/core/lib/standing'
 import { heldResourcesAsOf, type MockResource } from './fixtures'
+import { belongsToPatient } from './search'
 
 /**
  * How loud a thing is, in the host's four status colours. Maps to
@@ -225,12 +218,8 @@ export function ageOn(birthDate: string | undefined, today: Date = new Date()): 
   return age >= 0 ? age : null
 }
 
-/** This patient's resources of one type, in scenario order. */
-function heldFor(patientId: string, type: string): MockResource[] {
-  return heldResourcesAsOf()
-    .filter(h => h.patientId === patientId && h.resource.resourceType === type)
-    .map(h => h.resource)
-}
+/** One patient's resources of a type, in the order they are served. */
+type OnFile = (type: string) => MockResource[]
 
 /** The `Type/id` a displayed thing points back at. See `ResourceRef`. */
 function refOf(resource: MockResource): ResourceRef {
@@ -251,8 +240,8 @@ function refOf(resource: MockResource): ResourceRef {
  */
 
 /** `Flag.status: active` — the safety alert, and the only critical-toned chip. */
-function flagChips(patientId: string): ChartChip[] {
-  return heldFor(patientId, 'Flag')
+function flagChips(onFile: OnFile): ChartChip[] {
+  return onFile('Flag')
     .filter(flag => stringAt(flag, 'status') === 'active')
     .map((flag) => {
       const period = flag.period as { start?: string } | undefined
@@ -277,8 +266,8 @@ function flagChips(patientId: string): ChartChip[] {
  * when a flag is already naming the episode, this chip carries the part the flag
  * does NOT have, which is when it opened.
  */
-function episodeChips(patientId: string, named: boolean): ChartChip[] {
-  return heldFor(patientId, 'EpisodeOfCare')
+function episodeChips(onFile: OnFile, named: boolean): ChartChip[] {
+  return onFile('EpisodeOfCare')
     .filter(episode => stringAt(episode, 'status') === 'active')
     .map((episode) => {
       const period = episode.period as { start?: string } | undefined
@@ -300,8 +289,8 @@ function episodeChips(patientId: string, named: boolean): ChartChip[] {
  * clinician acts on ("is anything outstanding"); which tasks they are is a
  * question the chart body answers.
  */
-function taskChip(patientId: string): ChartChip[] {
-  const open = heldFor(patientId, 'Task').filter((task) => {
+function taskChip(onFile: OnFile): ChartChip[] {
+  const open = onFile('Task').filter((task) => {
     const status = stringAt(task, 'status')
     return status === 'requested' || status === 'in-progress' || status === 'received' || status === 'accepted'
   })
@@ -401,31 +390,39 @@ function noteOf(observation: MockResource, value: string): string | undefined {
 }
 
 /**
- * The key two Observations share when they are the same measurement repeated —
- * which is the key a tile trends against itself on.
+ * Whether two Observations are one measurement repeated, which is what a tile
+ * trends against itself on. Same code first, then:
  *
- * **The LOINC code, plus the profile it claims.** The code alone was the first
- * version and it collapsed patient-011's whole admission into one tile: the ASQ
- * screen, the brief safety assessment's determination and the two C-SSRS risk
- * levels are all LOINC 93374-7, so the chart's richest record showed a single
- * result. They are not one measurement taken four times — they are three
- * different instruments answering the same question, and the resources say so
- * themselves in `meta.profile`.
+ * - **two coded values** are one measurement when they answer from the same code
+ *   system. The LOINC alone is not enough: the ASQ screen, the brief safety
+ *   assessment's determination and the harmonized tier are all 93374-7, and
+ *   patient-011's whole admission once collapsed into one tile.
+ * - **a number against a number** needs no more than the code.
+ * - **a coded value against none** (a deferred screen and its re-attempt) falls
+ *   back to the profile each claims.
  *
- * ⚠️ **The profile, not the display.** The same LOINC is spelled "Suicide risk
- * level" by two of those four and given its own sentence by the others; keying
- * on the words would split a repeated measurement and merge two distinct ones,
- * in the same pass. A profile is the record's own statement about what kind of
- * thing this is. An unprofiled Observation keys on its code alone, which is
- * what makes the one unprofiled screen still trend against its re-attempt.
+ * ⚠️ **Not the profile throughout.** The bundled results mostly claim none and
+ * the ones SPiER saves always do, so a second PHQ-9 would sit beside the first
+ * as a separate tile instead of trending against it. And not the display, which
+ * spells one LOINC several ways.
  */
-function conceptKey(observation: MockResource): string {
-  const code = observation.code as CodeableConcept | undefined
-  const loinc = code?.coding?.find(c => c?.system === 'http://loinc.org' && c.code)?.code
-  const meta = observation.meta as { profile?: string[] } | undefined
-  const profile = meta?.profile?.[0] ?? ''
-  return `${loinc ?? code?.text ?? 'unknown'}|${profile}`
+function sameMeasurement(a: MockResource, b: MockResource): boolean {
+  const [one, other] = [a, b].map((observation) => {
+    const code = observation.code as CodeableConcept | undefined
+    const coding = code?.coding?.find(c => c?.code)
+    return {
+      code: coding ? `${coding.system}|${coding.code}` : code?.text,
+      answersFrom: (observation.valueCodeableConcept as CodeableConcept | undefined)?.coding?.[0]?.system,
+      profile: (observation.meta as { profile?: string[] } | undefined)?.profile?.[0],
+    }
+  }) as [Measured, Measured]
+  if (one.code !== other.code) return false
+  return Boolean(one.answersFrom) === Boolean(other.answersFrom)
+    ? one.answersFrom === other.answersFrom
+    : one.profile === other.profile
 }
+
+interface Measured { code?: string; answersFrom?: string; profile?: string }
 
 /**
  * The tile's label.
@@ -438,17 +435,40 @@ function conceptKey(observation: MockResource): string {
  * weeks. Both are correct LOINC and neither fits a tile. `code.text` is what the
  * fixture's author wrote for a human — "PHQ-9 total score" — so it wins, and the
  * coding display is the fallback for the codes that have no text.
+ *
+ * SPiER saves the coding display AS the text, so for those two codes this host
+ * uses a short name of its own, as an EHR's result dictionary does.
  */
+const HOST_LABELS: Record<string, string> = {
+  '44261-6': 'PHQ-9 total score',
+  '44260-8': 'PHQ-9 thoughts of death or self-harm',
+}
+
 function labelOf(observation: MockResource): string {
-  return displayOf(observation.code) ?? 'Result'
+  const code = observation.code as CodeableConcept | undefined
+  const text = textOf(code)
+  if (text && text !== codingDisplayOf(code)) return text
+  const known = code?.coding?.map(c => HOST_LABELS[c.code ?? '']).find(Boolean)
+  return known ?? displayOf(code) ?? 'Result'
 }
 
 function effectiveOf(observation: MockResource): string {
   return stringAt(observation, 'effectiveDateTime') ?? stringAt(observation, 'issued') ?? ''
 }
 
+/** Where a coded result sits on the harmonized tier scale, or -1 off it. */
+function tierRankOf(observation: MockResource): number {
+  const codings = (observation.valueCodeableConcept as CodeableConcept | undefined)?.coding ?? []
+  return Math.max(-1, ...codings.map(c => tierRank(c.code)))
+}
+
 /**
  * The tiles: the latest value of each distinct measurement, newest first.
+ *
+ * ⚠️ **A tile has no status word, so a withdrawn result gets no tile**, and
+ * neither does one read from a withdrawn form. The timeline prints the status
+ * and keeps such a record; here it would read as a current finding. Two tiers of
+ * one instant have no latest, so the higher is shown, as the panel does.
  *
  * ⚠️ **Capped, and the cap is about the row rather than the data.** A patient
  * with eight distinct results would wrap the tile row onto three lines and push
@@ -458,18 +478,24 @@ function effectiveOf(observation: MockResource): string {
  */
 const MAX_RESULT_TILES = 6
 
-export function resultsFor(patientId: string): ChartResult[] {
-  const scored = heldFor(patientId, 'Observation')
+function resultsFor(onFile: OnFile): ChartResult[] {
+  const observations = onFile('Observation')
+  const withdrawn = withdrawnIn([...onFile('QuestionnaireResponse'), ...observations])
+  const scored = observations
+    .filter(observation => !withdrawn(observation))
     .map(observation => ({ observation, value: shortValueOf(observation), iso: effectiveOf(observation) }))
     .filter((entry): entry is { observation: MockResource; value: string; iso: string } => entry.value !== null)
     .sort((a, b) => b.iso.localeCompare(a.iso))
 
-  const seen = new Set<string>()
+  const shown: MockResource[] = []
   const tiles: ChartResult[] = []
-  for (const entry of scored) {
-    const key = conceptKey(entry.observation)
-    if (seen.has(key)) continue
-    seen.add(key)
+  for (const newest of scored) {
+    if (shown.some(o => sameMeasurement(o, newest.observation))) continue
+    shown.push(newest.observation)
+    const readings = scored.filter(other => sameMeasurement(other.observation, newest.observation))
+    const entry = readings
+      .filter(other => other.iso === newest.iso)
+      .reduce((a, b) => (tierRankOf(b.observation) > tierRankOf(a.observation) ? b : a))
     // The most recent EARLIER reading of the same concept — the one this tile
     // trends against. `scored` is already newest-first, so the first match after
     // this entry is it.
@@ -479,10 +505,7 @@ export function resultsFor(patientId: string): ChartResult[] {
     // put "was High risk on 2 Aug" under "High risk · 2 Aug" — a line that costs
     // a reader a second to parse and tells them nothing. A trend is a CHANGE;
     // that the level held is what the note beside it says.
-    const previous = scored.find(other => other !== entry
-      && conceptKey(other.observation) === key
-      && other.iso < entry.iso
-      && other.value !== entry.value)
+    const previous = readings.find(other => other.iso < entry.iso && other.value !== entry.value)
     const note = noteOf(entry.observation, entry.value)
     tiles.push({
       label: labelOf(entry.observation),
@@ -557,8 +580,8 @@ function newestFirst(entries: ChartEntry[]): ChartEntry[] {
  * "Encounters" and "Messages" buries the part the demo is about under the part
  * every EHR already shows.
  */
-function timelineOf(patientId: string): ChartEntry[] {
-  const encounters = heldFor(patientId, 'Encounter').map((encounter) => {
+function timelineOf(onFile: OnFile): ChartEntry[] {
+  const encounters = onFile('Encounter').map((encounter) => {
     const period = encounter.period as { start?: string; end?: string } | undefined
     const klass = encounter.class as Coding | undefined
     const start = period?.start ?? ''
@@ -574,7 +597,7 @@ function timelineOf(patientId: string): ChartEntry[] {
     }
   })
 
-  const communications = heldFor(patientId, 'Communication').map((communication) => {
+  const communications = onFile('Communication').map((communication) => {
     const categories = communication.category as CodeableConcept[] | undefined
     const sent = stringAt(communication, 'sent') ?? ''
     const medium = codingDisplayOf((communication.medium as CodeableConcept[] | undefined)?.[0])
@@ -593,7 +616,7 @@ function timelineOf(patientId: string): ChartEntry[] {
     }
   })
 
-  const procedures = heldFor(patientId, 'Procedure').map((procedure) => {
+  const procedures = onFile('Procedure').map((procedure) => {
     const performed = stringAt(procedure, 'performedDateTime') ?? ''
     const note = firstNote(procedure)
     return {
@@ -611,8 +634,8 @@ function timelineOf(patientId: string): ChartEntry[] {
 }
 
 /** ServiceRequests and Tasks — the things somebody asked for. */
-function ordersOf(patientId: string): ChartEntry[] {
-  const requests = heldFor(patientId, 'ServiceRequest').map((request) => {
+function ordersOf(onFile: OnFile): ChartEntry[] {
+  const requests = onFile('ServiceRequest').map((request) => {
     const authored = stringAt(request, 'authoredOn') ?? ''
     const performer = actorsOf(request.performer)[0]
     const note = firstNote(request)
@@ -627,7 +650,7 @@ function ordersOf(patientId: string): ChartEntry[] {
     }
   })
 
-  const tasks = heldFor(patientId, 'Task').map((task) => {
+  const tasks = onFile('Task').map((task) => {
     const authored = stringAt(task, 'authoredOn') ?? ''
     return {
       title: displayOf(task.code) ?? 'Task',
@@ -644,8 +667,8 @@ function ordersOf(patientId: string): ChartEntry[] {
 }
 
 /** CarePlans, with their step count where they have steps. */
-function plansOf(patientId: string): ChartEntry[] {
-  return newestFirst(heldFor(patientId, 'CarePlan').map((plan) => {
+function plansOf(onFile: OnFile): ChartEntry[] {
+  return newestFirst(onFile('CarePlan').map((plan) => {
     const created = stringAt(plan, 'created') ?? ''
     const steps = Array.isArray(plan.activity) ? plan.activity.length : 0
     const categories = plan.category as CodeableConcept[] | undefined
@@ -662,8 +685,8 @@ function plansOf(patientId: string): ChartEntry[] {
 }
 
 /** Appointments — booked, kept or missed. */
-function appointmentsOf(patientId: string): ChartEntry[] {
-  return newestFirst(heldFor(patientId, 'Appointment').map((appointment) => {
+function appointmentsOf(onFile: OnFile): ChartEntry[] {
+  return newestFirst(onFile('Appointment').map((appointment) => {
     const start = stringAt(appointment, 'start') ?? ''
     // The patient is a participant too; the OTHER participants are who this is
     // with, which is the part a chart line needs.
@@ -681,8 +704,8 @@ function appointmentsOf(patientId: string): ChartEntry[] {
 }
 
 /** DocumentReferences and Consents — what was handed over, and what was agreed. */
-function documentsOf(patientId: string): ChartEntry[] {
-  const documents = heldFor(patientId, 'DocumentReference').map((document) => {
+function documentsOf(onFile: OnFile): ChartEntry[] {
+  const documents = onFile('DocumentReference').map((document) => {
     const date = stringAt(document, 'date') ?? ''
     return {
       title: displayOf(document.type) ?? 'Document',
@@ -695,7 +718,7 @@ function documentsOf(patientId: string): ChartEntry[] {
     }
   })
 
-  const consents = heldFor(patientId, 'Consent').map((consent) => {
+  const consents = onFile('Consent').map((consent) => {
     const date = stringAt(consent, 'dateTime') ?? ''
     const categories = consent.category as CodeableConcept[] | undefined
     return {
@@ -747,30 +770,31 @@ function sectionsOf(candidates: ChartSection[]): ChartSection[] {
 }
 
 /**
- * Everything the chart draws about one patient, from this server's own resources.
- *
- * `conditions` is the problem list's input — see the header. Absent, it is the
- * bundled Conditions alone, which is what a caller with no store has.
+ * Everything the chart draws about one patient, out of `served`: what this
+ * server answers `/fhir` with. Absent, it is the bundled record alone, which is
+ * what a caller with no store has.
  */
 export function chartRecordFor(
   patientId: string,
-  { conditions = heldFor(patientId, 'Condition') }: { conditions?: MockResource[] } = {},
+  served: MockResource[] = heldResourcesAsOf().map(h => h.resource),
 ): ChartRecord {
-  const flags = flagChips(patientId)
+  const mine = served.filter(resource => belongsToPatient(resource, patientId))
+  const onFile: OnFile = type => mine.filter(resource => resource.resourceType === type)
+  const flags = flagChips(onFile)
   return {
-    chips: [...flags, ...episodeChips(patientId, flags.length > 0), ...taskChip(patientId)],
-    results: resultsFor(patientId),
+    chips: [...flags, ...episodeChips(onFile, flags.length > 0), ...taskChip(onFile)],
+    results: resultsFor(onFile),
     main: sectionsOf([
-      { id: 'timeline', title: 'Encounters and contacts', entries: timelineOf(patientId) },
-      { id: 'orders', title: 'Orders and tasks', entries: ordersOf(patientId) },
+      { id: 'timeline', title: 'Encounters and contacts', entries: timelineOf(onFile) },
+      { id: 'orders', title: 'Orders and tasks', entries: ordersOf(onFile) },
     ]),
     side: sectionsOf([
       // First in the column: a problem list is what a clinician scans for before
       // the plan that answers it.
-      { id: 'problems', title: 'Problems', entries: problemsOf(conditions) },
-      { id: 'plans', title: 'Care plans', entries: plansOf(patientId) },
-      { id: 'appointments', title: 'Appointments', entries: appointmentsOf(patientId) },
-      { id: 'documents', title: 'Documents and consent', entries: documentsOf(patientId) },
+      { id: 'problems', title: 'Problems', entries: problemsOf(onFile('Condition')) },
+      { id: 'plans', title: 'Care plans', entries: plansOf(onFile) },
+      { id: 'appointments', title: 'Appointments', entries: appointmentsOf(onFile) },
+      { id: 'documents', title: 'Documents and consent', entries: documentsOf(onFile) },
     ]),
   }
 }

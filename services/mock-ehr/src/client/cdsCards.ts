@@ -139,41 +139,6 @@ export function renderCards(cards: CdsCard[], launch: Launch): void {
   if (story) story.hidden = true
 }
 
-/**
- * Ask for the cards when, and only when, the record has changed.
- *
- * The returned function takes the record's version, as the write log reports it,
- * and is safe to call on every poll. `null` means the version could not be read:
- * the first call still asks, because a chart with no readable write log still
- * has recommendations, and later ones do nothing.
- *
- * A failed request is forgotten, so the next poll tries again. An answer that a
- * newer request has overtaken is dropped.
- */
-export function cardRefresher(
-  load: () => Promise<CdsCard[]>,
-  show: (cards: CdsCard[]) => void,
-  fail: (error: unknown) => void,
-): (version: string | null) => Promise<void> {
-  let asked = false
-  let askedFor: string | null = null
-  let latest = 0
-  return async (version) => {
-    if (asked && (version === null || version === askedFor)) return
-    asked = true
-    askedFor = version
-    const call = ++latest
-    try {
-      const cards = await load()
-      if (call === latest) show(cards)
-    } catch (error) {
-      if (call !== latest) return
-      asked = false
-      fail(error)
-    }
-  }
-}
-
 /** appContext is a JSON string per the CDS Hooks spec; tolerate anything else. */
 function intentOf(link: CdsLink): string | null {
   if (!link.appContext) return null
