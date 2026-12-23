@@ -1,5 +1,6 @@
 /**
- * A patient's risk and next step, on the chart and the caseload, may not depend
+ * A patient's risk and next step, on the chart, the caseload and the CDS cards,
+ * may not depend
  * on the order a server lists the records in. FHIR search promises no order, and one visit can
  * record two risk levels at one instant.
  */
@@ -9,6 +10,8 @@ import { RISK_CONCEPT_PROFILE } from '@spier/core/lib/riskConcept'
 import { assembleSlice, emptyBuckets } from '@spier/core/lib/dataSource/chartSlice'
 import { deriveFromResponse } from '@spier/core/lib/deriveFromResponse'
 import { RISK_LEVEL_ORDER } from '@spier/core/lib/observationMappers'
+import { buildCdsCards } from '@spier/core/lib/cdsHooks/cards'
+import { latestRiskConceptTier } from '@spier/core/lib/cdsHooks/problemListCard'
 import { evaluatePathway } from '@spier/core/lib/pathwayEvaluation'
 import { PATHWAY_STAGE_SYSTEM } from '@spier/core/lib/patientPathway'
 import { deriveRegistryRow, type RegistryPatient } from '@spier/core/lib/registry'
@@ -25,10 +28,12 @@ const reversed = (s: PatientSlice): PatientSlice =>
     Object.entries(s).map(([key, bucket]) => [key, Array.isArray(bucket) ? (bucket as unknown[]).slice().reverse() : bucket]),
   ) as unknown as PatientSlice
 
-/** Everything the two surfaces say about a patient. */
+/** Everything the three surfaces say about a patient. */
 const said = (s: PatientSlice) => ({
   chart: evaluatePathway(s, { now: NOW }),
   row: deriveRegistryRow(PATIENT, s, NOW),
+  // A card's uuid is minted per call, so it is left out.
+  cards: buildCdsCards({ record: s, isToolEnabled: () => true, evaluation: { now: NOW } }).map(card => ({ ...card, uuid: '' })),
 })
 
 const EMPTY = assembleSlice(emptyBuckets())
@@ -62,6 +67,7 @@ describe('the order records arrive in changes nothing', () => {
   it.each(PAIRS)('for %s and %s risk recorded at one instant', (lower, higher) => {
     const tied = chart(recorded(lower), recorded(higher))
     expect(said(tied).chart.tier?.code).toBe(higher)
+    expect(latestRiskConceptTier(tied.observations)?.code).toBe(higher)
     expect(said(reversed(tied))).toEqual(said(tied))
   })
 
@@ -81,6 +87,27 @@ describe('the order records arrive in changes nothing', () => {
     const tied = { ...chart(from('Form A'), from('Form B')), responses: [form('Form A'), form('Form B')] } as unknown as PatientSlice
     expect(said(tied).chart.reason).toMatch(/Form [AB]/)
     expect(said(reversed(tied)).chart).toEqual(said(tied).chart)
+  })
+})
+
+describe('the problem-list card reads the tier the pathway reads', () => {
+  /** A tier dated by something other than `effectiveDateTime`, as another system may write it. */
+  const dated = (tier: string, when: object) => ({ ...recorded(tier), effectiveDateTime: undefined, ...when }) as ObservationResource
+  const LATER = '2026-09-19T10:00:00.000Z'
+
+  it.each([
+    ['issued', { issued: LATER }],
+    ['effectivePeriod', { effectivePeriod: { start: LATER } }],
+  ])('when the newest is dated by %s', (_name, when) => {
+    const slice = chart(dated('high', when), recorded('low'))
+    expect(said(slice).chart.tier?.code).toBe('high')
+    expect(latestRiskConceptTier(slice.observations)?.code).toBe('high')
+  })
+
+  it('and still prompts off an undated tier when no other is on file', () => {
+    expect(latestRiskConceptTier([dated('high', {})])).toEqual({ code: 'high', display: undefined, effective: undefined })
+    expect(latestRiskConceptTier([dated('high', {}), recorded('low')])?.code).toBe('low')
+    expect(latestRiskConceptTier([dated('low', {}), dated('high', {})])?.code).toBe('high')
   })
 })
 

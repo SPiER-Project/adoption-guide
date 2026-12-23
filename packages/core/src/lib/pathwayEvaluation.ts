@@ -392,7 +392,7 @@ function latestScreenIsNegative(
 }
 
 /** One harmonized tier on the record, with the Observation that carries it. */
-interface TierPoint {
+export interface TierPoint {
   code: string
   date: string
   at: number
@@ -407,9 +407,11 @@ interface TierPoint {
  * order; until 2026-12-23 the last listed won, so the same record could read
  * high risk or low. The losers are dropped rather than sorted below the winner:
  * left in, a lower one would break the run of a tier the patient never left.
+ *
+ * The problem-list card reads its tier here too, so the two cannot disagree.
  */
-function tierHistory(slice: PatientSlice): TierPoint[] {
-  const points = (slice.observations ?? [])
+export function tierHistory(observations: ObservationResource[] = []): TierPoint[] {
+  const points = observations
     .filter(isRiskConcept)
     .map(o => {
       const date = bestArtifactDate(o)
@@ -528,7 +530,7 @@ export function evaluatePathway(
   const screened =
     screenArtifacts(slice).length > 0 ||
     assessmentArtifacts(slice).length > 0 ||
-    tierHistory(slice).length > 0
+    tierHistory(slice.observations).length > 0
   const walked = walkPathway(record, options)
   return withUnread(record, withCaringContacts(record, options, walked, screened))
 }
@@ -683,7 +685,7 @@ function walkPathway(
 
   const screens = screenArtifacts(slice)
   const assessments = assessmentArtifacts(slice)
-  const tiers = tierHistory(slice)
+  const tiers = tierHistory(slice.observations)
   const latestTier = tiers.at(-1) ?? null
   // Off the record as stored: whether the episode's tier still has a basis is a
   // question about a result the slice may no longer hold.
