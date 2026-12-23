@@ -27,8 +27,9 @@ which pixels belong to whom — so point at it once, early.
 - **Check the charts are clean.** Written data stays on the server — that is the
   demo, not a bug — and it is cleared automatically every night. If someone ran
   a demo since then, a chart will say so in one line under its launch card
-  (*"3 records were added to this chart by an earlier demo"*). Open **Settings →
-  Reset written data** and the write log goes back to "Nothing written yet."
+  (*"3 records on this chart were added or changed since the demo data was last
+  reset"*). Open **Settings → Reset written data** and the write log goes back
+  to "Nothing written yet."
   Reset leaves the capability profile alone; check it reads **full**.
 - **The host is on whatever is on `main`.** All four Workers deploy from `main`
   on merge, this one included since 2026-09-21. If the demo behaves like an

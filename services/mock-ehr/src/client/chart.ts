@@ -308,6 +308,11 @@ function refreshWrites(): Promise<void> {
  * is the operator's number; the question this answers is about one chart, and
  * the total cannot answer it.
  *
+ * ⚠️ It says WHAT is on the chart, never WHO put it there. The log records no
+ * author and no visit, and this line is redrawn while the reader is saving, so
+ * "by an earlier demo" was said of their own record seconds later. "Or changed"
+ * because a PUT over a fixture is counted too.
+ *
  * Failure is silence: the line stays hidden. An unreadable write log already
  * says so in the drawer, and a second copy of that error beside the launch
  * button would be a page shouting about its own plumbing.
@@ -332,7 +337,7 @@ function refreshWrittenSince(): Promise<string | null> {
       link.textContent = 'Settings'
       out.replaceChildren(
         document.createTextNode(
-          `${n} record${n === 1 ? ' was' : 's were'} added to this chart by an earlier demo — `,
+          `${n} record${n === 1 ? ' on this chart was' : 's on this chart were'} added or changed since the demo data was last reset — `,
         ),
         link,
         document.createTextNode(' → Reset written data.'),
