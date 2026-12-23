@@ -23,8 +23,8 @@
  * ⚠️ `normalizeCarePlan` below duplicates `scripts/lib/careplan-parity.mjs`.
  * `tsconfig.app.json` includes only `src/`, so this test cannot import that
  * module. That file carries the full rationale for every excluded field —
- * `id`, `note` and `coding.display` (`subject` was narrowed out on 2026-10-06) — and the two copies must be
- * edited together.
+ * `id` and `coding.display` (`subject` was narrowed out on 2026-10-06, `note` on
+ * 2026-12-23) — and the two copies must be edited together.
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
@@ -82,7 +82,6 @@ function sortKeys(node: unknown): unknown {
 function normalizeCarePlan(carePlan: Json): unknown {
   const clone = structuredClone(carePlan)
   delete clone.id
-  delete clone.note
   stripDisplays(clone)
   return sortKeys(clone)
 }
@@ -101,8 +100,8 @@ describe('Stanley-Brown CarePlan parity with StanleyBrownQRToCarePlan.fml', () =
     })
   }
 
-  it('still emits the two demo-only fields the map deliberately omits', () => {
-    // If either of these ever disappears, the exclusion list in
+  it('still emits the one field the map deliberately omits', () => {
+    // If this ever disappears, the exclusion list in
     // scripts/lib/careplan-parity.mjs is describing a difference that no longer
     // exists and should be narrowed.
     const questionnaireResponse = JSON.parse(
@@ -113,7 +112,5 @@ describe('Stanley-Brown CarePlan parity with StanleyBrownQRToCarePlan.fml', () =
     // Derived from the response's id now (fromResponse.ts), not the clock — but
     // still not the map's: the map assigns no id at all.
     expect(resource.id).toBe(`${questionnaireResponse.id}-stanley-brown-safety-plan`)
-    const note = resource.note as Array<{ text?: string }> | undefined
-    expect(note?.[0]?.text).toContain('DEMO ONLY')
   })
 })

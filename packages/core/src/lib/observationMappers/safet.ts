@@ -39,9 +39,7 @@ export function mapSAFET(response: QuestionnaireResponseResource): MapperResult 
   if (rationale) noteParts.push(`Rationale: ${rationale}`)
   if (override === true) noteParts.push(`Clinical-judgment override applied${overrideRationale ? `: ${overrideRationale}` : ''}.`)
   if (intervention) noteParts.push(`Intervention/triage: ${intervention}`)
-  const note = noteParts.length
-    ? noteParts.join(' ')
-    : `DEMO ONLY — Generated from SAFE-T QuestionnaireResponse. No data persisted to server.`
+  const note = noteParts.join(' ') || undefined
 
   observations.push(
     makeObservation({
@@ -58,7 +56,6 @@ export function mapSAFET(response: QuestionnaireResponseResource): MapperResult 
         ? interpretationOf('N', 'No risk identified')
         : interpretationOf('A', tierDisplay),
       note,
-      questionnaireName: 'SAFE-T',
     }),
   )
 

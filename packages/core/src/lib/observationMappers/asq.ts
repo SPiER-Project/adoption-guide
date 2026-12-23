@@ -38,7 +38,6 @@ export function mapASQ(response: QuestionnaireResponseResource): MapperResult {
       interpretation: resultCode !== 'negative'
         ? interpretationOf('A', resultDisplay)
         : interpretationOf('N', 'Negative screen'),
-      questionnaireName: 'ASQ',
     }),
   )
 
@@ -70,7 +69,6 @@ export function mapASQ(response: QuestionnaireResponseResource): MapperResult {
           code: { system: LOINC, code, display },
           value: { coding: [coding], text: coding.display },
           valueType: 'codeable',
-          questionnaireName: 'ASQ',
         }),
       )
     }

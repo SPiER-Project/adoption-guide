@@ -16,7 +16,8 @@
  * codes; optionally an answer-shape heuristic) and normalizes it into SPiER
  * shape so the same per-tool mapper runs — see ./fallbackDispatch.
  *
- * ⚠️ DEMO ONLY — No data is persisted to a server.
+ * A mapper only maps: the caller saves the results, and under a SMART launch
+ * that writes them to the connected EHR.
  *
  * See docs/plans/archive/repo-audit.md §4 for the per-tool split rationale.
  */

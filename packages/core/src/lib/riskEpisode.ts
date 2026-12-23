@@ -8,7 +8,8 @@
  * are "is this episode open", "is this task overdue", and "may a second
  * episode be opened", none of which should be re-implemented per view.
  *
- * ⚠️ DEMO ONLY — no data is persisted to a server.
+ * The builders only build: the caller saves what they return, and under a SMART
+ * launch that writes it to the connected EHR.
  */
 import { displayFor, type CodedOption } from './codedOption'
 import { stageTag } from './stageTag'

@@ -41,7 +41,6 @@ export function mapCAMSOutcomeDisposition(response: QuestionnaireResponseResourc
           ? interpretationOf('N', `Moderate (${score}/5)`)
           : interpretationOf('L', `Low (${score}/5)`),
         note: `CAMS SSF-5 Outcome/Disposition: ${vital.display} rated ${score}/5. Local code pending LOINC submission.`,
-        questionnaireName: 'CAMS SSF-5: Outcome/Disposition',
       }),
     )
   }
@@ -69,7 +68,6 @@ export function mapCAMSOutcomeDisposition(response: QuestionnaireResponseResourc
           ? interpretationOf('N', 'CAMS resolved')
           : interpretationOf('A', dispositionDisplay),
         note: 'CAMS SSF-5 Outcome/Disposition: final-session disposition decision.',
-        questionnaireName: 'CAMS SSF-5: Outcome/Disposition',
       }),
     )
   }

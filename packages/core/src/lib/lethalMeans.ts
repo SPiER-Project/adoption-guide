@@ -22,7 +22,8 @@
  * SPiER-local CodeSystems; the counseling Procedure carries a general SNOMED
  * counseling code plus clarifying `code.text`.
  *
- * ⚠️ DEMO ONLY — no data is persisted to a server.
+ * The builders only build: the caller saves what they return, and under a SMART
+ * launch that writes it to the connected EHR.
  */
 import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
 import { displayFor, type CodedOption } from './codedOption'

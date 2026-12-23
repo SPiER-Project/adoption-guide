@@ -20,7 +20,8 @@
  * file is where the TL-032 consent stops being a record and starts being a
  * rule, deciding what the TL-030 packet may assert it carries.
  *
- * ⚠️ DEMO ONLY — no data is persisted to a server.
+ * The builders only build: the caller saves what they return, and under a SMART
+ * launch that writes it to the connected EHR.
  */
 import { displayFor, type CodedOption } from './codedOption'
 import { stageTag } from './stageTag'

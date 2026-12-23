@@ -6,8 +6,8 @@
  * QuestionnaireResponse, then calls `makeSuicidePreventionCarePlan` to
  * stamp out a uniform FHIR CarePlan shell with the right activities.
  *
- * ⚠️ DEMO ONLY — No data is persisted. Storing patient data without
- * proper safeguards would be a HIPAA violation.
+ * Nothing here writes: the caller saves the plan, and under a SMART launch that
+ * means to the connected EHR. So a plan never says it was not stored.
  */
 
 import type { CarePlanProfileUrl } from '@spier/fhir-artifacts/generated/care-plan-profiles.generated'
@@ -214,7 +214,8 @@ export function makeSuicidePreventionCarePlan(options: {
    * expands this union on the next `npm run copy-fhir`.
    */
   profileUrl: CarePlanProfileUrl
-  noteText: string
+  /** A sentence for whoever uses the plan. Omitted when there is none to add. */
+  noteText?: string
   activities: CarePlanActivity[]
   hasAnyData: boolean
   /**
@@ -282,7 +283,7 @@ export function makeSuicidePreventionCarePlan(options: {
         description: a.description,
       },
     })),
-    note: [{ text: options.noteText }],
+    ...(options.noteText ? { note: [{ text: options.noteText }] } : {}),
   }
 
   return {

@@ -119,7 +119,7 @@ describe('makeSuicidePreventionCarePlan (shell factory)', () => {
       response,
       idSuffix: 'cp-1',
       profileUrl,
-      noteText: 'DEMO note',
+      noteText: 'Keep a copy.',
       hasAnyData,
       activities: [
         { stepTitle: 'Coded Step', sectionCode: { system: 'http://thespierproject.org/fhir/CodeSystem/safety-plan-section', code: 'lethal-means-safety' }, description: 'coded desc' },
@@ -140,7 +140,7 @@ describe('makeSuicidePreventionCarePlan (shell factory)', () => {
     const category = resource.category as Array<{ coding?: Array<{ system?: string; code?: string }> }>
     expect(category[0].coding?.[0]?.system).toBe('http://snomed.info/sct')
     expect(category[0].coding?.[0]?.code).toBe('735324008')
-    expect((resource.note as Array<{ text?: string }> | undefined)?.[0]?.text).toBe('DEMO note')
+    expect((resource.note as Array<{ text?: string }> | undefined)?.[0]?.text).toBe('Keep a copy.')
     // No extraCategories passed → the SNOMED plan code plus the #271 domain
     // category, which every CarePlan profile requires. The runtime omitted it
     // until #302's validator gate caught it.
@@ -156,12 +156,13 @@ describe('makeSuicidePreventionCarePlan (shell factory)', () => {
       response,
       idSuffix: 'cp-2',
       profileUrl,
-      noteText: 'DEMO note',
       hasAnyData: true,
       activities: [{ stepTitle: 'Text-only Step', description: 'text desc' }],
       extraCategories: [{ system: 'http://loinc.org', code: '87626-8', display: 'Suicide prevention note' }],
     })
     const category = resource.category as Array<{ coding?: Array<{ system?: string; code?: string; display?: string }> }>
+    // No noteText passed, so the plan carries no note at all.
+    expect(resource).not.toHaveProperty('note')
     // SNOMED plan code, the extra category, then the #271 domain category last.
     expect(category).toHaveLength(3)
     expect(category[0].coding?.[0]?.code).toBe('735324008')

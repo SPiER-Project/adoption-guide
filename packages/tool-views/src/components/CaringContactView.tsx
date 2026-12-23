@@ -34,7 +34,8 @@ import { Button } from '@spier/ui/Button'
  * things worth recording are that it went, by what method, what it said, and
  * whether the patient wants the series to stop.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server and no message is sent.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise. No message is sent.
  */
 
 const DEFAULT_MESSAGE = 'Thinking of you and hoping things are going well. No reply needed.'

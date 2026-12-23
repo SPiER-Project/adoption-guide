@@ -39,7 +39,8 @@ import { Button } from '@spier/ui/Button'
  * into a query — it is the same vocabulary the discharge packet uses, so the
  * two tools' answers are comparable.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server and no message is sent.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise. No message is sent.
  */
 
 /** The SSC's expected minimum for a transfer of care. */

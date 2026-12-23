@@ -31,8 +31,9 @@
  * profile, so the cost was a conformance claim the guide made and the app
  * broke, rather than a silent zero in a numerator.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server, and no resource is actually
- * transmitted to the patient.
+ * The builders only build: the caller saves what they return, and under a SMART
+ * launch that writes it to the connected EHR.
+ * Nothing is sent to the patient; the record says what the clinician handed over.
  */
 import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
 import { displayFor, type CodedOption } from './codedOption'

@@ -118,7 +118,6 @@ export function mapCSSRSFull(response: QuestionnaireResponseResource): MapperRes
         ? interpretationOf('A', riskDisplay)
         : interpretationOf('L', riskDisplay),
       note: `C-SSRS Full: Highest recent ideation level ${highestRecent}/5, highest lifetime ${highestLifetime}/5. Most severe type: ${mostSevereType || 'N/A'}. Attempt history: lifetime=${attemptLife ? 'Yes' : 'No'}, recent=${attemptRecent ? 'Yes' : 'No'}.`,
-      questionnaireName: 'C-SSRS Full',
     }),
   )
 

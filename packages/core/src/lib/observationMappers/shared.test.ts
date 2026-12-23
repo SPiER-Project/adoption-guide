@@ -164,7 +164,6 @@ describe('makeObservation', () => {
       code: baseCode,
       value: 6,
       valueType: 'integer',
-      questionnaireName: 'PHQ-9',
     })
     expect(obs.resourceType).toBe('Observation')
     expect(obs.id).toBe('qr-1-obs-1')
@@ -181,14 +180,14 @@ describe('makeObservation', () => {
     // its id was `<suffix>-<Date.now()>`: right only because derivation happened
     // at submit and the SMART source re-stamped the patient. Re-deriving a
     // response now yields the same resource.
-    const again = makeObservation({ response: RESPONSE, idSuffix: 'x', code: baseCode, value: 1, valueType: 'integer', questionnaireName: 'Q' })
-    const twice = makeObservation({ response: RESPONSE, idSuffix: 'x', code: baseCode, value: 1, valueType: 'integer', questionnaireName: 'Q' })
+    const again = makeObservation({ response: RESPONSE, idSuffix: 'x', code: baseCode, value: 1, valueType: 'integer' })
+    const twice = makeObservation({ response: RESPONSE, idSuffix: 'x', code: baseCode, value: 1, valueType: 'integer' })
     expect(again).toEqual(twice)
   })
 
   it('falls back to the server time, then omits the subject, for another system’s response', () => {
     const foreign = { resourceType: 'QuestionnaireResponse', id: 'f1', status: 'completed', meta: { lastUpdated: '2026-08-01T00:00:00.000Z' } } as unknown as QuestionnaireResponseResource
-    const obs = makeObservation({ response: foreign, idSuffix: 'x', code: baseCode, value: 1, valueType: 'integer', questionnaireName: 'Q' })
+    const obs = makeObservation({ response: foreign, idSuffix: 'x', code: baseCode, value: 1, valueType: 'integer' })
     expect(obs.effectiveDateTime).toBe('2026-08-01T00:00:00.000Z')
     expect(view(obs).subject).toBeUndefined()
   })
@@ -207,7 +206,6 @@ describe('makeObservation', () => {
       code: baseCode,
       value: 6,
       valueType: 'integer',
-      questionnaireName: 'PHQ-9',
       profile: 'http://thespierproject.org/fhir/StructureDefinition/spier-phq9-total-score',
     })
     expect(view(profiled).meta?.profile).toEqual([
@@ -223,32 +221,30 @@ describe('makeObservation', () => {
       code: baseCode,
       value: 6,
       valueType: 'integer',
-      questionnaireName: 'PHQ-9',
     })
     expect(view(unprofiled).meta).toBeUndefined()
   })
 
   it('routes each valueType to the matching Observation.value[x] field', () => {
     expect(
-      makeObservation({ response: RESPONSE, idSuffix: 'i', code: baseCode, value: 6, valueType: 'integer', questionnaireName: 'Q' }).valueInteger,
+      makeObservation({ response: RESPONSE, idSuffix: 'i', code: baseCode, value: 6, valueType: 'integer' }).valueInteger,
     ).toBe(6)
     expect(
-      makeObservation({ response: RESPONSE, idSuffix: 'b', code: baseCode, value: true, valueType: 'boolean', questionnaireName: 'Q' }).valueBoolean,
+      makeObservation({ response: RESPONSE, idSuffix: 'b', code: baseCode, value: true, valueType: 'boolean' }).valueBoolean,
     ).toBe(true)
     expect(
-      makeObservation({ response: RESPONSE, idSuffix: 's', code: baseCode, value: 'txt', valueType: 'string', questionnaireName: 'Q' }).valueString,
+      makeObservation({ response: RESPONSE, idSuffix: 's', code: baseCode, value: 'txt', valueType: 'string' }).valueString,
     ).toBe('txt')
     const cc = { text: 'Positive' }
     expect(
-      makeObservation({ response: RESPONSE, idSuffix: 'c', code: baseCode, value: cc, valueType: 'codeable', questionnaireName: 'Q' })
+      makeObservation({ response: RESPONSE, idSuffix: 'c', code: baseCode, value: cc, valueType: 'codeable' })
         .valueCodeableConcept,
     ).toEqual(cc)
   })
 
-  it('uses the default DEMO note when none is supplied, and a custom note when it is', () => {
-    const dflt = makeObservation({ response: RESPONSE, idSuffix: 'i', code: baseCode, value: 1, valueType: 'integer', questionnaireName: 'PHQ-9' })
-    expect(view(dflt).note?.[0]?.text).toContain('DEMO ONLY')
-    expect(view(dflt).note?.[0]?.text).toContain('PHQ-9')
+  it('carries a note only when one is supplied', () => {
+    const dflt = makeObservation({ response: RESPONSE, idSuffix: 'i', code: baseCode, value: 1, valueType: 'integer' })
+    expect(dflt).not.toHaveProperty('note')
 
     const custom = makeObservation({
       response: RESPONSE,
@@ -257,7 +253,6 @@ describe('makeObservation', () => {
       value: 1,
       valueType: 'integer',
       note: 'custom note',
-      questionnaireName: 'PHQ-9',
     })
     expect(view(custom).note?.[0]?.text).toBe('custom note')
   })
@@ -270,11 +265,10 @@ describe('makeObservation', () => {
       value: 1,
       valueType: 'integer',
       interpretation: { system: 'http://x', code: 'H', display: 'High' },
-      questionnaireName: 'Q',
     })
     expect(withInterp.interpretation?.[0]?.coding?.[0]?.code).toBe('H')
 
-    const withoutInterp = makeObservation({ response: RESPONSE, idSuffix: 'i', code: baseCode, value: 1, valueType: 'integer', questionnaireName: 'Q' })
+    const withoutInterp = makeObservation({ response: RESPONSE, idSuffix: 'i', code: baseCode, value: 1, valueType: 'integer' })
     expect(withoutInterp.interpretation).toBeUndefined()
   })
 })
@@ -299,7 +293,6 @@ describe('interpretationOf', () => {
       value: 12,
       valueType: 'integer',
       interpretation: interpretationOf('A', 'Positive: suicide risk screening indicated'),
-      questionnaireName: 'PHQ-9',
     })
     const coding = obs.interpretation?.[0]?.coding?.[0]
     expect(coding?.system).toBe('http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation')
@@ -316,7 +309,6 @@ describe('interpretationOf', () => {
       code: { system: 'http://thespierproject.org/fhir/CodeSystem/cams-ssf', code: 'psychological-pain', display: 'Psychological Pain', text: 'CAMS SSF: Psychological Pain' },
       value: 4,
       valueType: 'integer',
-      questionnaireName: 'CAMS SSF-5: Section A',
     })
     expect(obs.code?.coding?.[0]?.display).toBe('Psychological Pain')
     expect(obs.code?.coding?.[0]).not.toHaveProperty('text')

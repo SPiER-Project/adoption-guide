@@ -28,7 +28,8 @@ import { Button } from '@spier/ui/Button'
  * So the status control below isn't decoration: advancing a referral in place
  * (same id, upserted by the store) IS the capability being demonstrated.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise.
  */
 
 function nowIso(): string {

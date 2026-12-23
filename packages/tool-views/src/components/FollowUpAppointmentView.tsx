@@ -30,8 +30,9 @@ import { Button } from '@spier/ui/Button'
  * So the status buttons below update the SAME appointment in place (upsert by
  * id), and the tracking summary is derived on every render.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server and no scheduling system is
- * contacted; this records an appointment that exists elsewhere.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise. No scheduling system is contacted; this records
+ * an appointment that exists elsewhere.
  */
 
 function defaultStart(): string {
