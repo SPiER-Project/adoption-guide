@@ -53,5 +53,5 @@ records the search performed against LOINC 2.82.
 > reintroduce a section-level LOINC column in either template's README without
 > a live terminology check.
 
-⚠️ **DEMO ONLY** — the app generates the CarePlan client-side; no patient data
-is persisted.
+The app generates the CarePlan in the browser. Launched from an EHR, it saves the
+plan to that EHR.

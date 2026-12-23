@@ -40,7 +40,8 @@ import { Button } from '@spier/ui/Button'
  * missing a section is indistinguishable from a bug. The rules, and the two
  * defaults they encode, live in `applySharingConsent()`.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server, and no PDF is generated:
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise. No PDF is generated:
  * `content.attachment` carries the packet's title and content type only.
  */
 

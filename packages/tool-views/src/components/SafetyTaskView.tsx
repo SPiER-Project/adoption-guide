@@ -30,7 +30,8 @@ import { Button } from '@spier/ui/Button'
  * Overdue is computed from the due date on every render rather than stored, so
  * the list can never disagree with the clock.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise.
  */
 
 export function SafetyTaskView() {

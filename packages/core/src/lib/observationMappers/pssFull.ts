@@ -34,7 +34,6 @@ export function mapPSSFull(response: QuestionnaireResponseResource): MapperResul
         ? interpretationOf('N', 'No risk identified')
         : interpretationOf('A', tierDisplay),
       note: 'Patient Safety Screener (Full): combined ED-SAFE PSS-3 universal screen + site-defined risk stratification. Value binds directly to the shared suicide-risk tier.',
-      questionnaireName: 'PSS Full',
     }),
   )
 

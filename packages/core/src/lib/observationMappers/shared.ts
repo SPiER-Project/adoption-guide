@@ -5,7 +5,8 @@
  * to walk QuestionnaireResponse items, build Observation resources, and
  * report a uniform MapperResult shape.
  *
- * ⚠️ DEMO ONLY — No data is persisted to a server.
+ * Nothing here writes: the caller saves the results, and under a SMART launch
+ * that means to the connected EHR. So a result never says it was not stored.
  */
 
 import type {
@@ -252,7 +253,7 @@ export function interpretationOf(code: InterpretationCode, summary: string): Cod
 
 /**
  * Build a survey-category Observation with the supplied code and value.
- * Centralizes status/category/subject/effectiveDateTime/note defaults so
+ * Centralizes status/category/subject/effectiveDateTime defaults so
  * every per-tool mapper emits Observations in a uniform shape.
  *
  * `code.text` / `interpretation.text` default to the coding's `display`. Set
@@ -292,8 +293,11 @@ export function makeObservation(params: {
   value: unknown
   valueType: 'integer' | 'codeable' | 'boolean' | 'string'
   interpretation?: CodedText
+  /**
+   * What a reader of the chart should know beyond the value. Omitted when there
+   * is nothing to add: `derivedFrom` already names the source form.
+   */
   note?: string
-  questionnaireName: string
   /** The SPiER profile this Observation conforms to, when the IG declares one. */
   profile?: ObservationProfileUrl
 }): ObservationResource {
@@ -324,9 +328,7 @@ export function makeObservation(params: {
     },
     ...(params.response.subject ? { subject: params.response.subject } : {}),
     effectiveDateTime: responseTime(params.response),
-    note: params.note
-      ? [{ text: params.note }]
-      : [{ text: `DEMO ONLY — Generated from ${params.questionnaireName} QuestionnaireResponse. No data persisted to server.` }],
+    ...(params.note ? { note: [{ text: params.note }] } : {}),
   }
 
   if (params.valueType === 'integer') {

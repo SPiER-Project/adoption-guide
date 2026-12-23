@@ -23,15 +23,15 @@
  *            the map assigns none — resource identity is assigned by whatever
  *            server accepts the CarePlan, so it is not the map's business.
  *
- * `note`     The runtime attaches a DEMO-ONLY banner saying nothing was
- *            persisted. That is a statement about SPiER's demo, not about a
- *            safety plan, so the map does not declare it.
- *
  * `subject` is NOT excluded, and was until 2026-10-06. It was a genuine
  * divergence: the map carries `QuestionnaireResponse.subject` through, and the
  * runtime substituted a fixed `Patient/demo-patient`. The runtime now carries
  * the response's subject too, so the exclusion was narrowed and the golden file
  * gained the fixture's subject — parity is stricter by one field.
+ *
+ * `note` is NOT excluded either, and was until 2026-12-23. The runtime attached
+ * a banner saying the plan had not been stored, to plans it was writing to an
+ * EHR. Neither side emits a note now, so one appearing on either is drift.
  *
  * `coding.display`
  *            The validator's transform engine looks displays up from the
@@ -44,7 +44,7 @@
  */
 
 /** Human-readable list for the gate's summary line. */
-export const PARITY_EXCLUSIONS = ['id', 'note', 'coding.display']
+export const PARITY_EXCLUSIONS = ['id', 'coding.display']
 
 /**
  * Strip the fields listed in `PARITY_EXCLUSIONS` and return a stable-ordered
@@ -56,7 +56,6 @@ export const PARITY_EXCLUSIONS = ['id', 'note', 'coding.display']
 export function normalizeCarePlan(carePlan) {
   const clone = structuredClone(carePlan)
   delete clone.id
-  delete clone.note
   stripDisplays(clone)
   return sortKeys(clone)
 }

@@ -61,13 +61,14 @@ describe('mapCSSRSSinceLastContact', () => {
     expect(r.riskAlert.level).toBe('none')
   })
 
-  it('emits per-item Observations tagged with the Since Last Visit label', () => {
+  it('emits per-item Observations, and labels the risk level Since Last Visit', () => {
     const r = mapCSSRSSinceLastContact(slvResponse({ q1: true, q2: false }))
     const q1Obs = r.observations.find(o => o.code?.coding?.[0]?.code === 'wish-to-be-dead') as
       | { valueBoolean?: boolean; note?: Array<{ text?: string }> }
       | undefined
     expect(q1Obs?.valueBoolean).toBe(true)
-    expect(q1Obs?.note?.[0]?.text ?? '').toContain('C-SSRS Since Last Visit')
+    const risk = riskObs(r) as { note?: Array<{ text?: string }> } | undefined
+    expect(risk?.note?.[0]?.text ?? '').toContain('C-SSRS Since Last Visit')
   })
 
   it('codes per-item Observations locally, never with a LOINC timeframe code', () => {

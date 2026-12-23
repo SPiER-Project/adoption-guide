@@ -33,7 +33,8 @@ import { Button } from '@spier/ui/Button'
  * only when nothing is open, and "close" otherwise. That makes the constraint
  * structural rather than a validation message.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise.
  */
 
 export function RiskEpisodeView() {

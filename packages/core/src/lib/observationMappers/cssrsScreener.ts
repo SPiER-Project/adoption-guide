@@ -165,7 +165,6 @@ export function mapCSSRSScreenerCore(
           code: { system, code, display },
           value: val,
           valueType: 'boolean',
-          questionnaireName: toolLabel,
         }),
       )
     }
@@ -201,7 +200,6 @@ export function mapCSSRSScreenerCore(
         ? interpretationOf('L', riskDisplay)
         : interpretationOf('N', 'No risk identified'),
       note: `${toolLabel}: Highest ideation level ${highestIdeation}/5. Behavior: ${behaviorNote}.`,
-      questionnaireName: toolLabel,
     }),
   )
 

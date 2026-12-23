@@ -27,8 +27,9 @@ import { Button } from '@spier/ui/Button'
  * the harder real case, "share with the clinic, but not with this named support
  * person".
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server. This records a consent
- * decision; it does not enforce it.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise. This records a consent decision; it does not enforce
+ * it.
  */
 
 function oneYearOut(): string {

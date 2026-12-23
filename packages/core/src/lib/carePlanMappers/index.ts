@@ -10,7 +10,8 @@
  * `makeSuicidePreventionCarePlan` in ./shared.ts; per-tool files contain
  * only the QuestionnaireResponse extraction logic specific to that form.
  *
- * ⚠️ DEMO ONLY — No data is persisted to a server.
+ * A mapper only maps: the caller saves the plan, and under a SMART launch that
+ * writes it to the connected EHR.
  */
 
 import { QUESTIONNAIRE_URLS } from '@spier/fhir-artifacts/generated/questionnaire-urls.generated'

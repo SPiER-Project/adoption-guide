@@ -91,7 +91,6 @@ export function mapCAMSSectionA(response: QuestionnaireResponseResource): Mapper
           ? interpretationOf('N', `Moderate (${score}/5)`)
           : interpretationOf('L', `Low (${score}/5)`),
         note: `CAMS SSF-5 Section A: ${vital.display} rated ${score}/5 by patient. Code system is local (pending LOINC submission). EHRs should track these longitudinally across sessions to show trending.`,
-        questionnaireName: 'CAMS SSF-5: Section A',
       })
 
       observations.push(obs)
@@ -126,7 +125,6 @@ export function mapCAMSSectionA(response: QuestionnaireResponseResource): Mapper
           : overallScore >= 3
           ? interpretationOf('N', `Moderate risk (${overallScore}/5)`)
           : interpretationOf('L', `Lower risk (${overallScore}/5)`),
-        questionnaireName: 'CAMS SSF-5: Section A',
       }),
     )
   }

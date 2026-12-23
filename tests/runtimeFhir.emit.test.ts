@@ -218,6 +218,13 @@ function resultsOf(qr: QuestionnaireResponseResource): FhirResource[] {
   return [...(derived?.observations ?? []), ...(derived?.conditions ?? [])]
 }
 
+/** Every string anywhere in a resource. */
+function stringsIn(node: unknown): string[] {
+  if (typeof node === 'string') return [node]
+  if (node === null || typeof node !== 'object') return []
+  return Object.values(node).flatMap(stringsIn)
+}
+
 /** Run every production builder. Returns resources tagged with their origin. */
 function emitRuntimeResources(): { origin: string; resource: FhirResource }[] {
   const out: { origin: string; resource: FhirResource }[] = []
@@ -573,6 +580,51 @@ describe('runtime FHIR emission', () => {
         expect(published.get(p), `${origin} claims ${p} on a ${resource.resourceType}`).toBe(resource.resourceType)
       }
     }
+  })
+
+  /**
+   * ⚠️ **Every one of these resources is written to the connected EHR.** Until
+   * 2026-12-23 each Observation without a note of its own, and every CarePlan,
+   * carried a `note` saying it had not been: "DEMO ONLY — … No data persisted to
+   * server", true when the app kept everything in the browser and false on every
+   * chart it later reached. The validator cannot see it: `note` is free text.
+   *
+   * The scenario and example responses answer nearly everything, so a sentence a
+   * mapper falls back to when an answer is MISSING would never be emitted by
+   * them (SAFE-T's was one). Each mapper is therefore also run on a response
+   * with no answers.
+   *
+   * What it cannot see: the claim in words these patterns do not hold.
+   */
+  const NOT_STORED_CLAIMS = [
+    /demo[ -]only/i,
+    /demonstration purposes/i,
+    /client-side/i,
+    /\b(?:no|not|nothing|never)\b[^.]*\b(?:stored|persisted|saved|transmitted)\b/i,
+  ]
+  const claimsNotStored = (resource: unknown) =>
+    stringsIn(resource).filter(text => NOT_STORED_CLAIMS.some(claim => claim.test(text)))
+
+  it('no emitted resource says it was not stored', () => {
+    const unanswered = MAPPED_QUESTIONNAIRE_URLS.flatMap(url =>
+      resultsOf({
+        resourceType: 'QuestionnaireResponse',
+        id: 'emit-unanswered',
+        status: 'completed',
+        questionnaire: url,
+        subject: { reference: `Patient/${PATIENT}` },
+        authored: WHEN,
+        item: [],
+      }).map(resource => ({ origin: `unanswered:${url.split('/').pop()}`, resource })),
+    )
+    // Liveness: SAFE-T records a result for an unanswered form, so none at all
+    // means the unanswered half asked nothing.
+    expect(unanswered.map(e => e.origin)).toContain('unanswered:SAFE-T')
+
+    const claims = [...emitted, ...unanswered].flatMap(({ origin, resource }) =>
+      claimsNotStored(resource).map(text => `${origin}: ${text}`),
+    )
+    expect([...new Set(claims)]).toEqual([])
   })
 
   it('writes the emitted resources for the validator gate', () => {

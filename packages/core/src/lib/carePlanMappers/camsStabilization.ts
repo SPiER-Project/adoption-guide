@@ -29,7 +29,7 @@ export function generateStabilizationCarePlan(questionnaireResponse: Questionnai
     response: questionnaireResponse,
     idSuffix: 'cams-stabilization-careplan',
     profileUrl: 'http://thespierproject.org/fhir/StructureDefinition/spier-cams-stabilization-plan',
-    noteText: 'DEMO ONLY — CAMS Stabilization CarePlan generated client-side. This plan should be reviewed and updated at the start of every CAMS session. Uses the Hybrid model where core safety data is embedded in activity.description fields.',
+    noteText: 'This plan should be reviewed and updated at the start of every CAMS session.',
     hasAnyData,
     // Section codes are required by SPiERCAMSStabilizationPlan, which slices
     // activity on detail.code — all five must be present and coded or the

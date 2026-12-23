@@ -36,8 +36,8 @@ import { Button } from '@spier/ui/Button'
  * resources shared: none" is not a recordable state. The builder will not
  * invent one; the form refuses to submit instead.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server, and no resource is actually
- * sent to the patient.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise. Nothing is sent to the patient.
  */
 
 export function CrisisResourcesView() {

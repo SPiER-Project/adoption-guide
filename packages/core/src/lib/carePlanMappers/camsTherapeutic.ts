@@ -55,7 +55,7 @@ export function generateTherapeuticCarePlan(questionnaireResponse: Questionnaire
     response: questionnaireResponse,
     idSuffix: 'cams-therapeutic-careplan',
     profileUrl: 'http://thespierproject.org/fhir/StructureDefinition/spier-cams-therapeutic-worksheet',
-    noteText: "DEMO ONLY — CAMS Therapeutic Worksheet CarePlan generated client-side. This captures the patient's suicide drivers and crisis working model to guide treatment planning. Uses the Hybrid model where core data is embedded in activity.description fields.",
+    noteText: "This captures the patient's suicide drivers and crisis working model to guide treatment planning.",
     hasAnyData,
     // Section codes are required by SPiERCAMSTherapeuticWorksheet, which slices
     // activity on detail.code. All four are SPiER-local: CAMS's narrative and

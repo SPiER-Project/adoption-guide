@@ -36,7 +36,6 @@ export function mapPHQ9(response: QuestionnaireResponseResource): MapperResult {
       value: totalScore,
       valueType: 'integer',
       interpretation: interpretationOf(interpretationCode, `${severity} depression (score ${totalScore}/27)`),
-      questionnaireName: 'PHQ-9',
     }),
   )
 
@@ -55,7 +54,6 @@ export function mapPHQ9(response: QuestionnaireResponseResource): MapperResult {
       interpretation: item9Score > 0
         ? interpretationOf('A', 'Positive: suicide risk screening indicated')
         : interpretationOf('N', 'Negative: no thoughts of death/self-harm endorsed'),
-      questionnaireName: 'PHQ-9',
     }),
   )
 

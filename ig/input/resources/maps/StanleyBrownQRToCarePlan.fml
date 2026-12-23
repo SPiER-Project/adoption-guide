@@ -46,11 +46,12 @@ uses "http://hl7.org/fhir/StructureDefinition/CarePlan" alias SafetyPlan as targ
 // the same arrangement as the Stage-8 measure engine under #212. Both are
 // compared against scripts/fixtures/stanley-brown/careplan-expected.json:
 // this side by `node scripts/check-fml.mjs --tx …`, the TypeScript side by
-// stanleyBrown.parity.test.ts. Two fields are excluded from that comparison
-// (`id`, `note`) — scripts/lib/careplan-parity.mjs explains why for each.
-// `subject` was a third until 2026-10-06, when the runtime stopped substituting
-// `Patient/demo-patient` and began carrying the response's subject through, as
-// this map does; it is compared now.
+// stanleyBrown.parity.test.ts. `id` and every `coding.display` are excluded
+// from that comparison — scripts/lib/careplan-parity.mjs explains why for each.
+// Two more were, and are compared now: `subject` until 2026-10-06, when the
+// runtime stopped substituting `Patient/demo-patient` and began carrying the
+// response's subject through, as this map does; and `note` until 2026-12-23,
+// when the runtime stopped attaching one.
 //
 // QUESTIONNAIRERESPONSE SHAPE (as rebuilt 2026-12-01)
 //

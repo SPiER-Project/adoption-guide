@@ -52,7 +52,6 @@ export function mapPSS3(response: QuestionnaireResponseResource): MapperResult {
       interpretation: positive
         ? interpretationOf('A', resultDisplay)
         : interpretationOf('N', 'Negative screen'),
-      questionnaireName: 'PSS-3',
     }),
   )
 
@@ -67,7 +66,6 @@ export function mapPSS3(response: QuestionnaireResponseResource): MapperResult {
           code: { system: PSS3_ITEM_SYSTEM, code, display },
           value: { coding: [coding], text: coding.display },
           valueType: 'codeable',
-          questionnaireName: 'PSS-3',
         }),
       )
     }

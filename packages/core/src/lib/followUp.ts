@@ -15,7 +15,8 @@
  * no-show / next-due state from Appointment.status + Appointment.start rather
  * than storing a parallel copy that could drift.
  *
- * ⚠️ DEMO ONLY — no data is persisted to a server.
+ * The builders only build: the caller saves what they return, and under a SMART
+ * launch that writes it to the connected EHR.
  */
 import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
 import { appointmentStart, appointmentStatus } from './handoffs'

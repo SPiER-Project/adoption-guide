@@ -39,7 +39,8 @@ import { Button } from '@spier/ui/Button'
  * option, because counseling a patient who declines is still counseling and
  * recording it as nothing would lose the attempt.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise.
  */
 
 /** One row of the per-means table: what was addressed, and what came of it. */

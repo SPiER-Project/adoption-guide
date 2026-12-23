@@ -31,7 +31,6 @@ export function mapSBQR(response: QuestionnaireResponseResource): MapperResult {
         ? interpretationOf('H', `Above general population cutoff (≥7). Score: ${totalScore}/18`)
         : interpretationOf('N', `Below cutoff. Score: ${totalScore}/18`),
       note: `SBQ-R total score: ${totalScore}/18. General population cutoff: ≥7 (93% sensitivity, 95% specificity). Psychiatric inpatient cutoff: ≥8 (80% sensitivity, 91% specificity).`,
-      questionnaireName: 'SBQ-R',
     }),
   )
 

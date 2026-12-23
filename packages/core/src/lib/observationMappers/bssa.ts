@@ -74,7 +74,6 @@ export function mapBSSA(response: QuestionnaireResponseResource): MapperResult {
       interpretation: alert.interpretation === 'A'
         ? interpretationOf('A', dispositionDisplay)
         : interpretationOf('N', 'No further intervention necessary'),
-      questionnaireName: 'BSSA',
     }),
   )
 
@@ -89,7 +88,6 @@ export function mapBSSA(response: QuestionnaireResponseResource): MapperResult {
           code: { system: BSSA_ITEM_SYSTEM, code, display },
           value: { coding: [coding], text: coding.display },
           valueType: 'codeable',
-          questionnaireName: 'BSSA',
         }),
       )
     }
@@ -106,7 +104,6 @@ export function mapBSSA(response: QuestionnaireResponseResource): MapperResult {
         value: intentAnswer,
         valueType: 'integer',
         note: `Patient self-rated intent to die: ${intentAnswer}/10 (0 = no chance, 10 = absolutely certain).`,
-        questionnaireName: 'BSSA',
       }),
     )
   }

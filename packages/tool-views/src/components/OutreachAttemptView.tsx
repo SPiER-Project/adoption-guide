@@ -37,7 +37,8 @@ import { Button } from '@spier/ui/Button'
  *    concern can surface on a successfully reached call, and "unable to reach"
  *    can itself be the concern — folding them together would lose information.
  *
- * ⚠️ DEMO ONLY — nothing is persisted to a server and no contact is made.
+ * Saving writes the record to the connected EHR under a SMART launch, and
+ * keeps it in the browser otherwise. No contact is made.
  */
 
 export function OutreachAttemptView() {
