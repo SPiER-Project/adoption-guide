@@ -676,6 +676,42 @@ describe('saveArtifact — lifecycle writes against the strict mock', () => {
     expect(episodes[0].resource.status).toBe('finished')
   })
 
+  it('closes an episode it READ, in the same session and after a reload, without a second copy', async () => {
+    // The real order of events: the chart re-reads after every save, so what the
+    // recorder closes carries the server's id, never the one SPiER minted.
+    for (const reload of [false, true]) {
+      const store = fakeStore()
+      let source = await open(store as FakeStoreBinding)
+      await source.saveArtifact('patient-011', episodeFor('patient-011') as never)
+      if (reload) source = await open(store as FakeStoreBinding)
+
+      const before = (await source.getSlice(null)).episodes ?? []
+      const opened = before.find(e => String(e.id).startsWith('srv-'))
+      await source.saveArtifact('patient-011', { ...opened, status: 'finished' } as never)
+
+      const after = (await source.getSlice(null)).episodes ?? []
+      expect(after).toHaveLength(before.length)
+      expect(after.find(e => e.id === opened?.id)?.status).toBe('finished')
+    }
+  })
+
+  it('closes an episode the EHR already held, which SPiER never created', async () => {
+    const source = await open(fakeStore() as FakeStoreBinding)
+    const [held] = (await source.getSlice(null)).episodes ?? []
+    await source.saveArtifact('patient-011', { ...held, status: 'finished' } as never)
+
+    const after = (await source.getSlice(null)).episodes ?? []
+    expect(after.map(e => [e.id, e.status])).toEqual([[held.id, 'finished']])
+  })
+
+  it('asks for its own record in a search the server answers', async () => {
+    const source = await open(fakeStore() as FakeStoreBinding)
+    fhirRequests = []
+    await source.saveArtifact('patient-011', episodeFor('patient-011') as never)
+    const [lookup] = fhirRequests.filter(url => url.includes('identifier='))
+    expect(lookup).toContain('patient=patient-011')
+  })
+
   it('rewrites a reference to the resource the server renamed', async () => {
     resetProfile()
     const store = fakeStore()

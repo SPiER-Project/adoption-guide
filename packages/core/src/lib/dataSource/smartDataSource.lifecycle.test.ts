@@ -21,6 +21,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { SmartDataSource } from '@spier/core/lib/dataSource/smartDataSource'
+import { LIFECYCLE_RESOURCE_TYPES } from '@spier/core/lib/dataSource/lifecycleTypes'
 import type { FhirResource } from '@spier/core/types/fhir'
 
 const PATIENT = 'smart-pt-1'
@@ -36,12 +37,15 @@ interface Call {
  * A fake fhirclient `Client` recording every write, with a server that assigns
  * its own ids — the behaviour the old code could not cope with.
  *
- * `searchable` mirrors a server that implements `?identifier=`; setting it false
- * mirrors one that does not (SPiER's own mock answers an unknown search
- * parameter with a 400 by design), so the fallback to the in-session map is
- * exercised rather than assumed.
+ * `identifier` is what the server does with `?identifier=`: honour it, refuse it,
+ * or ignore it and answer with everything else the query matched, which FHIR
+ * allows. A search that names no patient is refused, as SPiER's own mock and
+ * most EHRs refuse it. `silentCreate` returns neither a body nor a Location.
  */
-function fakeClient({ searchable = true }: { searchable?: boolean } = {}) {
+function fakeClient(
+  { identifier = 'honours', silentCreate = false }:
+  { identifier?: 'honours' | 'refuses' | 'ignores'; silentCreate?: boolean } = {},
+) {
   const calls: Call[] = []
   const stored = new Map<string, FhirResource>()
   let nextId = 1
@@ -52,17 +56,17 @@ function fakeClient({ searchable = true }: { searchable?: boolean } = {}) {
       // Search form: a bare string url.
       if (typeof arg === 'string') {
         calls.push({ method: 'GET', url: arg })
-        if (!searchable) throw new Error('400 unknown search parameter')
-        const match = /^([A-Za-z]+)\?identifier=(.+)$/.exec(arg)
-        if (!match) return []
-        const [, type, raw] = match
-        const value = decodeURIComponent(raw).split('|')[1]
+        const [type, query = ''] = arg.split('?')
+        const params = new URLSearchParams(query)
+        if (!params.has('patient')) throw new Error('400 a search must name a patient')
+        const wanted = params.get('identifier')?.split('|')[1]
+        if (wanted !== undefined && identifier === 'refuses') throw new Error('400 unknown search parameter')
         return [...stored.values()].filter(
           r =>
             r.resourceType === type
-            && ((r as { identifier?: { value?: string }[] }).identifier ?? []).some(
-              i => i.value === value,
-            ),
+            && (wanted === undefined
+              || identifier === 'ignores'
+              || ((r as { identifier?: { value?: string }[] }).identifier ?? []).some(x => x.value === wanted)),
         )
       }
 
@@ -74,7 +78,7 @@ function fakeClient({ searchable = true }: { searchable?: boolean } = {}) {
         const id = `srv-${nextId++}`
         const created = { ...body, id }
         stored.set(`${body.resourceType}/${id}`, created)
-        return { body: created, response: { headers: new Headers() } }
+        return { body: silentCreate ? null : created, response: { headers: new Headers() } }
       }
       // PUT
       stored.set(req.url, body)
@@ -82,6 +86,14 @@ function fakeClient({ searchable = true }: { searchable?: boolean } = {}) {
     },
   }
   return { client, calls, stored }
+}
+
+/** The patient link each type carries, where it is not `subject`. */
+function linkFor(type: string): Record<string, unknown> {
+  const patient = { reference: `Patient/${PATIENT}` }
+  if (type === 'Task') return { for: patient }
+  if (type === 'Appointment') return { participant: [{ actor: patient }] }
+  return type === 'EpisodeOfCare' || type === 'Consent' ? { patient } : { subject: patient }
 }
 
 function encounter(id: string, status: string): FhirResource {
@@ -179,7 +191,7 @@ describe('saveArtifact — lifecycle resources', () => {
   })
 
   it('still converges when the server cannot answer an identifier search', async () => {
-    const { client, calls, stored } = fakeClient({ searchable: false })
+    const { client, calls, stored } = fakeClient({ identifier: 'refuses' })
     const source = new SmartDataSource(client as never)
 
     await source.saveArtifact(PATIENT, encounter('encounter-abc', 'in-progress'))
@@ -214,6 +226,58 @@ describe('saveArtifact — lifecycle resources', () => {
       encounter?: { reference?: string }
     }
     expect(qr.encounter?.reference).toBe('Encounter/srv-1')
+  })
+
+  /**
+   * ⚠️ **Every update SPiER makes to a record starts from one it READ**, and the
+   * tests above never did: they reused the id SPiER minted, which the chart
+   * loses at the refresh after each save. Until 2026-12-23 the read-back id was
+   * taken for a new one, so closing an episode posted a second, closed copy and
+   * left the first open. Consent is the case that matters most: a withdrawal
+   * left the original active.
+   */
+  it.each([...LIFECYCLE_RESOURCE_TYPES])('UPDATES a %s that was read back, rather than adding a second', async type => {
+    const { client, calls, stored } = fakeClient()
+    stored.set(`${type}/ehr-7`, { resourceType: type, id: 'ehr-7', status: 'active', ...linkFor(type) })
+    const source = new SmartDataSource(client as never)
+    const slice = await source.getSlice(PATIENT)
+    const read = Object.values(slice).flat().find(r => (r as FhirResource | null)?.resourceType === type) as FhirResource
+
+    await source.saveArtifact(PATIENT, { ...read, status: 'inactive' })
+
+    expect(calls.filter(c => c.method !== 'GET').map(c => `${c.method} ${c.url}`)).toEqual([`PUT ${type}/ehr-7`])
+    // The EHR's id is not one SPiER minted, so it is not recorded as one.
+    expect(calls.at(-1)?.body?.identifier).toBeUndefined()
+  })
+
+  it('UPDATES its own record after the chart is reloaded', async () => {
+    const { client, stored } = fakeClient()
+    await new SmartDataSource(client as never).saveArtifact(PATIENT, encounter('encounter-abc', 'in-progress'))
+
+    const reloaded = new SmartDataSource(client as never)
+    const [read] = (await reloaded.getSlice(PATIENT)).encounters ?? []
+    await reloaded.saveArtifact(PATIENT, { ...read, status: 'finished' })
+
+    expect([...stored.values()].map(r => [r.id, r.status])).toEqual([['srv-1', 'finished']])
+  })
+
+  it('finds a record by identifier when the create never said what id it got', async () => {
+    const { client, calls } = fakeClient({ silentCreate: true })
+    const source = new SmartDataSource(client as never)
+
+    await source.saveArtifact(PATIENT, encounter('encounter-abc', 'in-progress'))
+    await source.saveArtifact(PATIENT, encounter('encounter-abc', 'finished'))
+
+    expect(calls.filter(c => c.method !== 'GET').map(c => `${c.method} ${c.url}`)).toEqual(['POST Encounter', 'PUT Encounter/srv-1'])
+  })
+
+  it('never overwrites another record when the server ignores the identifier', async () => {
+    const { client, stored } = fakeClient({ identifier: 'ignores' })
+    stored.set('Encounter/ehr-7', encounter('ehr-7', 'in-progress'))
+
+    await new SmartDataSource(client as never).saveArtifact(PATIENT, encounter('encounter-abc', 'finished'))
+
+    expect([...stored.values()].map(r => [r.id, r.status])).toEqual([['ehr-7', 'in-progress'], ['srv-1', 'finished']])
   })
 
   it('leaves non-lifecycle resources as plain creates', async () => {

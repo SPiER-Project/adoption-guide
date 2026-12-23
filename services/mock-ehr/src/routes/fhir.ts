@@ -332,7 +332,7 @@ fhirRoutes.put('/fhir/:type/:id', async (c) => {
         `No ${type} with id '${id}' on this server. This server does not implement `
         + 'update-as-create: POST to create a resource and let the server assign the id, '
         + 'then PUT against that id. Carry your own id as an `identifier` if you need to '
-        + 'find it again — `GET /fhir/' + type + '?identifier=<system>|<value>` is supported.',
+        + 'find it again — `GET /fhir/' + type + '?patient=<id>&identifier=<system>|<value>` is supported.',
       )),
       404,
     )
