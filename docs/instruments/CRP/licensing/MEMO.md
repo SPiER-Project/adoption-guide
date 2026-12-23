@@ -37,7 +37,7 @@
 **Attribution required?** Yes — attribute the CRP to Bryan & Rudd.
 **Modifications permitted?** The CRP is a flexible format; SPiER encodes the five canonical sections. The patient-authored content is free text.
 **Commercial use permitted?** Per the SPiER project's license (maintainer-confirmed).
-**Other constraints:** The patient should retain a copy of their plan; SPiER's app is DEMO ONLY and does not persist patient data.
+**Other constraints:** The patient should retain a copy of their plan; SPiER's app is a demonstration. Launched from an EHR, it saves the completed plan to that EHR. (Corrected 2026-12-23: this memo said the app does not persist patient data, which was no longer true.)
 
 ## FHIR artifact metadata reflection
 
