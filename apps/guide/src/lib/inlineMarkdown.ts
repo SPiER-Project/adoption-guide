@@ -3,9 +3,8 @@
  * renders from it.
  *
  * `ActivityDefinition.description` is FHIR `markdown`, and the IG renders it as
- * such. The guide printed it as plain text, so a reader of TL-037 met
- * `` `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on` ``
- * with its backticks. Every description published today uses ONE construct —
+ * such. The guide printed it as plain text, so a reader met
+ * `` `reassessment-due` `` with its backticks. Every description published today uses ONE construct —
  * the inline code span (five tools) — so that is what `splitCodeSpans` renders,
  * and `unsupportedMarkdown` is what a test holds every description to: a
  * description that starts using bold, a link or a list fails there, by tool,

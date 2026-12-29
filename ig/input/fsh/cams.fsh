@@ -607,7 +607,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "CAMS final-session Outcome/Disposition form: re-rate the six SSF Core Assessment vitals, determine whether CAMS resolution criteria are met, capture what made the difference, and record the disposition (continue CAMS, resolved, refer to adjunctive treatment, or higher level of care). A distinct session form of the single catalogued CAMS SSF-5 tool (TL-020)."
+* description = "CAMS final-session Outcome/Disposition form: re-rate the six SSF Core Assessment vitals, determine whether CAMS resolution criteria are met, capture what made the difference, and record the disposition (continue CAMS, resolved, refer to adjunctive treatment, or higher level of care). A distinct session form of the CAMS SSF-5."
 * purpose = "Close the CAMS episode with a documented disposition and final SSF vitals. Belongs to the Clarify Risk stage as the final CAMS session form."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"

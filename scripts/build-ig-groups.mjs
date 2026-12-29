@@ -122,7 +122,7 @@ export const GROUPS = [
   },
   {
     id: 'risk-episode',
-    name: 'Risk episode and registry',
+    name: 'Risk episode and safety tasks',
     description:
       'The suicide-safer care episode, its encounters, risk flag, open safety tasks, the ' +
       'reassessment schedule, and the verified problem-list vocabulary for clinician-asserted findings.',

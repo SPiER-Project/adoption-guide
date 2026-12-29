@@ -31,6 +31,14 @@ export const PRODUCT_TOOLS: readonly ProductTool[] = [
       'Start the suicide-risk workflow after a positive screen from any enabled tool, or on clinical judgment. The Suicide Safer Care Pathway publishes the rule for what counts as a positive screen; how the EHR alerts the team is up to the product.',
   },
   {
+    id: 'TL-037',
+    name: 'Maintain Active Suicide-Safer Care Work Queue',
+    stageId: 'track-risk-over-time',
+    purpose: 'Keep every active suicide-risk patient visible in one place with clear ownership and due dates.',
+    description:
+      'Show every open suicide-safer care episode in one work queue, with risk status, last assessment, next reassessment due, safety plan status, open tasks, owner and escalation status. It stores nothing: each column is read from the episode, its tasks, or the assessments and care plans already on the record. The implementation guide lists the reads.',
+  },
+  {
     id: 'TL-043',
     name: 'Provide Reporting Dashboard / Aggregate View',
     stageId: 'measure-and-share',

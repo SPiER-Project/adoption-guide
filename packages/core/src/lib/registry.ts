@@ -151,8 +151,7 @@ export interface DerivedRegistryRow extends RegistryPatient {
   /**
    * Stage-7 work-queue rollup (TL-037). The registry is a QUERY, not a stored
    * resource, so these are derived per row from the patient's open episode and
-   * its tasks — exactly the client-side equivalent of
-   * `EpisodeOfCare?status=active&_revinclude=Task:based-on`.
+   * its tasks. The IG lists the reads under "Everyone in active care".
    */
   episodeOpen: boolean
   /** Tier cached on the episode (see the episode-current-risk-tier extension). */

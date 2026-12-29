@@ -35,7 +35,7 @@
 CodeSystem: HandoffContentCodes
 Id: spier-handoff-content
 Title: "Suicide-Safety Handoff Content Codes"
-Description: "What a suicide-safety handoff or discharge packet includes. One vocabulary serves both the transition checklist (TL-009) and the discharge safety packet (TL-030). The SSC asks nearly the same 'what is included?' multiselect for each (Stage Tile 5, tools 1 and 2)."
+Description: "What a suicide-safety handoff or discharge packet includes. One vocabulary serves both the transition checklist and the discharge safety packet. The SSC asks nearly the same 'what is included?' multiselect for each (Stage Tile 5, tools 1 and 2)."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -67,7 +67,7 @@ Description: "Items that can be included in a suicide-safety handoff or discharg
 Extension: HandoffContentItem
 Id: handoff-content-item
 Title: "Handoff Content Item"
-Description: "One item included in a suicide-safety handoff or discharge packet. Repeats. Used on Communication (TL-009) and DocumentReference (TL-030) because neither has a native coded slot for 'what was included'."
+Description: "One item included in a suicide-safety handoff or discharge packet. Repeats. Used on Communication and DocumentReference because neither has a native coded slot for 'what was included'."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element
@@ -87,7 +87,7 @@ Description: "One item included in a suicide-safety handoff or discharge packet.
 CodeSystem: HandoffWithholdingBasisCodes
 Id: spier-withholding-basis
 Title: "Suicide-Safety Handoff Withholding Basis Codes"
-Description: "Why an item a suicide-safety discharge packet would otherwise have carried was left out of it. Every code here traces to something recorded on a SPiERInformationSharingConsent (TL-032), or to the deliberate default applied when no such record exists."
+Description: "Why an item a suicide-safety discharge packet would otherwise have carried was left out of it. Every code here traces to something recorded on a SPiERInformationSharingConsent, or to the deliberate default applied when no such record exists."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true

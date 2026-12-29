@@ -598,7 +598,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     targetMaturity: { electronic: 3, writeback: 3, triggering: 3 },
     recordingPattern: {
       resources: [
-        { type: '(none: a query)', description: 'The registry stores nothing. It reads open episodes and their tasks: EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on', when: 'On view' },
+        { type: '(none: a query)', description: 'The registry stores nothing. It reads open episodes and their tasks, then the latest assessment and the safety plan for each patient', when: 'On view' },
       ],
       workflowTrigger: 'Sorted/filtered by the episode current-risk-tier extension and each task due date; overdue is computed, not stored.',
     },
@@ -698,7 +698,7 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     recordingPattern: {
       resources: [
         { type: 'MeasureReport', description: 'Read, not written. The measure tiles render summary reports produced by TL-042', when: 'On dashboard load' },
-        { type: 'EpisodeOfCare', description: 'Read. Operational counts (active episodes, overdue items) come from the same registry query TL-037 defines: EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on', when: 'On dashboard load' },
+        { type: 'EpisodeOfCare', description: 'Read. Operational counts (active episodes, overdue items) come from the open episodes and their tasks, the same reads as the work queue', when: 'On dashboard load' },
       ],
       workflowTrigger: 'Produces no resource. The SSC filter list (date range, site, setting, provider/team, tool, risk level, completion status) maps onto search parameters over those two reads.',
     },

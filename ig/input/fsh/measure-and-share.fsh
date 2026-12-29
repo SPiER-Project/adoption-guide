@@ -422,7 +422,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "Three timeliness proportions over one denominator of patients with a documented care transition: outreach attempted within 48 hours, and a follow-up visit COMPLETED within 7 days and within 30 days. The appointment groups require Appointment.status = fulfilled rather than booked. A scheduled visit the patient did not attend is not follow-up, and distinguishing the two is precisely what TL-034 (Follow-Up Appointment Tracking) exists to do. The 48-hour group counts an attempt rather than a successful contact, because the attempt is what the care team controls; a stricter reached-only variant is a one-line change to the CQL and is described on the measurement page."
+* description = "Three timeliness proportions over one denominator of patients with a documented care transition: outreach attempted within 48 hours, and a follow-up visit COMPLETED within 7 days and within 30 days. The appointment groups require Appointment.status = fulfilled rather than booked. A scheduled visit the patient did not attend is not follow-up, and distinguishing the two is precisely what follow-up appointment tracking exists to do. The 48-hour group counts an attempt rather than a successful contact, because the attempt is what the care team controls; a stricter reached-only variant is a one-line change to the CQL and is described on the measurement page."
 * purpose = "The days immediately after discharge carry the highest suicide risk of any period in the pathway. These three windows are the standard Zero Suicide follow-up expectations."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -571,7 +571,7 @@ Usage: #definition
 * experimental = true
 * library = "http://thespierproject.org/fhir/Library/SPiERSuicideSaferCareMeasures"
 * publisher = "SPiER"
-* description = "The proportion of patients with a SPiERSafetyReferral authored during the measurement period whose referrals all reached status completed. This measure is only computable because TL-017 is modelled as a ServiceRequest: ServiceRequest.status carries draft → active → completed natively, whereas a Communication records only that a referral was sent. Referrals marked entered-in-error are excluded; revoked referrals are NOT excluded, because a referral withdrawn without an alternative being arranged is a genuine loop failure."
+* description = "The proportion of patients with a SPiERSafetyReferral authored during the measurement period whose referrals all reached status completed. This measure is only computable because the referral is modelled as a ServiceRequest: ServiceRequest.status carries draft → active → completed natively, whereas a Communication records only that a referral was sent. Referrals marked entered-in-error are excluded; revoked referrals are NOT excluded, because a referral withdrawn without an alternative being arranged is a genuine loop failure."
 * purpose = "A sent referral is not a received one. Loop closure is where suicide-safety handoffs most often fail silently."
 * scoring = http://terminology.hl7.org/CodeSystem/measure-scoring#proportion "Proportion"
 * type[+] = http://terminology.hl7.org/CodeSystem/measure-type#process "Process"
@@ -736,7 +736,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Share suicide-safer care data outside the EHR: current risk status, assessment summary, safety-plan status and document, lethal-means status, the handoff bundle, follow-up plan and completion, and measure results. Every item on the SSC's shareable list is already a SPiER profile, so sharing needs no new shape: the harmonized SPiERSuicideRiskConcept is the minimum viable payload for a receiving system that does not know the originating instrument, and the role CapabilityStatements define what each actor must support. Consent restrictions are enforced from the SPiERInformationSharingConsent recorded at TL-032. A deny provision naming a recipient is what withholds data from that recipient."
+* description = "Share suicide-safer care data outside the EHR: current risk status, assessment summary, safety-plan status and document, lethal-means status, the handoff bundle, follow-up plan and completion, and measure results. Every item on the SSC's shareable list is already a SPiER profile, so sharing needs no new shape: the harmonized SPiERSuicideRiskConcept is the minimum viable payload for a receiving system that does not know the originating instrument, and the role CapabilityStatements define what each actor must support. Consent restrictions are enforced from the SPiERInformationSharingConsent. A deny provision naming a recipient is what withholds data from that recipient."
 * purpose = "Let a patient's suicide-risk signal follow them across facilities and platforms, within consent. Belongs to the Measure and Share the Data stage."
 * kind = #CommunicationRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -780,7 +780,7 @@ Usage: #example
 Instance: ExampleMeasuredFollowUpAppointment
 InstanceOf: SPiERFollowUpAppointment
 Title: "Example: Follow-up visit attended inside the 7-day window"
-Description: "The follow-up appointment ATTENDED four days after the transition. Status fulfilled rather than booked is what puts it in the numerator. That is the distinction TL-034 exists to make."
+Description: "The follow-up appointment ATTENDED four days after the transition. Status fulfilled rather than booked is what puts it in the numerator. That is the distinction appointment tracking exists to make."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-follow-up
 * status = #fulfilled

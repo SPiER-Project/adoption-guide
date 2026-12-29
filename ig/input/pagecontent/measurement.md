@@ -100,11 +100,10 @@ SPiER) and SCS-R treatment-response monitoring (SPiER has no SCS-R artifact).
 None of these is a new kind of data, so none has a profile of its own:
 
 - **A reporting dashboard** is a *rendering*: measure tiles read summary
-  MeasureReports, and operational counts read the work-queue query the
-  [work queue activity](ActivityDefinition-MaintainRiskRegistry.html)
-  defines (`EpisodeOfCare?type=suicide-safer-care&status=active`, plus the
-  open Tasks, as *Do not assume `_revinclude`* on
-  [Quick Starts](quick-starts.html) explains).
+  MeasureReports, and operational counts use the reads under
+  [Everyone in active care](quick-starts.html#active-care).
+- **A work queue** is a *rendering* too: one row per open episode, from the
+  same reads.
 - **Data export** is a *serialization*: a Bulk Data `$export` of the profiled
   types, every one of which already mandates the discrete date measurement
   needs.

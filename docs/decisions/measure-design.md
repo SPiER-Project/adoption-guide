@@ -81,9 +81,8 @@ None of the three is a new kind of data.
 
 - **The reporting dashboard** is a *rendering*. Measure tiles read summary
   MeasureReports; operational counts (screening volume, active episodes,
-  overdue items) read the registry query the active-registry activity defines,
-  `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`.
-  The source spec's filter list maps onto search parameters over those two
+  overdue items) read the open episodes and their tasks, listed under
+  *Everyone in active care* in the IG's Quick Starts. The source spec's filter list maps onto search parameters over those two
   reads. `_revinclude` support is optional in FHIR; a server without it needs a
   second read of `Task?encounter=` or `Task?based-on=`.
 - **Data export** is a *serialization*. The spec's real requirement is that an

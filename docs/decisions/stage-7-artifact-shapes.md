@@ -16,10 +16,23 @@ have been three copies of the same constraints with one code each.
 ## "Overdue" is a query, not a state
 
 `Task.restriction.period.end` carries the due date, so overdue is computed —
-`restriction.period.end < now AND status != completed` — rather than stored as
+that date has passed and `Task.status` is still open — rather than stored as
 a status that can go stale. A stored "overdue" flag is wrong the moment
 someone completes the task without flipping it, and correct only while
 something keeps re-deriving it; the query is correct by construction.
+
+"Still open" is a list of statuses, not `status != completed`. The profile
+published the second form until 2026-12-29, which called a cancelled task past
+its date overdue; `isTaskOpen` in `packages/core/src/lib/riskEpisode.ts` had it
+right.
+
+## Why the work queue is not in the IG
+
+It had an ActivityDefinition until 2026-12-29. It is a screen over the episode
+and its tasks: it stores nothing, so two systems have nothing to agree on, which
+is the reason the reporting dashboard left. Tasks stay because they carry what
+nothing else does, an owner and a due date, between systems. The reads behind a
+queue are in the IG's Quick Starts.
 
 ## The Encounter is the correlation hinge
 

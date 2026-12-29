@@ -253,7 +253,7 @@ Usage: #definition
     * type = #Consent
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
-    * documentation = "Information-sharing consent (Stage 5). Governs what the Share Data activity (TL-045) may share and with whom."
+    * documentation = "Information-sharing consent (Stage 5). Governs what the data-sharing activity may share and with whom."
     * supportedProfile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-information-sharing-consent"
     * supportedProfile[=].extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * supportedProfile[=].extension[=].valueCode = #MAY
