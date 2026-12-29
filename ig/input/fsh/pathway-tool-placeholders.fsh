@@ -40,29 +40,6 @@ Usage: #definition
 // ─── Clarify Risk ────────────────────────────────────────────
 
 
-Instance: AdministerCARSS
-InstanceOf: ActivityDefinition
-Title: "Administer Cultural Assessment of Risk for Suicide (CARS-S)"
-Description: "Administer the Cultural Assessment of Risk for Suicide (CARS-S), a culturally informed assessment of risk and protective factors."
-Usage: #definition
-* url = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCARSS"
-* identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
-* identifier[=].value = "TL-028"
-* name = "AdministerCARSS"
-* version = "0.1.0"
-* title = "Administer Cultural Assessment of Risk for Suicide (CARS-S)"
-* status = #draft
-* experimental = true
-* publisher = "SPiER"
-* description = "Administer the Cultural Assessment of Risk for Suicide (CARS-S). Placeholder ActivityDefinition: no Questionnaire binding or derived-Observation profile authored yet."
-* purpose = "Capture cultural risk and protective factors, identity/community context, and barriers to disclosure that inform suicide-risk formulation."
-* kind = #ServiceRequest
-// Licensing — see instrument-licensing.fsh
-* extension[+].url = "http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status"
-* extension[=].valueCode = #commercial
-* copyright = "NO-GO: permission not obtained. The Cultural Assessment of Risk for Suicide (CARS/CARS-S, Chu et al., 2013, *Psychological Assessment*) is a copyrighted research measure held by the authors and/or the American Psychological Association. It is neither public domain nor a free-registration instrument: reproducing its items requires written permission from the authors/publisher, or purchase of the measure. No permission grant is on file, so this ActivityDefinition is a catalogued placeholder that deliberately reproduces NO CARS item content, and SPiER publishes no CARS Questionnaire. Attribution, modification and commercial-use conditions would all have to be captured from a future permission grant. Basis: docs/instruments/CARS-S/licensing/MEMO.md (issue #64)."
-
-
 Instance: AdministerLocalRiskAssessment
 InstanceOf: ActivityDefinition
 Title: "Administer Full Suicide-Risk Assessment / Local Assessment Tool"

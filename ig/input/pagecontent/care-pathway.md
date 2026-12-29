@@ -146,6 +146,7 @@ PlanDefinition, which is how an engine applies one protocol from inside another.
   the per-tier reassessment cadence this pathway references.
 - The eight stage PlanDefinitions (under *The care pathway (Act)* on the
   [Artifacts](artifacts.html) page), each a `workflow-definition` cataloguing what a stage *can*
-  contain. This pathway is a `clinical-protocol`: one course of care drawn from
+  contain. Each is a menu: its activities carry `requiredBehavior` `could`, so
+  an engine offers them and does not order them all. This pathway is a `clinical-protocol`: one course of care drawn from
   that catalogue, which is what the stage codes on its action groups tie back to.
 - [Measures](measurement.html): how the Measures above are scored.

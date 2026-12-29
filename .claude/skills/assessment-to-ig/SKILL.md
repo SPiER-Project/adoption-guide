@@ -86,7 +86,7 @@ Verify the FSH compiles: `cd ig && sushi .` should run clean.
 
 ### 4. Wire into the pathway
 
-Open `ig/input/fsh/pathway-stages.fsh`. Find the `PlanDefinition` for the stage this instrument supports. Add an `action` whose `definitionCanonical` points at the new `ActivityDefinition` URL.
+Open `ig/input/fsh/pathway-stages.fsh`. Find the `PlanDefinition` for the stage this instrument supports. Add an `action` whose `definitionCanonical` points at the new `ActivityDefinition` URL. Give it `* requiredBehavior = #could`: a stage is a menu, and `tests/igConformance.test.ts` fails an activity without it.
 
 Multi-stage instruments get multiple actions across multiple PlanDefinitions.
 

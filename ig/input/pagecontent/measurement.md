@@ -97,19 +97,17 @@ SPiER) and SCS-R treatment-response monitoring (SPiER has no SCS-R artifact).
 
 ### Dashboards, exports and sharing
 
-The remaining three Stage-8 tools define no artifact of their own, because
-none is a new kind of data:
+None of these is a new kind of data, so none has a profile of its own:
 
-- **[The reporting dashboard](ActivityDefinition-ProvideReportingDashboard.html)**
-  is a *rendering*: measure tiles read summary MeasureReports, and operational
-  counts read the work-queue query the
+- **A reporting dashboard** is a *rendering*: measure tiles read summary
+  MeasureReports, and operational counts read the work-queue query the
   [work queue activity](ActivityDefinition-MaintainRiskRegistry.html)
   defines (`EpisodeOfCare?type=suicide-safer-care&status=active`, plus the
   open Tasks, as *Do not assume `_revinclude`* on
   [Quick Starts](quick-starts.html) explains).
-- **[Data export](ActivityDefinition-ExportSuicideSaferCareData.html)** is a
-  *serialization*: a Bulk Data `$export` of the profiled types, every one of
-  which already mandates the discrete date measurement needs.
+- **Data export** is a *serialization*: a Bulk Data `$export` of the profiled
+  types, every one of which already mandates the discrete date measurement
+  needs.
 - **[Data sharing](ActivityDefinition-ShareSuicideSaferCareData.html)** is a
   *transport*: every item on the shareable list is already a SPiER profile, the
   harmonized

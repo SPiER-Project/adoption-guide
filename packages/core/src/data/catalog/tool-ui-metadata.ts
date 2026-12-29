@@ -307,15 +307,6 @@ export const TOOL_UI_METADATA: Record<string, ToolUiMetadata> = {
     ],
   },
 
-  'TL-028': {
-    shortName: 'CARS-S',
-    inclusionStatus: 'optional',
-    settings: ['behavioral health', 'ambulatory'],
-    badge: { label: 'Assessment', variant: 'assessment' },
-    launchActions: [],
-    tags: ['cultural risk & protective factors'],
-    targetMaturity: { electronic: 2, writeback: 2, triggering: 1 },
-  },
   'TL-029': {
     shortName: 'Local Assessment',
     inclusionStatus: 'optional',

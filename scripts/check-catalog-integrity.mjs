@@ -17,8 +17,9 @@
  * C2 published them as `ActivityDefinition.identifier`; the map is deleted and
  * both the app and check F below derive the pairing from the artifact.
  *
- * Every catalogued tool is FHIR-backed: it derives its clinical fields from an
- * ActivityDefinition and its stage from the PlanDefinition that references it.
+ * A catalogued tool derives its clinical fields from an ActivityDefinition and
+ * its stage from the PlanDefinition that references it. The exceptions are the
+ * product features in productTools.ts, which the IG does not publish.
  *
  * This script asserts:
  *
@@ -27,7 +28,8 @@
  *      FHIR-backed tools get theirs from the PlanDefinition that references
  *      their ActivityDefinition)
  *   B. no orphans in the id space:
- *      - every TOOL_UI_METADATA key is a FHIR-backed Tool id
+ *      - every TOOL_UI_METADATA key is a FHIR-backed Tool id or a product
+ *        tool's, never both, and every product tool has UI metadata
  *      - every FHIR-backed ActivityDefinition is referenced by a
  *        PlanDefinition action (otherwise the tool gets no stageId and is
  *        dropped at runtime)
@@ -340,10 +342,18 @@ for (const ad of activityDefs) {
     fail(`ActivityDefinition ${ad.id} (${ad.url}) is not referenced by any PlanDefinition action — tool would get no stageId and be dropped`)
   }
 }
+const [{ PRODUCT_TOOLS }] = await loadCore(['@spier/core/data/catalog/productTools'])
+const productToolIds = new Set(PRODUCT_TOOLS.map((t) => t.id))
 for (const id of uiIds) {
-  if (!fhirToolIds.has(id)) {
-    fail(`tool-ui-metadata.ts: "${id}" matches no ActivityDefinition-backed tool — orphan UI metadata`)
+  if (!fhirToolIds.has(id) && !productToolIds.has(id)) {
+    fail(`tool-ui-metadata.ts: "${id}" matches no ActivityDefinition-backed tool and no product tool — orphan UI metadata`)
   }
+}
+for (const id of productToolIds) {
+  if (fhirToolIds.has(id)) {
+    fail(`productTools.ts: "${id}" is also published on an ActivityDefinition — the catalog would list it twice. Delete one.`)
+  }
+  if (!TOOL_UI_METADATA[id]) fail(`productTools.ts: "${id}" has no entry in tool-ui-metadata.ts`)
 }
 console.log(`✓ id space: ${activityDefs.length} ActivityDefinition(s), ${uiIds.length} UI metadata entries cross-checked`)
 

@@ -3,7 +3,7 @@
 **Decided:** 2026-07, with the stage-tiles restructure; published as rationale
 by [#472](https://github.com/SPiER-Project/adoption-guide/pull/472).
 **Rule, as published:** Conformance § *Categories and codes every profile
-carries*. **Artifacts:** the three Instances in
+carries*. **Artifacts:** the two Instances in
 [`pathway-tool-placeholders.fsh`](../../ig/input/fsh/pathway-tool-placeholders.fsh).
 
 ## The decision
@@ -18,9 +18,12 @@ questionnaire binding, and **no** derived-Observation profile.
 Each of those would require verified terminology and an authored questionnaire,
 and inventing them is how a guide comes to assert things nothing verified. The
 placeholder says what SPiER can say today: that the pathway has this step, what
-it is for, and what kind of activity it is. One of the three (CARS-S) is a
-licensing no-go and will stay a placeholder; the others await an authored
-instrument.
+it is for, and what kind of activity it is.
+
+A placeholder is for a step SPiER may model later. CARS-S was one until
+2026-12-29, when it was removed: SPiER has no permission to publish it, so
+there was nothing to hold a place for
+([`docs/instruments/CARS-S/licensing/MEMO.md`](../instruments/CARS-S/licensing/MEMO.md)).
 
 ## What a consumer should take from it
 

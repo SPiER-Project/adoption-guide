@@ -4,8 +4,9 @@
 // ActivityDefinition and PlanDefinition JSON in packages/fhir-artifacts/generated/, which the
 // `npm run copy-fhir` prebuild step regenerates from ig/input/fsh/. UI
 // metadata (badge, launchActions, etc.) is overlaid from tool-ui-metadata.ts.
-// Every catalogued tool has a FSH ActivityDefinition; tools not yet fully
-// FHIR-modelled use the minimal placeholders in pathway-tool-placeholders.fsh.
+// Tools not yet fully FHIR-modelled use the minimal placeholders in
+// pathway-tool-placeholders.fsh. The only tools with no ActivityDefinition are
+// the product features in productTools.ts, which exchange nothing.
 
 import {
   TOOL_UI_METADATA,
@@ -19,6 +20,7 @@ import {
   type RecordingResource,
   type WorkflowType,
 } from './tool-ui-metadata'
+import { PRODUCT_TOOLS, PRODUCT_TOOL_COPYRIGHT } from './productTools'
 import { STAGES, type Stage } from './stages'
 import { isStageId, type StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
 
@@ -369,7 +371,17 @@ function sortTools(tools: Tool[]): Tool[] {
   })
 }
 
-export const TOOLS: Tool[] = sortTools(buildFhirBackedTools())
+function buildProductTools(): Tool[] {
+  return PRODUCT_TOOLS.map((tool) => ({
+    ...tool,
+    workflowType: 'workflow',
+    licensing: 'spier-authored',
+    copyright: PRODUCT_TOOL_COPYRIGHT,
+    ...uiMetadataFor(tool.id),
+  }))
+}
+
+export const TOOLS: Tool[] = sortTools([...buildFhirBackedTools(), ...buildProductTools()])
 
 // ─────────────────────────────────────────────────────────────
 // Public helpers
