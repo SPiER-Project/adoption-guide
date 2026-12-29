@@ -200,10 +200,34 @@ required by invariant whenever the entry reason is `positive-screen`.
 **Do not assume `_revinclude`.** `GET [base]/EpisodeOfCare/[id]?_revinclude=*`
 is tempting, but `_include` / `_revinclude` support is optional in FHIR and the
 `*` wildcard is not something a client can rely on. Where a server supports a
-specific reverse include the narrow form is safer (the work-queue query on
-[Measures](measurement.html) uses `_revinclude=Task:based-on`); treat any
+specific reverse include the narrow form is safer, such as
+`_revinclude=Task:based-on` on the episode search below; treat any
 `_revinclude` in this guide as an optimisation to verify against your server,
 and the per-type reads above as the portable path.
+
+### Everyone in active care {#active-care}
+
+A work queue lists every patient in an open suicide-safer care episode. No
+single query returns it. Search for the open episodes, then read the rest for
+each one:
+
+```
+GET [base]/EpisodeOfCare?type=http://thespierproject.org/fhir/CodeSystem/spier-episode-type|suicide-safer-care&status=planned,waitlist,active,onhold
+GET [base]/Task?based-on=EpisodeOfCare/[episode-id]&patient=[id]
+GET [base]/Observation?code=http://loinc.org|93374-7&value-concept=http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier|&patient=[id]
+GET [base]/CarePlan?category=http://thespierproject.org/fhir/CodeSystem/spier-concept-domain|suicide-risk&patient=[id]
+```
+
+| To show | Read |
+|---|---|
+| Owner | The episode's `careManager` or `team`; a task has its own `owner` |
+| Last assessment and current tier | The latest risk result |
+| Next reassessment due | The date of the last assessment plus the interval for its tier in the [Reassessment Schedule](PlanDefinition-SPiERReassessmentSchedule.html) |
+| Safety plan | The care plans |
+| Open and overdue work, escalations | The [Safety Tasks](StructureDefinition-spier-safety-task.html), whose description says when one is overdue |
+
+Leave out anything whose status is `entered-in-error`. The first search is not
+limited to one patient, so it needs a user or system scope.
 
 ### Writing as a source {#writing}
 

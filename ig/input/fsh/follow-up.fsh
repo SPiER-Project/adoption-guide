@@ -73,7 +73,7 @@ Description: "Outcomes of a follow-up outreach attempt."
 CodeSystem: OutreachPromptCodes
 Id: spier-outreach-prompt
 Title: "Follow-Up Outreach Prompt Codes"
-Description: "What prompted an outreach attempt. This is the ONLY thing distinguishing a routine follow-up contact (TL-033) from a no-show follow-up (TL-035). The artifact and its outcome vocabulary are identical, so one profile serves both tools."
+Description: "What prompted an outreach attempt. This is the ONLY thing distinguishing a routine follow-up contact from a no-show follow-up. The artifact and its outcome vocabulary are identical, so one profile serves both tools."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -111,7 +111,7 @@ Description: "The result of this outreach attempt. Communication has no native o
 Extension: OutreachPromptExtension
 Id: outreach-prompt
 Title: "Follow-Up Outreach Prompt"
-Description: "What prompted this outreach attempt. Distinguishes a routine follow-up (TL-033) from a no-show follow-up (TL-035) without needing two resource shapes."
+Description: "What prompted this outreach attempt. Distinguishes a routine follow-up from a no-show follow-up without needing two resource shapes."
 * ^status = #draft
 * ^experimental = true
 * ^context[+].type = #element
@@ -336,7 +336,7 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Track whether the follow-up appointment occurred. This activity stores nothing new: Appointment.status already carries booked / fulfilled / cancelled / noshow and Appointment.start the date, so attended, cancelled, no-show, rescheduled, and the 7- and 30-day completion windows are all derivable from the SPiERFollowUpAppointment created at handoff (TL-031). The 7-/30-day figures are Stage-8 measures computed over these."
+* description = "Track whether the follow-up appointment occurred. This activity stores nothing new: Appointment.status already carries booked / fulfilled / cancelled / noshow and Appointment.start the date, so attended, cancelled, no-show, rescheduled, and the 7- and 30-day completion windows are all derivable from the SPiERFollowUpAppointment created at handoff. The 7-/30-day figures are Stage-8 measures computed over these."
 * purpose = "Know whether follow-up actually happened, not just that it was booked. Belongs to the Track Follow-Up stage."
 * kind = #Appointment
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
@@ -383,6 +383,9 @@ Usage: #definition
 * description = "Escalate when follow-up fails: missed follow-up, no-show, unable to reach, a new safety concern, a missed outreach window, or a failed contact sequence. Deliberately reuses the Stage-7 SPiERSafetyTask (code = escalation) with its repeating escalation-trigger extension rather than defining a parallel escalation resource, so a case escalated from follow-up and one escalated from risk tracking land in the same work queue."
 * purpose = "Ensure failed follow-up is surfaced and acted on rather than quietly aging out. Belongs to the Track Follow-Up stage."
 * kind = #Task
+* profile = "http://thespierproject.org/fhir/StructureDefinition/spier-safety-task"
+* intent = #plan
+* code = SafetyTaskTypeCodes#escalation "Risk escalation"
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingSpiERAuthored
@@ -410,7 +413,7 @@ Usage: #example
 Instance: ExampleOutreachAttemptNoShow
 InstanceOf: SPiEROutreachAttempt
 Title: "Example: No-show follow-up, unable to reach"
-Description: "The TL-035 case: the same outreach artifact, prompted by a no-show, where contact failed and a safety concern was flagged. This is what would trigger the escalation task below."
+Description: "A no-show follow-up: the same outreach artifact, prompted by a no-show, where contact failed and a safety concern was flagged. This is what would trigger the escalation task below."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-follow-up
 * status = #completed

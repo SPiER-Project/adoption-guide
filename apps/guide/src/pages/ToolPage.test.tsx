@@ -210,8 +210,8 @@ describe('ToolPage — a form four tools share (TL-039, safety tasks)', () => {
 })
 
 describe('ToolPage — the description is FHIR markdown, rendered', () => {
-  it('shows a code span as code, without its backticks (TL-037, the registry query)', async () => {
-    renderAt('/guide/tools/TL-037')
+  it('shows a code span as code, without its backticks (TL-039, a task code)', async () => {
+    renderAt('/guide/tools/TL-039')
     const desc = await waitFor(() => {
       const el = document.querySelector('.tool-page__desc')
       if (!el) throw new Error('no description yet')
@@ -219,6 +219,6 @@ describe('ToolPage — the description is FHIR markdown, rendered', () => {
     })
     expect(desc.textContent).not.toContain('`')
     const code = desc.querySelector('code')
-    expect(code?.textContent).toBe('EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on')
+    expect(code?.textContent).toBe('reassessment-due')
   })
 })

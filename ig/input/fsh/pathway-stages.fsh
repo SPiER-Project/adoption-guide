@@ -19,10 +19,10 @@
 //
 // Stage structure follows the SSC-mapped Salesforce stage tiles (see
 // docs/reference/ssc-stage-tiles-question-set.md): eight tiles, each with a
-// defined tool/functionality list. Four tile entries are not here: CARS-S
+// defined tool/functionality list. Five tile entries are not here: CARS-S
 // (SPiER has no permission to publish it), and the positive-screen flag, the
-// reporting dashboard and data export, which are product features with nothing
-// to exchange. Tools without
+// work queue, the reporting dashboard and data export, which are product
+// features with nothing to exchange. Tools without
 // full FHIR modelling use the minimal placeholder ActivityDefinitions in
 // pathway-tool-placeholders.fsh.
 
@@ -481,7 +481,7 @@ Usage: #definition
 Instance: SPiERTrackRiskOverTimeStage
 InstanceOf: PlanDefinition
 Title: "Stage 7 Menu: Track Risk Over Time"
-Description: "Stage 7 of 8 in the suicide-safer care pathway: keep active suicide-safer care episodes visible, trackable, and escalated when needed. That covers the work queue, episode status, reassessment schedules, open safety actions, and overdue-risk escalation. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
+Description: "Stage 7 of 8 in the suicide-safer care pathway: keep active suicide-safer care episodes visible, trackable, and escalated when needed. The activities are episode status, reassessment schedules, open safety actions, and overdue-risk escalation. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERTrackRiskOverTimeStage"
 * name = "SPiERTrackRiskOverTimeStage"
@@ -492,14 +492,6 @@ Usage: #definition
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
 * useContext[+].code = http://terminology.hl7.org/CodeSystem/usage-context-type#focus
 * useContext[=].valueCodeableConcept = SPiERPathwayStage#track-risk-over-time
-// The registry is a QUERY over the other four actions' output (open episodes
-// + their tasks), so it deliberately declares no output profile of its own.
-* action[+]
-  * id = "maintain-risk-registry"
-  * title = "Maintain Active Suicide-Safer Care Work Queue"
-  * description = "Keep active suicide-risk patients visible in one place with status, owner, and due dates. Produces no resource: it reads open SPiERSuicideRiskEpisode resources and their SPiERSafetyTask children."
-  * requiredBehavior = #could
-  * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/MaintainRiskRegistry"
 * action[+]
   * id = "track-risk-episode-status"
   * title = "Track Suicide-Risk Episode / Pathway Status"
@@ -577,6 +569,6 @@ Usage: #definition
 * action[+]
   * id = "share-suicide-safer-care-data"
   * title = "Share Data / Interoperability Output"
-  * description = "Share suicide-safer care data outside the EHR (HIE, FHIR API, Direct, referral platforms), honoring the sharing restrictions recorded as a SPiERInformationSharingConsent at TL-032. Produces no new resource: the shared payload is the existing profiles."
+  * description = "Share suicide-safer care data outside the EHR (HIE, FHIR API, Direct, referral platforms), honoring the sharing restrictions recorded as a SPiERInformationSharingConsent. Produces no new resource: the shared payload is the existing profiles."
   * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ShareSuicideSaferCareData"

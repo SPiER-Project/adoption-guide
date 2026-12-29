@@ -1,7 +1,8 @@
 /**
- * Three promises the IG makes that SUSHI and the validator do not hold it to:
- * a reader can search for what a role serves, a record can be corrected, and an
- * engine can evaluate the published conditions.
+ * Promises the IG makes that SUSHI and the validator do not hold it to: a reader
+ * can search for what a role serves, an activity makes the task its profile
+ * accepts, a record can be corrected, an engine can evaluate the published
+ * conditions, and no published text uses SPiER's internal tool numbers.
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -10,7 +11,7 @@ import r4 from 'fhirpath/fhir-context/r4'
 import { describe, expect, it } from 'vitest'
 import { buildConformanceIndex, validateResource, type FhirDoc } from '../packages/core/fhir-resource-rules.mjs'
 import { SLICE_READS } from '@spier/core/lib/dataSource/chartReads'
-import { RISK_TIERS } from '@spier/core/lib/riskEpisode'
+import { isTaskOpen, RISK_TIERS, SAFETY_TASK_TYPES } from '@spier/core/lib/riskEpisode'
 
 const GENERATED = resolve(__dirname, '../packages/fhir-artifacts/generated')
 const read = <T>(name: string): T => JSON.parse(readFileSync(resolve(GENERATED, name), 'utf8')) as T
@@ -50,7 +51,7 @@ interface Action {
   definitionCanonical?: string
   requiredBehavior?: string
   trigger?: { name?: string }[]
-  output?: object[]
+  output?: { profile?: string[] }[]
   code?: { coding: { code: string }[] }[]
   condition?: { expression: Expression }[]
   action?: Action[]
@@ -100,6 +101,55 @@ describe('a role that serves searches says which', () => {
       paramsOf(`patient=x${r.params}`).filter(p => !declared('screening-source-ehr', r.type).includes(p)).map(p => `${r.type}?${p}`),
     )
     expect(missing).toEqual([])
+  })
+})
+
+/* ─── Tasks ─────────────────────────────────────────────────── */
+
+describe('a Safety Task', () => {
+  const TASK = 'http://thespierproject.org/fhir/StructureDefinition/spier-safety-task'
+  interface Activity { url: string; kind?: string; profile?: string; intent?: string; code?: { coding: { system: string; code: string }[] } }
+  const activities = new Map(all<Activity>('ActivityDefinition').map(a => [a.url, a]))
+  const steps = all<Plan>('PlanDefinition')
+    .flatMap(p => actionsOf(p.action))
+    .filter(a => a.output?.some(o => o.profile?.includes(TASK)))
+  /** Activities that cover several kinds of task, so the code is chosen when one is recorded. */
+  const CODE_CHOSEN_ON_USE = ['TrackOpenSafetyActions']
+
+  it('made by applying an activity conforms: the activity names the profile, intent and code', () => {
+    expect(steps.length).toBe(4)
+    for (const { definitionCanonical } of steps) {
+      const made = activities.get(definitionCanonical!)!
+      expect([made.url, made.kind, made.profile, made.intent]).toEqual([made.url, 'Task', TASK, 'plan'])
+      const codes = made.code?.coding.map(c => c.code) ?? []
+      expect([made.url, codes.length]).toEqual([made.url, CODE_CHOSEN_ON_USE.some(id => made.url.endsWith(id)) ? 0 : 1])
+      for (const code of codes) expect(SAFETY_TASK_TYPES.map(t => t.code)).toContain(code)
+    }
+  })
+
+  it('is overdue in exactly the statuses the app counts as open', () => {
+    const { description } = read<{ description: string }>('StructureDefinition-spier-safety-task.json')
+    const listed = description.match(/still open \(([^)]*)\)/)![1]
+    const statuses = ['draft', 'requested', 'received', 'accepted', 'rejected', 'ready', 'cancelled', 'in-progress', 'on-hold', 'failed', 'completed', 'entered-in-error']
+    expect([...listed.matchAll(/`([^`]+)`/g)].map(m => m[1])).toEqual(
+      statuses.filter(status => isTaskOpen({ resourceType: 'Task', status })),
+    )
+  })
+})
+
+/* ─── Published words ───────────────────────────────────────── */
+
+describe('published text', () => {
+  it('names no internal tool number outside an identifier', () => {
+    const found: string[] = []
+    const walk = (value: unknown, path: string) => {
+      if (typeof value === 'string') { if (/\bTL-\d{3}\b/.test(value) && !path.includes('.identifier')) found.push(path) }
+      else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, `${path}.${k}`)
+    }
+    const files = readdirSync(GENERATED).filter(f => f.endsWith('.json'))
+    expect(files.length).toBeGreaterThan(200)
+    for (const f of files) walk(read(f), f)
+    expect(found).toEqual([])
   })
 })
 

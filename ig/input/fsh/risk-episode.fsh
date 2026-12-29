@@ -18,10 +18,10 @@
 //                    the episode (TL-039 reassessment, TL-040 care gaps,
 //                    TL-041 escalation) — differentiated by Task.code
 //   (no resource)  → TL-037 the registry/work queue is a QUERY over the
-//                    above, not a stored artifact. See the design doc at
-//                    docs/plans/stage-7-track-risk-over-time.md.
+//                    above, not an artifact of any kind: the IG publishes no
+//                    activity for it. See docs/plans/stage-7-track-risk-over-time.md.
 //
-// The five ActivityDefinitions live at the bottom of this file; the data
+// The four ActivityDefinitions live at the bottom of this file; the data
 // layer, recorders, and registry work queue are in packages/core and packages/tool-views (see the design doc).
 //
 // Resources conformant to these profiles carry the SPiER pathway-stage
@@ -93,14 +93,14 @@ Description: "SPiER-local Task.code values for open suicide-safety work tracked 
 * ^caseSensitive = true
 * ^content = #complete
 * #assessment-needed "Assessment needed" "A suicide-risk assessment is outstanding."
-* #reassessment-due "Reassessment due" "A scheduled reassessment / risk review is due (TL-039)."
+* #reassessment-due "Reassessment due" "A scheduled reassessment / risk review is due."
 * #safety-plan-needed "Safety plan needed" "No safety plan is on file."
 * #safety-plan-update "Safety plan update needed" "The existing safety plan needs review or update."
 * #lethal-means-action-open "Lethal means action open" "An agreed means-safety action is not yet confirmed complete."
 * #follow-up-outreach-due "Follow-up outreach due" "A follow-up contact is due."
 * #referral-incomplete "Referral / handoff incomplete" "A referral or handoff has not been completed or acknowledged."
 * #appointment-missing "Appointment missing" "No follow-up appointment is scheduled."
-* #escalation "Risk escalation" "The episode has been escalated for review or intervention (TL-041)."
+* #escalation "Risk escalation" "The episode has been escalated for review or intervention."
 
 
 CodeSystem: EscalationTriggerCodes
@@ -296,7 +296,7 @@ Profile: SPiERSuicideRiskEpisode
 Parent: EpisodeOfCare
 Id: spier-suicide-risk-episode
 Title: "SPiER Suicide-Risk Episode"
-Description: "An active episode of suicide-safer care, tracked from entry to resolution. This is the anchor resource for Stage 7: the work queue (TL-037) is a query over these, the episode/pathway status tool (TL-038) IS this resource, and every Stage-7 Task hangs off it via Task.basedOn. Instances SHOULD carry meta.tag = SPiERPathwayStage#track-risk-over-time so a pathway resolver stages them."
+Description: "An active episode of suicide-safer care, tracked from entry to resolution. This is the anchor resource for Stage 7: every Stage-7 Task hangs off it via Task.basedOn, so a work queue is a search over open episodes and their tasks. Instances SHOULD carry meta.tag = SPiERPathwayStage#track-risk-over-time so a pathway resolver stages them."
 * ^status = #draft
 * ^experimental = true
 // Lifecycle: active = open episode, finished/cancelled = closed.
@@ -428,7 +428,7 @@ Profile: SPiERSafetyTask
 Parent: Task
 Id: spier-safety-task
 Title: "SPiER Safety Task"
-Description: "One piece of open suicide-safety work with an owner and a due date. One profile serves the reassessment schedule, care-gap tracking and overdue escalation, differentiated by `Task.code` (plus the escalation-trigger extension for escalations). `Task.restriction.period.end` carries the due date, so overdue is the query `restriction.period.end < now AND status != completed`, never a stored state."
+Description: "One piece of open suicide-safety work with an owner and a due date. One profile serves the reassessment schedule, care-gap tracking and overdue escalation, differentiated by `Task.code` (plus the escalation-trigger extension for escalations). `Task.restriction.period.end` carries the due date, so overdue is computed, never stored: a task is overdue when that date has passed and `Task.status` is still open (`draft`, `requested`, `received`, `accepted`, `ready`, `in-progress` or `on-hold`). A completed, cancelled, rejected, failed or retracted task is not overdue."
 * ^status = #draft
 * ^experimental = true
 * status 1..1
@@ -445,8 +445,9 @@ Description: "One piece of open suicide-safety work with an owner and a due date
 // Due date. restriction.period.end is the FHIR idiom for "fulfil by".
 * restriction MS
 * restriction.period MS
-// businessStatus carries workflow state beyond Task.status (e.g. "overdue",
-// "escalated to crisis team") without overloading the required status codes.
+// businessStatus carries workflow state beyond Task.status (e.g. "escalated to
+// crisis team") without overloading the required status codes. Never "overdue":
+// that is computed from the due date.
 * businessStatus MS
 * extension contains EscalationTriggerExtension named escalationTrigger 0..* MS
 * status MS
@@ -460,32 +461,15 @@ Description: "One piece of open suicide-safety work with an owner and a due date
 // URL is unchanged so the TL-0xx catalog mappings and the track-risk-over-time
 // stage PlanDefinition actions stay stable.
 //
-// Note the asymmetry: four of these produce resources, but TL-037 (registry)
-// produces NOTHING — it is a query over the other four's output. Its AD is
-// kept because the tool is catalogued and the stage PD references it, but it
-// deliberately declares no output profile.
-
-Instance: MaintainRiskRegistry
-InstanceOf: ActivityDefinition
-Title: "Maintain Active Suicide-Safer Care Work Queue"
-Description: "Present every open suicide-safer care episode in one work queue with risk tier, owner, due dates, and escalation state. Produces no resource of its own: the work queue is a QUERY over open SPiERSuicideRiskEpisode resources and their SPiERSafetyTask children."
-Usage: #definition
-* url = "http://thespierproject.org/fhir/ActivityDefinition/MaintainRiskRegistry"
-* identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
-* identifier[=].value = "TL-037"
-* name = "MaintainRiskRegistry"
-* version = "0.1.0"
-* title = "Maintain Active Suicide-Safer Care Work Queue"
-* status = #draft
-* experimental = true
-* publisher = "SPiER"
-* description = "Maintain an active suicide-safer care work queue. This activity stores nothing: it reads. The canonical query is `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`, sorted/filtered by the episode's current-risk-tier extension and each task's restriction.period.end. Every column the SSC asks for (risk status, last assessment, next reassessment due, safety-plan status, open tasks, owner, escalation status) is derivable from that one query."
-* purpose = "Keep every active suicide-risk patient visible in one place with clear ownership and due dates. Belongs to the Track Risk Over Time stage."
-* kind = #Task
-* topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
-// Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
-* insert LicensingSpiERAuthored
-
+// The work queue (TL-037) has none. It is a screen: it stores nothing and two
+// systems have nothing to agree on, so it is a product feature described in the
+// Adoption Guide (packages/core/src/data/catalog/productTools.ts). The reads
+// behind it are in Quick Starts, "Everyone in active care".
+//
+// Each of the task activities names the profile its Task must conform to and,
+// where there is only one, the Task.code. Without them an engine that applies the
+// activity makes a Task with no code, which SPiERSafetyTask rejects.
+// tests/igConformance.test.ts holds the pair for every Task the stages output.
 
 Instance: TrackRiskEpisodeStatus
 InstanceOf: ActivityDefinition
@@ -526,6 +510,9 @@ Usage: #definition
 * description = "Schedule reassessment / risk review as a SPiERSafetyTask coded `reassessment-due`, owned by a person or team, with the due date on restriction.period.end. Due and overdue are computed from that date rather than stored, so the schedule cannot silently go stale."
 * purpose = "Make reassessment cadence explicit and enforceable rather than dependent on memory. Belongs to the Track Risk Over Time stage."
 * kind = #Task
+* profile = "http://thespierproject.org/fhir/StructureDefinition/spier-safety-task"
+* intent = #plan
+* code = SafetyTaskTypeCodes#reassessment-due "Reassessment due"
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingSpiERAuthored
@@ -630,9 +617,11 @@ Usage: #definition
 * status = #draft
 * experimental = true
 * publisher = "SPiER"
-* description = "Track open safety actions / care gaps as SPiERSafetyTask resources, one per gap, each with an owner and a due date and each linked to its episode via Task.basedOn. Task.code carries which gap it is; completion is Task.status = completed."
+* description = "Track open safety actions / care gaps as SPiERSafetyTask resources, one per gap, each with an owner and a due date and each linked to its episode via Task.basedOn. Task.code says which gap it is, so whoever records the gap chooses the code; completion is Task.status = completed."
 * purpose = "Keep unfinished safety work visible and assignable until completed. Belongs to the Track Risk Over Time stage."
 * kind = #Task
+* profile = "http://thespierproject.org/fhir/StructureDefinition/spier-safety-task"
+* intent = #plan
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingSpiERAuthored
@@ -655,6 +644,9 @@ Usage: #definition
 * description = "Run the risk escalation / overdue workflow as a SPiERSafetyTask coded `escalation`. The repeating escalation-trigger extension records why (high-risk status, worsening or missed reassessment, missed follow-up or appointment, overdue safety action, unable to reach, or manual clinician escalation, and the SSC allows several at once); Task.owner routes it; Task.businessStatus records the outcome."
 * purpose = "Ensure worsening or stalled episodes are surfaced and acted on, not silently aged out. Belongs to the Track Risk Over Time stage."
 * kind = #Task
+* profile = "http://thespierproject.org/fhir/StructureDefinition/spier-safety-task"
+* intent = #plan
+* code = SafetyTaskTypeCodes#escalation "Risk escalation"
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
 * insert LicensingSpiERAuthored
@@ -746,7 +738,7 @@ Usage: #example
 
 Instance: ExampleReassessmentDueTask
 InstanceOf: SPiERSafetyTask
-Title: "Example: Reassessment due (TL-039)"
+Title: "Example: Reassessment due"
 Description: "A scheduled risk review with an owner and a due date, linked to its episode. 'Overdue' is computed from restriction.period.end, not stored."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
@@ -762,7 +754,7 @@ Usage: #example
 
 Instance: ExampleCareGapTask
 InstanceOf: SPiERSafetyTask
-Title: "Example open care gap: safety plan needed (TL-040)"
+Title: "Example: Open care gap, safety plan needed"
 Description: "An open safety action: the patient has no safety plan on file yet."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
@@ -777,7 +769,7 @@ Usage: #example
 
 Instance: ExampleEscalationTask
 InstanceOf: SPiERSafetyTask
-Title: "Example: Risk escalation (TL-041)"
+Title: "Example: Risk escalation"
 Description: "An escalation raised by two triggers (missed reassessment plus unable to reach the patient), routed to the crisis team with the outcome carried in businessStatus."
 Usage: #example
 * meta.tag[+] = SPiERPathwayStage#track-risk-over-time
