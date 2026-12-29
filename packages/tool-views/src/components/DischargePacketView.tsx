@@ -18,7 +18,7 @@ import type { SharingDecision } from '@spier/core/lib/handoffs'
 import type { ConsentResource } from '@spier/core/types/fhir'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
 import { useRecorder } from '../lib/useRecorder'
-import { todayLocalIso, isoDay } from '../lib/dates'
+import { formatDate, isoDay, nowLocalIso, toIsoOrNow, todayLocalIso } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
 /**
@@ -237,7 +237,7 @@ export function DischargePacketView() {
   }, [carePlans, observations, appointments])
 
   const [title, setTitle] = useState('Suicide-safety discharge packet')
-  const [date, setDate] = useState(todayLocalIso())
+  const [assembledAt, setAssembledAt] = useState(nowLocalIso())
   const [contentCodes, setContentCodes] = useState<string[]>(DEFAULT_CONTENT)
   const [related, setRelated] = useState<string[]>([])
   const [note, setNote] = useState('')
@@ -250,11 +250,16 @@ export function DischargePacketView() {
   const recipient =
     recipientInput ?? (governing ? (consentRecipient(governing) ?? '') : '')
 
-  const packetDate = `${date}T12:00:00Z`
+  // The discharge moment the follow-up measures count from, so it is the time
+  // the clinician gave: a day alone would have to be given an invented one.
+  const packetDate = useMemo(() => toIsoOrNow(assembledAt), [assembledAt])
+  // A consent ends on a calendar day, so the gate is asked about the
+  // clinician's day. `packetDate` is UTC, where an evening is already tomorrow.
+  const packetDay = useMemo(() => todayLocalIso(new Date(packetDate)), [packetDate])
   const decision = useMemo(
     () =>
-      applySharingConsent({ contentCodes, recipient, consents, asOf: packetDate }),
-    [contentCodes, recipient, consents, packetDate],
+      applySharingConsent({ contentCodes, recipient, consents, asOf: packetDay }),
+    [contentCodes, recipient, consents, packetDay],
   )
   const withheldByCode = useMemo(
     () => new Map(decision.withheld.map(w => [w.code, w])),
@@ -346,7 +351,7 @@ export function DischargePacketView() {
                 return (
                   <li key={doc.id ?? idx}>
                     {doc.content?.[0]?.attachment?.title ?? 'Discharge packet'}
-                    {doc.date ? `, ${isoDay(doc.date)}` : ''}
+                    {doc.date ? `, ${formatDate(doc.date)}` : ''}
                     {doc.status ? ` · ${doc.status}` : ''}
                     {withheld.length > 0 && (
                       <>
@@ -377,12 +382,12 @@ export function DischargePacketView() {
           />
         </WorkflowField>
 
-        <WorkflowField label="Date assembled">
+        <WorkflowField label="Assembled at">
           <input
-            type="date"
+            type="datetime-local"
             className="workflow-input"
-            value={date}
-            onChange={e => setDate(e.target.value)}
+            value={assembledAt}
+            onChange={e => setAssembledAt(e.target.value)}
           />
         </WorkflowField>
 
