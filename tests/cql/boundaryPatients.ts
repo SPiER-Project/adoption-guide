@@ -199,6 +199,37 @@ function tiedAssessments(
   return { id, why, slice: slice({ observations }), expectTs }
 }
 
+/** A day relative to T0's, as FHIR writes a date with no time. */
+const day = (offsetDays: number) => at(offsetDays * DAY).slice(0, 10)
+const DAY0 = day(0)
+
+const dateOnly = (id: string, why: string, buckets: Buckets, expectTs: Record<string, boolean>): BoundaryPatient => ({
+  id,
+  why,
+  slice: slice(buckets),
+  expectTs,
+})
+const episodeWith = (period: { start: string; end?: string }, levelAt: string): Buckets => ({
+  episodes: [episode(period)],
+  observations: [riskConcept({ id: 'concept', at: levelAt })],
+})
+const screenThen = (screen: string, assessment: string): Buckets => ({
+  observations: [
+    riskConcept({ id: 'screen', at: screen, stage: 'identify-possible-risk' }),
+    riskConcept({ id: 'assessment', at: assessment, stage: 'clarify-risk' }),
+  ],
+})
+const reassessed = (first: string, second: string): Buckets => ({
+  observations: [riskConcept({ id: 'first', at: first, tier: 'high' }), riskConcept({ id: 'second', at: second, tier: 'high' })],
+})
+const withContact = (contact: FhirResource): Buckets => ({ communications: [handoff(at(0)), contact] })
+const withPlan = (start: string): Buckets => ({
+  communications: [handoff(at(0))],
+  carePlans: [
+    { resourceType: 'CarePlan', id: 'plan', status: 'active', intent: 'plan', meta: { profile: [STANLEY_BROWN_PROFILE] }, period: { start } } as FhirResource,
+  ] as PatientSlice['carePlans'],
+})
+
 function span(ms: number): string {
   const parts: string[] = []
   let rest = ms
@@ -325,6 +356,79 @@ export const BOUNDARY_PATIENTS: BoundaryPatient[] = [
     'Reassessment Not On A Published Cadence': false,
     'Most Recent Reassessment Was On Time': true,
   }),
+  // ── A date with no time ──
+  // A period dated without times covers its whole days (FHIR R4, Period). An
+  // event dated without one counts only when any time that day would.
+  // Times sit near midday UTC so the local day is the same day. ⚠️ East of UTC
+  // three of these disagree, and the fault is cql-execution's: converting a
+  // date with no time to another offset moves it to the day before (2026-07-12
+  // at +09:00 becomes 2026-07-11). CI runs in UTC.
+  dateOnly('bp-date-episode-opened-that-day', 'a risk level recorded later on the day the episode opened', episodeWith({ start: DAY0 }, at(HOUR)), { 'Risk Tier Documented During Episode': true }),
+  dateOnly('bp-date-episode-closed-that-day', 'a risk level recorded on the day the episode closed', episodeWith({ start: day(-9), end: DAY0 }, at(HOUR)), { 'Risk Tier Documented During Episode': true }),
+  dateOnly('bp-date-episode-closed-day-before', 'a risk level recorded the day after the episode closed', episodeWith({ start: day(-9), end: day(-1) }, at(HOUR)), { 'Risk Tier Documented During Episode': false }),
+  dateOnly('bp-date-level-and-episode', 'a risk level with no time, on the day the episode opened and closed', episodeWith({ start: DAY0, end: DAY0 }, DAY0), { 'Risk Tier Documented During Episode': true }),
+  dateOnly('bp-date-level-in-timed-episode', 'a risk level dated the day a timed episode opened: before or after is unknown', episodeWith({ start: at(0) }, DAY0), { 'Risk Tier Documented During Episode': false }),
+  dateOnly('bp-date-counseling-closing-day', 'counseling on the day the episode closed', {
+    episodes: [episode({ start: day(-9), end: DAY0 })],
+    procedures: [buildLethalMeansCounseling({ id: 'calm', patientId: null, performed: at(HOUR) })] as PatientSlice['procedures'],
+  }, { 'Lethal Means Counseling During Episode': true }),
+  dateOnly('bp-date-episode-ends-as-period-opens', 'an episode closed on the first day of the reporting period', {
+    episodes: [episode({ start: '2026-05-01', end: '2026-07-01' })],
+  }, { 'Has An Active Suicide Safer Care Episode': true }),
+  dateOnly('bp-date-encounter-ends-opening-day', 'a transfer at an encounter whose last day is the day a timed episode opened', {
+    episodes: [episode({ start: at(0) })],
+    encounters: [
+      {
+        resourceType: 'Encounter',
+        id: 'ed',
+        status: 'finished',
+        period: { start: day(-1), end: DAY0 },
+        hospitalization: {
+          dischargeDisposition: { coding: [{ system: 'http://terminology.hl7.org/CodeSystem/discharge-disposition', code: 'psy' }] },
+        },
+      },
+    ],
+  }, { 'Transferred Or Left Before Means Counseling': true }),
+  dateOnly('bp-date-plan-day-of-transition', 'a safety plan in effect from the day of the transition', withPlan(DAY0), { 'Safety Plan In Place Before Transition': true }),
+  dateOnly('bp-date-plan-day-after-transition', 'a safety plan in effect from the day after the transition', withPlan(day(1)), { 'Safety Plan In Place Before Transition': false }),
+  dateOnly('bp-date-screen-timed-assessment', 'a screen with no time and a timed assessment that day: order unknown', screenThen(DAY0, at(0)), { 'Positive Screen Assessed Within 24 Hours': false }),
+  dateOnly('bp-date-timed-screen-assessment', 'a timed screen and an assessment that day with no time: order unknown', screenThen(at(0), DAY0), { 'Positive Screen Assessed Within 24 Hours': false }),
+  dateOnly('bp-date-screen-and-assessment', 'a screen and an assessment both dated one day with no time', screenThen(DAY0, DAY0), { 'Positive Screen Assessed Within 24 Hours': true }),
+  dateOnly('bp-date-assessment-next-day', 'dates a day apart with no times', screenThen(DAY0, day(1)), { 'Positive Screen Assessed Within 24 Hours': true }),
+  dateOnly('bp-date-assessment-two-days', 'dates two days apart with no times', screenThen(DAY0, day(2)), { 'Positive Screen Assessed Within 24 Hours': false }),
+  dateOnly('bp-date-two-screens-one-day', 'two positive screens one day, one with no time: the timed one is the index', {
+    observations: [
+      riskConcept({ id: 'dated', at: DAY0, stage: 'identify-possible-risk' }),
+      riskConcept({ id: 'timed', at: at(0), stage: 'identify-possible-risk' }),
+      riskConcept({ id: 'assessment', at: at(HOUR), stage: 'clarify-risk' }),
+    ],
+  }, { 'Positive Screen Assessed Within 24 Hours': true }),
+  dateOnly('bp-date-outreach-same-day', 'outreach dated the day of the transition: before or after is unknown', withContact(outreach(DAY0)), { 'Outreach Within 48 Hours Of Transition': false }),
+  dateOnly('bp-date-outreach-next-day', 'outreach dated the day after the transition', withContact(outreach(day(1))), { 'Outreach Within 48 Hours Of Transition': true }),
+  dateOnly('bp-date-outreach-window-closes', 'outreach dated the day the 48 hours run out: inside or outside is unknown', withContact(outreach(day(2))), { 'Outreach Within 48 Hours Of Transition': false }),
+  dateOnly('bp-date-caring-window-closes', 'a caring contact dated the day the 30 days run out', withContact(caringContact(day(30))), { 'Caring Contact Within 30 Days': false }),
+  dateOnly('bp-date-transition-visit-7d', 'a transition with no time and a visit later on day 7: inside or outside is unknown', {
+    communications: [handoff(DAY0)],
+    appointments: [appointment(at(7 * DAY))],
+  }, { 'Follow Up Visit Within 7 Days': false, 'Follow Up Visit Within 30 Days': true }),
+  dateOnly('bp-date-transitions-one-day', 'a handoff with no time and a timed packet that day: the packet is the index', {
+    communications: [handoff(DAY0), outreach(at(HOUR))],
+    documentReferences: [buildDischargePacket({ id: 'packet', patientId: null, date: at(0), title: 'Packet', contentCodes: [] })],
+  }, { 'Outreach Within 48 Hours Of Transition': true }),
+  dateOnly('bp-date-screen-in-period', 'a screen dated inside the reporting period with no time', {
+    observations: [riskConcept({ id: 'screen', at: '2026-07-02', stage: 'identify-possible-risk' })],
+  }, { 'Has A Suicide Risk Screen': true }),
+  dateOnly('bp-date-reassess-7d', 'high tier, reassessed on a date seven days on', reassessed(at(0), day(7)), { 'Most Recent Reassessment Was On Time': true }),
+  dateOnly('bp-date-reassess-8d', 'high tier, reassessed on a date eight days on', reassessed(at(0), day(8)), { 'Most Recent Reassessment Was On Time': false }),
+  // Which of the two came last that day is unknown, so the higher tier applies:
+  // 10 days is late for high and on time for low.
+  dateOnly('bp-date-reassess-tier-unordered', 'an earlier day holding a timed low and a high with no time', {
+    observations: [
+      riskConcept({ id: 'dated', at: DAY0, tier: 'high' }),
+      riskConcept({ id: 'timed', at: at(0), tier: 'low' }),
+      riskConcept({ id: 'later', at: at(10 * DAY), tier: 'low' }),
+    ],
+  }, { 'Has A Reassessment Interval': true, 'Most Recent Reassessment Was On Time': false }),
   {
     id: 'bp-same-day-one-without-time',
     why: 'two assessments on one day, one dated without a time: which came first is unknown',
@@ -334,7 +438,7 @@ export const BOUNDARY_PATIENTS: BoundaryPatient[] = [
         riskConcept({ id: 'timed', at: at(0), tier: 'high' }),
       ],
     }),
-    expectTs: { 'Has A Reassessment Interval': true },
+    expectTs: { 'Has A Reassessment Interval': false },
   },
   // No published cadence for imminent risk: excluded, never late. The only
   // patient in either cohort who reaches that exclusion.

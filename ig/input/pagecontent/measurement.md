@@ -61,6 +61,14 @@ not sent, so it meets no numerator and marks no transition. An opt-out recorded
 on a `not-done` contact still excludes the patient, because the opt-out itself
 is real.
 
+**A date with no time is read as FHIR defines it.** An episode, encounter or
+reporting period dated without times covers its whole days, so care given on the
+day an episode opened or closed is inside it. A safety plan dated the day of the
+transition was in place for it. An event dated without a time counts toward a
+window only when it would count at any time that day: outreach dated the day of
+the transition may have come before it, so it does not meet the 48-hour group.
+Record the time wherever a measure counts hours.
+
 **Every measure is patient-based.** A patient with two positive screens or
 two referrals in one period counts once; where that matters, the criterion
 states its tie-break rule. Counting screens, episodes or referrals as the unit
@@ -126,6 +134,6 @@ resolve; it does not execute the CQL against data. A reference implementation
 of the same measures exists in the companion app, tied to these `Measure`
 resources by name. An automated test runs it and the CQL over the same
 synthetic patients and compares every population. The two agree except in
-[six known cases](https://github.com/SPiER-Project/adoption-guide/blob/main/tests/measuresCqlParity.test.ts),
+[five known cases](https://github.com/SPiER-Project/adoption-guide/blob/main/tests/measuresCqlParity.test.ts),
 where one reads a record more loosely than the other. None of this has been run
 against real patient data.

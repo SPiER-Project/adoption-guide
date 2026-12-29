@@ -90,9 +90,6 @@ const WHY = {
   performedPeriod:
     'The CQL requires the whole performedPeriod `during` the episode; TS reads only its start. Counseling that began ' +
     'inside the episode and ran past its close counts on the dashboard only.',
-  dateWithoutTime:
-    'TS is wrong: timeOf() reads a date with no time as midnight UTC, so it orders that record before a timed one on ' +
-    'the same day and scores the gap. The CQL cannot order the two, so it finds no interval.',
 }
 
 const KNOWN_DIVERGENCES: Record<string, string> = {
@@ -104,8 +101,6 @@ const KNOWN_DIVERGENCES: Record<string, string> = {
   // ── The boundary patients ──
   'bp-unprofiled-concept :: Risk Tier Documented During Episode': WHY.unprofiledConcept,
   'bp-reassess-high-7d-1h :: Most Recent Reassessment Was On Time': WHY.wholeDays,
-  'bp-same-day-one-without-time :: Has A Reassessment Interval': WHY.dateWithoutTime,
-  'bp-same-day-one-without-time :: Most Recent Reassessment Was On Time': WHY.dateWithoutTime,
   'bp-positive-by-tier-only :: Has A Positive Screen': WHY.positiveScreen,
   'bp-positive-by-abnormal :: Has A Positive Screen': WHY.positiveScreen,
   'bp-stage-in-category :: Has A Suicide Risk Screen': WHY.stageResolution,

@@ -18,6 +18,7 @@
  * The builders only build: the caller saves what they return, and under a SMART
  * launch that writes it to the connected EHR.
  */
+import { isWithin, momentOf } from './recordMoment'
 import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
 import { appointmentStart, appointmentStatus } from './handoffs'
 import { displayFor, type CodedOption } from './codedOption'
@@ -382,12 +383,10 @@ export function attendedWithinDays(
   from: string,
   days: number,
 ): boolean {
-  const fromMs = new Date(from).getTime()
-  if (!Number.isFinite(fromMs)) return false
-  const windowEnd = fromMs + days * 24 * 60 * 60 * 1000
-  return appointments.some(a => {
-    if (appointmentStatus(a) !== 'fulfilled') return false
-    const ms = startMs(a)
-    return !Number.isNaN(ms) && ms >= fromMs && ms <= windowEnd
-  })
+  const index = momentOf(from)
+  if (!index) return false
+  return appointments.some(
+    a => appointmentStatus(a) === 'fulfilled' &&
+      isWithin(momentOf(appointmentStart(a)), index, days * 24 * 60 * 60 * 1000),
+  )
 }
