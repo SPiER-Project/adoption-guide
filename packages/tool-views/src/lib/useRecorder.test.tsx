@@ -6,11 +6,12 @@
  * 2026-12-22 every one set its success sentence in the line after the write
  * without waiting for the answer.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { ComponentType } from 'react'
 import type { SaveOutcome } from '@spier/core/lib/dataSource/failure'
+import { buildSharingConsent } from '@spier/core/lib/handoffs'
 import { buildEpisode, buildFlag, buildSafetyTask } from '@spier/core/lib/riskEpisode'
 import { PatientContext, type PatientContextType } from '../context/PatientContext'
 import { PresentationProvider } from '../context/PresentationProvider'
@@ -221,4 +222,74 @@ it('an answer for one patient is not reported on the next patient’s form', asy
   answer(LANDED)
   await new Promise(resolve => setTimeout(resolve, 0))
   expect(success()).toBeNull()
+})
+
+/**
+ * The packet's date is the discharge moment the follow-up measures count from,
+ * so it is the time the clinician gave. It used to be a day at an invented noon
+ * UTC, which put a safety plan finished that afternoon after the discharge.
+ *
+ * Pinned to New York in the evening, where the UTC day is already tomorrow: in
+ * UTC a mix-up of the two days cannot show.
+ */
+describe('when a discharge packet was assembled', () => {
+  beforeEach(() => {
+    vi.stubEnv('TZ', 'America/New_York')
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-07-21T01:30:00Z') })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
+
+  const assembledAt = () => screen.getByLabelText<HTMLInputElement>('Assembled at')
+  const savedDate = () => (addArtifact.mock.calls[0][0] as { date?: string }).date
+  const consentEnding = (expiry: string) =>
+    buildSharingConsent({
+      id: 'consent-1',
+      patientId: 'patient-001',
+      dateTime: '2026-07-01T15:00:00Z',
+      decision: 'permit',
+      recipient: 'Riverside BH',
+      expiry,
+    })
+
+  it('is now unless the clinician says otherwise', async () => {
+    addArtifact.mockResolvedValue(LANDED)
+    render(tree(DischargePacketView))
+    expect(assembledAt().value).toBe('2026-07-20T21:30')
+    submit()
+    await waitFor(() => expect(success()).not.toBeNull())
+    expect(savedDate()).toBe('2026-07-21T01:30:00.000Z')
+  })
+
+  it('is the time entered, to the minute', async () => {
+    addArtifact.mockResolvedValue(LANDED)
+    render(tree(DischargePacketView))
+    fireEvent.change(assembledAt(), { target: { value: '2026-07-20T16:45' } })
+    submit()
+    await waitFor(() => expect(success()).not.toBeNull())
+    expect(savedDate()).toBe('2026-07-20T20:45:00.000Z')
+  })
+
+  it('honours a sharing consent through the evening of its last day', () => {
+    render(tree(DischargePacketView, { consents: [consentEnding('2026-07-20')] }))
+    expect(screen.queryByText(/the sharing consent has expired/)).toBeNull()
+    expect(screen.getByText('Sharing permitted')).toBeTruthy()
+  })
+
+  it('withholds once that day is over', () => {
+    render(tree(DischargePacketView, { consents: [consentEnding('2026-07-19')] }))
+    expect(screen.getByText(/the sharing consent has expired/)).toBeTruthy()
+  })
+
+  it('lists an evening packet under the day it was assembled', () => {
+    const packet = { resourceType: 'DocumentReference', id: 'p1', date: '2026-07-21T01:30:00Z' }
+    render(
+      tree(DischargePacketView, {
+        documentReferences: [packet] as unknown as PatientContextType['documentReferences'],
+      }),
+    )
+    expect(screen.getByText(/Jul 20, 2026/)).toBeTruthy()
+  })
 })
