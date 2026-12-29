@@ -248,10 +248,7 @@ Usage: #definition
       * codeFilter[+]
         * path = "code"
         * code = http://loinc.org#44260-8
-  * condition[+]
-    * kind = #applicability
-    * expression.language = #text/fhirpath
-    * expression.expression = "(%latestItem9.entry.resource.value.exists() and %latestItem9.entry.resource.value >= 1) or %riskConcepts.entry.resource.where(meta.tag.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage' and code = 'identify-possible-risk').exists()).where(effective = %riskConcepts.entry.resource.where(meta.tag.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage' and code = 'identify-possible-risk').exists()).first().effective).interpretation.coding.where(system = 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation' and code = 'POS').exists()"
+  * insert PositiveScreenGate
   * documentation[+].type = #documentation
   * documentation[=].label = "Transportability"
   * documentation[=].display = "The gate is on a POSITIVE SCREEN, not on the PHQ-9. It opens on a harmonized suicide-risk concept with a positive interpretation that came from a screen, whichever instrument was used, and on a PHQ-9 item-9 score of 1 or more recorded without one."

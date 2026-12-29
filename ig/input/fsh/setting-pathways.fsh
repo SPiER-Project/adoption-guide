@@ -55,8 +55,22 @@
 //     the step: it is a different cadence from the published per-tier schedule
 //     (days, for ongoing care), and publishing it as data is open profile work
 //     the inpatient workbook records as a gap, not something to slip in here.
+//   - No step that reaches the wrong patients. An action with no condition applies
+//     to everyone the plan is applied to, and until 2026-12-29 no step here had
+//     one, so an engine would have ordered precautions and an admission for every
+//     patient at triage. A step owed after a positive screen inserts
+//     PositiveScreenGate. A step that rests on clinical judgment or local policy
+//     is `requiredBehavior = #could`. Alternatives carry a `selectionBehavior`.
+//     What is left with none of these is meant for every patient, and
+//     tests/igConformance.test.ts lists it by id. No step has a trigger: the
+//     event is the core protocol's.
 //   - No tier branch. The tier obligations live in the core protocol; a setting
 //     pathway that restated them would be a second statement of the same rule.
+//     The inpatient per-shift step reads the tier in its condition, because that
+//     obligation is the setting's own. The source says "high risk"; reading that
+//     as `high` or `imminent` is SPiER's, so that a more severe tier is not
+//     reassessed less. ⚠️ For the clinical reviewer to confirm, with whether
+//     safety planning is meant for every admitted patient, as the text reads.
 //     The guide renders a setting pathway as a spine with no tier table.
 //   - Instruments are realizations, as in the core protocol: a step names what
 //     it accomplishes, and `definitionCanonical` children name what SPiER ships.
@@ -88,6 +102,8 @@ InstanceOf: PlanDefinition
 Title: "Suicide Safer Care Pathway: Emergency Department"
 Description: "The suicide-safer care pathway as applied in an emergency department: screening at triage, immediate safety for a positive screen, a clarifying assessment, care while the patient remains in the department, discharge with a safety plan and lethal-means counseling, and follow-up after discharge."
 Usage: #definition
+* insert LatestItem9Variable
+* insert RiskConceptsVariable
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiEREDSuicideCarePathway"
 * name = "SPiEREDSuicideCarePathway"
 * title = "Suicide Safer Care Pathway: Emergency Department"
@@ -102,6 +118,7 @@ Usage: #definition
   * title = "Screen every patient at triage"
   * description = "Administer an emergency-department-appropriate suicide risk screener at triage, staff-administered or by patient self-report, and keep the result as structured data."
   * code[+] = SPiERPathwayStage#identify-possible-risk "Identify Possible Risk"
+  * selectionBehavior = #one-or-more
   * documentation[+].type = #documentation
   * documentation[=].label = "Three outcomes"
   * documentation[=].display = "The screen is classified as negative, non-acute positive or acute positive by configurable rules. The status is shown to the whole care team, separately from the tasks it creates, so every role can see it at a glance."
@@ -123,6 +140,7 @@ Usage: #definition
   * title = "Start immediate safety measures on a positive screen"
   * description = "For an acute positive or otherwise high-risk presentation: keep the patient in sight, move them to a safe room, and start the mitigation checklist."
   * code[+] = SPiERPathwayStage#document-safety-actions "Document Safety Actions"
+  * insert PositiveScreenGate
   * action[+]
     * id = "ed-precaution-orders"
     * title = "Authorize suicide precaution and observation orders"
@@ -134,6 +152,7 @@ Usage: #definition
   * action[+]
     * id = "ed-continuous-observation"
     * title = "Begin continuous observation when indicated"
+    * requiredBehavior = #could
     * description = "An assigned observer documents observations and safety checks; the active precautions, observation level and observer stay visible to the care team."
 
 * action[+]
@@ -141,6 +160,7 @@ Usage: #definition
   * title = "Clarify the risk after a positive screen"
   * description = "Complete a brief suicide safety assessment after a positive screen and, when indicated, a structured suicide risk assessment; record the resulting risk level for the department and the longitudinal record."
   * code[+] = SPiERPathwayStage#clarify-risk "Clarify Risk"
+  * insert PositiveScreenGate
   * action[+]
     * id = "ed-administer-bssa"
     * title = "Brief Suicide Safety Assessment (after a positive ASQ)"
@@ -148,6 +168,7 @@ Usage: #definition
   * action[+]
     * id = "ed-administer-safet"
     * title = "SAFE-T, with the C-SSRS, when indicated"
+    * requiredBehavior = #could
     * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerSAFET"
 
 * action[+]
@@ -155,6 +176,7 @@ Usage: #definition
   * title = "Revisit risk while the patient remains in the department"
   * description = "While the patient boards or awaits placement, reassess risk and update precautions as clinically indicated, and re-check the room and the observer assignment at every shift change or room move."
   * code[+] = SPiERPathwayStage#track-risk-over-time "Track Risk Over Time"
+  * insert PositiveScreenGate
   // The one step encoded from outside the working group's circulated rows. Their
   // section 11.5 preamble describes patients "awaiting psychiatric placement or
   // transfer", but no circulated row models the admission; SPiER proposed one
@@ -165,6 +187,7 @@ Usage: #definition
   * action[+]
     * id = "ed-admit-or-transfer"
     * title = "Admit or transfer when discharge home is not appropriate"
+    * requiredBehavior = #could
     * description = "When the patient cannot safely be discharged, arrange psychiatric admission or transfer and keep precautions in place until the receiving unit takes over. Inpatient care then follows the inpatient setting pathway."
     * definitionCanonical = "http://thespierproject.org/fhir/PlanDefinition/SPiERInpatientSuicideCarePathway"
 
@@ -173,6 +196,7 @@ Usage: #definition
   * title = "Discharge with a safety plan and lethal-means counseling"
   * description = "Before discharge, develop a safety plan with the patient, provide lethal-means counseling as a stand-alone intervention, and give the patient the safety plan and suicide-specific discharge instructions."
   * code[+] = SPiERPathwayStage#document-safety-actions "Document Safety Actions"
+  * insert PositiveScreenGate
   * action[+]
     * id = "ed-safety-plan"
     * title = "Develop a structured safety plan"
@@ -191,6 +215,7 @@ Usage: #definition
   * title = "Arrange follow-up and reach out after discharge"
   * description = "Place an urgent outpatient referral, send the transition-of-care information to the receiving provider, and start the post-discharge follow-up protocol."
   * code[+] = SPiERPathwayStage#coordinate-handoffs "Coordinate Handoffs"
+  * insert PositiveScreenGate
   * action[+]
     * id = "ed-rapid-referral"
     * title = "Place an urgent outpatient referral"
@@ -209,6 +234,9 @@ InstanceOf: PlanDefinition
 Title: "Suicide Safer Care Pathway: Inpatient Psychiatric Care"
 Description: "The suicide-safer care pathway as applied during an inpatient psychiatric stay: universal screening on admission, a full assessment after a positive screen, per-shift reassessment for patients at high risk, safety planning from admission, a co-signed safety plan and third-party confirmation of means safety at discharge, and a confirmed follow-up appointment. A draft awaiting clinical review."
 Usage: #definition
+* insert OpenEpisodeVariable
+* insert LatestItem9Variable
+* insert RiskConceptsVariable
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERInpatientSuicideCarePathway"
 * name = "SPiERInpatientSuicideCarePathway"
 * title = "Suicide Safer Care Pathway: Inpatient Psychiatric Care"
@@ -242,6 +270,8 @@ Usage: #definition
   * title = "Complete a full assessment after a positive screen"
   * description = "A positive screen leads to a full suicide risk assessment and a recorded risk level. A negative screen does not, and no lifetime assessment is done for a patient who did not screen positive."
   * code[+] = SPiERPathwayStage#clarify-risk "Clarify Risk"
+  * selectionBehavior = #exactly-one
+  * insert PositiveScreenGate
   * action[+]
     * id = "inpatient-administer-cssrs-full"
     * title = "Administer the full C-SSRS"
@@ -264,6 +294,10 @@ Usage: #definition
     * id = "inpatient-per-shift-reassessment"
     * title = "Reassess a patient at high risk every nursing shift"
     * description = "While the patient is high risk, nursing reassesses suicide risk every shift. A patient's denial is documented as an answer, not left blank."
+    * condition[+]
+      * kind = #applicability
+      * expression.language = #text/fhirpath
+      * expression.expression = "%episode.entry.resource.extension('http://thespierproject.org/fhir/StructureDefinition/episode-current-risk-tier').value.coding.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier' and (code = 'high' or code = 'imminent')).exists()"
     * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCSSRSSinceLastContact"
     * documentation[+].type = #documentation
     * documentation[=].label = "Below high risk"
@@ -299,10 +333,12 @@ Usage: #definition
   * action[+]
     * id = "inpatient-cams"
     * title = "Suicide-specific intervention (for example, CAMS)"
+    * requiredBehavior = #could
     * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSSectionA"
   * action[+]
     * id = "inpatient-phq9"
     * title = "Symptom measure on admission and at discharge (for example, the PHQ-9)"
+    * requiredBehavior = #could
     * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerPHQ9"
 
 * action[+]
@@ -325,6 +361,7 @@ Usage: #definition
   * action[+]
     * id = "inpatient-discharge-quantity"
     * title = "Limit the quantity of discharge prescriptions"
+    * requiredBehavior = #could
     * description = "Write discharge prescriptions for a limited supply, per facility policy (for example, no more than a 15- to 30-day supply)."
   * action[+]
     * id = "inpatient-discharge-packet"

@@ -466,3 +466,15 @@ RuleSet: RiskConceptsVariable
 * extension[=].valueExpression.description = "The patient's harmonized suicide-risk results that have not been retracted, newest first. Each carries the pathway stage of the screen or assessment it came from. %subject is the subject the plan is applied to."
 * extension[=].valueExpression.language = #application/x-fhir-query
 * extension[=].valueExpression.expression = "Observation?patient={{%subject}}&code=http://loinc.org|93374-7&_profile=http://thespierproject.org/fhir/StructureDefinition/spier-suicide-risk-concept&status=final,amended,corrected&_sort=-date"
+
+// ─── The positive-screen gate, written once ───
+// A step that is owed only after a positive screen inserts this. It reads the two
+// variables above, so its plan inserts LatestItem9Variable and RiskConceptsVariable
+// at the root. Used by the core pathway's assess-risk step and by both setting
+// pathways. Why it is shaped this way is at assess-risk
+// (suicide-safer-care-pathway.fsh).
+RuleSet: PositiveScreenGate
+* condition[+]
+  * kind = #applicability
+  * expression.language = #text/fhirpath
+  * expression.expression = "(%latestItem9.entry.resource.value.exists() and %latestItem9.entry.resource.value >= 1) or %riskConcepts.entry.resource.where(meta.tag.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage' and code = 'identify-possible-risk').exists()).where(effective = %riskConcepts.entry.resource.where(meta.tag.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage' and code = 'identify-possible-risk').exists()).first().effective).interpretation.coding.where(system = 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation' and code = 'POS').exists()"
