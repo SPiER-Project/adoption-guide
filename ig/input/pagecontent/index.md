@@ -64,6 +64,8 @@ code systems, maps, pathways, measures and narrative. **It does not cover the
 instruments.** Several Questionnaires reproduce instruments whose developers
 hold the copyright, among them the C-SSRS, CAMS, the Stanley-Brown Safety Plan,
 and the SBQ-R. Their terms of use are the developers' to set, not SPiER's.
+**CAMS needs a license for each site.** SPiER's own CAMS license does not
+extend to anyone who uses this guide.
 Each Questionnaire states its copyright, and each instrument's
 ActivityDefinition carries a coded
 [licensing status](StructureDefinition-instrument-licensing-status.html), which

@@ -11,7 +11,7 @@ and work them down over a series of sessions. Its assessment instrument is the
 |---|---|
 | **Author** | David A. Jobes, PhD |
 | **Distributed by** | CAMS-care, LLC and Guilford Press |
-| **Licensing** | ⚠️ **Commercial.** Use requires training and a license from CAMS-care, and the SSF must not be reproduced without that agreement. The status and terms are on each `AdministerCAMS*` ActivityDefinition. **No licensing-audit memo is on file** for CAMS under [#64](https://github.com/SPiER-Project/adoption-guide/issues/64), so the terms recorded there come from the notice on the SPiER Questionnaires and have **not** been verified against CAMS-care's current published terms. |
+| **Licensing** | ⚠️ **Commercial, and licensed per site.** SPiER holds a CAMS license (maintainer-confirmed 2026-12-29; the agreement is not filed here). It does not extend to adopters: each site needs its own license from CAMS-care, and training. The status and terms are on each `AdministerCAMS*` ActivityDefinition. **No licensing-audit memo is on file** for CAMS under [#64](https://github.com/SPiER-Project/adoption-guide/issues/64), and the terms have **not** been verified against CAMS-care's current published terms. |
 
 ## What's in this folder
 
@@ -23,10 +23,10 @@ and work them down over a series of sessions. Its assessment instrument is the
 | `cams-stabilization-plan.json` | The Stabilization Plan, reviewed at the start of every session |
 | `cams-ssf5-outcome-disposition.json` | The final-session outcome and disposition form |
 | `Stabilization_CarePlan_Template.json` | A hand-authored CarePlan template, kept for reference; the conformance target is the `SPiERCAMSStabilizationPlan` profile |
-| `references/build-kit/` | The fillable SSF-5, Therapeutic Worksheet and Stabilization Support Plan PDFs, plus the Guilford/CAMS-care content-distribution agreement |
-| `references/specs/` | The CAMS EHR build specs and the EHR→dashboard translation workbook |
-| `references/training-transcripts/` | Transcripts of the CAMS clinical demonstration, introduction and conclusion training sessions |
-| `references/focus-groups/` | The CAMS focus-group question set |
+
+⚠️ **Do not add CAMS source material here.** This repository is public. The
+fillable forms, training transcripts, build specs and agreement template that
+were in `references/` were removed on 2026-12-29; the maintainer holds copies.
 
 Everything about the FHIR shapes is defined in
 [`ig/input/fsh/cams.fsh`](../../../ig/input/fsh/cams.fsh) and rendered in the

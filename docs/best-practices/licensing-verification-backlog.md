@@ -149,7 +149,7 @@ reading has real exposure.
 
 | Tool | Current status | Recorded notice says | What is owed |
 |---|---|---|---|
-| **CAMS** (TL-020 / 021 / 024, 6 ADs) | `commercial` | Training + license required from CAMS-care; SSF not to be reproduced without the CAMS-care/Guilford agreement | Confirm current CAMS-care terms; establish whether SPiER's FHIR representation is covered by any agreement SPiER holds, or whether the artifacts must be withdrawn. **Blocks a patient-facing SSF — see below.** Contact: cams-care.com |
+| **CAMS** (TL-020 / 021 / 024, 6 ADs) | `commercial` | SPiER is licensed; each site needs its own license from CAMS-care, and training | SPiER holds a CAMS license and each site must obtain its own (maintainer-confirmed 2026-12-29). Still to establish from that license: whether it covers **publishing** the form text in a public, downloadable guide, or only using it. If only using it, remove the item text and keep the codes, profiles and activities. **Blocks a patient-facing SSF — see below.** Contact: cams-care.com |
 | **Stanley-Brown** (TL-007) | `registration` | Written permission required for changes **or for use of the form in the electronic medical record** | Maintainer-stated 2026-11-23: SPiER has permission to show the form; use in practice needs the authors' permission. Still owed: the written grant on file, and a memo. Contact: suicidesafetyplan.com |
 | **SBQ-R** (TL-025) | `unknown` | "© Osman et al (1999) Revised. Permission for use granted by A. Osman, MD." | Determine who the permission was granted to, whether it transfers, and what an adopter must do. Until then the status stays `unknown` — do not upgrade it on the strength of the notice alone |
 | **PHQ-9** (TL-002) | `public-domain` | "No permission required to reproduce, translate, display or distribute" | Lowest risk of the four, but still unverified. File a memo recording the source of the public-domain claim |
@@ -165,8 +165,8 @@ that `docs/plans/repo-and-package-boundaries.md` §5 plans.
 [`docs/research/2026-07-terminology-crosswalk-research.md`](../research/2026-07-terminology-crosswalk-research.md)
 rates CAMS *"Strictly commercially licensed; custom digital implementations
 prohibited — integrate official templates via CAMS-care"*, and the published
-ActivityDefinition copyright says the SSF "must not be reproduced without that
-agreement" while admitting the terms are unverified.
+ActivityDefinition copyright says each site needs its own license while
+admitting the terms are unverified.
 
 A SPiER-authored SSF in a **patient-facing** app is exactly the custom digital
 implementation that description prohibits, on the most exposed surface available.

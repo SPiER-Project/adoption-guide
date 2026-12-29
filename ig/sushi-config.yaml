@@ -30,8 +30,21 @@ description: >-
   technical stages from Flag Risk through Measure and Share. The goal is to
   give EHR vendors and health systems lift-able artifacts that demonstrate
   what suicide-prevention pathway conformance looks like in practice.
+  LICENSING: CC0 covers what SPiER wrote, not the instruments. Several
+  Questionnaires reproduce instruments whose developers hold the copyright, and
+  some, such as CAMS, need a license for each site. Read each artifact's
+  copyright before use.
 
+# `license` takes one SPDX code and cannot state an exception. The description
+# above is what reaches package.json, so the exception is there as well as in
+# `copyright`, which reaches only the ImplementationGuide resource.
 license: CC0-1.0
+copyright: >-
+  What SPiER wrote is dedicated to the public domain under CC0 1.0. That does
+  not cover the instruments: several Questionnaires reproduce screening,
+  assessment and safety-planning instruments whose developers hold the copyright
+  and set the terms of use. Each Questionnaire and ActivityDefinition states its
+  own copyright. Some instruments, such as CAMS, need a license for each site.
 
 publisher:
   name: SPiER
