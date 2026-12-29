@@ -11,7 +11,7 @@ import {
 import { displayFor } from '@spier/core/lib/codedOption'
 import { WorkflowForm, WorkflowField, WorkflowHint, RecordedList } from './WorkflowForm'
 import { useRecorder } from '../lib/useRecorder'
-import { todayLocalIso, isoDay } from '../lib/dates'
+import { formatDate, nowLocalIso, toIsoOrNow, todayLocalIso } from '../lib/dates'
 import { Button } from '@spier/ui/Button'
 
 /**
@@ -38,12 +38,21 @@ function oneYearOut(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+/** The instant recorded, and the clinician's own day for it: UTC may be a day ahead. */
+function consentDates(dateTime: string) {
+  return { dateTime, startDate: todayLocalIso(new Date(dateTime)) }
+}
+
 export function SharingConsentView() {
   const { activePatientId, consents } = usePatient()
 
   const [decision, setDecision] = useState(CONSENT_DECISIONS[0].code)
   const [recipient, setRecipient] = useState('')
-  const [date, setDate] = useState(todayLocalIso())
+  const [recordedAt, setRecordedAt] = useState(nowLocalIso())
+  // Until the clinician changes the time it is the moment of saving, not of
+  // opening the form: a corrected decision recorded from the same open form has
+  // to be later than the one it corrects.
+  const [timeEntered, setTimeEntered] = useState(false)
   const [expiry, setExpiry] = useState(oneYearOut())
   const [deniedActor, setDeniedActor] = useState('')
   const recorder = useRecorder()
@@ -55,13 +64,13 @@ export function SharingConsentView() {
       buildSharingConsent({
         id: 'consent-preview',
         patientId: activePatientId,
-        dateTime: `${date}T12:00:00Z`,
+        ...consentDates(toIsoOrNow(recordedAt)),
         decision,
         recipient,
         expiry: expiry || undefined,
         deniedActor: deniedActor.trim() || undefined,
       }),
-    [activePatientId, date, decision, recipient, expiry, deniedActor],
+    [activePatientId, recordedAt, decision, recipient, expiry, deniedActor],
   )
 
   function handleSubmit(e: React.FormEvent) {
@@ -69,7 +78,7 @@ export function SharingConsentView() {
     const consent = buildSharingConsent({
       id: `consent-${makeId()}`,
       patientId: activePatientId,
-      dateTime: `${date}T12:00:00Z`,
+      ...consentDates(toIsoOrNow(timeEntered ? recordedAt : '')),
       decision,
       recipient,
       expiry: expiry || undefined,
@@ -111,7 +120,7 @@ export function SharingConsentView() {
                 const consent = c as { id?: string; dateTime?: string }
                 return (
                   <li key={consent.id ?? idx}>
-                    {consent.dateTime ? isoDay(consent.dateTime) : 'undated'} ·{' '}
+                    {consent.dateTime ? formatDate(consent.dateTime) : 'undated'} ·{' '}
                     {displayFor(CONSENT_DECISIONS, consentDecision(c) ?? 'permit')}
                     {consentRecipient(c) ? ` · ${consentRecipient(c)}` : ''}
                   </li>
@@ -129,7 +138,7 @@ export function SharingConsentView() {
             <strong>Current consent:</strong>{' '}
             {consentDecision(current) === 'deny' ? 'sharing declined' : 'sharing permitted'}
             {consentRecipient(current) ? ` · recipient: ${consentRecipient(current)}` : ''}
-            {dateTime ? ` · recorded ${isoDay(dateTime)}` : ''}
+            {dateTime ? ` · recorded ${formatDate(dateTime)}` : ''}
             . Recording a new decision supersedes it.
           </WorkflowHint>
         )
@@ -158,12 +167,15 @@ export function SharingConsentView() {
           />
         </WorkflowField>
 
-        <WorkflowField label="Date recorded">
+        <WorkflowField label="Recorded at">
           <input
-            type="date"
+            type="datetime-local"
             className="workflow-input"
-            value={date}
-            onChange={e => setDate(e.target.value)}
+            value={recordedAt}
+            onChange={e => {
+              setRecordedAt(e.target.value)
+              setTimeEntered(true)
+            }}
           />
         </WorkflowField>
 

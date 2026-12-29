@@ -36,6 +36,7 @@ import type {
 } from '../types/fhir'
 import { suicideRiskCategory } from './conceptDomain'
 import { patientReference } from './patientReference'
+import { isBefore, momentOf } from './recordMoment'
 import { base64Utf8 } from './writeback/documentReference'
 
 // `satisfies StageId`: the literal keeps its type, and a stage renamed in the
@@ -588,6 +589,8 @@ export function buildSharingConsent(params: {
   id: string
   patientId: string | null
   dateTime: string
+  /** The day it takes effect, where `dateTime` is in another time zone's day. */
+  startDate?: string
   decision: string
   recipient: string
   expiry?: string
@@ -601,7 +604,7 @@ export function buildSharingConsent(params: {
   deniedContentCodes?: string[]
 }): ConsentResource {
   const deniedCodes = params.deniedContentCodes ?? []
-  const start = params.dateTime.slice(0, 10)
+  const start = params.startDate ?? params.dateTime.slice(0, 10)
   return {
     resourceType: 'Consent',
     id: params.id,
@@ -722,19 +725,35 @@ export function consentRecipient(consent: ConsentResource): string | undefined {
 }
 
 /**
- * The active sharing consent, if any — the most recently dated `active` record.
- * A patient can have several over time (consent is re-asked, or expires); the
- * newest is the one that governs a handoff happening now.
+ * The active sharing consent, if any: the most recent `active` record. A patient
+ * can have several over time (consent is re-asked, or expires), and the newest
+ * governs a handoff happening now.
+ *
+ * ⚠️ **Where the record cannot say which came later, the refusal governs.** The
+ * recorder used to date every consent noon UTC, so two from one day tied, and
+ * list order let a permit outlive the refusal that answered it. A permit now has
+ * to be certainly later than a refusal to override it. Between two permits the
+ * one that excludes more governs, for the same reason.
  */
 export function currentSharingConsent(consents: ConsentResource[]): ConsentResource | undefined {
-  return consents
+  const dated = consents
     .filter(c => (c as { status?: string }).status === 'active')
-    .slice()
-    .sort((a, b) => {
-      const da = (a as { dateTime?: string }).dateTime ?? ''
-      const db = (b as { dateTime?: string }).dateTime ?? ''
-      return db.localeCompare(da)
-    })[0]
+    .map(consent => ({ consent, moment: momentOf((consent as { dateTime?: string }).dateTime) }))
+  const possiblyLatest = dated.filter(
+    ({ moment: mine }) =>
+      !dated.some(({ moment: other }) => !!other && (!mine || isBefore(mine, other))),
+  )
+  const refuses = (c: ConsentResource) => Number(consentDecision(c) === 'deny')
+  const exclusions = (c: ConsentResource) =>
+    deniedRecipients(c).length + deniedContentCodes(c).length
+  return possiblyLatest.sort(
+    (a, b) =>
+      refuses(b.consent) - refuses(a.consent) ||
+      exclusions(b.consent) - exclusions(a.consent) ||
+      (b.moment?.last ?? 0) - (a.moment?.last ?? 0) ||
+      // Nothing left to choose on; the id keeps list order from deciding.
+      (a.consent.id ?? '').localeCompare(b.consent.id ?? ''),
+  )[0]?.consent
 }
 
 /** Nested deny provisions — where the exclusions live. */
