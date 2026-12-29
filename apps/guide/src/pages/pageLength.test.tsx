@@ -69,6 +69,7 @@ import { PopulationDashboardGuide } from './PopulationDashboardGuide'
 import { ProviderAppGuide } from './ProviderAppGuide'
 import { SavingToEhrGuide } from './SavingToEhrGuide'
 import { WhySpier } from './WhySpier'
+import { ZeroSuicide } from './ZeroSuicide'
 
 afterEach(cleanup)
 
@@ -160,6 +161,11 @@ const CAPS: Record<string, { cap: number; why: string }> = {
       'draft carries a review notice and four pending items. 924 on first render; the spine is the bulk ' +
       'and is the artifact’s words, so shortening it is an FSH edit, not a page edit.',
   },
+  'pathway/zero-suicide': {
+    cap: 400,
+    why: 'Two tables, one row per element and one per stage, with a sentence or two around each. Moved from the ' +
+      'IG on 2026-12-29; the argument for the mapping stayed behind in the decision record.',
+  },
   tools: {
     cap: 1300,
     why: 'PR 4 replaced 40 accordion cards with 40 rows. Almost all of it is the catalogue — a tool’s name and ' +
@@ -222,6 +228,7 @@ const PAGES: Record<string, () => ReactElement> = {
   'pathway/protocol': CarePathwayProtocol,
   'pathway/emergency-department': EmergencyDepartmentPathway,
   'pathway/inpatient': InpatientPathway,
+  'pathway/zero-suicide': ZeroSuicide,
   tools: PatientJourney,
   'tools/readiness': AdoptionReadiness,
   'provider-app': ProviderAppGuide,

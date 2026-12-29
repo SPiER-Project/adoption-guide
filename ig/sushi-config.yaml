@@ -560,8 +560,6 @@ pages:
     title: Harmonization and Limitations
   quick-starts.md:
     title: Quick Starts
-  zero-suicide-mapping.md:
-    title: Zero Suicide ↔ SPiER mapping
   care-pathway.md:
     title: Care Pathway
   measurement.md:
@@ -601,7 +599,6 @@ menu:
     Instruments: instruments.html
     Reading the artifacts: how-to-read.html
     Relationship to Other IGs: relationship-to-other-igs.html
-    Zero Suicide ↔ SPiER mapping: zero-suicide-mapping.html
     Care Pathway: care-pathway.html
     Measures: measurement.html
     Harmonization and Limitations: harmonization-and-limitations.html

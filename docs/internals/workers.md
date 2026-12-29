@@ -445,7 +445,9 @@ not the guide one (`DEFAULT_PANEL_BASE_URL` in `services/mock-ehr/src/env.ts`).
 
 ⚠️ **The rendered IG is put at `/ig/` by CI and nothing else.** `deploy.yml`'s
 `build` job nests the IG Publisher's render into `dist/ig`, writes the
-under-development notice into that copy, and uploads the whole site to Pages.
+under-development notice into that copy, writes a redirect for each IG page that
+moved to the guide (`scripts/lib/ig-redirects.mjs`), and uploads the whole site
+to Pages.
 Cloudflare's **Workers Builds** git integration is disconnected on purpose
 (2026-09-18): reconnecting it races a second deploy against the Actions one.
 

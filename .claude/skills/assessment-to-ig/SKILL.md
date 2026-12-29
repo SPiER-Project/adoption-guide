@@ -21,7 +21,7 @@ For each new assessment, produce all of the following artifacts. The skill is no
    - `Instance` examples for at least one filled-in scenario (a worked QuestionnaireResponse plus derived Observations)
    - Any local `CodeSystem` and `ValueSet` definitions the Questionnaire references (e.g. an answer-option code system if no LOINC AnswerList applies)
 4. **Stage wiring** in `ig/input/fsh/pathway-stages.fsh` — add the new ActivityDefinition to the relevant stage's PlanDefinition action(s). An instrument that spans multiple stages (e.g. CAMS) gets multiple actions.
-5. **IG page content** — if the instrument warrants its own narrative page (most do), add it under `ig/input/pagecontent/` and reference from `ig/sushi-config.yaml` `pages:` and `menu:`. At minimum, the existing `zero-suicide-mapping.md` should be updated to mention which Zero Suicide step the instrument supports.
+5. **IG page content** — if the instrument warrants its own narrative page (most do), add it under `ig/input/pagecontent/` and reference from `ig/sushi-config.yaml` `pages:` and `menu:`.
 6. **React catalog UI metadata** in `packages/core/src/data/catalog/tool-ui-metadata.ts` — a `ToolUiMetadata` entry keyed by the TL-id. ⚠️ **UI concerns only.** `id`, `name`, `purpose`, `stageId` and `questionnaireUrl` are **derived from the FSH ActivityDefinition** by `tools.ts`; hand-typing any of them here reintroduces exactly the drift that derivation removed.
 7. **Optional reference material** under `docs/instruments/<INSTRUMENT>/references/` — original PDF, scoring guide, training transcripts, plus `licensing/MEMO.md`. ⚠️ **Never beside the Questionnaire JSON.** `path-resource` loads `input/resources/questionnaires/*` recursively and the publisher tries to parse every file it finds, so a PDF in there becomes an "Error loading … as Turtle" line in `publisher.log`. That is why the reference material lives under `docs/` at all.
 
@@ -128,8 +128,6 @@ Run `npm run build` (or `npm run build:clinical` for the clinical surface) to co
 ### 6. Author IG narrative content
 
 If the instrument warrants its own IG page (most validated instruments do), add a Markdown file under `ig/input/pagecontent/` and register it in `ig/sushi-config.yaml` under `pages:` and `menu:`. The page should cover: clinical purpose, scoring, conditional logic, derived Observations, and known integration considerations.
-
-Always update `ig/input/pagecontent/zero-suicide-mapping.md` to add the new instrument to the appropriate Zero Suicide step row.
 
 ### 7. Update cross-cutting docs
 
