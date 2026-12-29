@@ -153,13 +153,13 @@ describe('the published pathway artifact', () => {
     ])
   })
 
-  it('reads the positive-screen gate as a condition plus a trigger', () => {
+  it('reads the positive-screen gate as a condition plus two triggers, any screen first', () => {
     const assess = model.steps.find(s => s.id === 'assess-risk')!
     expect(assess.conditions[0].language).toBe('text/fhirpath')
     expect(assess.conditions[0].expression).toContain('>= 1')
-    expect(assess.triggers[0].type).toBe('data-added')
-    expect(assess.triggers[0].data[0]).toContain('Observation')
-    expect(assess.triggers[0].data[0]).toContain('44260-8')
+    expect(assess.triggers.map(t => t.type)).toEqual(['data-added', 'data-added'])
+    expect(assess.triggers[0].data[0]).toContain('spier-suicide-risk-concept')
+    expect(assess.triggers[1].data[0]).toContain('44260-8')
   })
 
   it('keeps every documentation note renderable', () => {

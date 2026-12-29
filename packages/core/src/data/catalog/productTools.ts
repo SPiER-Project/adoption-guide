@@ -1,10 +1,10 @@
-// Catalogued tools that are PRODUCT FEATURES: the EHR shows or extracts data
-// that already exists, so two systems have nothing to agree on and the IG
+// Catalogued tools that are PRODUCT FEATURES: the EHR shows, extracts or acts on
+// data that already exists, so two systems have nothing to agree on and the IG
 // publishes no ActivityDefinition for them (removed 2026-12-29). They keep their
 // tool ids, their stage and their guide pages.
 //
 // Every other tool is derived from the IG (tools.ts). Add one here only if it
-// writes nothing and exchanges nothing; `check:catalog` fails an entry whose id
+// exchanges nothing; `check:catalog` fails an entry whose id
 // an ActivityDefinition also carries.
 
 import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
@@ -22,6 +22,14 @@ export const PRODUCT_TOOL_COPYRIGHT =
   'Written by SPiER. This feature reproduces no third-party instrument and needs no license.'
 
 export const PRODUCT_TOOLS: readonly ProductTool[] = [
+  {
+    id: 'TL-026',
+    name: 'Positive Screen Flag / Suicide-Risk Workflow Trigger',
+    stageId: 'identify-possible-risk',
+    purpose: 'Make positive screens actionable: chart flag, work-queue entry, notification, and next-step routing.',
+    description:
+      'Start the suicide-risk workflow after a positive screen from any enabled tool, or on clinical judgment. The Suicide Safer Care Pathway publishes the rule for what counts as a positive screen; how the EHR alerts the team is up to the product.',
+  },
   {
     id: 'TL-043',
     name: 'Provide Reporting Dashboard / Aggregate View',

@@ -3,7 +3,7 @@
 **Decided:** 2026-07, with the stage-tiles restructure; published as rationale
 by [#472](https://github.com/SPiER-Project/adoption-guide/pull/472).
 **Rule, as published:** Conformance § *Categories and codes every profile
-carries*. **Artifacts:** the two Instances in
+carries*. **Artifact:** the Instance in
 [`pathway-tool-placeholders.fsh`](../../ig/input/fsh/pathway-tool-placeholders.fsh).
 
 ## The decision
@@ -24,6 +24,8 @@ A placeholder is for a step SPiER may model later. CARS-S was one until
 2026-12-29, when it was removed: SPiER has no permission to publish it, so
 there was nothing to hold a place for
 ([`docs/instruments/CARS-S/licensing/MEMO.md`](../instruments/CARS-S/licensing/MEMO.md)).
+The positive-screen workflow trigger went the same day: its rule is published
+on the pathway, and what is left is an alert inside one EHR.
 
 ## What a consumer should take from it
 

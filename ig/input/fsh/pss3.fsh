@@ -5,9 +5,9 @@
 // and inpatient medical settings (ages 12+), from the NIMH-funded
 // ED-SAFE study. Three items (depression, active ideation, lifetime
 // attempt + recency) yield a binary suicide-risk result. Belongs to
-// the Identify Possible Risk stage; a positive result triggers the
-// Clarify Risk stage (see the on-pss3-positive action in
-// pathway-stages.fsh), mirroring the ASQ trigger.
+// the Identify Possible Risk stage; a positive result, translated
+// into the risk concept, opens the pathway's assess-risk step
+// (suicide-safer-care-pathway.fsh).
 //
 // References the hand-authored Questionnaire at
 // ig/input/resources/questionnaires/PSS-3/pss3-questionnaire.json

@@ -13,30 +13,6 @@
 // identifier (tool-id-identifier.fsh) — without the latter the catalog silently
 // does not list it. `kind` is how the catalog derives the tool's type.
 
-// ─── Identify Possible Risk ──────────────────────────────────
-
-
-Instance: TriggerSuicideRiskWorkflow
-InstanceOf: ActivityDefinition
-Title: "Positive Screen Flag / Suicide-Risk Workflow Trigger"
-Description: "Create a suicide-risk flag or start the suicide-risk workflow after a positive screen (any enabled tool or clinical judgment)."
-Usage: #definition
-* url = "http://thespierproject.org/fhir/ActivityDefinition/TriggerSuicideRiskWorkflow"
-* identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
-* identifier[=].value = "TL-026"
-* name = "TriggerSuicideRiskWorkflow"
-* version = "0.1.0"
-* title = "Positive Screen Flag / Suicide-Risk Workflow Trigger"
-* status = #draft
-* experimental = true
-* publisher = "SPiER"
-* description = "Start the suicide-risk workflow after a positive screen. The generalized trigger is modelled: the Clarify Risk stage fires on any harmonized suicide-risk concept with a positive interpretation derived from an Identify Possible Risk screen, so every screen that translates into the concept layer is covered by one rule. Still a placeholder in one respect: no flag, work-queue entry or notification is written for the trigger yet."
-* purpose = "Make positive screens actionable: chart flag, work-queue entry, notification, and next-step routing."
-* kind = #Task
-// Licensing — see instrument-licensing.fsh
-* insert LicensingSpiERAuthored
-
-
 // ─── Clarify Risk ────────────────────────────────────────────
 
 

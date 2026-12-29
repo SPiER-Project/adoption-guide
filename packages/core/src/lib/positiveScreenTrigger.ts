@@ -1,18 +1,14 @@
 /**
- * "A positive screen", read out of the published Clarify Risk stage.
+ * "A positive screen", read out of the published pathway.
  *
- * ── What this closes (#629) ─────────────────────────────────
- *
- * The app's gate already treated any screen as positive when its harmonized
- * risk concept was above no-risk — but the published FHIR said something
- * narrower: three per-instrument triggers on `SPiERClarifyRiskStage` (ASQ,
- * PSS-3, PHQ-9 item 9), so the SBQ-R, the BSSA and every other screen that
- * translates into the concept layer started Clarify Risk in the app and in no
- * published artifact. The stage now declares ONE general trigger,
- * `on-positive-screen`, and this module is how the app reads it: the profile
- * and the three code filters come from the compiled PlanDefinition, so editing
- * the FSH changes what the chart treats as a positive screen with no
+ * The pathway's `assess-risk` step declares a `positiveScreenConcept` trigger,
+ * and the profile and three code filters come from the compiled PlanDefinition.
+ * Editing the FSH changes what the chart treats as a positive screen with no
  * TypeScript change — the same contract `pathway.ts` holds for the protocol.
+ *
+ * The rule has moved twice. Until #629 it was only in this app, and the
+ * published FHIR named three instruments. Until 2026-12-29 it was on the Clarify
+ * Risk stage, while the pathway itself fired on PHQ-9 item 9 alone.
  *
  * Only `DataRequirement` as the trigger uses it is interpreted: a resource
  * type, `profile` (any one claimed in `meta.profile`), and `codeFilter.code`
@@ -29,11 +25,12 @@
  * React-free and DOM-free (`npm run check:core-boundary`).
  */
 
-export const CLARIFY_RISK_STAGE_URL =
-  'http://thespierproject.org/fhir/PlanDefinition/SPiERClarifyRiskStage'
+export const PATHWAY_URL =
+  'http://thespierproject.org/fhir/PlanDefinition/SPiERSuicideSaferCarePathway'
 
-/** The action id of the general gate in the Clarify Risk stage. */
-export const POSITIVE_SCREEN_ACTION_ID = 'on-positive-screen'
+/** The pathway step a positive screen opens, and the trigger that says so. */
+export const ASSESS_ACTION_ID = 'assess-risk'
+export const POSITIVE_SCREEN_TRIGGER = 'positiveScreenConcept'
 
 interface RawCoding {
   system?: string
@@ -54,7 +51,7 @@ interface RawDataRequirement {
   [k: string]: unknown
 }
 
-interface RawStage {
+interface RawPlan {
   url?: string
   action?: Array<{
     id?: string
@@ -76,10 +73,10 @@ export interface PositiveScreenRequirement {
   codeFilters: TriggerCodeFilter[]
 }
 
-const stageModules = import.meta.glob<{ default: RawStage }>(
+const planModules = import.meta.glob<{ default: RawPlan }>(
   // ⚠️ Relative, not `@spier/fhir-artifacts/...`: Vite does not resolve aliases
   // inside `import.meta.glob` (the same path pathway.ts climbs).
-  '../../../fhir-artifacts/generated/PlanDefinition-SPiERClarifyRiskStage.json',
+  '../../../fhir-artifacts/generated/PlanDefinition-SPiERSuicideSaferCarePathway.json',
   { eager: true },
 )
 
@@ -92,16 +89,16 @@ const UNDERSTOOD_REQUIREMENT_KEYS = new Set(['type', 'profile', 'codeFilter'])
 const UNDERSTOOD_FILTER_KEYS = new Set(['path', 'code'])
 
 /** Parse the published trigger. Exported for its test; callers use `positiveScreenRequirement()`. */
-export function parsePositiveScreenRequirement(stage: RawStage | undefined): PositiveScreenRequirement {
-  if (!stage) unreadable(`no compiled PlanDefinition at ${CLARIFY_RISK_STAGE_URL} — has copy-fhir run?`)
-  const action = (stage.action ?? []).find(a => a.id === POSITIVE_SCREEN_ACTION_ID)
-  if (!action) unreadable(`${CLARIFY_RISK_STAGE_URL} has no action "${POSITIVE_SCREEN_ACTION_ID}"`)
-  const triggers = action.trigger ?? []
-  if (triggers.length !== 1) unreadable(`"${POSITIVE_SCREEN_ACTION_ID}" declares ${triggers.length} triggers, expected 1`)
+export function parsePositiveScreenRequirement(plan: RawPlan | undefined): PositiveScreenRequirement {
+  if (!plan) unreadable(`no compiled PlanDefinition at ${PATHWAY_URL} — has copy-fhir run?`)
+  const action = (plan.action ?? []).find(a => a.id === ASSESS_ACTION_ID)
+  if (!action) unreadable(`${PATHWAY_URL} has no action "${ASSESS_ACTION_ID}"`)
+  const triggers = (action.trigger ?? []).filter(t => t.name === POSITIVE_SCREEN_TRIGGER)
+  if (triggers.length !== 1) unreadable(`"${ASSESS_ACTION_ID}" declares ${triggers.length} "${POSITIVE_SCREEN_TRIGGER}" triggers, expected 1`)
   const [trigger] = triggers
-  if (trigger.type !== 'data-added') unreadable(`"${POSITIVE_SCREEN_ACTION_ID}" trigger type is ${trigger.type}, expected data-added`)
+  if (trigger.type !== 'data-added') unreadable(`"${POSITIVE_SCREEN_TRIGGER}" trigger type is ${trigger.type}, expected data-added`)
   const data = trigger.data ?? []
-  if (data.length !== 1) unreadable(`"${POSITIVE_SCREEN_ACTION_ID}" trigger declares ${data.length} data requirements, expected 1`)
+  if (data.length !== 1) unreadable(`"${POSITIVE_SCREEN_TRIGGER}" trigger declares ${data.length} data requirements, expected 1`)
   const [req] = data
 
   for (const key of Object.keys(req)) {
@@ -125,7 +122,7 @@ export function parsePositiveScreenRequirement(stage: RawStage | undefined): Pos
   })
   if (codeFilters.length === 0) unreadable('data requirement has no code filters — it would match every concept')
 
-  return { name: trigger.name ?? POSITIVE_SCREEN_ACTION_ID, type: req.type, profiles, codeFilters }
+  return { name: trigger.name ?? POSITIVE_SCREEN_TRIGGER, type: req.type, profiles, codeFilters }
 }
 
 let cached: PositiveScreenRequirement | undefined
@@ -133,10 +130,10 @@ let cached: PositiveScreenRequirement | undefined
 /** The published positive-screen trigger. Throws if the artifact cannot be read. */
 export function positiveScreenRequirement(): PositiveScreenRequirement {
   if (cached) return cached
-  const stage = Object.values(stageModules)
+  const plan = Object.values(planModules)
     .map(m => m.default)
-    .find(d => d?.url === CLARIFY_RISK_STAGE_URL)
-  cached = parsePositiveScreenRequirement(stage)
+    .find(d => d?.url === PATHWAY_URL)
+  cached = parsePositiveScreenRequirement(plan)
   return cached
 }
 
@@ -166,7 +163,7 @@ export function satisfiesRequirement(resource: unknown, req: PositiveScreenRequi
   )
 }
 
-/** Whether this resource is a positive screen, by the published Clarify Risk trigger. */
+/** Whether this resource is a positive screen, by the pathway's published trigger. */
 export function isPositiveScreenConcept(resource: unknown): boolean {
   return satisfiesRequirement(resource, positiveScreenRequirement())
 }

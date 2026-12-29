@@ -19,9 +19,10 @@
 //
 // Stage structure follows the SSC-mapped Salesforce stage tiles (see
 // docs/reference/ssc-stage-tiles-question-set.md): eight tiles, each with a
-// defined tool/functionality list. Three tile entries are not here: CARS-S
-// (SPiER has no permission to publish it), and the reporting dashboard and data
-// export, which are product features with nothing to exchange. Tools without
+// defined tool/functionality list. Four tile entries are not here: CARS-S
+// (SPiER has no permission to publish it), and the positive-screen flag, the
+// reporting dashboard and data export, which are product features with nothing
+// to exchange. Tools without
 // full FHIR modelling use the minimal placeholder ActivityDefinitions in
 // pathway-tool-placeholders.fsh.
 
@@ -96,30 +97,19 @@ Usage: #definition
   * output[+]
     * type = #Observation
     * profile = "http://thespierproject.org/fhir/StructureDefinition/spier-cssrs-risk-level"
-// Placeholder tool (see pathway-tool-placeholders.fsh) — catalogued but not yet
-// fully FHIR-modelled, so no output profile is declared.
-* action[+]
-  * id = "trigger-suicide-risk-workflow"
-  * title = "Positive Screen Flag / Suicide-Risk Workflow Trigger"
-  * description = "Start the suicide-risk workflow after a positive screen. The trigger itself is modelled on the Clarify Risk stage (any positive screen, read off the harmonized risk concept); a chart flag or work-queue entry written for it is not yet modelled."
-  * requiredBehavior = #could
-  * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/TriggerSuicideRiskWorkflow"
-
 
 // ─── Stage 2: Clarify Risk ───────────────────────────────────
-// Triggered by ANY positive screen, read off the harmonized risk concept every
-// screen's result translates into (`on-positive-screen`, TL-026). The three
-// per-instrument triggers after it stay as worked examples of the same gate in
-// each instrument's own vocabulary; they are not the rule, and an engine that
-// fires both for one ASQ result does the same thing twice.
+// A menu like the others. Until 2026-12-29 the gate, "any positive screen
+// starts this stage", was published here, as four trigger actions among the
+// activities. It is a rule about the course of care, so it now lives on the
+// pathway's assess-risk step (suicide-safer-care-pathway.fsh).
 
 Instance: SPiERClarifyRiskStage
 InstanceOf: PlanDefinition
 Title: "Stage 2 Menu: Clarify Risk"
-Description: "Stage 2 of 8: after a suicide-risk signal is identified, capture what is going on clinically and whether further action is needed. The clinical picture covers suicidal thoughts, plan, intent, behavior history, access to means, and risk and protective factors. Triggered by any positive screen: a harmonized suicide-risk concept with a positive interpretation, derived from an Identify Possible Risk screen. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
+Description: "Stage 2 of 8: after a suicide-risk signal is identified, capture what is going on clinically and whether further action is needed. The clinical picture covers suicidal thoughts, plan, intent, behavior history, access to means, and risk and protective factors. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * purpose = "The fully modelled clarify-risk activities are the C-SSRS Screener with Triage Points, the C-SSRS Full, and the CAMS SSF-5 (Sections A and B, interim re-ratings and the outcome/disposition). The Screener with Triage Points is the Suicide Safer Care Pathway's demonstrated realization of this step."
-* insert LatestItem9Variable
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERClarifyRiskStage"
 * name = "SPiERClarifyRiskStage"
 * version = "0.1.0"
@@ -129,87 +119,6 @@ Usage: #definition
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
 * useContext[+].code = http://terminology.hl7.org/CodeSystem/usage-context-type#focus
 * useContext[=].valueCodeableConcept = SPiERPathwayStage#clarify-risk
-// The general gate. Three code filters and no FHIRPath, deliberately: every
-// screen's result is translated into SPiERSuicideRiskConcept, which carries a
-// POS/NEG interpretation and the pathway stage of the screen it came from, so
-// "a positive screen" is a statement about three coded elements. The tier
-// itself is NOT filtered: whether ASQ acute-positive is imminent or high is
-// pending clinical sign-off, but that it is positive is not, so this gate does
-// not depend on the unratified rows. The app's own gate reads these filters
-// from the compiled PlanDefinition rather than restating them.
-* action[+]
-  * id = "on-positive-screen"
-  * title = "Evaluate Clarify Risk activities after any positive screen"
-  * description = "Fires when a harmonized suicide-risk concept is recorded with a positive interpretation and derived from an Identify Possible Risk screen. Every screen whose result translates into the concept layer is covered by this one trigger, including screens with no trigger of their own. A positive concept from a Clarify Risk assessment does not fire it: that is this stage's own output, not a reason to start it. Clinical judgment always overrides a negative screen and reaches this stage without one."
-  // ⚠️ No definitionCanonical to TriggerSuicideRiskWorkflow, though this IS
-  // that tool's trigger: the catalog derives a tool's stage from which stage
-  // PlanDefinition references its ActivityDefinition, last reference winning,
-  // so naming it here would silently move TL-026 out of Identify Possible Risk.
-  * trigger[+]
-    * type = #data-added
-    * name = "positiveScreenConcept"
-    * data[+]
-      * type = #Observation
-      * profile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-suicide-risk-concept"
-      * codeFilter[+]
-        * path = "code"
-        * code = http://loinc.org#93374-7
-      * codeFilter[+]
-        * path = "interpretation"
-        * code = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#POS
-      * codeFilter[+]
-        * path = "meta.tag"
-        * code = SPiERPathwayStage#identify-possible-risk
-* action[+]
-  * id = "on-asq-positive"
-  * title = "Evaluate Clarify Risk activities after a positive ASQ"
-  * description = "Fires when an Observation conformant to the SPiER ASQ Result profile is recorded with a value in the ASQ Positive Result ValueSet."
-  * trigger[+]
-    * type = #data-added
-    * name = "asq-positive-result"
-    * data[+]
-      * type = #Observation
-      * profile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-asq-result"
-      * codeFilter[+]
-        * path = "code"
-        * code = http://loinc.org#93374-7
-      * codeFilter[+]
-        * path = "value"
-        * valueSet = "http://thespierproject.org/fhir/ValueSet/asq-result-positive"
-* action[+]
-  * id = "on-pss3-positive"
-  * title = "Evaluate Clarify Risk activities after a positive PSS-3"
-  * description = "Fires when an Observation conformant to the SPiER PSS-3 Result profile is recorded with a value in the PSS-3 Positive Result ValueSet."
-  * trigger[+]
-    * type = #data-added
-    * name = "pss3-positive-result"
-    * data[+]
-      * type = #Observation
-      * profile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-pss3-result"
-      * codeFilter[+]
-        * path = "code"
-        * code = http://loinc.org#93374-7
-      * codeFilter[+]
-        * path = "value"
-        * valueSet = "http://thespierproject.org/fhir/ValueSet/pss3-result-positive"
-* action[+]
-  * id = "on-phq9-item9-positive"
-  * title = "Evaluate Clarify Risk activities after PHQ-9 Item 9 positive"
-  * description = "Fires when a PHQ-9 Item 9 Observation (LOINC 44260-8) is recorded; the action condition further narrows to any positive integer value (1, 2, or 3: any endorsement of thoughts of death or self-harm). Item 9 is integer-typed under spier-phq9-item9, so the threshold is expressed via PlanDefinition.action.condition (FHIRPath) rather than DataRequirement.codeFilter, which only filters coded values."
-  * trigger[+]
-    * type = #data-added
-    * name = "phq9Item9Observation"
-    * data[+]
-      * type = #Observation
-      * profile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-phq9-item9"
-      * codeFilter[+]
-        * path = "code"
-        * code = http://loinc.org#44260-8
-  * condition[+]
-    * kind = #applicability
-    * expression
-      * language = #text/fhirpath
-      * expression = "%latestItem9.entry.resource.value.exists() and %latestItem9.entry.resource.value > 0"
 // ⚠️ The C-SSRS Screener is a CLARIFY RISK tool, not a screen — moved here from
 // the Identify stage on 2026-09-02. PlanDefinition/SPiERSuicideSaferCarePathway
 // names AdministerCSSRSScreener as the demonstrated realization of "assess
