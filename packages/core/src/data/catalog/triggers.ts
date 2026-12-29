@@ -1,7 +1,7 @@
 // Stage-transition triggers.
 //
-// Two of these are now FHIR-encoded as PlanDefinition.action.trigger entries
-// in ig/input/fsh/. The remaining narrative entries below describe transitions
+// Two of these are published, as triggers on the pathway's steps
+// (ig/input/fsh/suicide-safer-care-pathway.fsh). The remaining narrative entries below describe transitions
 // that the IG has not yet machine-encoded. The merged TRIGGERS array surfaces
 // both kinds so PatientJourney and other consumers stay stable.
 //
@@ -29,7 +29,7 @@ export interface StageTrigger {
 // ─────────────────────────────────────────────────────────────
 
 const NARRATIVE_TRIGGERS: Omit<StageTrigger, 'source'>[] = [
-  // Identify Possible Risk → Clarify Risk (TRG-001 PHQ-9 and TRG-002 ASQ removed — now FHIR-encoded)
+  // Identify Possible Risk → Clarify Risk (TRG-001 PHQ-9 and TRG-002 ASQ removed — now published on the pathway)
   {
     id: 'TRG-003',
     fromStageId: 'identify-possible-risk',
@@ -172,7 +172,7 @@ interface PdTriggerData {
 interface PdAction {
   id?: string
   title?: string
-  description?: string
+  code?: Array<{ coding?: Array<{ system?: string; code?: string }> }>
   trigger?: Array<{
     type?: string
     name?: string
@@ -182,10 +182,6 @@ interface PdAction {
 
 interface PlanDefinitionDoc {
   id: string
-  useContext?: Array<{
-    code: { code: string }
-    valueCodeableConcept?: { coding?: Array<{ code: string; system?: string }> }
-  }>
   action?: PdAction[]
 }
 
@@ -197,15 +193,14 @@ const pdModules = import.meta.glob<{ default: PlanDefinitionDoc }>(
 )
 const PLAN_DEFS: PlanDefinitionDoc[] = Object.values(pdModules).map((m) => m.default)
 
-// `pd.useContext[].valueCodeableConcept.coding[].code` is a plain string off
+// `action.code[].coding[].code` is a plain string off
 // generic FHIR JSON — not already known-safe — so `isStageId` guards the one
 // point where it becomes a StageId. An unrecognized code is treated the same
 // as a missing one (undefined), same as tools.ts's STAGE_BY_AD_URL.
-function stageIdOf(pd: PlanDefinitionDoc): StageId | undefined {
-  const focus = pd.useContext?.find((c) => c.code.code === 'focus')
-  const code = focus?.valueCodeableConcept?.coding?.find(
-    (c) => c.system === 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage',
-  )?.code
+function stageIdOf(action: PdAction): StageId | undefined {
+  const code = action.code
+    ?.flatMap((c) => c.coding ?? [])
+    .find((c) => c.system === 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage')?.code
   return code !== undefined && isStageId(code) ? code : undefined
 }
 
@@ -230,28 +225,27 @@ function describeData(data: PdTriggerData): string {
   return `${profile} added`
 }
 
+/** One row per step that declares triggers; any one of them starts it. */
 function buildFhirTriggers(): StageTrigger[] {
-  const triggers: StageTrigger[] = []
-  for (const pd of PLAN_DEFS) {
-    const toStageId = stageIdOf(pd)
-    if (!toStageId) continue
-    for (const action of pd.action ?? []) {
-      for (const trig of action.trigger ?? []) {
-        const condition = (trig.data ?? []).map(describeData).join(' AND ') || 'data-added'
-        triggers.push({
-          id: `pd-${pd.id}-${action.id ?? trig.name ?? 'action'}`,
+  return PLAN_DEFS.flatMap((pd) =>
+    (pd.action ?? []).flatMap((action): StageTrigger[] => {
+      const toStageId = stageIdOf(action)
+      const data = (action.trigger ?? []).flatMap((t) => t.data ?? [])
+      if (!toStageId || data.length === 0) return []
+      return [
+        {
+          id: `pd-${pd.id}-${action.id ?? 'action'}`,
           fromStageId: previousStageId(toStageId),
           toStageId,
-          event: action.title ?? trig.name ?? 'data-added trigger',
-          condition,
+          event: action.title ?? 'data-added trigger',
+          condition: data.map(describeData).join(', or '),
           action: `Route to ${toStageId} stage`,
           source: 'fhir',
           fhirActionId: action.id,
-        })
-      }
-    }
-  }
-  return triggers
+        },
+      ]
+    }),
+  )
 }
 
 // ─────────────────────────────────────────────────────────────

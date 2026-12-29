@@ -347,8 +347,8 @@ function assessmentArtifacts(slice: PatientSlice): Dated<FhirResourceLike>[] {
  *
  * The published gate is "item 9 ≥ 1, or a positive screen concept" — never
  * `RiskAlert.level`, which is an instrument's own reading of itself. Both
- * halves are read off the record here. The second half is the Clarify Risk
- * stage's `on-positive-screen` trigger, applied as published by
+ * halves are read off the record here. The second half is the pathway's
+ * `positiveScreenConcept` trigger, applied as published by
  * `positiveScreenTrigger.ts` (a risk concept, interpretation POS, tagged with
  * the screening stage); until #629 it was restated here as "tier above no-risk
  * and a screen by stage", which no published artifact said.

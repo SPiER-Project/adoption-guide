@@ -456,3 +456,13 @@ RuleSet: LatestItem9Variable
 * extension[=].valueExpression.description = "The patient's most recent PHQ-9 item 9 result that has not been retracted. %subject is the subject the plan is applied to."
 * extension[=].valueExpression.language = #application/x-fhir-query
 * extension[=].valueExpression.expression = "Observation?patient={{%subject}}&code=http://loinc.org|44260-8&status=final,amended,corrected&_sort=-date&_count=1"
+
+// Newest first and unlimited: the conditions need the latest SCREEN, and an
+// assessment writes the same concept under the Clarify Risk stage tag. The tag is
+// tested in the condition because `_tag` is not a search the roles must support.
+RuleSet: RiskConceptsVariable
+* extension[+].url = "http://hl7.org/fhir/StructureDefinition/variable"
+* extension[=].valueExpression.name = "riskConcepts"
+* extension[=].valueExpression.description = "The patient's harmonized suicide-risk results that have not been retracted, newest first. Each carries the pathway stage of the screen or assessment it came from. %subject is the subject the plan is applied to."
+* extension[=].valueExpression.language = #application/x-fhir-query
+* extension[=].valueExpression.expression = "Observation?patient={{%subject}}&code=http://loinc.org|93374-7&_profile=http://thespierproject.org/fhir/StructureDefinition/spier-suicide-risk-concept&status=final,amended,corrected&_sort=-date"

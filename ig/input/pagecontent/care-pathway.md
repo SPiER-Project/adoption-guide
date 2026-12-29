@@ -56,8 +56,11 @@ requirement: any instrument with a published crosswalk into
 own `action.documentation`. Two details are load-bearing: the assessment
 variant is the **C-SSRS Screener with Triage Points**, the one form that
 publishes the item-to-risk-level assignment the tiers depend on; and the gate is
-on a **positive screen**, of which PHQ-9 item 9 `≥ 1` is the demonstrated
-realization.
+on a **positive screen**. It opens on a
+[SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html)
+interpreted `POS` and tagged with the screening stage, whichever instrument
+produced it, or on a PHQ-9 item 9 of `1` or more recorded without that concept.
+A site that screens with another instrument writes the concept to use the gate.
 
 **The cadence has exactly one home.** Each tier group reaches its reassessment
 interval by `definitionCanonical` to

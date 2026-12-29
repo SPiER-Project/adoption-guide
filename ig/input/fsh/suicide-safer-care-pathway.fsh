@@ -97,6 +97,7 @@ Description: "The SPiER suicide-safer care clinical protocol: universal depressi
 Usage: #definition
 * insert OpenEpisodeVariable
 * insert LatestItem9Variable
+* insert RiskConceptsVariable
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERSuicideSaferCarePathway"
 * name = "SPiERSuicideSaferCarePathway"
 * version = "0.1.0"
@@ -194,12 +195,25 @@ Usage: #definition
 // positive, assess" is a single conditional step, and splitting it would leave
 // a gate action with nothing to do and an assess action with no condition.
 //
-// The FHIRPath is deliberately the exact shape SPiERClarifyRiskStage already
-// publishes for the same question (pathway-stages.fsh, `on-phq9-item9-positive`)
-// — a `%variable` the plan declares, an `.exists()` guard, and a
-// literal comparison. That expression compiles cleanly through the IG Publisher
-// today, which is the only static analyser SPiER has for FHIRPath (#92), so
-// reusing its shape is a deliberate risk reduction rather than a copy.
+// Two triggers, either of which fires it (moved here from the Clarify Risk stage
+// 2026-12-29; until then this step fired on PHQ-9 item 9 alone, though its prose
+// said any screen).
+//
+//   positiveScreenConcept — the rule. Three code filters: every screen's result
+//     is translated into SPiERSuicideRiskConcept, with a POS/NEG interpretation
+//     and the stage of the screen it came from. The tier is NOT filtered: whether
+//     an acute positive ASQ is imminent or high awaits clinical sign-off, but
+//     that it is positive does not. The app reads these filters from the compiled
+//     plan (packages/core/src/lib/positiveScreenTrigger.ts).
+//   phq9Item9Observation — item 9 itself, for a site that records the PHQ-9 and
+//     has not run the map. Its threshold is an integer, which no code filter can
+//     express, so the condition carries it. A site that does both fires twice for
+//     one PHQ-9; the step is the same step.
+//
+// The condition repeats the rule because an action with none applies to every
+// patient whenever a plan is applied without an event. It reads the LATEST
+// screen; where screens share a time, any positive one counts.
+//
 //
 // Q9 ≥ 1 rather than > 0 spelled with a threshold: the spec doc's Notes record
 // the diagram's own definition — "Negative response to PHQ-9, Q9 is defined as a
@@ -212,6 +226,21 @@ Usage: #definition
   * code[+] = SPiERPathwayStage#clarify-risk "Clarify Risk"
   * trigger[+]
     * type = #data-added
+    * name = "positiveScreenConcept"
+    * data[+]
+      * type = #Observation
+      * profile[+] = "http://thespierproject.org/fhir/StructureDefinition/spier-suicide-risk-concept"
+      * codeFilter[+]
+        * path = "code"
+        * code = http://loinc.org#93374-7
+      * codeFilter[+]
+        * path = "interpretation"
+        * code = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#POS
+      * codeFilter[+]
+        * path = "meta.tag"
+        * code = SPiERPathwayStage#identify-possible-risk
+  * trigger[+]
+    * type = #data-added
     * name = "phq9Item9Observation"
     * data[+]
       * type = #Observation
@@ -222,13 +251,13 @@ Usage: #definition
   * condition[+]
     * kind = #applicability
     * expression.language = #text/fhirpath
-    * expression.expression = "%latestItem9.entry.resource.value.exists() and %latestItem9.entry.resource.value >= 1"
+    * expression.expression = "(%latestItem9.entry.resource.value.exists() and %latestItem9.entry.resource.value >= 1) or %riskConcepts.entry.resource.where(meta.tag.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage' and code = 'identify-possible-risk').exists()).where(effective = %riskConcepts.entry.resource.where(meta.tag.where(system = 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage' and code = 'identify-possible-risk').exists()).first().effective).interpretation.coding.where(system = 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation' and code = 'POS').exists()"
   * documentation[+].type = #documentation
   * documentation[=].label = "Transportability"
-  * documentation[=].display = "The gate is on a POSITIVE SCREEN, not on the PHQ-9. A site screening with a different instrument satisfies this step when that instrument's result crosswalks to a SPiERSuicideRiskTier above no-risk; the PHQ-9 item-9 condition below is the demonstrated realization of that gate."
+  * documentation[=].display = "The gate is on a POSITIVE SCREEN, not on the PHQ-9. It opens on a harmonized suicide-risk concept with a positive interpretation that came from a screen, whichever instrument was used, and on a PHQ-9 item-9 score of 1 or more recorded without one."
   * documentation[+].type = #documentation
   * documentation[=].label = "Negative screen"
-  * documentation[=].display = "A PHQ-9 item-9 score of 0 is a negative screen and the patient does not proceed. Clinical judgment always overrides a negative screen, and a patient entering on either of the other two entry points reaches this step without a screen at all."
+  * documentation[=].display = "A negative screen, such as a PHQ-9 item-9 score of 0, does not open this step. Clinical judgment always overrides a negative screen, and a patient entering on either of the other two entry points reaches this step without a screen at all."
   * documentation[=].extension[ClinicianFacing].valueBoolean = true
   * documentation[+].type = #documentation
   * documentation[=].label = "Negative assessment exits the pathway"

@@ -90,7 +90,7 @@ Open `ig/input/fsh/pathway-stages.fsh`. Find the `PlanDefinition` for the stage 
 
 Multi-stage instruments get multiple actions across multiple PlanDefinitions.
 
-If the instrument introduces a stage-transition trigger (e.g. PHQ-9 Item 9 → Clarify Risk), model it as `PlanDefinition.action.trigger` on the **receiving** stage's action, not as a side-effect of the screening stage. The trigger references the derived Observation's LOINC code and the threshold value.
+A new screen needs no trigger of its own: the pathway's assess-risk step fires on any positive risk concept, so a crosswalk into the concept layer is what connects it. Stages carry no triggers.
 
 ### 5. Wire into the React catalog
 

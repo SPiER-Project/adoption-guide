@@ -49,6 +49,7 @@ interface Action {
   description?: string
   definitionCanonical?: string
   requiredBehavior?: string
+  trigger?: { name?: string }[]
   output?: object[]
   code?: { coding: { code: string }[] }[]
   condition?: { expression: Expression }[]
@@ -171,8 +172,8 @@ describe('a stage is a menu, not an order set', () => {
 })
 
 describe('an engine can evaluate the published conditions', () => {
-  it('finds the three plans that carry conditions', () => {
-    expect(PLANS.map(p => p.id).sort()).toEqual(['SPiERClarifyRiskStage', 'SPiERReassessmentSchedule', 'SPiERSuicideSaferCarePathway'])
+  it('finds the two plans that carry conditions', () => {
+    expect(PLANS.map(p => p.id).sort()).toEqual(['SPiERReassessmentSchedule', 'SPiERSuicideSaferCarePathway'])
   })
 
   it.each(PLANS.map(p => [p.id, p] as const))('%s declares every variable it uses', (_id, plan) => {
@@ -206,13 +207,53 @@ describe('an engine can evaluate the published conditions', () => {
     expect(branchesFor(pathway, bundle())).toEqual([])
   })
 
-  it('item 9 opens the gate at 1 and not at 0, or with none on file', () => {
-    const item9 = (value: number) => bundle({ ...read<object>('Observation-ExamplePHQ9Item9Positive.json'), valueInteger: value })
-    const gates = PLANS.flatMap(conditionsOf).filter(e => !e.includes(TIER_EXT))
-    expect(gates).toHaveLength(2)
-    for (const gate of gates) {
-      const opens = (found: object) => holds(gate, { [namesIn(gate)[0]]: found })
-      expect([opens(item9(0)), opens(item9(1)), opens(item9(3)), opens(bundle())]).toEqual([false, true, true, false])
-    }
+  describe('the positive-screen gate', () => {
+    const step = PLANS.flatMap(p => actionsOf(p.action)).find(a => a.id === 'assess-risk')!
+    const gate = step.condition![0].expression.expression
+    const opens = (found: { item9?: number; concepts?: object[] }) =>
+      holds(gate, {
+        latestItem9: found.item9 === undefined
+          ? bundle()
+          : bundle({ ...read<object>('Observation-ExamplePHQ9Item9Positive.json'), valueInteger: found.item9 }),
+        riskConcepts: bundle(...(found.concepts ?? [])),
+      })
+    /** The parts of a risk concept the gate reads. */
+    const concept = (interpretation: 'POS' | 'NEG', stage = 'identify-possible-risk', effectiveDateTime = '2026-12-01T10:00:00Z') => ({
+      resourceType: 'Observation',
+      meta: { tag: [{ system: 'http://thespierproject.org/fhir/CodeSystem/spier-pathway-stage', code: stage }] },
+      status: 'final',
+      effectiveDateTime,
+      interpretation: [{ coding: [{ system: 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation', code: interpretation }] }],
+    })
+
+    it('is one condition behind two triggers, and no stage carries a trigger', () => {
+      expect(step.condition).toHaveLength(1)
+      expect(step.trigger?.map(t => t.name)).toEqual(['positiveScreenConcept', 'phq9Item9Observation'])
+      const stages = all<Plan>('PlanDefinition').filter(p => p.id.endsWith('Stage'))
+      expect(stages.flatMap(p => actionsOf(p.action)).filter(a => a.trigger)).toEqual([])
+    })
+
+    it('opens on item 9 at 1 and not at 0, or with nothing on file', () => {
+      expect([0, 1, 3].map(item9 => opens({ item9 }))).toEqual([false, true, true])
+      expect(opens({})).toBe(false)
+    })
+
+    it('opens on a positive screen from any instrument, and not on a negative one', () => {
+      expect(opens({ concepts: [concept('POS')] })).toBe(true)
+      expect(opens({ concepts: [concept('NEG')] })).toBe(false)
+      expect(opens({ item9: 0, concepts: [concept('POS')] })).toBe(true)
+    })
+
+    it('does not open on a positive assessment', () => {
+      expect(opens({ concepts: [concept('POS', 'clarify-risk')] })).toBe(false)
+      expect(opens({ concepts: [concept('POS', 'clarify-risk', '2026-12-02T10:00:00Z'), concept('NEG')] })).toBe(false)
+      expect(opens({ concepts: [concept('NEG', 'clarify-risk', '2026-12-02T10:00:00Z'), concept('POS')] })).toBe(true)
+    })
+
+    it('reads the latest screen, and any positive one where screens share a time', () => {
+      expect(opens({ concepts: [concept('NEG', undefined, '2026-12-02T10:00:00Z'), concept('POS')] })).toBe(false)
+      expect(opens({ concepts: [concept('NEG'), concept('POS')] })).toBe(true)
+      expect(opens({ concepts: [concept('POS'), concept('NEG')] })).toBe(true)
+    })
   })
 })

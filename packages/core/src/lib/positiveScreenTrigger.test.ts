@@ -10,8 +10,9 @@ import {
   isPositiveScreenConcept,
   parsePositiveScreenRequirement,
   positiveScreenRequirement,
-  CLARIFY_RISK_STAGE_URL,
-  POSITIVE_SCREEN_ACTION_ID,
+  ASSESS_ACTION_ID,
+  PATHWAY_URL,
+  POSITIVE_SCREEN_TRIGGER,
 } from './positiveScreenTrigger'
 import type { ObservationResource, QuestionnaireResponseResource } from '../types/fhir'
 
@@ -47,7 +48,7 @@ function previousRule(o: ObservationResource, slice: Parameters<typeof stageForA
 }
 
 describe('the published positive-screen trigger', () => {
-  it('is read from the compiled Clarify Risk stage, as three code filters on the risk concept', () => {
+  it('is read from the compiled pathway, as three code filters on the risk concept', () => {
     const req = positiveScreenRequirement()
     expect(req.type).toBe('Observation')
     expect(req.profiles).toEqual([RISK_CONCEPT_PROFILE])
@@ -59,16 +60,20 @@ describe('the published positive-screen trigger', () => {
   })
 
   it('throws rather than reading nothing, or reading a filter it would not apply', () => {
-    type RawStage = Parameters<typeof parsePositiveScreenRequirement>[0]
+    type RawPlan = Parameters<typeof parsePositiveScreenRequirement>[0]
     const action = (data: unknown) =>
       ({
-        url: CLARIFY_RISK_STAGE_URL,
-        action: [{ id: POSITIVE_SCREEN_ACTION_ID, trigger: [{ type: 'data-added', data: [data] }] }],
-      }) as RawStage
+        url: PATHWAY_URL,
+        action: [{ id: ASSESS_ACTION_ID, trigger: [{ type: 'data-added', name: POSITIVE_SCREEN_TRIGGER, data: [data] }] }],
+      }) as RawPlan
     const ok = { type: 'Observation', profile: [RISK_CONCEPT_PROFILE], codeFilter: [{ path: 'interpretation', code: [{ system: V3_INTERPRETATION, code: 'POS' }] }] }
     expect(() => parsePositiveScreenRequirement(action(ok))).not.toThrow()
     expect(() => parsePositiveScreenRequirement(undefined)).toThrow(/no compiled PlanDefinition/)
-    expect(() => parsePositiveScreenRequirement({ url: CLARIFY_RISK_STAGE_URL, action: [] })).toThrow(/has no action/)
+    expect(() => parsePositiveScreenRequirement({ url: PATHWAY_URL, action: [] })).toThrow(/has no action/)
+    // The step's other trigger, item 9, is not this rule; without its own trigger the gate is unreadable.
+    expect(() =>
+      parsePositiveScreenRequirement({ url: PATHWAY_URL, action: [{ id: ASSESS_ACTION_ID, trigger: [{ type: 'data-added', name: 'phq9Item9Observation', data: [ok] }] }] }),
+    ).toThrow(/declares 0/)
     // A valueSet filter narrows (or widens) the published gate; skipping it would make the app's gate disagree.
     expect(() =>
       parsePositiveScreenRequirement(action({ ...ok, codeFilter: [{ path: 'value', valueSet: 'http://x/vs' }] })),
@@ -80,9 +85,6 @@ describe('the published positive-screen trigger', () => {
 })
 
 describe('a screen submitted through the app satisfies it exactly when it is positive', () => {
-  // Screens with NO per-instrument trigger of their own on the stage — the
-  // SBQ-R was positive in the app and in no published artifact before #629 —
-  // beside the ASQ, which has one, as a control.
   it('SBQ-R at the general cutoff (7) is a positive screen; below it is not', () => {
     const at7 = submitted('SBQ-R', { q1: { code: '3a' }, q2: { code: '3' }, q3: { code: '1' }, q4: { code: '0' } }, 'sbqr-7')
     const at3 = submitted('SBQ-R', { q1: { code: '1' }, q2: { code: '1' }, q3: { code: '1' }, q4: { code: '0' } }, 'sbqr-3')

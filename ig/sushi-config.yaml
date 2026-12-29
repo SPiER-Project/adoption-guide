@@ -470,7 +470,6 @@ groups:
     description: "The eight stage PlanDefinitions and the Suicide Safer Care Pathway drawn from them, the placeholder steps, and the tool-id, licensing and coding-verification metadata every ActivityDefinition carries."
     resources:
       - ActivityDefinition/AdministerLocalRiskAssessment
-      - ActivityDefinition/TriggerSuicideRiskWorkflow
       - PlanDefinition/SPiERClarifyRiskStage
       - PlanDefinition/SPiERCoordinateHandoffsStage
       - PlanDefinition/SPiERDefineRiskPictureStage
