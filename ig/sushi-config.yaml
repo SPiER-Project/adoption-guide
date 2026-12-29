@@ -469,7 +469,6 @@ groups:
     name: "The care pathway (Act)"
     description: "The eight stage PlanDefinitions and the Suicide Safer Care Pathway drawn from them, the placeholder steps, and the tool-id, licensing and coding-verification metadata every ActivityDefinition carries."
     resources:
-      - ActivityDefinition/AdministerCARSS
       - ActivityDefinition/AdministerLocalRiskAssessment
       - ActivityDefinition/TriggerSuicideRiskWorkflow
       - PlanDefinition/SPiERClarifyRiskStage
@@ -491,10 +490,8 @@ groups:
       - NamingSystem/SPiERToolIdNamingSystem
   measures:
     name: "Measures (Stage 8)"
-    description: "The quality measures scored over the artifacts above, the CQL Library they share, example MeasureReports, and the reporting, export and sharing activities."
+    description: "The quality measures scored over the artifacts above, the CQL Library they share, example MeasureReports, and the reporting and sharing activities."
     resources:
-      - ActivityDefinition/ExportSuicideSaferCareData
-      - ActivityDefinition/ProvideReportingDashboard
       - ActivityDefinition/ReportSuicideSaferCareMeasures
       - ActivityDefinition/ShareSuicideSaferCareData
       - Measure/SPiERCaringContactAdherence

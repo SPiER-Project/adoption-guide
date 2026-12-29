@@ -289,8 +289,8 @@ for (const pd of planDefinitions) {
 //
 // ⚠️ The scope is NOT "every catalogued tool". A tool with no recorder writes
 // nothing, so demanding an output declaration of it would be demanding a
-// statement about a capability that does not exist — TL-026/028/029 are
-// licensing or placeholder entries, TL-037 is a work queue, TL-043/044/045 are
+// statement about a capability that does not exist — TL-026/029 are
+// placeholder entries, TL-037 is a work queue, TL-043/044/045 are
 // reporting surfaces. The property that means "this tool records" is that one
 // of its launch paths lands on a `TOOL_VIEWS` slug, which is the same set
 // `toolViews.test.ts` and `check:catalog` already pin.

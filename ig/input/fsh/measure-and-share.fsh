@@ -9,10 +9,8 @@
 //
 //   TL-042 KPI / Measure Reporting  → 7 Measure resources + MeasureReports
 //                                     (+ the CQL library that computes them)
-//   TL-043 Reporting Dashboard      → app-side; no new FHIR artifact
-//   TL-044 Data Export / Analytics  → no new artifact; a CapabilityStatement
-//                                     claim (see capabilitystatements.fsh)
-//   TL-045 Data Sharing / Interop   → likewise — the shape being shared is
+//   TL-045 Data Sharing / Interop   → no new artifact; a CapabilityStatement
+//                                     claim — the shape being shared is
 //                                     the profiles stages 1–7 already define
 //
 // ─── Where each measure's data comes from ────────────────────
@@ -694,14 +692,13 @@ Usage: #definition
 
 // ─── ActivityDefinitions ─────────────────────────────────────
 // Promoted out of pathway-tool-placeholders.fsh; ids and canonical URLs
-// unchanged so the TL-042…TL-045 catalog mappings and the measure-and-share
+// unchanged so the TL-042 and TL-045 catalog mappings and the measure-and-share
 // stage PlanDefinition actions stay stable.
 //
 // Note the asymmetry, the same one Stage 7 had with TL-037: only TL-042
-// produces a resource. TL-043 is a rendering, TL-044 is a serialization, and
-// TL-045 is a transport — all three are CAPABILITIES over artifacts that
-// already exist, which is why they declare no output profile and are
-// expressed as CapabilityStatement claims instead.
+// produces a resource. TL-045 is a transport, a CAPABILITY over artifacts that
+// already exist, which is why it declares no output profile and is expressed
+// as CapabilityStatement claims instead.
 
 Instance: ReportSuicideSaferCareMeasures
 InstanceOf: ActivityDefinition
@@ -719,50 +716,6 @@ Usage: #definition
 * publisher = "SPiER"
 * description = "Calculate and emit MeasureReports for the eight SPiER suicide-safer care Measures: screen-to-assessment, risk status documented, safety plan before discharge (plus patient copy), lethal means counseling, follow-up timeliness at 48 hours / 7 days / 30 days, caring-contact adherence, referral loop closure, and reassessment on time. Every numerator and denominator reads resources stages 1–7 already produce; the activity captures nothing new. Summary reports answer 'how is the program doing', individual reports answer 'why is this patient in or out of the numerator' and carry evaluatedResource links back to the underlying artifacts."
 * purpose = "Turn pathway activity into numerators and denominators that quality improvement can act on. Belongs to the Measure and Share the Data stage."
-* kind = #Task
-* topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
-// Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
-* insert LicensingSpiERAuthored
-
-
-Instance: ProvideReportingDashboard
-InstanceOf: ActivityDefinition
-Title: "Provide Reporting Dashboard / Aggregate View"
-Description: "Render the suicide-safer care measures and pathway activity as a filterable aggregate view. Produces no FHIR resource. It is a rendering of MeasureReports and the work-queue query."
-Usage: #definition
-* url = "http://thespierproject.org/fhir/ActivityDefinition/ProvideReportingDashboard"
-* identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
-* identifier[=].value = "TL-043"
-* name = "ProvideReportingDashboard"
-* version = "0.1.0"
-* title = "Provide Reporting Dashboard / Aggregate View"
-* status = #draft
-* experimental = true
-* publisher = "SPiER"
-* description = "Present suicide-safer care activity as an aggregate view for clinicians, supervisors, care managers, QI teams, and administrators. This activity stores nothing: the measure tiles read summary MeasureReports produced by ReportSuicideSaferCareMeasures, and the operational counts (screening volume, positive screens, active episodes, overdue items) read the same work-queue query TL-037 defines: `EpisodeOfCare?type=suicide-safer-care&status=active&_revinclude=Task:based-on`. The SSC's filter list (date range, site, setting, provider/team, tool, risk level, completion status) maps onto search parameters over those two reads rather than onto a stored report definition."
-* purpose = "Give clinicians, supervisors, and QI teams a routinely refreshed aggregate view of pathway performance. Belongs to the Measure and Share the Data stage."
-* kind = #Task
-* topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
-// Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh
-* insert LicensingSpiERAuthored
-
-
-Instance: ExportSuicideSaferCareData
-InstanceOf: ActivityDefinition
-Title: "Export Data / Analytics Extract"
-Description: "Export the suicide-safer care artifacts as structured, timestamped data for analysis. A serialization of existing resources, not a new artifact."
-Usage: #definition
-* url = "http://thespierproject.org/fhir/ActivityDefinition/ExportSuicideSaferCareData"
-* identifier[+].system = "http://thespierproject.org/fhir/identifier/tool-id"
-* identifier[=].value = "TL-044"
-* name = "ExportSuicideSaferCareData"
-* version = "0.1.0"
-* title = "Export Data / Analytics Extract"
-* status = #draft
-* experimental = true
-* publisher = "SPiER"
-* description = "Export suicide-safer care data for analytics. SPiER defines no export-specific artifact deliberately: the SSC's requirement is that the extract carry STRUCTURED FIELDS AND TIMESTAMPS rather than narrative, and every SPiER profile already mandates a discrete date: Observation.effective, Procedure.performed, Communication.sent, Appointment.start, ServiceRequest.authoredOn, EpisodeOfCare.period, Task.authoredOn and restriction.period.end. The conforming export is therefore the FHIR Bulk Data `$export` of those resource types, and CSV or warehouse extracts are flattenings of the same set. The expected capability is declared on the SPiERQualityReporter CapabilityStatement."
-* purpose = "Make the structured pathway data available to analytics and evaluation without manual chart abstraction. Belongs to the Measure and Share the Data stage."
 * kind = #Task
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 // Licensing (#127) — see ig/input/fsh/instrument-licensing.fsh

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../data/catalog'
+import { PRODUCT_TOOL_COPYRIGHT } from '../data/catalog/productTools'
 import { readerCopyright } from './readerCopyright'
 
 /**
@@ -14,6 +15,7 @@ const AD_COPYRIGHTS: { id: string; copyright: string }[] = readdirSync(GENERATED
   .filter((f) => f.startsWith('ActivityDefinition-') && f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(GENERATED + f, 'utf8')) as { id: string; copyright?: string })
   .filter((ad): ad is { id: string; copyright: string } => typeof ad.copyright === 'string')
+  .concat({ id: 'the product tools', copyright: PRODUCT_TOOL_COPYRIGHT })
 
 /** What a reader with no checkout must not meet. */
 const REPO_PATH = /\b(?:docs|ig|apps|packages|scripts|services)\/[\w./-]+/
@@ -23,8 +25,8 @@ const ISO_DATE = /\b20\d\d-\d\d-\d\d\b/
 const MEMO_FILE = /\bMEMO\.md\b|\.md\b/
 
 describe('readerCopyright', () => {
-  it('reads every published ActivityDefinition', () => {
-    // Liveness: 43 today. A generated tree that stopped being read would make
+  it('reads every published ActivityDefinition, and the notice of the tools with none', () => {
+    // Liveness: 41 on 2026-12-29. A generated tree that stopped being read would make
     // every assertion below vacuous.
     expect(AD_COPYRIGHTS.length).toBeGreaterThan(30)
   })
@@ -55,7 +57,6 @@ describe('readerCopyright', () => {
    */
   it.each([
     'not been verified',
-    'NO-GO',
     'commercial instrument',
     'Do NOT read this as free reuse',
     'Written permission from the authors is required',

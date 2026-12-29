@@ -1,6 +1,6 @@
 # CARS-S — Cultural Assessment of Risk for Suicide (TL-028)
 
-> **Placeholder — licensing audit only.** This directory contains **no** FHIR
+> **Licensing audit only.** This directory contains **no** FHIR
 > Questionnaire, FSH, or mapper. Per the Wave 3 "audit-first" step of the
 > [SSC stage-tiles rollout](../../plans/archive/ssc-stage-tiles-rollout.md), the
 > CARS was audited **before** any authoring, and the outcome is **NO-GO pending
@@ -17,9 +17,9 @@ content without a permission grant on file.
 
 ## Current state
 
-- `AdministerCARSS` (TL-028) remains a **placeholder** ActivityDefinition in
-  `ig/input/fsh/pathway-tool-placeholders.fsh`. The tool is still catalogued in the
-  adoption guide as an optional, culturally-informed Clarify-Risk assessment.
+- The placeholder ActivityDefinition (`AdministerCARSS`, TL-028) was removed on
+  2026-12-29. The IG and the Adoption Guide no longer list the tool. Do not
+  reuse the id TL-028 for another tool.
 - No item wording is reproduced anywhere in the repo.
 
 ## To unblock authoring

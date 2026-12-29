@@ -23,6 +23,8 @@ The entries start in September 2026. The full history is in the
 
 | Date | What changed | What to do |
 |---|---|---|
+| 2026-12-29 | The eight stage PlanDefinitions, such as [Identify Possible Risk](PlanDefinition-SPiERIdentifyPossibleRiskStage.html), now say they are menus: each activity carries `requiredBehavior` `could`. Before, nothing in the data said the activities were optional. Titles and descriptions changed to match. | Offer the activities in a stage; do not order them all. |
+| 2026-12-29 | Three activities are removed: `AdministerCARSS`, which SPiER has no permission to publish, and `ProvideReportingDashboard` and `ExportSuicideSaferCareData`, which are product features. [Measures](measurement.html) still says what a dashboard reads and what an export contains. | **Breaking.** Remove any reference to these three canonicals. |
 | 2026-12-29 | The five CAMS forms and their activities say who needs a license: SPiER's CAMS license does not extend to adopters. The package description now says CC0 does not cover the instruments. | Obtain your own license from CAMS-care before you use a CAMS form. |
 | 2026-12-23 | The role [CapabilityStatements](conformance.html#searching) list search parameters, and add search for forms, conditions, care plans and flags where a role lacked it. The [HIE Intermediary](CapabilityStatement-hie-intermediary.html) also accepts conditions and care plans, as its rules already said. | Check that your server supports each parameter marked `SHALL`. |
 | 2026-12-23 | Results, safety plans and completed acts can be [corrected](conformance.html#correcting) and still conform. Before, each profile allowed one status only. | Accept the added statuses, and do not act on retracted records. |

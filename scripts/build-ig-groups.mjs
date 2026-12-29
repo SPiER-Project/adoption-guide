@@ -140,7 +140,7 @@ export const GROUPS = [
     name: 'Measures (Stage 8)',
     description:
       'The quality measures scored over the artifacts above, the CQL Library they share, ' +
-      'example MeasureReports, and the reporting, export and sharing activities.',
+      'example MeasureReports, and the reporting and sharing activities.',
   },
   {
     id: 'conformance',

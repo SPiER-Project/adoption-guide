@@ -73,6 +73,10 @@ states its tie-break rule explicitly.
 
 ## Why the dashboard, the export and the sharing tool define no artifact
 
+*Since 2026-12-29 the dashboard and the export are not published as activities
+either. Both are product features with nothing to exchange, so the Adoption
+Guide describes them and the IG does not.*
+
 None of the three is a new kind of data.
 
 - **The reporting dashboard** is a *rendering*. Measure tiles read summary

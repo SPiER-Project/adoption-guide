@@ -11,7 +11,7 @@
 **SPiER tool ID:** TL-028
 **SPiER pathway stage(s):** clarify-risk (Clarify Risk)
 **Repository location:** `docs/instruments/CARS-S/` (licensing audit only; no Questionnaire/FSH authored)
-**Placeholder ActivityDefinition:** `AdministerCARSS` in `ig/input/fsh/pathway-tool-placeholders.fsh` (unchanged — remains a placeholder)
+**Placeholder ActivityDefinition:** `AdministerCARSS` in `ig/input/fsh/pathway-tool-placeholders.fsh` (removed 2026-12-29)
 
 ## Instrument provenance
 
@@ -37,13 +37,13 @@
 
 ## Recommendation
 
-**Do NOT author CARS FHIR artifacts at this time.** Keep `AdministerCARSS` (TL-028) as a placeholder ActivityDefinition. Before any Questionnaire/FSH/mapper work:
+**Do NOT author CARS FHIR artifacts at this time.** The placeholder `AdministerCARSS` (TL-028) was removed on 2026-12-29. Before any Questionnaire/FSH/mapper work:
 
 1. Contact Dr. Chu / APA Permissions to obtain written permission (or purchase a license) for reproducing the CARS items in a FHIR Questionnaire and redistributing it in the SPiER IG.
 2. File the permission grant (or license) as `permission-letter.pdf` in this directory and update this memo's sign-off section.
 3. Only then proceed with the full `assessment-to-ig` artifact set, carrying the required copyright/attribution in `Questionnaire.copyright` and the FSH header.
 
-If permission cannot be obtained, TL-028 stays a catalogued placeholder (the tool is still listed in the adoption guide as an optional culturally-informed assessment) with no reproduced item content.
+Without permission, the tool stays out of the IG and the Adoption Guide.
 
 ## Conditions on redistribution (if permission is later granted)
 
@@ -54,7 +54,7 @@ If permission cannot be obtained, TL-028 stays a catalogued placeholder (the too
 
 ## FHIR artifact metadata reflection
 
-- `ActivityDefinition.copyright` + `instrument-licensing-status` extension: set on `AdministerCARSS` (status `commercial`), stating the NO-GO explicitly — permission not obtained, no CARS item content reproduced, and this memo named as the basis. Added by issue #127; see `ig/input/fsh/instrument-licensing.fsh`.
+- `ActivityDefinition.copyright` + `instrument-licensing-status` extension: were set on `AdministerCARSS` (status `commercial`) until its removal on 2026-12-29, stating the NO-GO explicitly — permission not obtained, no CARS item content reproduced, and this memo named as the basis. Added by issue #127; see `ig/input/fsh/instrument-licensing.fsh`.
 - No `Questionnaire` exists, deliberately. That is the point of the NO-GO.
 
 ## Open questions
@@ -68,3 +68,4 @@ If permission cannot be obtained, TL-028 stays a catalogued placeholder (the too
 | Date | Reviewer (role) | Action / change |
 |---|---|---|
 | 2026-07-15 | AI agent (assessment-to-ig) | Wave 3 audit-first pass for TL-028. Established that the CARS (Chu et al., 2013, *Psychological Assessment*) is copyrighted and permission-gated (El Centro Measures Library guidance). **Recommendation: NO-GO** for artifact authoring; keep placeholder until written permission/license is filed. No CARS item content reproduced in this PR. |
+| 2026-12-29 | AI agent | Placeholder ActivityDefinition removed from the IG and the tool from the catalog, on the maintainer's decision that a no-go instrument should not be listed. The NO-GO itself is unchanged. |

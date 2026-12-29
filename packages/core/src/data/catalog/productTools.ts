@@ -1,0 +1,43 @@
+// Catalogued tools that are PRODUCT FEATURES: the EHR shows or extracts data
+// that already exists, so two systems have nothing to agree on and the IG
+// publishes no ActivityDefinition for them (removed 2026-12-29). They keep their
+// tool ids, their stage and their guide pages.
+//
+// Every other tool is derived from the IG (tools.ts). Add one here only if it
+// writes nothing and exchanges nothing; `check:catalog` fails an entry whose id
+// an ActivityDefinition also carries.
+
+import type { StageId } from '@spier/fhir-artifacts/generated/stage-ids.generated'
+
+export interface ProductTool {
+  id: string
+  name: string
+  stageId: StageId
+  purpose: string
+  description: string
+}
+
+/** Shown where a published tool shows its ActivityDefinition's copyright notice. */
+export const PRODUCT_TOOL_COPYRIGHT =
+  'Written by SPiER. This feature reproduces no third-party instrument and needs no license.'
+
+export const PRODUCT_TOOLS: readonly ProductTool[] = [
+  {
+    id: 'TL-043',
+    name: 'Provide Reporting Dashboard / Aggregate View',
+    stageId: 'measure-and-share',
+    purpose:
+      'Give clinicians, supervisors, and QI teams a routinely refreshed aggregate view of pathway performance.',
+    description:
+      'Present suicide-safer care activity as an aggregate view for clinicians, supervisors, care managers, QI teams, and administrators. It stores nothing: the measure tiles read summary measure reports, and the operational counts (screening volume, positive screens, active episodes, overdue items) read the same query as the work queue.',
+  },
+  {
+    id: 'TL-044',
+    name: 'Export Data / Analytics Extract',
+    stageId: 'measure-and-share',
+    purpose:
+      'Make the structured pathway data available to analytics and evaluation without manual chart abstraction.',
+    description:
+      'Export suicide-safer care data for analytics, as structured fields and timestamps rather than narrative. Every SPiER profile already requires a discrete date, so the export is a bulk export of the resources the earlier stages produce, and a CSV or warehouse extract is a flattening of the same set.',
+  },
+]

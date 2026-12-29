@@ -45,12 +45,18 @@ interface Expression {
   expression: string
 }
 interface Action {
+  id?: string
+  description?: string
+  definitionCanonical?: string
+  requiredBehavior?: string
+  output?: object[]
   code?: { coding: { code: string }[] }[]
   condition?: { expression: Expression }[]
   action?: Action[]
 }
 interface Plan {
   id: string
+  description?: string
   extension?: { url: string; valueExpression: Expression }[]
   action?: Action[]
 }
@@ -144,6 +150,25 @@ const bundle = (...resources: object[]) => ({ resourceType: 'Bundle', type: 'sea
 /** Whether a condition holds, with its variables bound to what their queries found. */
 const holds = (expression: string, variables: Record<string, object>) =>
   (fhirpath.evaluate({}, expression, variables, r4) as unknown[])[0] === true
+
+describe('a stage is a menu, not an order set', () => {
+  const STAGES = all<Plan>('PlanDefinition').filter(p => p.id.endsWith('Stage'))
+
+  it('finds the eight', () => {
+    expect(STAGES).toHaveLength(8)
+  })
+
+  it.each(STAGES.map(p => [p.id, p] as const))('%s marks every activity optional, and nothing else', (_id, plan) => {
+    const actions = actionsOf(plan.action)
+    expect(actions.length).toBeGreaterThan(0)
+    for (const a of actions) expect([a.id, a.requiredBehavior]).toEqual([a.id, a.definitionCanonical ? 'could' : undefined])
+  })
+
+  it.each(STAGES.map(p => [p.id, p] as const))('%s calls no activity with a published output a placeholder', (_id, plan) => {
+    expect(plan.description).not.toMatch(/placeholder/i)
+    for (const a of actionsOf(plan.action).filter(x => x.output)) expect(a.description).not.toMatch(/placeholder/i)
+  })
+})
 
 describe('an engine can evaluate the published conditions', () => {
   it('finds the three plans that carry conditions', () => {

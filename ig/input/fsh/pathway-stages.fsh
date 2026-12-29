@@ -10,10 +10,20 @@
 // were consolidated here so each tool file declares only tool artifacts and
 // the pathway assembly happens in one place. (See docs/plans/archive/repo-audit.md §2.)
 //
+// Each stage is a MENU, and says so in the data: every action that names an
+// activity carries `requiredBehavior = #could`. Without it the plan is silent on
+// whether an engine applying Stage 1 should offer five screens or order all
+// five. The course of care, with its order and its gates, is
+// suicide-safer-care-pathway.fsh. A new activity needs the same line;
+// tests/igConformance.test.ts fails one without it.
+//
 // Stage structure follows the SSC-mapped Salesforce stage tiles (see
 // docs/reference/ssc-stage-tiles-question-set.md): eight tiles, each with a
-// defined tool/functionality list. Tools without full FHIR modelling use the
-// minimal placeholder ActivityDefinitions in pathway-tool-placeholders.fsh.
+// defined tool/functionality list. Three tile entries are not here: CARS-S
+// (SPiER has no permission to publish it), and the reporting dashboard and data
+// export, which are product features with nothing to exchange. Tools without
+// full FHIR modelling use the minimal placeholder ActivityDefinitions in
+// pathway-tool-placeholders.fsh.
 
 
 // ─── Stage 1: Identify Possible Risk ─────────────────────────
@@ -25,14 +35,14 @@
 
 Instance: SPiERIdentifyPossibleRiskStage
 InstanceOf: PlanDefinition
-Title: "Suicide Safer Care Pathway: Identify Possible Risk Stage"
-Description: "Stage 1 of 8: find a suicide-risk signal and determine whether more review is needed. ASQ is the flagship action; PHQ-9 Item 9, SBQ-R and PSS-3 are alternates a site can enable in any combination."
+Title: "Stage 1 Menu: Identify Possible Risk"
+Description: "Stage 1 of 8: find a suicide-risk signal and determine whether more review is needed. ASQ, PHQ-9 Item 9, SBQ-R, PSS-3 and the pediatric C-SSRS are alternatives. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * purpose = "The C-SSRS Screener with Triage Points belongs to the Clarify Risk stage as the pathway's demonstrated realization of assessing after a positive screen; its result also crosswalks into the concept layer, so a site that leads with it satisfies this stage too."
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERIdentifyPossibleRiskStage"
 * name = "SPiERIdentifyPossibleRiskStage"
 * version = "0.1.0"
-* title = "Suicide Safer Care Pathway: Identify Possible Risk Stage"
+* title = "Stage 1 Menu: Identify Possible Risk"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -42,6 +52,7 @@ Usage: #definition
   * id = "administer-asq"
   * title = "Administer ASQ"
   * description = "Capture an ASQ screen and derive a disposition Observation."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerASQ"
   * output[+]
     * type = #Observation
@@ -50,6 +61,7 @@ Usage: #definition
   * id = "administer-phq9"
   * title = "Administer PHQ-9 / PHQ-A (Item 9 Trigger)"
   * description = "Capture a PHQ-9 depression screen; Item 9 is the gateway to Clarify Risk."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerPHQ9"
   * output[+]
     * type = #Observation
@@ -61,6 +73,7 @@ Usage: #definition
   * id = "administer-sbqr"
   * title = "Administer SBQ-R"
   * description = "Capture a Suicide Behaviors Questionnaire-Revised; score ≥7 advances to Clarify Risk."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerSBQR"
   * output[+]
     * type = #Observation
@@ -69,6 +82,7 @@ Usage: #definition
   * id = "administer-pss3"
   * title = "Administer Patient Safety Screener-3 (PSS-3)"
   * description = "Brief universal acute-care suicide screen. Yields a binary result Observation (SPiERPSS3Result); a positive result triggers the Clarify Risk stage."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerPSS3"
   * output[+]
     * type = #Observation
@@ -77,6 +91,7 @@ Usage: #definition
   * id = "administer-cssrs-pediatric"
   * title = "Administer C-SSRS Pediatric / Adolescent Version"
   * description = "Pediatric/adolescent C-SSRS screening. Yields a suicide-risk-level Observation (shared SPiERCSSRSRiskLevel profile)."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCSSRSPediatric"
   * output[+]
     * type = #Observation
@@ -87,6 +102,7 @@ Usage: #definition
   * id = "trigger-suicide-risk-workflow"
   * title = "Positive Screen Flag / Suicide-Risk Workflow Trigger"
   * description = "Start the suicide-risk workflow after a positive screen. The trigger itself is modelled on the Clarify Risk stage (any positive screen, read off the harmonized risk concept); a chart flag or work-queue entry written for it is not yet modelled."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/TriggerSuicideRiskWorkflow"
 
 
@@ -99,15 +115,15 @@ Usage: #definition
 
 Instance: SPiERClarifyRiskStage
 InstanceOf: PlanDefinition
-Title: "Suicide Safer Care Pathway: Clarify Risk Stage"
-Description: "Stage 2 of 8: after a suicide-risk signal is identified, capture what is going on clinically and whether further action is needed. The clinical picture covers suicidal thoughts, plan, intent, behavior history, access to means, and risk and protective factors. Triggered by any positive screen: a harmonized suicide-risk concept with a positive interpretation, derived from an Identify Possible Risk screen."
+Title: "Stage 2 Menu: Clarify Risk"
+Description: "Stage 2 of 8: after a suicide-risk signal is identified, capture what is going on clinically and whether further action is needed. The clinical picture covers suicidal thoughts, plan, intent, behavior history, access to means, and risk and protective factors. Triggered by any positive screen: a harmonized suicide-risk concept with a positive interpretation, derived from an Identify Possible Risk screen. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * purpose = "The fully modelled clarify-risk activities are the C-SSRS Screener with Triage Points, the C-SSRS Full, and the CAMS SSF-5 (Sections A and B, interim re-ratings and the outcome/disposition). The Screener with Triage Points is the Suicide Safer Care Pathway's demonstrated realization of this step."
 * insert LatestItem9Variable
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERClarifyRiskStage"
 * name = "SPiERClarifyRiskStage"
 * version = "0.1.0"
-* title = "Suicide Safer Care Pathway: Clarify Risk Stage"
+* title = "Stage 2 Menu: Clarify Risk"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -209,6 +225,7 @@ Usage: #definition
   * id = "administer-cssrs-screener"
   * title = "Administer C-SSRS Screener with Triage Points"
   * description = "Capture the 6-item C-SSRS Screener with Triage Points after a positive screen and derive the harmonized suicide-risk-level Observation the tier branch reads."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCSSRSScreener"
   * output[+]
     * type = #Observation
@@ -217,6 +234,7 @@ Usage: #definition
   * id = "administer-cssrs-full"
   * title = "Administer C-SSRS Full Scale (Lifetime + Recent)"
   * description = "Capture the full C-SSRS (lifetime/recent) to clarify suicide-risk nature, severity, and timing."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCSSRSFull"
   * output[+]
     * type = #Observation
@@ -229,6 +247,7 @@ Usage: #definition
   * id = "administer-cams-section-a"
   * title = "Administer CAMS SSF-5 Section A (Patient Vitals)"
   * description = "Patient-completed CAMS SSF Core Assessment. Produces six SSF Vital Observations."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSSectionA"
   * output[+]
     * type = #Observation
@@ -237,6 +256,7 @@ Usage: #definition
   * id = "administer-cams-section-b"
   * title = "Administer CAMS SSF-5 Section B (Clinician Drivers)"
   * description = "Clinician-completed CAMS driver assessment. Materializes drivers as Condition resources on the problem list."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSSectionB"
   * output[+]
     * type = #Condition
@@ -245,6 +265,7 @@ Usage: #definition
   * id = "administer-cams-interim-session"
   * title = "Administer CAMS Interim Session (SSF Re-Rating)"
   * description = "Repeat the CAMS Section A SSF Core Assessment to track risk-level trend across the CAMS episode."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSInterimSession"
   * output[+]
     * type = #Observation
@@ -253,6 +274,7 @@ Usage: #definition
   * id = "administer-cams-outcome-disposition"
   * title = "Administer CAMS SSF-5 Outcome/Disposition (Final Session)"
   * description = "Final CAMS session: re-rate SSF vitals and record the episode disposition. Yields SSF Vital Observations plus a disposition Observation (SPiERCAMSOutcomeDisposition)."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSOutcomeDisposition"
   * output[+]
     * type = #Observation
@@ -267,6 +289,7 @@ Usage: #definition
   * id = "administer-bssa"
   * title = "Administer NIMH Brief Suicide Safety Assessment (BSSA)"
   * description = "Disposition-oriented assessment after a positive ASQ. Yields a disposition Observation (SPiERBSSADispositionResult) crosswalked to the common suicide-risk tier."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerBSSA"
   // Added 2026-09-17 by the first run of `check:outputs`. BSSA was the ONE
   // launchable recorder in the whole catalogue with no `output` declaration —
@@ -282,6 +305,7 @@ Usage: #definition
   * id = "administer-cssrs-since-last-contact"
   * title = "Administer C-SSRS Since Last Visit / Since Last Contact"
   * description = "Repeat C-SSRS assessment scoped to the interval since the prior contact. Yields a suicide-risk-level Observation (shared SPiERCSSRSRiskLevel profile)."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCSSRSSinceLastContact"
   * output[+]
     * type = #Observation
@@ -290,19 +314,16 @@ Usage: #definition
   * id = "administer-pss-full"
   * title = "Administer Patient Safety Screener / Suicide Risk Screener (Full)"
   * description = "Combined acute-care screen (PSS-3 items) with a site-defined stratification step. Yields a suicide-risk-level Observation (SPiERPSSFullRiskLevel) whose value is a common suicide-risk tier."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerPSSFull"
   * output[+]
     * type = #Observation
     * profile = "http://thespierproject.org/fhir/StructureDefinition/spier-pss-full-risk-level"
 * action[+]
-  * id = "administer-cars-s"
-  * title = "Administer Cultural Assessment of Risk for Suicide (CARS-S)"
-  * description = "Culturally informed risk and protective-factor assessment. Placeholder: no Questionnaire binding yet."
-  * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCARSS"
-* action[+]
   * id = "administer-local-risk-assessment"
   * title = "Administer Full Suicide-Risk Assessment / Local Assessment Tool"
   * description = "Site-defined full suicide-risk assessment for EHRs that do not use one of the named tools. Placeholder: no Questionnaire binding yet."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerLocalRiskAssessment"
 
 
@@ -310,13 +331,13 @@ Usage: #definition
 
 Instance: SPiERDefineRiskPictureStage
 InstanceOf: PlanDefinition
-Title: "Suicide Safer Care Pathway: Define the Risk Picture Stage"
-Description: "Stage 3 of 8 in the suicide-safer care pathway: document the current risk status and the clinical reasoning that guides next steps. The CAMS Therapeutic Worksheet is the first concrete action; SAFE-T remains a catalogued placeholder."
+Title: "Stage 3 Menu: Define the Risk Picture"
+Description: "Stage 3 of 8 in the suicide-safer care pathway: document the current risk status and the clinical reasoning that guides next steps. The CAMS Therapeutic Worksheet and SAFE-T are the two activities offered. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERDefineRiskPictureStage"
 * name = "SPiERDefineRiskPictureStage"
 * version = "0.1.0"
-* title = "Suicide Safer Care Pathway: Define the Risk Picture Stage"
+* title = "Stage 3 Menu: Define the Risk Picture"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -326,6 +347,7 @@ Usage: #definition
   * id = "author-cams-therapeutic-worksheet"
   * title = "Author CAMS Therapeutic Worksheet"
   * description = "Capture the personal narrative, drivers, and crisis working model that inform the patient's risk status and treatment plan."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSTherapeuticWorksheet"
   * output[+]
     * type = #CarePlan
@@ -334,6 +356,7 @@ Usage: #definition
   * id = "administer-safe-t"
   * title = "Administer SAFE-T"
   * description = "Structured clinical formulation and triage. Yields a suicide-risk-level Observation (SPiERSAFETRiskLevel) whose value is a common suicide-risk tier."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerSAFET"
   * output[+]
     * type = #Observation
@@ -344,13 +367,13 @@ Usage: #definition
 
 Instance: SPiERDocumentSafetyActionsStage
 InstanceOf: PlanDefinition
-Title: "Suicide Safer Care Pathway: Document Safety Actions Stage"
-Description: "Stage 4 of 8 in the suicide-safer care pathway: document concrete actions used to reduce risk and support safety. Stanley-Brown and the CAMS Stabilization Support Plan are the two safety-plan actions an implementation can enable; lethal means safety counseling, crisis response planning, and patient-facing crisis resources complete the tile."
+Title: "Stage 4 Menu: Document Safety Actions"
+Description: "Stage 4 of 8 in the suicide-safer care pathway: document concrete actions used to reduce risk and support safety. Stanley-Brown, the CAMS Stabilization Support Plan and the Crisis Response Plan are the safety plans offered; lethal means safety counseling and patient-facing crisis resources complete the stage. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERDocumentSafetyActionsStage"
 * name = "SPiERDocumentSafetyActionsStage"
 * version = "0.1.0"
-* title = "Suicide Safer Care Pathway: Document Safety Actions Stage"
+* title = "Stage 4 Menu: Document Safety Actions"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -366,6 +389,7 @@ Usage: #definition
   * id = "administer-stanley-brown"
   * title = "Author Stanley-Brown Safety Plan / Safety Planning Intervention"
   * description = "Collaboratively complete a Stanley-Brown Safety Plan with the patient. The completed QuestionnaireResponse is transformed into the safety-plan CarePlan by StanleyBrownQRToCarePlan."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerStanleyBrown"
   // Declared so `transform` is unambiguous: it consumes the QuestionnaireResponse
   // for http://thespierproject.org/fhir/Questionnaire/StanleyBrownSafetyPlan, which the
@@ -380,6 +404,7 @@ Usage: #definition
   * id = "administer-cams-stabilization-plan"
   * title = "Author CAMS Stabilization Support Plan"
   * description = "CAMS-framework alternative to Stanley-Brown: a five-section plan reviewed and updated each session."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerCAMSStabilizationPlan"
   * output[+]
     * type = #CarePlan
@@ -388,6 +413,7 @@ Usage: #definition
   * id = "provide-means-safety-counseling"
   * title = "Provide Lethal Means Safety Counseling / Means Safety Actions"
   * description = "Lethal-means reduction counseling (covers named protocols such as CALM). Yields a counseling Procedure (SPiERLethalMeansCounseling) plus per-method means-safety Observations (SPiERMeansSafetyAction)."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ProvideMeansSafetyCounseling"
   * output[+]
     * type = #Procedure
@@ -399,6 +425,7 @@ Usage: #definition
   * id = "author-crisis-response-plan"
   * title = "Author Crisis Response Plan / Crisis Planning"
   * description = "Crisis Response Plan (Bryan & Rudd): a five-section patient-held plan. Yields a CarePlan (SPiERCrisisResponsePlan); an alternative/complement to Stanley-Brown."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AuthorCrisisResponsePlan"
   * output[+]
     * type = #CarePlan
@@ -407,6 +434,7 @@ Usage: #definition
   * id = "share-crisis-resources"
   * title = "Share Patient-Facing Crisis Resources / Coping Supports"
   * description = "Document that crisis resources (988, Crisis Text Line, Now Matters Now, safety-plan copy, coping supports) were provided. Yields a stage-tagged Communication (SPiERCrisisResourcesShared)."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ShareCrisisResources"
   * output[+]
     * type = #Communication
@@ -414,19 +442,16 @@ Usage: #definition
 
 
 // ─── Stage 5: Coordinate Handoffs ────────────────────────────
-// Stage assembly for the catalogued Coordinate Handoffs tools. These are
-// placeholder ActivityDefinitions (see pathway-tool-placeholders.fsh) — no
-// output profiles are declared until each tool is fully FHIR-modelled.
 
 Instance: SPiERCoordinateHandoffsStage
 InstanceOf: PlanDefinition
-Title: "Suicide Safer Care Pathway: Coordinate Handoffs Stage"
-Description: "Stage 5 of 8 in the suicide-safer care pathway: transfer essential suicide-safety information, responsibility, and follow-up details across people, settings, and time points. Actions here are catalogued placeholder tools pending full FHIR modelling."
+Title: "Stage 5 Menu: Coordinate Handoffs"
+Description: "Stage 5 of 8 in the suicide-safer care pathway: transfer essential suicide-safety information, responsibility, and follow-up details across people, settings, and time points. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERCoordinateHandoffsStage"
 * name = "SPiERCoordinateHandoffsStage"
 * version = "0.1.0"
-* title = "Suicide Safer Care Pathway: Coordinate Handoffs Stage"
+* title = "Stage 5 Menu: Coordinate Handoffs"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -436,6 +461,7 @@ Usage: #definition
   * id = "record-transition-checkpoint"
   * title = "Record Suicide-Safety Handoff / Transition Checklist"
   * description = "Pre-discharge transfer of care with suicide-safety information, responsibility, and next steps. Yields a SPiERSafetyHandoff Communication listing what travelled with the patient."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/RecordTransitionCheckpoint"
   * output[+]
     * type = #Communication
@@ -444,6 +470,7 @@ Usage: #definition
   * id = "generate-discharge-safety-packet"
   * title = "Generate Discharge Safety Packet / Transition Bundle"
   * description = "Assemble the safety plan, crisis resources, risk status, and follow-up details for the patient and receiving provider. Yields a SPiERDischargeSafetyPacket DocumentReference."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/GenerateDischargeSafetyPacket"
   * output[+]
     * type = #DocumentReference
@@ -452,6 +479,7 @@ Usage: #definition
   * id = "send-referral-handoff"
   * title = "Send Referral / Next Provider Handoff"
   * description = "Warm handoff and accelerated access to follow-up behavioral healthcare. Yields a SPiERSafetyReferral ServiceRequest, trackable past sent through accepted/completed."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/SendRapidReferral"
   * output[+]
     * type = #ServiceRequest
@@ -460,6 +488,7 @@ Usage: #definition
   * id = "schedule-follow-up-appointment"
   * title = "Schedule Next Appointment / Follow-Up Visit"
   * description = "Document or schedule the next follow-up visit before transition or discharge. Yields a SPiERFollowUpAppointment."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ScheduleFollowUpAppointment"
   * output[+]
     * type = #Appointment
@@ -468,6 +497,7 @@ Usage: #definition
   * id = "record-consent-sharing-status"
   * title = "Record Consent / Information-Sharing Status"
   * description = "Document whether suicide-safety information can be shared with another provider, team, or support person. Yields a SPiERInformationSharingConsent; a patient declining is a deny provision."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/RecordConsentSharingStatus"
   * output[+]
     * type = #Consent
@@ -475,19 +505,16 @@ Usage: #definition
 
 
 // ─── Stage 6: Track Follow-Up ────────────────────────────────
-// Stage assembly for the catalogued Track Follow-Up tools. These are
-// placeholder ActivityDefinitions (see pathway-tool-placeholders.fsh) — no
-// output profiles are declared until each tool is fully FHIR-modelled.
 
 Instance: SPiERTrackFollowUpStage
 InstanceOf: PlanDefinition
-Title: "Suicide Safer Care Pathway: Track Follow-Up Stage"
-Description: "Stage 6 of 8 in the suicide-safer care pathway: track whether outreach and follow-up steps occur after the immediate encounter. Actions here are catalogued placeholder tools pending full FHIR modelling."
+Title: "Stage 6 Menu: Track Follow-Up"
+Description: "Stage 6 of 8 in the suicide-safer care pathway: track whether outreach and follow-up steps occur after the immediate encounter. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERTrackFollowUpStage"
 * name = "SPiERTrackFollowUpStage"
 * version = "0.1.0"
-* title = "Suicide Safer Care Pathway: Track Follow-Up Stage"
+* title = "Stage 6 Menu: Track Follow-Up"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -496,7 +523,8 @@ Usage: #definition
 * action[+]
   * id = "record-follow-up-outreach"
   * title = "Record Follow-Up Outreach / Contact Attempts"
-  * description = "Document outreach attempts, outcomes, and next attempts after the encounter. Placeholder: no Questionnaire binding yet."
+  * description = "Document outreach attempts, outcomes, and next attempts after the encounter. Yields a SPiEROutreachAttempt Communication per attempt."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/RecordFollowUpOutreach"
   * output[+]
     * type = #Communication
@@ -504,7 +532,8 @@ Usage: #definition
 * action[+]
   * id = "send-caring-contact"
   * title = "Send Caring Contact"
-  * description = "Non-demanding caring-contact outreach on a schedule or sequence. Placeholder: no Questionnaire binding yet."
+  * description = "Non-demanding caring-contact outreach on a schedule or sequence. Yields a SPiERCaringContact Communication."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/SendCaringContact"
   * output[+]
     * type = #Communication
@@ -512,7 +541,8 @@ Usage: #definition
 * action[+]
   * id = "track-follow-up-appointment"
   * title = "Track Follow-Up Appointment"
-  * description = "Track whether the follow-up appointment occurred (attended, cancelled, no-show, within 7/30 days). Placeholder: no Questionnaire binding yet."
+  * description = "Track whether the follow-up appointment occurred (attended, cancelled, no-show, within 7/30 days). Updates the SPiERFollowUpAppointment."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/TrackFollowUpAppointment"
   * output[+]
     * type = #Appointment
@@ -520,7 +550,8 @@ Usage: #definition
 * action[+]
   * id = "follow-up-missed-appointment"
   * title = "Follow Up Missed Appointment / No-Show"
-  * description = "Identify missed appointments for patients with suicide risk and prompt outreach or escalation. Placeholder: no Questionnaire binding yet."
+  * description = "Identify missed appointments for patients with suicide risk and prompt outreach or escalation. Yields a SPiEROutreachAttempt Communication for the outreach."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/FollowUpMissedAppointment"
   * output[+]
     * type = #Communication
@@ -528,7 +559,8 @@ Usage: #definition
 * action[+]
   * id = "escalate-follow-up"
   * title = "Run Follow-Up Escalation Workflow"
-  * description = "Escalate when follow-up is missed, the patient is unreachable, or a new safety concern emerges. Placeholder: no Questionnaire binding yet."
+  * description = "Escalate when follow-up is missed, the patient is unreachable, or a new safety concern emerges. Yields a SPiERSafetyTask coded escalation."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/EscalateFollowUp"
   * output[+]
     * type = #Task
@@ -536,19 +568,16 @@ Usage: #definition
 
 
 // ─── Stage 7: Track Risk Over Time ───────────────────────────
-// Stage assembly for the catalogued Track Risk Over Time tools. These are
-// placeholder ActivityDefinitions (see pathway-tool-placeholders.fsh) — no
-// output profiles are declared until each tool is fully FHIR-modelled.
 
 Instance: SPiERTrackRiskOverTimeStage
 InstanceOf: PlanDefinition
-Title: "Suicide Safer Care Pathway: Track Risk Over Time Stage"
-Description: "Stage 7 of 8 in the suicide-safer care pathway: keep active suicide-safer care episodes visible, trackable, and escalated when needed. That covers the work queue, episode status, reassessment schedules, open safety actions, and overdue-risk escalation."
+Title: "Stage 7 Menu: Track Risk Over Time"
+Description: "Stage 7 of 8 in the suicide-safer care pathway: keep active suicide-safer care episodes visible, trackable, and escalated when needed. That covers the work queue, episode status, reassessment schedules, open safety actions, and overdue-risk escalation. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERTrackRiskOverTimeStage"
 * name = "SPiERTrackRiskOverTimeStage"
 * version = "0.1.0"
-* title = "Suicide Safer Care Pathway: Track Risk Over Time Stage"
+* title = "Stage 7 Menu: Track Risk Over Time"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -560,11 +589,13 @@ Usage: #definition
   * id = "maintain-risk-registry"
   * title = "Maintain Active Suicide-Safer Care Work Queue"
   * description = "Keep active suicide-risk patients visible in one place with status, owner, and due dates. Produces no resource: it reads open SPiERSuicideRiskEpisode resources and their SPiERSafetyTask children."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/MaintainRiskRegistry"
 * action[+]
   * id = "track-risk-episode-status"
   * title = "Track Suicide-Risk Episode / Pathway Status"
   * description = "Track an active suicide-risk episode over time: entry reason, current tier, owner, and closure with reason plus final status. Yields the episode (SPiERSuicideRiskEpisode) and its chart banner (SPiERSuicideRiskFlag). Anchor for the whole stage."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/TrackRiskEpisodeStatus"
   * output[+]
     * type = #EpisodeOfCare
@@ -576,6 +607,7 @@ Usage: #definition
   * id = "schedule-risk-reassessment"
   * title = "Schedule Reassessment / Risk Review"
   * description = "Track when suicide-risk reassessment or review is due and alert when overdue. Yields a SPiERSafetyTask coded reassessment-due; overdue is computed from the task due date."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ScheduleRiskReassessment"
   * output[+]
     * type = #Task
@@ -584,6 +616,7 @@ Usage: #definition
   * id = "track-open-safety-actions"
   * title = "Track Open Safety Actions / Care Gaps"
   * description = "Track open suicide-safety actions and care gaps with owner, due date, and completion. Yields one SPiERSafetyTask per gap, linked to the episode."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/TrackOpenSafetyActions"
   * output[+]
     * type = #Task
@@ -592,6 +625,7 @@ Usage: #definition
   * id = "escalate-overdue-risk"
   * title = "Run Risk Escalation / Overdue Workflow"
   * description = "Escalate active cases when key steps are overdue or risk worsens. Yields a SPiERSafetyTask coded escalation, carrying one or more escalation triggers."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/EscalateOverdueRisk"
   * output[+]
     * type = #Task
@@ -602,21 +636,22 @@ Usage: #definition
 // Stage assembly for the Measure and Share the Data tools, fully modelled in
 // ig/input/fsh/measure-and-share.fsh.
 //
-// Only TL-042 declares an output. That is the same asymmetry Stage 7 has with
-// TL-037: a dashboard is a rendering, an export is a serialization, and
-// interoperability is a transport — all three are capabilities over artifacts
-// that already exist, so they produce nothing new to profile. Their expected
-// behaviour is declared on the role CapabilityStatements instead.
+// Only TL-042 declares an output. Sharing is a transport over artifacts that
+// already exist, so it produces nothing new to profile; its expected behaviour
+// is declared on the role CapabilityStatements. The reporting dashboard
+// (TL-043) and data export (TL-044) left the IG on 2026-12-29: they are product
+// features, described in the Adoption Guide from
+// packages/core/src/data/catalog/productTools.ts.
 
 Instance: SPiERMeasureAndShareStage
 InstanceOf: PlanDefinition
-Title: "Suicide Safer Care Pathway: Measure and Share the Data Stage"
-Description: "Stage 8 of 8 in the suicide-safer care pathway: make pathway activity usable for reporting, quality improvement, accountability, and information sharing. That covers KPI/measure reporting, dashboards, analytics extracts, and interoperability output."
+Title: "Stage 8 Menu: Measure and Share the Data"
+Description: "Stage 8 of 8 in the suicide-safer care pathway: make pathway activity usable for reporting, quality improvement, accountability, and information sharing. The activities are reporting the measures and sharing data outside the EHR. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERMeasureAndShareStage"
 * name = "SPiERMeasureAndShareStage"
 * version = "0.1.0"
-* title = "Suicide Safer Care Pathway: Measure and Share the Data Stage"
+* title = "Stage 8 Menu: Measure and Share the Data"
 * status = #draft
 * experimental = true
 * type = http://terminology.hl7.org/CodeSystem/plan-definition-type#workflow-definition
@@ -626,21 +661,13 @@ Usage: #definition
   * id = "report-suicide-safer-care-measures"
   * title = "Report Suicide-Safer Care KPIs / Measures"
   * description = "Calculate the eight SPiER suicide-safer care Measures and emit MeasureReports. The eight are screen-to-assessment, risk status documented, safety plan before discharge, lethal means counseling, follow-up timeliness at 48h/7d/30d, caring-contact adherence, referral loop closure, and reassessment on time."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ReportSuicideSaferCareMeasures"
   * output[+]
     * type = #MeasureReport
 * action[+]
-  * id = "provide-reporting-dashboard"
-  * title = "Provide Reporting Dashboard / Aggregate View"
-  * description = "Aggregate view of pathway activity for clinicians, supervisors, and QI teams. Produces no resource: the measure tiles read summary MeasureReports and the operational counts read the TL-037 work-queue query."
-  * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ProvideReportingDashboard"
-* action[+]
-  * id = "export-suicide-safer-care-data"
-  * title = "Export Data / Analytics Extract"
-  * description = "Structured, timestamped export of the suicide-safer care artifacts. Produces no new resource: the conforming export is a Bulk Data $export of the profiles stages 1–7 already define, each of which mandates a discrete date."
-  * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ExportSuicideSaferCareData"
-* action[+]
   * id = "share-suicide-safer-care-data"
   * title = "Share Data / Interoperability Output"
   * description = "Share suicide-safer care data outside the EHR (HIE, FHIR API, Direct, referral platforms), honoring the sharing restrictions recorded as a SPiERInformationSharingConsent at TL-032. Produces no new resource: the shared payload is the existing profiles."
+  * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/ShareSuicideSaferCareData"

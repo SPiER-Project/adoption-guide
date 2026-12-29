@@ -17,7 +17,7 @@ transfer.
 
 Three separate things, easy to conflate:
 
-1. **A status is recorded.** Done for all 43 ActivityDefinitions.
+1. **A status is recorded.** Done for every ActivityDefinition (`check:catalog` fails one without).
 2. **The status traces to something in this repository.** Done — every notice
    names its basis (a filed memo, or the Questionnaire's own recorded notice, or
    an explicit "not established").
@@ -190,9 +190,9 @@ current terms, plus the specific open item its memo already records.
 | BSSA (TL-005) | `public-domain` | Federal public-domain claim is sound but undated against NIMH's current toolkit page |
 | PSS-3 (TL-011) | `unknown` | As above, against SAMHSA/SPRC |
 | SAFE-T (TL-006) | `public-domain` | As above, against SAMHSA |
-| CARS-S (TL-028) | `commercial` | NO-GO stands: permission not requested, none on file. No CARS item content is reproduced anywhere in the repo. Revisit only if a permission grant is obtained |
+| CARS-S (TL-028) | `commercial` | NO-GO stands: permission not requested, none on file. No CARS item content is reproduced anywhere in the repo, and the placeholder activity was removed 2026-12-29. Revisit only if a permission grant is obtained |
 
-## Tier 3 — SPiER-authored (23 ADs)
+## Tier 3 — SPiER-authored
 
 Workflow activities that reproduce no third-party instrument, published under
 the IG's CC0-1.0. Nothing to verify with a rights holder. Three carry a

@@ -13,7 +13,7 @@
 // system of each role must support (not a specific instance/software).
 // Referenced from pagecontent/conformance.html.
 //
-// STAGE 8 NOTE. TL-044 (Data Export) and TL-045 (Data Sharing) define no
+// STAGE 8 NOTE. Data export and data sharing (TL-045) define no
 // artifact of their own — what they need is that the workflow resources
 // stages 4–7 produce are actually readable, searchable, and movable. That
 // requirement belongs here rather than in a profile, which is why the three
@@ -167,7 +167,7 @@ Usage: #definition
     * insert Search(encounter, reference, CarePlan-encounter, SHOULD)
     * insert Search(_profile, uri, Resource-profile, SHOULD)
   // ─── Stage 4–7 workflow resources ───
-  // Required for TL-044/TL-045: an extract or a shared bundle is only as
+  // Required for export and sharing: an extract or a shared bundle is only as
   // complete as the resource types the source system will hand over.
   * resource[+]
     * type = #Procedure
@@ -751,7 +751,7 @@ Usage: #definition
 
 
 // ─── Stage 8: the quality-reporting role ─────────────────────
-// TL-042 (measures), TL-043 (dashboard), and TL-044 (export) are all the same
+// Reporting measures (TL-042), showing a dashboard and exporting are all the same
 // actor wearing three hats: something that READS the pathway data in bulk and
 // computes over it. It is a distinct role from the three above because its
 // access pattern is population-wide rather than per-patient, which is a
@@ -801,9 +801,8 @@ Usage: #definition
     * interaction[+].code = #search-type
     * insert Search(measure, reference, MeasureReport-measure, SHOULD)
     * insert Search(period, date, MeasureReport-period, SHOULD)
-  // TL-044. Named as an operation rather than a profile because an export is
-  // a serialization of resources that already exist — see the
-  // ExportSuicideSaferCareData ActivityDefinition.
+  // Data export is named as an operation rather than a profile because an
+  // export is a serialization of resources that already exist.
   * operation[+]
     * name = "evaluate-measure"
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
@@ -815,4 +814,4 @@ Usage: #definition
     * extension[+].url = "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation"
     * extension[=].valueCode = #MAY
     * definition = "http://hl7.org/fhir/uv/bulkdata/OperationDefinition/group-export"
-    * documentation = "The Export Data activity (TL-044). The conforming analytics extract is a Bulk Data export of the SPiER resource types. The SSC's requirement that an extract carry structured fields AND the timestamps needed for measurement is already met by the profiles: every one mandates a discrete date (Observation.effective, Procedure.performed, Communication.sent, Appointment.start, ServiceRequest.authoredOn, EpisodeOfCare.period, Task.authoredOn). CSV and warehouse extracts are flattenings of the same set."
+    * documentation = "The conforming analytics extract is a Bulk Data export of the SPiER resource types. The SSC's requirement that an extract carry structured fields AND the timestamps needed for measurement is already met by the profiles: every one mandates a discrete date (Observation.effective, Procedure.performed, Communication.sent, Appointment.start, ServiceRequest.authoredOn, EpisodeOfCare.period, Task.authoredOn). CSV and warehouse extracts are flattenings of the same set."
