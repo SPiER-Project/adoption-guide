@@ -38,7 +38,7 @@ patient. What it cannot see:
   what the TypeScript is designed to answer so a fixture that misses its edge
   fails as a fixture rather than agreeing on both engines.
 - **a divergence in `KNOWN_DIVERGENCES`.** That ledger holds the real
-  disagreements still open — six root causes, from an unprofiled risk-concept
+  disagreements still open — five root causes, from an unprofiled risk-concept
   Observation (which the CQL ignores) to whole days versus elapsed time on the
   reassessment cadence. The safety-plan date was another until the mappers began
   writing `period.start` and both engines read only that. Each line is a patient the published
@@ -126,3 +126,27 @@ answer that moves. It does not cover two episodes starting at one instant, which
 no patient has. The chart follows the same rule since 2026-12-23 (`tierHistory`
 in `pathwayEvaluation.ts`), and `tests/recordOrder.test.ts` holds the chart and
 the caseload row to it.
+
+⚠️ **A date with no time is not midnight.** Until 2026-12-23 `measures.ts` read
+`2026-07-10` as midnight UTC, and the CQL compared it as CQL does, which answers
+null when a date meets a time on the same day. Both were wrong about episodes,
+which this app dates with no time: the published CQL missed every risk level
+recorded on the day an episode opened, and neither engine counted care given on
+the day it closed. The two rules are now written once on each side, in
+`recordMoment.ts` and above `"First Instant"` in the CQL:
+
+- a **period** covers its whole days, which FHIR R4 defines for Period. Read a
+  period through `periodSpan` or `"Whole Days"`, never by its raw bounds;
+- an **event** with no time counts only when the answer is the same whatever the
+  time was. Two dates are compared as dates.
+
+Three things to know before changing either:
+
+- `Max` over dates of mixed precision answers by list order in CQL. Use
+  `"Latest Of"` and `latestMoment`, which choose the timed record;
+- `cql-execution` has no `LowBoundary` or `HighBoundary`, and a define that uses
+  one evaluates to nothing rather than failing;
+- a day is a day in the time zone the code runs in, on both engines.
+
+An event dated today with no time is outside a reporting period that ends now,
+because it may not be over. It is counted from the next day.

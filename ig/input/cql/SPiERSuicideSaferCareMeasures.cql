@@ -166,6 +166,64 @@ define function "Performed Interval"(
     else null
   end
 
+/* ── A date with no time ──
+ *
+ * FHIR lets a dateTime stop at the day, the month or the year. Two rules decide
+ * what such a date can prove, and packages/core/src/lib/recordMoment.ts states
+ * the same two for the app:
+ *
+ *  1. A PERIOD's bounds are whole days. FHIR R4 says so for Period: one from
+ *     2011-05-23 to 2011-05-27 runs from the start of the 23rd to the end of
+ *     the 27th. CQL does not assume it. It calls 3pm on the 23rd neither inside
+ *     nor outside that period, and a null drops the patient from the
+ *     population. So every period is read through "Whole Days".
+ *  2. An EVENT with no time counts only when the answer is the same whatever
+ *     the time was. That is CQL's own comparison, and the windows below rely on
+ *     it: a date and a time on the same day cannot be ordered, and two dates
+ *     are compared as dates.
+ *
+ * Written out rather than using CQL's LowBoundary and HighBoundary, which
+ * cql-execution does not implement. */
+define function "First Instant"(t DateTime):
+  if t is null then null
+  else DateTime(
+    year from t, Coalesce(month from t, 1), Coalesce(day from t, 1),
+    Coalesce(hour from t, 0), Coalesce(minute from t, 0), Coalesce(second from t, 0), Coalesce(millisecond from t, 0),
+    timezoneoffset from t
+  )
+
+define function "Last Instant"(t DateTime):
+  case
+    when t is null then null
+    when month from t is null then "First Instant"(t) + 1 year - 1 millisecond
+    when day from t is null then "First Instant"(t) + 1 month - 1 millisecond
+    when hour from t is null then "First Instant"(t) + 1 day - 1 millisecond
+    else "First Instant"(t)
+  end
+
+define function "Whole Days"(period Interval<DateTime>):
+  if period is null then null
+  else Interval["First Instant"(start of period), "Last Instant"(end of period)]
+
+/* Every time an event could have happened, for asking whether it fell inside a
+   period. Null in, null out, so an event with no date is in no period. */
+define function "Possible Times"(t DateTime):
+  if t is null then null
+  else Interval["First Instant"(t), "Last Instant"(t)]
+
+/* The most recent of several. Max cannot order a date and a time on one day, so
+   it would answer by list order; here the timed one is chosen. */
+define function "Latest Of"(times List<DateTime>):
+  Last(
+    (times T
+      where T is not null
+      return all Tuple { at: T, earliest: "First Instant"(T), furthest: "Last Instant"(T) }) X
+      sort by earliest, furthest
+  ).at
+
+define "Reporting Period":
+  "Whole Days"("Measurement Period")
+
 define function ConformsTo(resource DomainResource, profileUrl String):
   exists (
     resource.meta.profile P
@@ -211,7 +269,7 @@ define "Suicide Safer Care Episodes":
   [EpisodeOfCare] E
     where ConformsTo(E, "Suicide Risk Episode Profile")
       and not EnteredInError(E.status.value)
-      and E.period overlaps "Measurement Period"
+      and "Whole Days"(E.period) overlaps "Reporting Period"
 
 define "Has An Active Suicide Safer Care Episode":
   exists "Suicide Safer Care Episodes"
@@ -219,8 +277,11 @@ define "Has An Active Suicide Safer Care Episode":
 define "Most Recent Episode":
   Last(
     "Suicide Safer Care Episodes" E
-      sort by start of period
+      sort by start of "Whole Days"(period)
   )
+
+define "Most Recent Episode Days":
+  "Whole Days"("Most Recent Episode".period)
 
 define "Episode Closure Reason":
   ExtensionCode("Most Recent Episode", "Closure Reason Extension")
@@ -243,7 +304,7 @@ define "Risk Concept Observations":
 define "Screens In Period":
   "Risk Concept Observations" O
     where TaggedStage(O, "Identify possible risk".code)
-      and "Effective Interval"(O.effective) during "Measurement Period"
+      and "Whole Days"("Effective Interval"(O.effective)) during "Reporting Period"
 
 define "Has A Suicide Risk Screen":
   exists "Screens In Period"
@@ -257,11 +318,8 @@ define "Has A Positive Screen":
 
 /* Tie-break: where a patient screened positive more than once in the period,
    the most recent positive screen is the index. Stated on the Measure too. */
-define "Index Positive Screen":
-  Last(
-    "Positive Screens In Period" O
-      sort by start of "Effective Interval"(effective)
-  )
+define "Index Positive Screen Time":
+  "Latest Of"("Positive Screens In Period" O return start of "Effective Interval"(O.effective))
 
 define "Assessments In Period":
   "Risk Concept Observations" O
@@ -273,8 +331,8 @@ define "Positive Screen Assessed Within 24 Hours":
       "Assessments In Period" A
         where start of "Effective Interval"(A.effective)
           during Interval[
-            start of "Effective Interval"("Index Positive Screen".effective),
-            start of "Effective Interval"("Index Positive Screen".effective) + 24 hours
+            "Index Positive Screen Time",
+            "Index Positive Screen Time" + 24 hours
           ]
     )
 
@@ -286,7 +344,7 @@ define "Positive Screen Assessed Within 24 Hours":
 define "Risk Tier Documented During Episode":
   exists (
     "Risk Concept Observations" O
-      where "Effective Interval"(O.effective) during "Most Recent Episode".period
+      where "Whole Days"("Effective Interval"(O.effective)) during "Most Recent Episode Days"
   )
 
 // ─── Shared index event: the documented care transition ──────
@@ -305,14 +363,14 @@ define "Safety Handoffs In Period":
   [Communication] C
     where ConformsTo(C, "Safety Handoff Profile")
       and WasSent(C.status.value)
-      and C.sent.value during "Measurement Period"
+      and "Possible Times"(C.sent.value) during "Reporting Period"
     return C.sent.value
 
 define "Discharge Packets In Period":
   [DocumentReference] D
     where ConformsTo(D, "Discharge Packet Profile")
       and not EnteredInError(D.status.value)
-      and D.date.value during "Measurement Period"
+      and "Possible Times"(D.date.value) during "Reporting Period"
     return D.date.value
 
 define "Care Transition Dates":
@@ -324,7 +382,7 @@ define "Has A Documented Care Transition":
 /* The most recent transition in the period is the index for every
    post-transition window below. */
 define "Index Transition Date":
-  Max("Care Transition Dates")
+  "Latest Of"("Care Transition Dates")
 
 // ─── Measure 3 — Safety plan before discharge ────────────────
 
@@ -336,12 +394,14 @@ define "Safety Plans":
 /* A plan is dated by period.start alone: when it came into effect. `created`
    is when the record was written, and is not read. A plan with no period never
    counts. SPiER's CarePlan mappers (and StanleyBrownQRToCarePlan) write
-   period.start from the QuestionnaireResponse's `authored`. */
+   period.start from the QuestionnaireResponse's `authored`. A start with no time
+   is the beginning of that day, so a plan dated the day of the transition is in
+   place for it. */
 define "Safety Plan In Place Before Transition":
   "Has A Documented Care Transition"
     and exists (
       "Safety Plans" P
-        where start of P.period <= "Index Transition Date"
+        where start of "Whole Days"(P.period) <= "First Instant"("Index Transition Date")
     )
 
 /* Answerable only because TL-009 and TL-030 agreed on one content vocabulary:
@@ -356,7 +416,7 @@ define "Patient Copy Of Safety Plan Documented":
       [DocumentReference] D
         where ConformsTo(D, "Discharge Packet Profile")
           and not EnteredInError(D.status.value)
-          and D.date.value during "Measurement Period"
+          and "Possible Times"(D.date.value) during "Reporting Period"
           and exists (
             D.extension E
               where E.url.value = "Handoff Content Extension"
@@ -375,7 +435,7 @@ define "Lethal Means Counseling During Episode":
     [Procedure] P
       where ConformsTo(P, "Lethal Means Counseling Profile")
         and P.status.value = 'completed'
-        and "Performed Interval"(P.performed) during "Most Recent Episode".period
+        and "Whole Days"("Performed Interval"(P.performed)) during "Most Recent Episode Days"
   )
 
 /* ── The exception, and why it is an exception rather than an exclusion ──
@@ -412,7 +472,7 @@ define "Discharge Disposition System": 'http://terminology.hl7.org/CodeSystem/di
 define "Episode Encounters":
   [Encounter] E
     where not EnteredInError(E.status.value)
-      and E.period overlaps "Most Recent Episode".period
+      and "Whole Days"(E.period) overlaps "Most Recent Episode Days"
 
 define "Transferred Or Left Before Means Counseling":
   exists (
@@ -501,7 +561,7 @@ define "Caring Contact Within 30 Days":
 define "Safety Referrals In Period":
   [ServiceRequest] R
     where ConformsTo(R, "Safety Referral Profile")
-      and R.authoredOn.value during "Measurement Period"
+      and "Possible Times"(R.authoredOn.value) during "Reporting Period"
 
 define "Valid Safety Referrals":
   "Safety Referrals In Period" R
@@ -558,7 +618,7 @@ define function RecordedTier(observation Observation):
 
 define "Risk Assessments In Period":
   "Risk Concept Observations" O
-    where "Effective Interval"(O.effective) during "Measurement Period"
+    where "Whole Days"("Effective Interval"(O.effective)) during "Reporting Period"
 
 /* The interval is measured between the last two TIMES, not the last two
  * records. One visit can record two risk levels at one instant, and a server may
@@ -568,11 +628,11 @@ define "Assessment Times":
     return start of "Effective Interval"(A.effective)
 
 define "Latest Assessment Time":
-  Max("Assessment Times")
+  "Latest Of"("Assessment Times")
 
 /* When the clock started: the latest time strictly before the most recent. */
 define "Preceding Assessment Time":
-  Max("Assessment Times" T where T < "Latest Assessment Time")
+  "Latest Of"("Assessment Times" T where T < "Latest Assessment Time")
 
 /* A patient needs assessments at TWO times before an interval exists. One
  * assessment is not a late reassessment; it is a patient who has not been
@@ -583,10 +643,13 @@ define "Has A Reassessment Interval":
   "Preceding Assessment Time" is not null
 
 /* Read off the EARLIER assessment: the interval a site owed is the one that
- * applied when the clock started, not the patient's tier today. */
+ * applied when the clock started, not the patient's tier today. A date with no
+ * time on that same day cannot be ordered against it, so it is read as sharing
+ * the time rather than dropped. */
 define "Preceding Tiers":
   "Risk Assessments In Period" A
-    where start of "Effective Interval"(A.effective) = "Preceding Assessment Time"
+    where start of "Effective Interval"(A.effective) < "Latest Assessment Time"
+      and (start of "Effective Interval"(A.effective) < "Preceding Assessment Time") is not true
     return RecordedTier(A)
 
 /* Tie-break: where assessments sharing that time record different tiers, the

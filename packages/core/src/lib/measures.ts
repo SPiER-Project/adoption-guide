@@ -55,7 +55,19 @@ import {
   RISK_TIER_SYSTEM,
 } from './riskEpisode'
 import { stageForArtifact } from './patientPathway'
-import { conformsTo, timeOf } from './recordQueries'
+import { conformsTo } from './recordQueries'
+import {
+  daysBetween,
+  isBefore,
+  isInside,
+  isWithin,
+  latestMoment,
+  momentOf,
+  overlaps,
+  periodSpan,
+  type RecordMoment,
+  type Span,
+} from './recordMoment'
 // The per-tier cadence, read from PlanDefinition-SPiERReassessmentSchedule.
 // reassessment.ts imports RISK_TIER_SYSTEM from riskEpisode.ts, not from here,
 // so this direction introduces no cycle.
@@ -266,17 +278,17 @@ export interface MeasurementPeriod {
  */
 interface Ctx {
   slice: PatientSlice
-  periodStart: number
-  periodEnd: number
+  /** The measurement period. */
+  reporting: Span
   riskConcepts: ObservationResource[]
   screens: ObservationResource[]
   positiveScreens: ObservationResource[]
   assessments: ObservationResource[]
   episodes: EpisodeOfCareResource[]
   latestEpisode: EpisodeOfCareResource | undefined
-  transitionDates: number[]
+  transitionDates: RecordMoment[]
   /** Most recent documented transition in the period — the post-discharge index. */
-  indexTransition: number | undefined
+  indexTransition: RecordMoment | undefined
   appointments: AppointmentResource[]
   outreach: CommunicationResource[]
   caringContacts: CommunicationResource[]
@@ -289,9 +301,7 @@ interface Ctx {
   episodeEncounters: EncounterResource[]
 }
 
-function inPeriod(ctx: Ctx, value: number): boolean {
-  return Number.isFinite(value) && value >= ctx.periodStart && value <= ctx.periodEnd
-}
+const effectiveMoment = (o: ObservationResource) => momentOf(observationEffective(o))
 
 function isPositive(o: ObservationResource): boolean {
   const interp = (o as { interpretation?: Array<{ coding?: Array<{ code?: string }> }> }).interpretation
@@ -311,14 +321,8 @@ function recordedTier(o: ObservationResource): string | undefined {
   return coding?.find(c => c.system === RISK_TIER_SYSTEM)?.code
 }
 
-function episodePeriod(e: EpisodeOfCareResource | undefined): { start: number; end: number } {
-  const p = (e as { period?: { start?: string; end?: string } } | undefined)?.period
-  const start = timeOf(p?.start)
-  const end = timeOf(p?.end)
-  return {
-    start: Number.isFinite(start) ? start : -Infinity,
-    end: Number.isFinite(end) ? end : Infinity,
-  }
+function spanOf(resource: FhirResource | undefined): Span {
+  return periodSpan((resource as { period?: { start?: string; end?: string } } | undefined)?.period)
 }
 
 /**
@@ -334,8 +338,8 @@ export const CARE_TRANSITION_PROFILES = {
 } as const
 
 function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
-  const periodStart = timeOf(period.start)
-  const periodEnd = timeOf(period.end)
+  const reporting = periodSpan(period)
+  const inPeriod = (value: string | undefined) => isInside(momentOf(value), reporting)
   // The CQL's status clauses, one for one. `isRetracted` where the record only
   // has to be believed, `isStanding` where the act has to have happened.
   const communications = (slice.communications ?? []).filter(c => !isRetracted(c))
@@ -348,41 +352,34 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
   const screens = riskConcepts.filter(
     o =>
       stageForArtifact(o, slice) === 'identify-possible-risk' &&
-      inPeriodRaw(observationEffective(o)),
+      inPeriod(observationEffective(o)),
   )
-  function inPeriodRaw(value: string | undefined): boolean {
-    const n = timeOf(value)
-    return Number.isFinite(n) && n >= periodStart && n <= periodEnd
-  }
 
-  const episodes = (slice.episodes ?? []).filter(e => {
-    if (!conformsTo(e, EPISODE_PROFILE) || isRetracted(e)) return false
-    const { start, end } = episodePeriod(e)
-    return start <= periodEnd && end >= periodStart
-  })
+  const episodes = (slice.episodes ?? []).filter(
+    e => conformsTo(e, EPISODE_PROFILE) && !isRetracted(e) && overlaps(spanOf(e), reporting),
+  )
   const latestEpisode = episodes
     .slice()
-    .sort((a, b) => episodePeriod(a).start - episodePeriod(b).start)
+    .sort((a, b) => spanOf(a).first - spanOf(b).first)
     .pop()
 
   const handoffDates = sent
     .filter(c => conformsTo(c, CARE_TRANSITION_PROFILES.communication))
-    .map(c => timeOf(c.sent))
+    .map(c => c.sent)
   const packetDates = documents
     .filter((d: DocumentReferenceResource) => conformsTo(d, CARE_TRANSITION_PROFILES.documentReference))
-    .map((d: DocumentReferenceResource) => timeOf((d as { date?: string }).date))
-  const transitionDates = [...handoffDates, ...packetDates].filter(
-    n => Number.isFinite(n) && n >= periodStart && n <= periodEnd,
-  )
+    .map((d: DocumentReferenceResource) => (d as { date?: string }).date)
+  const transitionDates = [...handoffDates, ...packetDates]
+    .map(momentOf)
+    .filter((m): m is RecordMoment => isInside(m, reporting))
 
   const referrals = (slice.serviceRequests ?? []).filter(
-    r => conformsTo(r, REFERRAL_PROFILE) && inPeriodRaw((r as { authoredOn?: string }).authoredOn),
+    r => conformsTo(r, REFERRAL_PROFILE) && inPeriod((r as { authoredOn?: string }).authoredOn),
   )
 
   return {
     slice,
-    periodStart,
-    periodEnd,
+    reporting,
     riskConcepts,
     screens,
     positiveScreens: screens.filter(isPositive),
@@ -390,7 +387,7 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
     episodes,
     latestEpisode,
     transitionDates,
-    indexTransition: transitionDates.length ? Math.max(...transitionDates) : undefined,
+    indexTransition: latestMoment(transitionDates),
     appointments: (slice.appointments ?? []).filter(a => conformsTo(a, APPOINTMENT_PROFILE)),
     outreach: sent.filter(isOutreachAttempt),
     caringContacts: communications.filter(c => conformsTo(c, CARING_CONTACT_PROFILE)),
@@ -403,17 +400,11 @@ function buildContext(slice: PatientSlice, period: MeasurementPeriod): Ctx {
     ),
     procedures: slice.procedures ?? [],
     documents,
-    episodeEncounters: (slice.encounters ?? []).filter(e => {
-      if (!latestEpisode || isRetracted(e)) return false
-      const { start, end } = episodePeriod(latestEpisode)
-      const p = (e as { period?: { start?: string; end?: string } }).period
-      const encStart = timeOf(p?.start)
-      const encEnd = timeOf(p?.end)
-      // Overlap, not containment: the ED encounter typically starts before the
-      // episode opens (triage precedes the positive screen that opens it).
-      return (Number.isFinite(encStart) ? encStart : -Infinity) <= end &&
-        (Number.isFinite(encEnd) ? encEnd : Infinity) >= start
-    }),
+    // Overlap, not containment: the ED encounter typically starts before the
+    // episode opens (triage precedes the positive screen that opens it).
+    episodeEncounters: (slice.encounters ?? []).filter(
+      e => !!latestEpisode && !isRetracted(e) && overlaps(spanOf(e), spanOf(latestEpisode)),
+    ),
   }
 }
 
@@ -453,11 +444,8 @@ function dischargeDispositionCodes(encounter: EncounterResource): string[] {
  */
 export const CARING_CONTACT_WINDOW_DAYS = 30
 
-function sentWithin(messages: CommunicationResource[], from: number, windowMs: number): boolean {
-  return messages.some(c => {
-    const n = timeOf(c.sent)
-    return Number.isFinite(n) && n >= from && n <= from + windowMs
-  })
+function sentWithin(messages: CommunicationResource[], from: RecordMoment, windowMs: number): boolean {
+  return messages.some(c => isWithin(momentOf(c.sent), from, windowMs))
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -472,16 +460,8 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
   'Has A Positive Screen': ctx => ctx.positiveScreens.length > 0,
   'Positive Screen Assessed Within 24 Hours': ctx => {
     // Tie-break: the most recent positive screen in the period is the index.
-    const index = ctx.positiveScreens
-      .map(o => timeOf(observationEffective(o)))
-      .filter(Number.isFinite)
-      .sort((a, b) => a - b)
-      .pop()
-    if (index === undefined) return false
-    return ctx.assessments.some(a => {
-      const n = timeOf(observationEffective(a))
-      return Number.isFinite(n) && n >= index && n <= index + 24 * HOUR_MS
-    })
+    const index = latestMoment(ctx.positiveScreens.map(effectiveMoment).filter(m => m !== undefined))
+    return !!index && ctx.assessments.some(a => isWithin(effectiveMoment(a), index, 24 * HOUR_MS))
   },
 
   // ── Shared episode cohort ──
@@ -494,11 +474,8 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
   // so measuring it would measure the cache rather than the care.
   'Risk Tier Documented During Episode': ctx => {
     if (!ctx.latestEpisode) return false
-    const { start, end } = episodePeriod(ctx.latestEpisode)
-    return ctx.riskConcepts.some(o => {
-      const n = timeOf(observationEffective(o))
-      return Number.isFinite(n) && n >= start && n <= end
-    })
+    const episode = spanOf(ctx.latestEpisode)
+    return ctx.riskConcepts.some(o => isInside(effectiveMoment(o), episode))
   },
 
   // ── Shared post-discharge index ──
@@ -515,8 +492,8 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
     // dashboard and the published measure disagreed on every demo safety plan.
     // `created` is when the record was written, not when the plan took effect.
     return ctx.safetyPlans.some(p => {
-      const at = timeOf((p as { period?: { start?: string } }).period?.start)
-      return Number.isFinite(at) && at <= index
+      const from = momentOf((p as { period?: { start?: string } }).period?.start)
+      return !!from && from.first <= index.first
     })
   },
   'Patient Copy Of Safety Plan Documented': ctx => {
@@ -524,7 +501,7 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
     return ctx.documents.some(
       d =>
         conformsTo(d, PACKET_PROFILE) &&
-        inPeriod(ctx, timeOf((d as { date?: string }).date)) &&
+        isInside(momentOf((d as { date?: string }).date), ctx.reporting) &&
         contentItemCodes(d).includes('safety-plan-copy'),
     )
   },
@@ -536,13 +513,12 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
   // separately, not part of this numerator.
   'Lethal Means Counseling During Episode': ctx => {
     if (!ctx.latestEpisode) return false
-    const { start, end } = episodePeriod(ctx.latestEpisode)
+    const episode = spanOf(ctx.latestEpisode)
     return ctx.procedures.some(p => {
       if (!conformsTo(p, LETHAL_MEANS_PROFILE)) return false
       if ((p as { status?: string }).status !== 'completed') return false
       const r = p as { performedDateTime?: string; performedPeriod?: { start?: string } }
-      const n = timeOf(r.performedDateTime ?? r.performedPeriod?.start)
-      return Number.isFinite(n) && n >= start && n <= end
+      return isInside(momentOf(r.performedDateTime ?? r.performedPeriod?.start), episode)
     })
   },
 
@@ -575,10 +551,10 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
   // MeasureReport cannot disagree about what "kept within N days" means.
   'Follow Up Visit Within 7 Days': ctx =>
     ctx.indexTransition !== undefined &&
-    attendedWithinDays(ctx.appointments, new Date(ctx.indexTransition).toISOString(), 7),
+    attendedWithinDays(ctx.appointments, ctx.indexTransition.value, 7),
   'Follow Up Visit Within 30 Days': ctx =>
     ctx.indexTransition !== undefined &&
-    attendedWithinDays(ctx.appointments, new Date(ctx.indexTransition).toISOString(), 30),
+    attendedWithinDays(ctx.appointments, ctx.indexTransition.value, 30),
 
   // ── Measure 6: caring contact adherence ──
   // The opt-out exclusion is why caring-contact-opt-out exists on the profile:
@@ -622,8 +598,7 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
     if (!pair) return false
     const interval = applicableIntervalDays(pair)
     if (interval === undefined) return false
-    const gapDays = (pair.latest - pair.preceding) / DAY_MS
-    return gapDays <= interval
+    return daysBetween(pair.preceding, pair.latest) <= interval
   },
 }
 
@@ -634,25 +609,28 @@ const CRITERIA: Record<string, (ctx: Ctx) => boolean> = {
  * One visit can record two risk levels at one instant, and a server may list
  * them in either order. So a single instant is no interval at all, and where the
  * assessments the clock started from share a time, the highest tier is the one
- * that applied. The CQL states the same two rules.
+ * that applied. A date with no time on that same day could be the later of the
+ * two, so it is read as sharing the time. The CQL states the same rules.
  */
 function assessmentPair(
   ctx: Ctx,
-): { preceding: number; latest: number; precedingTier: string | undefined } | undefined {
-  const dated = ctx.riskConcepts
-    .map(o => ({ at: timeOf(observationEffective(o)), tier: recordedTier(o) }))
-    .filter(a => inPeriod(ctx, a.at))
-  const latest = Math.max(...dated.map(a => a.at))
-  const earlier = dated.filter(a => a.at < latest)
-  if (earlier.length === 0) return undefined
-  const preceding = Math.max(...earlier.map(a => a.at))
+): { preceding: RecordMoment; latest: RecordMoment; precedingTier: string | undefined } | undefined {
+  const dated = ctx.riskConcepts.flatMap(o => {
+    const at = effectiveMoment(o)
+    return at && isInside(at, ctx.reporting) ? [{ at, tier: recordedTier(o) }] : []
+  })
+  const latest = latestMoment(dated.map(a => a.at))
+  if (!latest) return undefined
+  const earlier = dated.filter(a => isBefore(a.at, latest))
+  const preceding = latestMoment(earlier.map(a => a.at))
+  if (!preceding) return undefined
   return {
     preceding,
     latest,
     // Read off the EARLIER assessment: the interval a site owed is the one that
     // applied when the clock started, not the patient's tier today.
     precedingTier: earlier
-      .filter(a => a.at === preceding)
+      .filter(a => !isBefore(a.at, preceding))
       .map(a => a.tier)
       .sort((a, b) => tierRank(b) - tierRank(a))[0],
   }
