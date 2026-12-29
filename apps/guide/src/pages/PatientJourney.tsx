@@ -21,9 +21,9 @@
  *   - the stage-to-stage TRIGGERS, as a "how this stage hands off" drawer
  *     under each stage's list — they are catalogue prose about transitions the
  *     IG has not yet machine-encoded, and nowhere else says them;
- *   - the Zero Suicide alignment, as a closing paragraph rather than a tinted
- *     callout above the list — it is context, not a caveat, and it was pushing
- *     the first tool below the fold.
+ *   - the Zero Suicide alignment, as a closing link: the mapping has a page of
+ *     its own (ZeroSuicide.tsx) since 2026-12-29, which also carries the notice
+ *     that the Institute has not reviewed it.
  *
  * ── Rules this page is written against ──────────────────────────────────────
  *
@@ -188,12 +188,8 @@ export function PatientJourney() {
       })}
 
       <p className="tools-index__zero-suicide">
-        SPiER&rsquo;s {STAGES.length} technical stages are a FHIR-native instantiation of the workflow layers
-        of the{' '}
-        <a href="https://zerosuicide.edc.org/" target="_blank" rel="noopener noreferrer">Zero Suicide</a>{' '}
-        framework: stages 1&ndash;3 model <em>Identify</em>, stage 4 <em>Engage</em>, stages 5&ndash;6{' '}
-        <em>Transition</em>, stage 7 <em>Treat</em> and stage 8 <em>Improve</em>. Its organizational layers
-        (<em>Lead</em>, <em>Train</em>) are outside an EHR pathway&rsquo;s scope.
+        Using the Zero Suicide framework? See{' '}
+        <Link to="/guide/pathway/zero-suicide">how these {STAGES.length} stages fit its elements</Link>.
       </p>
     </div>
   )

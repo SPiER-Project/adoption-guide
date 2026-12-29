@@ -2,7 +2,10 @@
 
 **Decided:** 2026-07 (the stage-tiles restructure; source spec transcribed in
 [`reference/ssc-stage-tiles-question-set.md`](../reference/ssc-stage-tiles-question-set.md)).
-**Rule, as published:** Zero Suicide ↔ SPiER mapping (the two tables). Status:
+**Published at:** the Adoption Guide's
+[SPiER and Zero Suicide](https://guide.thespierproject.org/#/guide/pathway/zero-suicide)
+page (the two tables). It was an IG page until 2026-12-29, when it moved because
+it carries no conformance content; its old address redirects. Status:
 draft for Zero Suicide Institute review, not yet reviewed.
 
 ## Why a mapping page exists at all
@@ -58,8 +61,8 @@ cadence — is Zero Suicide's territory, not SPiER's.
 All eight stages have a published PlanDefinition; how far each stage's actions
 are modelled varies. Three actions are code-less placeholder
 ActivityDefinitions ([`placeholder-activitydefinitions.md`](placeholder-activitydefinitions.md)),
-and per-tool build status is tracked in GitHub milestones rather than on the
-IG page, so the page never states a build claim that can go stale.
+and per-tool build status is tracked in GitHub milestones rather than on that
+page, so the page never states a build claim that can go stale.
 
 ## What would reopen it
 

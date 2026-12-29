@@ -40,7 +40,7 @@ the artifacts.
 | Know what conforming to SPiER means | [Conformance](conformance.html) |
 | Run the pathway as a protocol | [Care Pathway](care-pathway.html) |
 | Understand the model and the clinical terms | [Reading the artifacts](how-to-read.html) |
-| See how the pathway relates to Zero Suicide | [Zero Suicide ↔ SPiER mapping](zero-suicide-mapping.html) |
+| See how the pathway relates to Zero Suicide | [SPiER and Zero Suicide](https://guide.thespierproject.org/#/guide/pathway/zero-suicide), in the Adoption Guide |
 | See what changed since you last looked | [Change Log](change-log.html) |
 | Browse everything | [Artifacts](artifacts.html), in eight groups |
 

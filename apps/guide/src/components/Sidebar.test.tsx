@@ -252,6 +252,7 @@ describe('the sidebar groups the guide by the reader’s question', () => {
     // …unless it has a row of its own, nested under its section.
     ['/guide/pathway/emergency-department', 'Emergency'],
     ['/guide/pathway/inpatient', 'Inpatient'],
+    ['/guide/pathway/zero-suicide', 'Zero Suicide'],
   ])('lights exactly one row on %s, and it is %s', (path, label) => {
     renderAt(path)
     const guideNav = screen.getByRole('navigation', { name: 'Guide' })

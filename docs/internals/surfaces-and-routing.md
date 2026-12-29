@@ -42,12 +42,14 @@ subsection rules below.
 reachable but should not be a sidebar row or a pager step is declared as a
 **`subsections` entry** on its owning section, whose `path` is the FULL
 sub-path (`tools/readiness`, never `readiness`) because both gates build
-`/guide/${path}`. Three exist. Adoption Readiness renders one row per catalogued
+`/guide/${path}`. Adoption Readiness renders one row per catalogued
 instrument entirely from the catalog, so it is a view of Tools rather than a
 peer of it; The published protocol (`pathway/protocol`, 2026-09-20) is the
 Care Pathway's artifact rendered in full — spine, gates, provenance, JSON — for
 the implementer, while `/guide/pathway` itself explains what a pathway does and
-lets a reader try one (adoption-guide UX audit §4.2); and the tool page
+lets a reader try one (adoption-guide UX audit §4.2); SPiER and Zero Suicide
+(`pathway/zero-suicide`, 2026-12-29) maps the stages onto that framework and
+came from the IG; and the tool page
 (`tools/:toolRef`, 2026-09-20, audit §4.3) is one page per catalogued tool with
 its form in front. A subsection gets the drill-in header from
 `resolveGuidePath`, which checks subsections BEFORE sections because both

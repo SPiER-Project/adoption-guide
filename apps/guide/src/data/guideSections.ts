@@ -229,6 +229,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       { path: 'pathway/protocol', label: 'The published protocol' },
       { path: 'pathway/emergency-department', label: 'In the emergency department', nav: 'Emergency' },
       { path: 'pathway/inpatient', label: 'In inpatient psychiatric care', nav: 'Inpatient' },
+      // Not a setting: how the stages sit in a framework the reader may already
+      // use. It was an IG page until 2026-12-29 and had a menu entry there.
+      { path: 'pathway/zero-suicide', label: 'SPiER and Zero Suicide', nav: 'Zero Suicide' },
     ],
   },
   // `wide`: two catalogue tables.

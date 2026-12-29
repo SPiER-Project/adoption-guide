@@ -399,6 +399,10 @@ publisher's QA does not.
 `<h2>`, and 2.3.5's WCAG check fails a page whose content puts a `#` or `##`
 beside it. A leading `#` that repeats the page title is redundant. Drop it.
 
+⚠️ **An IG page that leaves for the guide leaves a redirect.** Its address was
+published. Add it to `scripts/lib/ig-redirects.mjs`; `deploy.yml` writes the
+redirect into the published copy, and refuses if the IG still has the page.
+
 ⚠️ **A change an implementer would notice gets a line in
 `ig/input/pagecontent/change-log.md`, in the same PR.** The version stays `0.1.0`
 until a first numbered release, so that page is the only way a reader can tell

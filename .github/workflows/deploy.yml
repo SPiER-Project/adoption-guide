@@ -358,6 +358,7 @@ jobs:
           mkdir -p dist/ig
           cp -r ig/output/. dist/ig/
           node scripts/add-ig-notice.mjs dist/ig
+          node scripts/add-ig-redirects.mjs dist/ig
 
       # ── Publish the combined site ─────────────────────────────────────────
       - name: Upload artifact

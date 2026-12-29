@@ -54,6 +54,7 @@ const CarePathway = lazy(() => import('./pages/CarePathway').then(m => ({ defaul
 const CarePathwayProtocol = lazy(() => import('./pages/CarePathwayProtocol').then(m => ({ default: m.CarePathwayProtocol })))
 const EmergencyDepartmentPathway = lazy(() => import('./pages/EmergencyDepartmentPathway').then(m => ({ default: m.EmergencyDepartmentPathway })))
 const InpatientPathway = lazy(() => import('./pages/InpatientPathway').then(m => ({ default: m.InpatientPathway })))
+const ZeroSuicide = lazy(() => import('./pages/ZeroSuicide').then(m => ({ default: m.ZeroSuicide })))
 const PatientJourney = lazy(() => import('./pages/PatientJourney').then(m => ({ default: m.PatientJourney })))
 const DataDictionary = lazy(() => import('./pages/DataDictionary').then(m => ({ default: m.DataDictionary })))
 const CdsServiceGuide = lazy(() => import('./pages/CdsServiceGuide').then(m => ({ default: m.CdsServiceGuide })))
@@ -149,6 +150,7 @@ function AppRoutes() {
                 two in agreement. */}
             <Route path="pathway/emergency-department" element={<EmergencyDepartmentPathway />} />
             <Route path="pathway/inpatient" element={<InpatientPathway />} />
+            <Route path="pathway/zero-suicide" element={<ZeroSuicide />} />
             {/* ⚠️ Declared in this exact `<Route path="x" element={<Comp />}>`
                 form on purpose: check-guide-boundary.mjs reads the route table to
                 find each section's component, and a different shape would make it
