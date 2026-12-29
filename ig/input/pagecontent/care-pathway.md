@@ -143,6 +143,15 @@ stated once, here. The emergency department pathway reaches the inpatient one
 as a step: its admission action's `definitionCanonical` is the inpatient
 PlanDefinition, which is how an engine applies one protocol from inside another.
 
+Each setting says which patients a step is for:
+
+- **After a positive screen:** the step carries the same condition as the
+  assessment step above.
+- **Clinical judgment or local policy**, such as admission: the step carries
+  `requiredBehavior` `could`, so an engine offers it and does not order it.
+- **At high or imminent risk:** the inpatient per-shift reassessment.
+- **Every patient:** a step with none of these, such as screening.
+
 ### Related artifacts
 
 - [SPiERReassessmentSchedule](PlanDefinition-SPiERReassessmentSchedule.html):

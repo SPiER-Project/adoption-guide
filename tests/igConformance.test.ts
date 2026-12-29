@@ -222,8 +222,13 @@ describe('a stage is a menu, not an order set', () => {
 })
 
 describe('an engine can evaluate the published conditions', () => {
-  it('finds the two plans that carry conditions', () => {
-    expect(PLANS.map(p => p.id).sort()).toEqual(['SPiERReassessmentSchedule', 'SPiERSuicideSaferCarePathway'])
+  it('finds the four plans that carry conditions', () => {
+    expect(PLANS.map(p => p.id).sort()).toEqual([
+      'SPiEREDSuicideCarePathway',
+      'SPiERInpatientSuicideCarePathway',
+      'SPiERReassessmentSchedule',
+      'SPiERSuicideSaferCarePathway',
+    ])
   })
 
   it.each(PLANS.map(p => [p.id, p] as const))('%s declares every variable it uses', (_id, plan) => {
@@ -255,6 +260,44 @@ describe('an engine can evaluate the published conditions', () => {
     expect(branchesFor(pathway, episodeAt(tier))).toEqual(tier === 'no-risk' ? [] : [tier])
     expect(branchesFor(schedule, episodeAt(tier))).toEqual(['low', 'moderate', 'high'].includes(tier) ? [tier] : [])
     expect(branchesFor(pathway, bundle())).toEqual([])
+  })
+
+  describe('a setting pathway says which patients each step is for', () => {
+    const setting = (id: string) => PLANS.find(p => p.id === id)!
+    const gate = actionsOf(setting('SPiERSuicideSaferCarePathway').action).find(a => a.id === 'assess-risk')!.condition![0].expression.expression
+    const gatedOnScreen = (plan: Plan) =>
+      actionsOf(plan.action).filter(a => a.condition?.some(c => c.expression.expression === gate)).map(a => a.id)
+    /** Steps an engine orders for every patient: no condition or `could` on the step or above it. */
+    const forEveryone = (actions: Action[] = []): (string | undefined)[] =>
+      actions.flatMap(a => (a.condition || a.requiredBehavior === 'could' ? [] : [a.id, ...forEveryone(a.action)]))
+
+    it('in the emergency department, only screening is for every patient', () => {
+      const ed = setting('SPiEREDSuicideCarePathway')
+      expect(forEveryone(ed.action)).toEqual(['ed-screen-at-triage', 'ed-administer-asq', 'ed-administer-cssrs-screener'])
+      expect(gatedOnScreen(ed)).toEqual(['ed-immediate-safety', 'ed-assess', 'ed-while-in-department', 'ed-discharge', 'ed-follow-up'])
+      expect(actionsOf(ed.action).find(a => a.id === 'ed-admit-or-transfer')?.requiredBehavior).toBe('could')
+    })
+
+    it('in inpatient care, the full assessment and the per-shift reassessment are not', () => {
+      const inpatient = setting('SPiERInpatientSuicideCarePathway')
+      expect(gatedOnScreen(inpatient)).toEqual(['inpatient-admission-assessment'])
+      expect(forEveryone(inpatient.action)).toEqual([
+        'inpatient-admission-screen', 'inpatient-administer-cssrs-screener',
+        'inpatient-during-stay', 'inpatient-universal-precautions', 'inpatient-physician-evaluation',
+        'inpatient-safety-planning', 'inpatient-lethal-means', 'inpatient-safety-plan',
+        'inpatient-active-treatment',
+        'inpatient-discharge', 'inpatient-discharge-reassessment', 'inpatient-cosigned-plan',
+        'inpatient-means-confirmation', 'inpatient-discharge-packet',
+        'inpatient-transition', 'inpatient-follow-up-appointment',
+      ])
+    })
+
+    it('per-shift reassessment applies at high and imminent risk only', () => {
+      const step = actionsOf(setting('SPiERInpatientSuicideCarePathway').action).find(a => a.id === 'inpatient-per-shift-reassessment')!
+      const applies = (episode: object) => holds(step.condition![0].expression.expression, { episode })
+      expect(RISK_TIERS.map(t => t.code).filter(tier => applies(episodeAt(tier)))).toEqual(['high', 'imminent'])
+      expect(applies(bundle())).toBe(false)
+    })
   })
 
   describe('the positive-screen gate', () => {
