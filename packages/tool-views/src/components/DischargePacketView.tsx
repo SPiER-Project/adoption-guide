@@ -59,7 +59,7 @@ function consentSummary(consent: ConsentResource): string {
   return [
     consentDecision(consent) === 'deny' ? 'sharing declined' : 'sharing permitted',
     who ? `recipient ${who}` : null,
-    recorded ? `recorded ${isoDay(recorded)}` : null,
+    recorded ? `recorded ${formatDate(recorded)}` : null,
   ]
     .filter(Boolean)
     .join(' · ')

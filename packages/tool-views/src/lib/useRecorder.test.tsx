@@ -293,3 +293,41 @@ describe('when a discharge packet was assembled', () => {
     expect(screen.getByText(/Jul 20, 2026/)).toBeTruthy()
   })
 })
+
+/** Same evening in New York, for the same reason as the packet above. */
+describe('when a sharing decision was recorded', () => {
+  beforeEach(() => {
+    vi.stubEnv('TZ', 'America/New_York')
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-07-21T01:30:00Z') })
+    addArtifact.mockResolvedValue(LANDED)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
+
+  const recordedAt = () => screen.getByLabelText<HTMLInputElement>('Recorded at')
+  const written = (n: number) =>
+    addArtifact.mock.calls[n][0] as { dateTime?: string; provision?: { period?: { start?: string } } }
+
+  it('is the time entered, and takes effect on the clinician\'s day', async () => {
+    render(tree(SharingConsentView))
+    expect(recordedAt().value).toBe('2026-07-20T21:30')
+    fireEvent.change(recordedAt(), { target: { value: '2026-07-20T20:45' } })
+    submit()
+    await waitFor(() => expect(success()).not.toBeNull())
+    expect(written(0).dateTime).toBe('2026-07-21T00:45:00.000Z')
+    expect(written(0).provision?.period?.start).toBe('2026-07-20')
+  })
+
+  it('dates a second decision from the same open form after the first', async () => {
+    render(tree(SharingConsentView))
+    submit()
+    await waitFor(() => expect(success()).not.toBeNull())
+    vi.setSystemTime(new Date('2026-07-21T01:30:20Z'))
+    submit()
+    await waitFor(() => expect(addArtifact).toHaveBeenCalledTimes(2))
+    expect(written(0).dateTime).toBe('2026-07-21T01:30:00.000Z')
+    expect(written(1).dateTime).toBe('2026-07-21T01:30:20.000Z')
+  })
+})

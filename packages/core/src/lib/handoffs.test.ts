@@ -454,6 +454,56 @@ describe('information-sharing consent (TL-032)', () => {
     expect(currentSharingConsent([])).toBeUndefined()
   })
 
+  // Asserted in both orders: a chart keeps records in the order they were
+  // written, so a refusal is listed after the permit it answers.
+  const governs = (a: ConsentResource, b: ConsentResource) => [
+    currentSharingConsent([a, b])?.id,
+    currentSharingConsent([b, a])?.id,
+  ]
+  const recorded = (id: string, dateTime: string, decision: string, deniedActor?: string) =>
+    buildSharingConsent({
+      id,
+      patientId: 'patient-005',
+      dateTime,
+      decision,
+      recipient: 'Riverside Behavioral Health',
+      deniedActor,
+    })
+
+  it('lets a refusal govern when nothing says which came later', () => {
+    const noon = '2026-07-20T12:00:00Z'
+    expect(governs(recorded('yes', noon, 'permit'), recorded('no', noon, 'deny'))).toEqual(['no', 'no'])
+    // A date with no time could be any time that day.
+    expect(
+      governs(recorded('yes', '2026-07-20T15:00:00Z', 'permit'), recorded('no', '2026-07-20', 'deny')),
+    ).toEqual(['no', 'no'])
+  })
+
+  it('lets a permit govern once it is certainly the later decision', () => {
+    const refusal = recorded('no', '2026-07-20T12:00:00Z', 'deny')
+    expect(governs(refusal, recorded('yes', '2026-07-20T12:01:00Z', 'permit'))).toEqual(['yes', 'yes'])
+    expect(
+      governs(recorded('no', '2026-07-19', 'deny'), recorded('yes', '2026-07-20T15:00:00Z', 'permit')),
+    ).toEqual(['yes', 'yes'])
+  })
+
+  it('compares instants, not their spelling', () => {
+    // 16:00-04:00 is 20:00Z, after 18:00Z, and sorts before it as text.
+    expect(
+      governs(
+        recorded('yes', '2026-07-20T18:00:00Z', 'permit'),
+        recorded('no', '2026-07-20T16:00:00-04:00', 'deny'),
+      ),
+    ).toEqual(['no', 'no'])
+  })
+
+  it('keeps the exclusions when two permits tie', () => {
+    const noon = '2026-07-20T12:00:00Z'
+    expect(
+      governs(recorded('open', noon, 'permit'), recorded('limited', noon, 'permit', 'Aunt Ruth')),
+    ).toEqual(['limited', 'limited'])
+  })
+
   it('records excluded content categories as a SECOND nested deny', () => {
     // Not folded into the actor deny: criteria within one provision are ANDed,
     // so "deny this category" and "deny this person" in the same provision would
