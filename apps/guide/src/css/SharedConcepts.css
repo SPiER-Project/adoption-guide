@@ -161,9 +161,3 @@
 .dd-fidelity-rows li + li {
   margin-top: var(--space-1);
 }
-
-.dd-fidelity-map {
-  display: inline-block;
-  font: var(--type-caption);
-  margin-top: var(--space-1);
-}

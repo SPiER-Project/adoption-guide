@@ -51,7 +51,7 @@ The instruments named on the steps by `definitionCanonical`,
 [AdministerPHQ9](ActivityDefinition-AdministerPHQ9.html) and
 [AdministerCSSRSScreener](ActivityDefinition-AdministerCSSRSScreener.html),
 are the **demonstrated realization**, the pair SPiER ships end to end, not the
-requirement: any instrument with a published crosswalk into
+requirement: any instrument whose result you translate into
 `SPiERSuicideRiskTier` satisfies the same step, and each step says so in its
 own `action.documentation`. Two details are load-bearing: the assessment
 variant is the **C-SSRS Screener with Triage Points**, the one form that

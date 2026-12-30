@@ -2,7 +2,8 @@
  * Promises the IG makes that SUSHI and the validator do not hold it to: a reader
  * can search for what a role serves, an activity makes the task its profile
  * accepts, a record can be corrected, an engine can evaluate the published
- * conditions, and no published text uses SPiER's internal tool numbers.
+ * conditions, no published text uses SPiER's internal tool numbers, and every
+ * published value set is used by something.
  */
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -348,5 +349,44 @@ describe('an engine can evaluate the published conditions', () => {
       expect(opens({ concepts: [concept('NEG'), concept('POS')] })).toBe(true)
       expect(opens({ concepts: [concept('POS'), concept('NEG')] })).toBe(true)
     })
+  })
+})
+
+/* ─── Value sets ────────────────────────────────────────────── */
+
+/**
+ * A value set has an effect only where something points at it. Thirteen that
+ * nothing pointed at were published until 2026-12-30, some saying they triggered
+ * a stage, and a reader takes everything in a specification to matter. The
+ * ImplementationGuide lists every artifact, so being named there is not a use.
+ */
+describe('every published value set is used', () => {
+  const IG_INPUT = resolve(__dirname, '../ig/input')
+  const filesUnder = (dir: string, ext: string) =>
+    readdirSync(resolve(IG_INPUT, dir), { recursive: true, encoding: 'utf8' })
+      .filter(f => f.endsWith(ext))
+      .map(f => readFileSync(resolve(IG_INPUT, dir, f), 'utf8'))
+  const documents = [
+    ...readdirSync(GENERATED)
+      .filter(f => f.endsWith('.json') && !f.startsWith('ImplementationGuide-'))
+      .map(f => readFileSync(resolve(GENERATED, f), 'utf8')),
+    ...filesUnder('resources', '.json'),
+    ...filesUnder('cql', '.cql'),
+  ]
+  const urls = documents
+    .filter(text => text.startsWith('{'))
+    .map(text => JSON.parse(text) as { resourceType: string; url: string })
+    .filter(doc => doc.resourceType === 'ValueSet')
+    .map(doc => doc.url)
+
+  it('reads real value sets', () => {
+    expect(urls.length).toBeGreaterThan(15)
+  })
+
+  it.each(urls)('%s', url => {
+    // One id can begin another (`cams-ssf` / `cams-ssf-…`), so match the whole of it.
+    const named = new RegExp(`${url.replace(/[.]/g, '\\.')}(?![\\w-])`)
+    const users = documents.filter(text => named.test(text) && !text.includes(`"url": "${url}"`))
+    expect(users.length, 'nothing published refers to this value set: remove it, or bind it').toBeGreaterThan(0)
   })
 })

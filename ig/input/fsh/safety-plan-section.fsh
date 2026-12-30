@@ -13,8 +13,7 @@
 // ⚠️ DO NOT mint a LOINC code for a section. Seven were asserted here once and
 // documented as verified: six did not exist, and `81344-4` is real but means
 // "healthcare agent authority to inspect and disclose …", so it validated
-// cleanly for months while meaning something else (issue #220). Every use below
-// is tagged #no-standard-binding via coding-verification-status.
+// cleanly for months while meaning something else (issue #220).
 
 CodeSystem: SafetyPlanSectionCodes
 Id: safety-plan-section

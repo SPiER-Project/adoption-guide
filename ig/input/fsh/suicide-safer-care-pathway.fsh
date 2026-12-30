@@ -83,7 +83,7 @@
 // TO CONFIRM with a clinician (docs/decisions/pathway-not-encoded.md, §
 // "Provisional: the imminent tier"): that this is the right first action, that
 // the high-risk obligations still follow it, and that an acute positive ASQ
-// belongs at this tier at all (crosswalk-asq.fsh, still PENDING sign-off).
+// belongs at this tier at all (ig/drafts/ConceptMap-ASQDispositionToRiskTier.json, PENDING sign-off).
 //
 // The Care Pathway IG page (ig/input/pagecontent/care-pathway.md) states all
 // three as pending, from page copy — not from this artifact.
@@ -169,7 +169,7 @@ Usage: #definition
   // guide, because a partner reads the artifact.
   * documentation[+].type = #documentation
   * documentation[=].label = "Transportability"
-  * documentation[=].display = "This step is satisfied by ANY instrument that feeds the SPiER concept layer: a suicide-risk result on LOINC 93374-7 valued from SPiERSuicideRiskTier, or a screen whose result crosswalks into it (ASQ, PSS-3, SBQ-R, the C-SSRS screener itself). The PHQ-9 named below is the realization SPiER demonstrates end to end, not the requirement."
+  * documentation[=].display = "This step is satisfied by ANY instrument that feeds the SPiER concept layer: a suicide-risk result on LOINC 93374-7 valued from SPiERSuicideRiskTier, or a screen the site translates into it (ASQ, PSS-3, SBQ-R, the C-SSRS screener itself). The PHQ-9 named below is the realization SPiER demonstrates end to end, not the requirement."
   * documentation[=].resource = "http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs"
   // The diagram shows three parallel entry points feeding one gate. Only the
   // universal screen is a machine-detectable event, so the other two are
@@ -311,7 +311,7 @@ Usage: #definition
   * code[+] = SPiERPathwayStage#define-risk-picture "Define the Risk Picture"
   * documentation[+].type = #documentation
   * documentation[=].label = "Instrument-agnostic branch"
-  * documentation[=].display = "The branch reads the harmonized tier, never an instrument's native result. Any instrument with a published crosswalk into SPiERSuicideRiskTier lands the patient in the same group and therefore owes the same obligations."
+  * documentation[=].display = "The branch reads the harmonized tier, never an instrument's native result. Any instrument translated into SPiERSuicideRiskTier lands the patient in the same group and therefore owes the same obligations."
   * documentation[=].resource = "http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs"
 
   // ── Low ──

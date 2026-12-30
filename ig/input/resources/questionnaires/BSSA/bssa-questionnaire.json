@@ -68,13 +68,7 @@
     {
       "system": "http://thespierproject.org/fhir/CodeSystem/bssa-panel",
       "code": "bssa",
-      "display": "Brief Suicide Safety Assessment (BSSA) panel",
-      "extension": [
-        {
-          "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-          "valueCode": "no-standard-binding"
-        }
-      ]
+      "display": "Brief Suicide Safety Assessment (BSSA) panel"
     }
   ],
   "item": [
@@ -130,10 +124,7 @@
                 {
                   "system": "http://thespierproject.org/fhir/CodeSystem/bssa-item",
                   "code": "current-ideation",
-                  "display": "Current suicidal ideation (right now)",
-                  "extension": [
-                    { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-                  ]
+                  "display": "Current suicidal ideation (right now)"
                 }
               ],
               "answerOption": [
@@ -160,10 +151,7 @@
                 {
                   "system": "http://thespierproject.org/fhir/CodeSystem/bssa-item",
                   "code": "suicide-plan",
-                  "display": "Has a suicide plan",
-                  "extension": [
-                    { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-                  ]
+                  "display": "Has a suicide plan"
                 }
               ],
               "answerOption": [
@@ -189,10 +177,7 @@
                 {
                   "system": "http://thespierproject.org/fhir/CodeSystem/bssa-item",
                   "code": "intent-scale",
-                  "display": "Intent to die (0–10 self-rating)",
-                  "extension": [
-                    { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-                  ]
+                  "display": "Intent to die (0–10 self-rating)"
                 }
               ],
               "extension": [
@@ -227,10 +212,7 @@
                 {
                   "system": "http://thespierproject.org/fhir/CodeSystem/bssa-item",
                   "code": "past-suicide-attempt",
-                  "display": "History of suicide attempt",
-                  "extension": [
-                    { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-                  ]
+                  "display": "History of suicide attempt"
                 }
               ],
               "answerOption": [
@@ -367,10 +349,7 @@
             {
               "system": "http://thespierproject.org/fhir/CodeSystem/bssa-item",
               "code": "needs-help-to-be-safe",
-              "display": "Reports needing help to stay safe",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-              ]
+              "display": "Reports needing help to stay safe"
             }
           ],
           "answerOption": [
@@ -397,10 +376,7 @@
             {
               "system": "http://loinc.org",
               "code": "93374-7",
-              "display": "Suicide risk level",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "verified" }
-              ]
+              "display": "Suicide risk level"
             }
           ],
           "answerOption": [

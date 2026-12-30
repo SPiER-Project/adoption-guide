@@ -101,7 +101,7 @@ and was false. See [`docs/internals/README.md`](README.md).
   sources** inside `ig/`, and the rule is about them: `ig/input/fsh/` (compiled
   by SUSHI) is canonical for CodeSystems, ValueSets, profiles and definitions;
   `ig/input/resources/questionnaires/` holds the 18 hand-authored
-  Questionnaires, 2 CarePlan templates and one ValueSet (`ASQ/yes-no.json`),
+  Questionnaires, and 2 CarePlan templates,
   which SUSHI never reads. ⚠️ **No CodeSystems live in the JSON tree** — this
   paragraph said "and the few local CodeSystems with no FSH counterpart" until
   2026-09-18, describing a category of exception that no longer exists and

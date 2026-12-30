@@ -33,19 +33,19 @@ const onRiskLoinc = (system: string, code: string, extra: Record<string, unknown
     ...extra,
   })
 
-/* ─── The threshold maps, held equal to the published FML ─────── */
+/* ─── The threshold maps, held equal to the FML ─────── */
 
 /**
- * The `tgt.value` rules of a published threshold map, as predicates.
+ * The `tgt.value` rules of a threshold map, as predicates.
  *
- * ⚠️ This evaluates the `.fml` file the IG publishes, so a cut-off changed there
+ * ⚠️ This evaluates the `.fml` file itself, so a cut-off changed there
  * fails here — the same contract `stanleyBrown.parity.test.ts` holds for the
  * CarePlan map. It understands only the comparison forms these two maps use and
  * THROWS on anything else, rather than skipping a rule it cannot read: a parser
  * that skips is a gate that passes while checking nothing (#232).
  */
 function fmlTierRules(file: string): Array<{ tier: string; holds: (v: number) => boolean }> {
-  const text = readFileSync(join(REPO, 'ig/input/resources/maps', file), 'utf8')
+  const text = readFileSync(join(REPO, 'ig/drafts', file), 'utf8')
   const rules = [...text.matchAll(/where \(([^)]*)\) -> tgt\.value = create\('CodeableConcept'\) as tier, tier\.coding = c\('[^']+', '([^']+)'\)/g)].map(m => {
     const clauses = m[1].split(/\s+and\s+/).map(clause => {
       const c = /^v\s*(=|<|<=|>|>=)\s*(-?\d+)$/.exec(clause.trim())
@@ -71,7 +71,7 @@ function fmlTier(rules: ReturnType<typeof fmlTierRules>, v: number): string | un
   return hits[0]?.tier
 }
 
-describe('the threshold maps — the same answer as the published FML, for every score', () => {
+describe('the threshold maps — the same answer as the FML, for every score', () => {
   it('PHQ-9 item 9 matches PHQ9Item9ToSuicideRiskConcept.fml', () => {
     const rules = fmlTierRules('PHQ9Item9ToSuicideRiskConcept.fml')
     expect(rules.length).toBe(4)
@@ -86,10 +86,10 @@ describe('the threshold maps — the same answer as the published FML, for every
   })
 })
 
-/* ─── The crosswalked results, every published row ───────────── */
+/* ─── The crosswalked results, every row ───────────── */
 
-describe('a crosswalked result derives the tier its published ConceptMap states', () => {
-  const dir = join(REPO, 'packages/fhir-artifacts/generated')
+describe('a crosswalked result derives the tier its ConceptMap states', () => {
+  const dir = join(REPO, 'ig/drafts')
   const rows = readdirSync(dir)
     .filter(f => /^ConceptMap-.*\.json$/.test(f))
     .flatMap(f => {

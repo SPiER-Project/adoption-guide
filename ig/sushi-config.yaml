@@ -146,7 +146,7 @@ parameters:
   # here and the publisher will try to parse it as FHIR. Reference material goes
   # to `docs/instruments/`.
   #
-  # The two CarePlan templates and the ASQ yes/no ValueSet sit beside the
+  # The two CarePlan templates sit beside the
   # Questionnaires and come along as examples, which is correct: they are FHIR
   # resources the app ships.
   path-resource:
@@ -258,24 +258,14 @@ groups:
       - CodeSystem/sbqr-q3
       - CodeSystem/sbqr-q4
       - ValueSet/asq-result
-      - ValueSet/asq-result-positive
-      - ValueSet/bssa-disposition-elevated
       - ValueSet/bssa-disposition-vs
-      - ValueSet/bssa-symptom-vs
       - ValueSet/cams-disposition-vs
       - ValueSet/cams-driver-type-vs
       - ValueSet/cams-ssf-measure
-      - ValueSet/cams-ssf-overall-risk
       - ValueSet/cams-stabilization-plan-section
       - ValueSet/cams-therapeutic-worksheet-section
-      - ValueSet/cssrs-interval-item
       - ValueSet/cssrs-risk-level
-      - ValueSet/pss3-attempt-recency-vs
-      - ValueSet/pss3-result-positive
       - ValueSet/pss3-result-vs
-      - ValueSet/safet-protective-factor-vs
-      - ValueSet/safet-risk-factor-vs
-      - ValueSet/yes-no
       - CarePlan/cams-stabilization-careplan-example
       - CarePlan/ExampleCAMSStabilizationPlan
       - CarePlan/ExampleCAMSTherapeuticWorksheet
@@ -314,24 +304,15 @@ groups:
       - QuestionnaireResponse/ExampleSBQRResponse
   concept-layer:
     name: "Suicide-risk concept layer (Translate)"
-    description: "The instrument-agnostic risk tier every tool maps into — the concept Observation, its tier and domain vocabularies, and the ConceptMaps and StructureMaps that derive it."
+    description: "The instrument-agnostic risk tier the pathway and measures read: the concept Observation, its tier and domain vocabularies, and the map from the tier to LOINC."
     resources:
-      - StructureDefinition/coding-verification-status
       - StructureDefinition/spier-suicide-risk-concept
       - StructureDefinition/tier-derivation
-      - ConceptMap/ASQDispositionToRiskTier
-      - ConceptMap/BSSADispositionToRiskTier
-      - ConceptMap/CAMSOverallRiskToRiskTier
-      - ConceptMap/CSSRSRiskLevelToRiskTier
-      - ConceptMap/PSS3ResultToRiskTier
       - ConceptMap/SPiERRiskTierToLOINC
-      - CodeSystem/spier-coding-verification-status
       - CodeSystem/spier-concept-domain
       - CodeSystem/spier-suicide-risk-tier
       - CodeSystem/spier-tier-derivation
-      - ValueSet/spier-coding-verification-status-vs
       - ValueSet/spier-completed-act-status
-      - ValueSet/spier-concept-domain-vs
       - ValueSet/spier-plan-status
       - ValueSet/spier-result-status
       - ValueSet/spier-suicide-risk-tier-vs
@@ -408,7 +389,6 @@ groups:
       - CodeSystem/spier-outreach-prompt
       - CodeSystem/spier-referral-reason
       - CodeSystem/spier-withholding-basis
-      - ValueSet/spier-consent-category-vs
       - ValueSet/spier-handoff-content-vs
       - ValueSet/spier-outreach-outcome-vs
       - ValueSet/spier-outreach-prompt-vs
@@ -466,7 +446,7 @@ groups:
       - Task/ExampleReassessmentDueTask
   pathway:
     name: "The care pathway (Act)"
-    description: "The eight stage PlanDefinitions and the Suicide Safer Care Pathway drawn from them, the placeholder steps, and the tool-id, licensing and coding-verification metadata every ActivityDefinition carries."
+    description: "The eight stage PlanDefinitions and the Suicide Safer Care Pathway drawn from them, the placeholder steps, and the tool-id and licensing metadata every ActivityDefinition carries."
     resources:
       - ActivityDefinition/AdministerLocalRiskAssessment
       - PlanDefinition/SPiERClarifyRiskStage
@@ -502,7 +482,6 @@ groups:
       - Measure/SPiERScreenToAssessment
       - Library/SPiERSuicideSaferCareMeasures
       - CodeSystem/spier-measure-group
-      - ValueSet/spier-measure-group-vs
       - Appointment/ExampleMeasuredFollowUpAppointment
       - Communication/ExampleMeasuredOutreachAttempt
       - MeasureReport/ExampleCaringContactAdherenceReportSummary
@@ -521,18 +500,6 @@ groups:
       - Practitioner/practitioner-1
       - RelatedPerson/support-person
 resources:
-  StructureMap/ASQResultToSuicideRiskConcept:
-    name: "ASQResultToSuicideRiskConcept"
-    groupingId: concept-layer
-  StructureMap/CSSRSRiskLevelToSuicideRiskConcept:
-    name: "CSSRSRiskLevelToSuicideRiskConcept"
-    groupingId: concept-layer
-  StructureMap/PHQ9Item9ToSuicideRiskConcept:
-    name: "PHQ9Item9ToSuicideRiskConcept"
-    groupingId: concept-layer
-  StructureMap/SBQRTotalScoreToSuicideRiskConcept:
-    name: "SBQRTotalScoreToSuicideRiskConcept"
-    groupingId: concept-layer
   StructureMap/StanleyBrownQRToCarePlan:
     name: "StanleyBrownQRToCarePlan"
     groupingId: safety-planning

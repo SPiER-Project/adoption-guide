@@ -60,7 +60,7 @@ describe('latestRiskConceptTier', () => {
 
   it('does not translate an INSTRUMENT-NATIVE result itself', () => {
     // Translating a native result (asq-screening-result, cams-ssf-overall-risk)
-    // is the published maps' job, done ONCE when the result is derived
+    // is the draft maps' job, done ONCE when the result is derived
     // (`riskConcept.ts`). A card that did it again would be a second crosswalk.
     // Asserted against a real scenario slice with its concepts removed, so the
     // test cannot certify the card against input the app never produces (the

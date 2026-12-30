@@ -130,16 +130,6 @@ Description: "All three possible outcomes of an ASQ screen."
 * include codes from system ASQResultCodes
 
 
-ValueSet: ASQResultPositive
-Id: asq-result-positive
-Title: "ASQ Positive Result"
-Description: "The two ASQ outcomes that should trigger advancement to the Clarify Risk stage (excludes 'negative')."
-* ^status = #draft
-* ^experimental = true
-* ASQResultCodes#non-acute-positive
-* ASQResultCodes#acute-positive
-
-
 // ─── Observation profile ─────────────────────────────────────
 // SPiER ASQ Result Observation — the structured outcome
 // resource derived from an ASQ QuestionnaireResponse.

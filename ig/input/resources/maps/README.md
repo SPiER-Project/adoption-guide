@@ -7,15 +7,13 @@ by issues [#92](https://github.com/SPiER-Project/adoption-guide/issues/92) and
 
 | Map | Job |
 |---|---|
-| `ASQResultToSuicideRiskConcept` | ASQ disposition → harmonized suicide-risk tier (via ConceptMap) |
-| `CSSRSRiskLevelToSuicideRiskConcept` | C-SSRS risk level → harmonized tier (via ConceptMap) |
-| `PHQ9Item9ToSuicideRiskConcept` | PHQ-9 Item 9 ordinal 0–3 → harmonized tier (thresholds) |
-| `SBQRTotalScoreToSuicideRiskConcept` | SBQ-R total 3–18 → harmonized tier (validated cutoffs) |
 | `StanleyBrownQRToCarePlan` | Safety-plan QuestionnaireResponse → safety-plan CarePlan |
 
-The first four are instrument→concept crosswalks. The fifth has a different
-job — questionnaire→CarePlan — and is the map referenced by
-`PlanDefinition.action.transform` on the Document Safety Actions stage.
+`PlanDefinition.action.transform` on the Document Safety Actions stage names it.
+
+The four instrument → risk-tier maps that were here moved to
+[`ig/drafts/`](../../../drafts/README.md) on 2026-12-30: they have no clinical
+sign-off, so the IG no longer publishes them. The rules below still apply to them.
 
 ## How these get into the build
 
@@ -83,15 +81,12 @@ because SUSHI never sees them.
 
 Run locally with `node scripts/check-fml.mjs --tx https://tx.fhir.org`
 (needs Java 17+ and `ig/fsh-generated/resources/` populated by
-`npx fsh-sushi .`) and `node scripts/check-risk-maps.mjs` (also needs
-`npm install` and `npm run copy-fhir`). CI runs both in
-`.github/workflows/fml-validate.yml`.
+`npx fsh-sushi .`). CI runs it in `.github/workflows/fml-validate.yml`.
 
 | Gate | Catches | Misses |
 |---|---|---|
 | `check-fml.mjs` compile phase | FML syntax, unparseable header, name/filename mismatch, unresolvable imports | misspelled target elements, untypeable FHIRPath, wrong `import` type |
-| `check-fml.mjs` parity phase | the Stanley-Brown map drifting from the CarePlan the runtime produces, run over **both** QuestionnaireResponse shapes against one golden (#419) | anything about the other four maps |
-| `check-risk-maps.mjs` | the four risk maps failing to run, disagreeing with the app on any score or result, or producing a non-conformant risk concept | engines other than HL7's; whether a tier is clinically right |
+| `check-fml.mjs` parity phase | the Stanley-Brown map drifting from the CarePlan the runtime produces, run over **both** QuestionnaireResponse shapes against one golden (#419) | anything about the draft maps |
 | `stanleyBrown.parity.test.ts` | the *runtime* drifting from the declared map — offline, in `npm run verify` | the map itself |
 | IG Publisher (`ig-publish.yml`) | element and FHIRPath conformance: wrong `import` target type, untypeable expressions, invalid element names | — this is the strict one |
 
@@ -101,31 +96,3 @@ seven `evaluate` errors, two wrong-typed `import`s, seven untypeable FHIRPath
 expressions — was invisible to it and visible to the IG Publisher. If you change
 an `.fml`, a green `check-fml.mjs` is necessary and not sufficient; let
 `ig-publish.yml` run.
-
-## Engines tried
-
-| Engine | Risk maps | When |
-|---|---|---|
-| HL7 validator 6.10.0 | every score and result, on every PR that touches them | CI |
-| matchbox 5.0.3 | all 27 scores and results agree with the app | by hand, 2026-12-22 |
-
-## Undecided: sources the maps should perhaps refuse
-
-The maps translate whatever they are given, and a caller has to filter first.
-SPiER's app does; an adopter running a map alone may not.
-
-- **A retracted source.** The output is always `status: final`, so an
-  `entered-in-error` screen becomes a live tier.
-- **No usable value.** A source with no score yields a concept with no tier. An
-  unknown ASQ code or an out-of-range item 9 yields one marked `POS` with no tier.
-- **No profile claim.** The output carries no `meta.profile`, and SPiER's
-  measures count only Observations that claim the risk-concept profile.
-
-## Clinical status
-
-Compiling is not ratifying. The tier assignments these maps encode are
-illustrative reference logic pending sign-off by suicide-prevention
-subject-matter experts — epic
-[#77](https://github.com/SPiER-Project/adoption-guide/issues/77) /
-[#93](https://github.com/SPiER-Project/adoption-guide/issues/93). See
-`ig/input/pagecontent/conformance.md` for the per-instrument status table.

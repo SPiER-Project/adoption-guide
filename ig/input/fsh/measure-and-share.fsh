@@ -119,15 +119,6 @@ Description: "Identifies each population group inside a SPiER suicide-safer care
 * #reassessment-on-time "Reassessment completed within the tier's published interval"
 
 
-ValueSet: MeasureGroup
-Id: spier-measure-group-vs
-Title: "Suicide-Safer Care Measure Group"
-Description: "Population groups within the SPiER suicide-safer care measures."
-* ^status = #draft
-* ^experimental = true
-* include codes from system MeasureGroupCodes
-
-
 // ─── The measure logic library ───────────────────────────────
 // `content.id = "ig-loader-<filename>"` is the IG Publisher's instruction to
 // load that file out of the IG source and attach it here — it is not a real

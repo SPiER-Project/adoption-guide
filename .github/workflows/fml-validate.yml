@@ -54,7 +54,7 @@ on:
       # The compile loads ig/fsh-generated via -ig, so an FSH change the maps
       # depend on must re-run it too.
       - 'ig/input/fsh/**'
-      - 'ig/drafts/**.fml'
+      - 'ig/drafts/**'
       - 'scripts/check-fml.mjs'
       - 'scripts/check-risk-maps.mjs'
       - 'scripts/lib/load-core.mjs'
@@ -71,7 +71,7 @@ on:
       # The compile loads ig/fsh-generated via -ig, so an FSH change the maps
       # depend on must re-run it too.
       - 'ig/input/fsh/**'
-      - 'ig/drafts/**.fml'
+      - 'ig/drafts/**'
       - 'scripts/check-fml.mjs'
       - 'scripts/check-risk-maps.mjs'
       - 'scripts/lib/load-core.mjs'

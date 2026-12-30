@@ -1,0 +1,82 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "CAMSOverallRiskToRiskTier",
+  "url": "http://thespierproject.org/fhir/ConceptMap/CAMSOverallRiskToRiskTier",
+  "title": "CAMS SSF Overall Risk → SPiER Suicide Risk Tier",
+  "description": "Maps the CAMS SSF self-rated Overall Risk of Suicide rating (1–5) to the SPiER suicide-risk tiers: 1–2 → low, 3 → moderate, 4–5 → high. No rating maps to `imminent`; every row is clinician-overridable decision support. Proposed crosswalk pending clinical sign-off.",
+  "version": "0.1.0",
+  "name": "CAMSOverallRiskToRiskTier",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "SPiER",
+  "purpose": "Translate the SPiER-local CAMS SSF Overall Risk rating into the instrument-agnostic suicide-risk-tier ValueSet so partner systems can consume a CAMS SSF self-rating without understanding CAMS — while preserving that the assignment is clinician-overridable decision support, not a predictive score. CAMS is a collaborative therapeutic process, not a predictive screener, and no published psychometric stratification of the SSF Overall Risk rating exists (verified July 2026); escalation to imminent risk is a separate clinical triage decision a self-rating cannot make.",
+  "targetCanonical": "http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs",
+  "group": [
+    {
+      "source": "http://thespierproject.org/fhir/CodeSystem/cams-ssf-overall-risk",
+      "target": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier",
+      "element": [
+        {
+          "code": "1",
+          "display": "1: Extremely low risk",
+          "target": [
+            {
+              "code": "low",
+              "display": "Low risk",
+              "equivalence": "wider",
+              "comment": "Lowest self-rated overall risk (extremely low; will not kill self). Mapped to the low tier; `wider` because a single 1–5 self-rating is coarser than the tier band and cannot resolve no-risk vs. low. PENDING SME sign-off; clinician-overridable."
+            }
+          ]
+        },
+        {
+          "code": "2",
+          "display": "2: Low risk",
+          "target": [
+            {
+              "code": "low",
+              "display": "Low risk",
+              "equivalence": "wider",
+              "comment": "Low self-rated overall risk. Mapped to the low tier; `wider` (lossy) because the self-rating cannot distinguish low from moderate features a clinician might elicit. PENDING SME sign-off; clinician-overridable."
+            }
+          ]
+        },
+        {
+          "code": "3",
+          "display": "3: Moderate risk",
+          "target": [
+            {
+              "code": "moderate",
+              "display": "Moderate risk",
+              "equivalence": "wider",
+              "comment": "Mid-scale self-rated overall risk. Mapped to the moderate tier; `wider` because the single self-rating is coarser than the tier band. Brief suicide safety assessment indicated. PENDING SME sign-off; clinician-overridable."
+            }
+          ]
+        },
+        {
+          "code": "4",
+          "display": "4: High risk",
+          "target": [
+            {
+              "code": "high",
+              "display": "High risk",
+              "equivalence": "wider",
+              "comment": "Elevated self-rated overall risk. Mapped to the high tier; `wider` (lossy). Deliberately NOT mapped to `imminent`: escalation requires separate clinical triage (active intent + means right now), which a self-rating alone cannot establish. PENDING SME sign-off; clinician-overridable."
+            }
+          ]
+        },
+        {
+          "code": "5",
+          "display": "5: Extremely high risk",
+          "target": [
+            {
+              "code": "high",
+              "display": "High risk",
+              "equivalence": "wider",
+              "comment": "Highest self-rated overall risk (extremely high; will kill self). Mapped to the high tier; `wider` (lossy). Deliberately NOT mapped to `imminent` — the highest SSF self-rating still routes escalation through a separate clinical triage decision, never automatically. PENDING SME sign-off; clinician-overridable."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

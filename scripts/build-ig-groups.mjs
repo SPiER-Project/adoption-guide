@@ -34,11 +34,11 @@
  * ─── Two blocks, because SUSHI only knows what it loaded ────────────────────
  *
  * `groups.<id>.resources` may name only resources SUSHI itself put in the IG:
- * FSH definitions and the path-resource JSON. The five FML StructureMaps are
+ * FSH definitions and the path-resource JSON. An FML StructureMap is
  * added by the IG PUBLISHER when it compiles input/resources/maps — SUSHI never
  * sees them, and listing one under a group is a SUSHI error ("configured with
  * nonexistent resource"). SUSHI's `resources:` block is the sanctioned way to
- * pre-declare such a resource with a `groupingId`, so the maps are emitted
+ * pre-declare such a resource with a `groupingId`, so a map is emitted
  * there instead. Same generated block, two YAML keys.
  *
  * ─── What --check gates ─────────────────────────────────────────────────────
@@ -103,8 +103,8 @@ export const GROUPS = [
     id: 'concept-layer',
     name: 'Suicide-risk concept layer (Translate)',
     description:
-      'The instrument-agnostic risk tier every tool maps into — the concept Observation, ' +
-      'its tier and domain vocabularies, and the ConceptMaps and StructureMaps that derive it.',
+      'The instrument-agnostic risk tier the pathway and measures read: the concept ' +
+      'Observation, its tier and domain vocabularies, and the map from the tier to LOINC.',
   },
   {
     id: 'safety-planning',
@@ -132,7 +132,7 @@ export const GROUPS = [
     name: 'The care pathway (Act)',
     description:
       'The eight stage PlanDefinitions and the Suicide Safer Care Pathway drawn from them, the ' +
-      'placeholder steps, and the tool-id, licensing and coding-verification metadata every ' +
+      'placeholder steps, and the tool-id and licensing metadata every ' +
       'ActivityDefinition carries.',
   },
   {
@@ -179,17 +179,7 @@ const RULES = {
   'ig/input/resources/questionnaires/SBQ-R': 'instruments',
   // concept layer
   'concept-layer.fsh': 'concept-layer',
-  'coding-verification.fsh': 'concept-layer',
-  'crosswalk-asq.fsh': 'concept-layer',
-  'crosswalk-bssa.fsh': 'concept-layer',
-  'crosswalk-cams.fsh': 'concept-layer',
-  'crosswalk-cssrs.fsh': 'concept-layer',
-  'crosswalk-pss3.fsh': 'concept-layer',
   'crosswalk-tier-to-loinc.fsh': 'concept-layer',
-  'ASQResultToSuicideRiskConcept.fml': 'concept-layer',
-  'CSSRSRiskLevelToSuicideRiskConcept.fml': 'concept-layer',
-  'PHQ9Item9ToSuicideRiskConcept.fml': 'concept-layer',
-  'SBQRTotalScoreToSuicideRiskConcept.fml': 'concept-layer',
   // safety planning
   'stanley-brown.fsh': 'safety-planning',
   'crp.fsh': 'safety-planning',

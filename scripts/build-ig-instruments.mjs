@@ -35,25 +35,16 @@
  *                 the display its CodeSystem gives it
  *   into the tier = for each Observation result profile, one of:
  *                 "directly" — its value is bound to the tier's own value set;
- *                 a ConceptMap — one whose group.source is a code system of
- *                 the value set the profile binds, and whose target is the tier;
- *                 a StructureMap — an `.fml` whose `uses … as source` names
- *                 the profile.
- *                 Three maps name no SPiER source in a form this can read (two
- *                 `.fml` files declare a plain Observation, and the CAMS
- *                 ConceptMap's source is a code system no profile binds), so
- *                 MAP_SOURCE below says which profile each one reads.
+ *                 "you translate" — SPiER publishes the tier but not the
+ *                 translation into it (the drafts are in ig/drafts/);
+ *                 nothing — NOT_A_RISK_RESULT says why.
  *
  * ─── What --check gates ─────────────────────────────────────────────────────
  *
  *   coverage — every published Questionnaire has an activity, every activity a
  *              result profile, a worked response and a licensing status, and
  *              every profile and status it names is one the IG publishes.
- *   routes   — every Observation result profile on the page has a route into
- *              the tier or a NO_ROUTE entry saying why not; every ConceptMap
- *              targeting the tier and every `.fml` map is attributed to a
- *              profile or listed in NOT_A_TIER_MAP; and no entry in those three
- *              tables has gone stale.
+ *   routes   — no NOT_A_RISK_RESULT entry has gone stale.
  *   currency — the block between the markers equals what the joins produce
  *              now, byte for byte.
  *
@@ -66,9 +57,8 @@
  *
  * Whether a join is the RIGHT one: an ActivityDefinition pointed at the wrong
  * Questionnaire, or a PlanDefinition action declaring the wrong output, is
- * reproduced here faithfully. A MAP_SOURCE entry is a hand statement and is
- * checked only for existence. Whether a crosswalk has clinical sign-off is
- * stated by no artifact, so that stays on the hand-kept harmonization table.
+ * reproduced here faithfully. A new result profile that is not a risk result reads
+ * "you translate" until NOT_A_RISK_RESULT names it.
  *
  * Node builtins only.
  */
@@ -87,29 +77,11 @@ const END = '<!-- END generated instrument directory -->'
 const LICENSING_EXTENSION = 'http://thespierproject.org/fhir/StructureDefinition/instrument-licensing-status'
 const LICENSING_SYSTEM_ID = 'spier-instrument-licensing-status'
 const TIER_SYSTEM = 'http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier'
-const SPIER_PROFILE = 'http://thespierproject.org/fhir/StructureDefinition/'
 
-// Maps whose source profile cannot be read from the map itself. Key: the map's
-// id. Value: the result profile it reads.
-const MAP_SOURCE = {
-  // `uses "…/StructureDefinition/Observation" … as source`: a plain Observation.
-  PHQ9Item9ToSuicideRiskConcept: 'spier-phq9-item9',
-  SBQRTotalScoreToSuicideRiskConcept: 'spier-sbqr-total-score',
-  // Its source code system is the overall-risk rating scale, which the SSF
-  // vital profile does not bind (one profile serves all six ratings).
-  CAMSOverallRiskToRiskTier: 'spier-cams-ssf-vital',
-}
-
-// Observation result profiles with no route into the tier, and why.
-const NO_ROUTE = {
-  'spier-phq9-total-score': 'a depression-severity score; only item 9 maps',
-  'spier-cams-outcome-disposition': 'a treatment disposition; no crosswalk is published for it',
-}
-
-// Maps that are not a route into the tier at all.
-const NOT_A_TIER_MAP = {
-  StanleyBrownQRToCarePlan: 'transforms a response into a CarePlan',
-  SPiERRiskTierToLOINC: 'maps the tier outward, onto the LOINC answer list',
+// Observation result profiles that are never placed on the tier, and why.
+const NOT_A_RISK_RESULT = {
+  'spier-phq9-total-score': 'a depression-severity score; only item 9 is about suicide',
+  'spier-cams-outcome-disposition': 'a treatment disposition',
 }
 
 const readJson = (file) => {
@@ -135,27 +107,9 @@ function* jsonUnder(dir, recursive) {
 
 /** @type {{id:string, url:string, title:string, tool:string}[]} */
 const questionnaires = []
-/** @type {{id:string, source:string|null}[]} hand-authored FML maps */
-const fmlMaps = []
-function* fmlUnder(dir, recursive) {
-  for (const name of readdirSync(dir).sort()) {
-    const full = join(dir, name)
-    if (statSync(full).isDirectory()) {
-      if (recursive) yield* fmlUnder(full, true)
-    } else if (name.endsWith('.fml')) yield full
-  }
-}
 for (const { dir, recursive } of parsePathResource(readConfig(), bail)) {
   const abs = resolve(ROOT, 'ig', dir)
   if (!existsSync(abs)) bail(`path-resource directory ${rel(abs)} does not exist`)
-  for (const file of fmlUnder(abs, recursive)) {
-    const text = readFileSync(file, 'utf8')
-    const map = /^map\s+"[^"]*\/StructureMap\/([^"]+)"/m.exec(text)
-    if (!map) bail(`${rel(file)} has no \`map "…/StructureMap/<id>"\` line this can read`)
-    const uses = /^uses\s+"([^"]+)"\s+alias\s+\S+\s+as\s+source/m.exec(text)
-    if (!uses) bail(`${rel(file)} has no \`uses … as source\` line this can read`)
-    fmlMaps.push({ id: map[1], source: uses[1].startsWith(SPIER_PROFILE) ? uses[1].slice(SPIER_PROFILE.length) : null })
-  }
   for (const file of jsonUnder(abs, recursive)) {
     const doc = readJson(file)
     if (doc.resourceType !== 'Questionnaire') continue
@@ -176,7 +130,6 @@ const profileTitle = new Map()
 const profileShape = new Map()
 /** value set url → the code systems it draws from */
 const valueSetSystems = new Map()
-const conceptMaps = []
 const exampleResponses = []
 let licensingDisplay = null
 for (const name of readdirSync(FSH_GENERATED).sort()) {
@@ -190,8 +143,7 @@ for (const name of readdirSync(FSH_GENERATED).sort()) {
     profileShape.set(doc.id, { type: doc.type, valueSet: value?.binding?.valueSet ? stripVersion(value.binding.valueSet) : null })
   } else if (doc.resourceType === 'ValueSet') {
     valueSetSystems.set(doc.url, new Set((doc.compose?.include ?? []).map((i) => i.system).filter(Boolean)))
-  } else if (doc.resourceType === 'ConceptMap') conceptMaps.push(doc)
-  else if (doc.resourceType === 'QuestionnaireResponse') exampleResponses.push(doc)
+  } else if (doc.resourceType === 'QuestionnaireResponse') exampleResponses.push(doc)
   else if (doc.resourceType === 'CodeSystem' && doc.id === LICENSING_SYSTEM_ID) {
     licensingDisplay = new Map((doc.concept ?? []).map((c) => [c.code, c.display]))
   }
@@ -223,75 +175,18 @@ if (outputs.size === 0) bail('no PlanDefinition action declares an output profil
 
 const problems = []
 
-/** profile id → links to the maps that carry it into the tier */
-const mapsFor = new Map()
-const addRoute = (profile, label, page) => {
-  if (!mapsFor.has(profile)) mapsFor.set(profile, [])
-  mapsFor.get(profile).push(`[${label}](${page})`)
-}
-const usedMapSource = new Set()
-const usedNotATierMap = new Set()
-
-for (const cm of conceptMaps) {
-  const groups = cm.group ?? []
-  if (!groups.some((g) => g.target === TIER_SYSTEM)) {
-    if (cm.id in NOT_A_TIER_MAP) usedNotATierMap.add(cm.id)
-    else problems.push(`ConceptMap/${cm.id} does not target the tier and is not in NOT_A_TIER_MAP`)
-    continue
-  }
-  const sources = new Set(groups.filter((g) => g.target === TIER_SYSTEM).map((g) => g.source))
-  const derived = [...profileShape].filter(([, shape]) => {
-    const systems = shape.valueSet && valueSetSystems.get(shape.valueSet)
-    return systems && [...systems].some((s) => sources.has(s))
-  })
-  if (derived.length && cm.id in MAP_SOURCE) problems.push(`MAP_SOURCE names ConceptMap/${cm.id}, but its source is now derivable — delete the entry`)
-  const readers = derived.length ? derived.map(([id]) => id) : cm.id in MAP_SOURCE ? [MAP_SOURCE[cm.id]] : []
-  if (!derived.length && cm.id in MAP_SOURCE) usedMapSource.add(cm.id)
-  if (readers.length === 0) problems.push(`ConceptMap/${cm.id} targets the tier, but no result profile binds its source code system and MAP_SOURCE does not name one`)
-  for (const profile of readers) addRoute(profile, 'ConceptMap', `ConceptMap-${cm.id}.html`)
-}
-
-for (const map of fmlMaps) {
-  if (map.id in NOT_A_TIER_MAP) {
-    usedNotATierMap.add(map.id)
-    continue
-  }
-  if (map.source && map.id in MAP_SOURCE) problems.push(`MAP_SOURCE names StructureMap/${map.id}, but the map now names its source profile — delete the entry`)
-  const profile = map.source ?? MAP_SOURCE[map.id]
-  if (!map.source && map.id in MAP_SOURCE) usedMapSource.add(map.id)
-  if (!profile) {
-    problems.push(`StructureMap/${map.id} names no SPiER source profile and is in neither MAP_SOURCE nor NOT_A_TIER_MAP`)
-    continue
-  }
-  addRoute(profile, 'StructureMap', `StructureMap-${map.id}.html`)
-}
-
-for (const [id, profile] of Object.entries(MAP_SOURCE)) {
-  if (!profileTitle.has(profile)) problems.push(`MAP_SOURCE.${id} names profile "${profile}", which the IG does not publish`)
-  if (!usedMapSource.has(id)) problems.push(`MAP_SOURCE.${id} matches no published map — delete the entry`)
-}
-for (const id of Object.keys(NOT_A_TIER_MAP)) {
-  if (!usedNotATierMap.has(id)) problems.push(`NOT_A_TIER_MAP.${id} matches no published map — delete the entry`)
-}
-
-const usedNoRoute = new Set()
+const usedNotARiskResult = new Set()
 /** The route cell for one result profile, or null when it has none to show. */
 function routeFor(profile) {
   const shape = profileShape.get(profile)
   if (!shape || shape.type !== 'Observation') return null // a CarePlan or Condition is not a risk result
   const direct = shape.valueSet && valueSetSystems.get(shape.valueSet)?.has(TIER_SYSTEM)
-  const maps = mapsFor.get(profile) ?? []
-  if (profile in NO_ROUTE) {
-    usedNoRoute.add(profile)
-    if (direct || maps.length) problems.push(`NO_ROUTE names "${profile}", but it has a route into the tier — delete the entry`)
+  if (profile in NOT_A_RISK_RESULT) {
+    usedNotARiskResult.add(profile)
+    if (direct) problems.push(`NOT_A_RISK_RESULT names "${profile}", but its value is the tier — delete the entry`)
     return null
   }
-  if (direct) return maps.length ? `directly, and ${maps.join(' · ')}` : 'directly'
-  if (maps.length === 0) {
-    problems.push(`result profile "${profile}" has no route into the tier — publish a crosswalk, or add it to NO_ROUTE with the reason`)
-    return null
-  }
-  return maps.join(' · ')
+  return direct ? 'directly' : 'you translate'
 }
 const shortTitle = (profile) => profileTitle.get(profile).replace(/^SPiER /, '').replace(/ Observation$/, '')
 
@@ -344,8 +239,8 @@ for (const q of [...questionnaires].sort((a, b) => a.title.localeCompare(b.title
   if (!statusesByTool.has(q.tool)) statusesByTool.set(q.tool, new Set())
   for (const s of statuses) statusesByTool.get(q.tool).add(s)
 }
-for (const profile of Object.keys(NO_ROUTE)) {
-  if (!usedNoRoute.has(profile)) problems.push(`NO_ROUTE."${profile}" is the result of no form on the page — delete the entry`)
+for (const profile of Object.keys(NOT_A_RISK_RESULT)) {
+  if (!usedNotARiskResult.has(profile)) problems.push(`NOT_A_RISK_RESULT."${profile}" is the result of no form on the page — delete the entry`)
 }
 
 // ─── 5. Render ──────────────────────────────────────────────────────────────
@@ -399,4 +294,4 @@ if (problems.length) {
   for (const p of problems) console.error(`    ${p}`)
   process.exit(1)
 }
-console.log(`✓ build-ig-instruments: ${summary}; every form has an activity, a result profile, a worked example and a licensing status; every result has a route into the tier or a stated reason; block current.`)
+console.log(`✓ build-ig-instruments: ${summary}; every form has an activity, a result profile, a worked example and a licensing status; block current.`)

@@ -109,8 +109,8 @@ are session-continuation CarePlans, found the same way.
 
 ### The risk tier, whichever instrument produced it {#risk-tier}
 
-Every instrument produces a harmonized **suicide-risk concept** Observation on
-the generic LOINC code, tagged with the suicide-risk domain category. Code and
+A source writes each risk result as a harmonized **suicide-risk concept**
+Observation on the generic LOINC code, tagged with the suicide-risk domain category. Code and
 category alone do **not** isolate it: seven instrument results carry the same
 code and categories (see *Results that share LOINC `93374-7`* above). Filter on the
 value's code system instead: the tier is always valued from

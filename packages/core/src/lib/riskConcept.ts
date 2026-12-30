@@ -1,6 +1,6 @@
 /**
  * The concept layer, on the wire: one harmonized suicide-risk Observation per
- * instrument result, derived the way the published maps say.
+ * instrument result, derived the way the draft maps say.
  *
  * ── What this closes ────────────────────────────────────────
  *
@@ -15,22 +15,22 @@
  * only Observations claiming the profile, so against SPiER's own output every
  * concept-layer measure counted nothing outside the seeded fixtures.
  *
- * ── How a tier is derived — the published artifacts, nothing new ──
+ * ── How a tier is derived — the draft maps in `ig/drafts/`, nothing new ──
  *
- * - **A coded result on 93374-7** translates through the published ConceptMap
+ * - **A coded result on 93374-7** translates through the draft ConceptMap
  *   for its system (`conceptCrosswalk.ts`), which is what
  *   `ASQResultToSuicideRiskConcept.fml` and `CSSRSRiskLevelToSuicideRiskConcept.fml`
  *   do, and covers BSSA, CAMS and PSS-3 by the same rule. A result already coded
  *   in the tier vocabulary (SAFE-T, PSS-Full) is its own translation.
- * - **PHQ-9 item 9 and the SBQ-R total** have no ConceptMap; their published
+ * - **PHQ-9 item 9 and the SBQ-R total** have no ConceptMap; their draft
  *   maps are thresholds (`PHQ9Item9ToSuicideRiskConcept.fml`,
  *   `SBQRTotalScoreToSuicideRiskConcept.fml`). The two functions below restate
  *   those thresholds, and `riskConcept.test.ts` evaluates the `.fml` rules over
  *   every score to hold them equal — the Stanley-Brown arrangement, one map in
  *   two languages under a parity test.
  *
- * ⚠️ **The tier assignments are the published maps', and those are marked
- * pending SME sign-off.** Deriving a concept from a PHQ-9 screen means a screen
+ * ⚠️ **The tier assignments are the draft maps', and those are pending SME
+ * sign-off, which is why the IG stopped publishing them on 2026-12-30.** Deriving a concept from a PHQ-9 screen means a screen
  * now records a tier; whether a later SCREEN's tier should supersede an earlier
  * ASSESSMENT's is an open clinical question recorded in `pathwayEvaluation.ts`.
  *
@@ -131,7 +131,7 @@ export function sbqrTotalTier(total: number): string {
 
 /**
  * The harmonized tier an instrument result translates to, or `undefined` when
- * it is not a result the published maps cover.
+ * it is not a result the maps cover.
  *
  * Anything `isRiskConcept` already accepts is never a source — including an
  * UNPROFILED tier-coded Observation such as a documented risk status, which is

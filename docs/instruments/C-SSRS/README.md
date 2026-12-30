@@ -43,7 +43,7 @@ Everything else is defined in the IG and rendered there:
 [`ig/input/fsh/cssrs.fsh`](../../../ig/input/fsh/cssrs.fsh) holds the risk-level
 and interval-item CodeSystems, the `SPiERCSSRSRiskLevel` profile, the four
 ActivityDefinitions with their stage membership and licensing, and the example
-instances; [`ig/input/fsh/crosswalk-cssrs.fsh`](../../../ig/input/fsh/crosswalk-cssrs.fsh)
+instances; [`ig/drafts/ConceptMap-CSSRSRiskLevelToRiskTier.json`](../../../ig/drafts/ConceptMap-CSSRSRiskLevelToRiskTier.json)
 holds the ConceptMap onto the common tier.
 
 ## The risk ladder, and where it is stated

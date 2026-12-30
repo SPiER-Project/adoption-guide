@@ -1,0 +1,71 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "BSSADispositionToRiskTier",
+  "url": "http://thespierproject.org/fhir/ConceptMap/BSSADispositionToRiskTier",
+  "title": "BSSA Disposition → SPiER Suicide Risk Tier",
+  "description": "Maps the four BSSA dispositions (emergency psychiatric evaluation / further evaluation necessary / non-urgent follow-up / no intervention) to the common SPiER suicide-risk tiers. Proposed crosswalk pending clinical sign-off.",
+  "version": "0.1.0",
+  "name": "BSSADispositionToRiskTier",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "SPiER",
+  "purpose": "Translate the SPiER-local BSSA disposition vocabulary into the instrument-agnostic suicide-risk-tier ValueSet so partner systems can consume a BSSA disposition without understanding the BSSA.",
+  "sourceCanonical": "http://thespierproject.org/fhir/ValueSet/bssa-disposition-vs",
+  "targetCanonical": "http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs",
+  "group": [
+    {
+      "source": "http://thespierproject.org/fhir/CodeSystem/bssa-disposition",
+      "target": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier",
+      "element": [
+        {
+          "code": "emergency-psychiatric-evaluation",
+          "display": "Emergency psychiatric evaluation",
+          "target": [
+            {
+              "code": "imminent",
+              "display": "Imminent risk",
+              "equivalence": "relatedto",
+              "comment": "Imminent risk (current suicidal thoughts); send to ED, do not leave alone. Mapped to imminent; SME to confirm whether some cases belong in high rather than imminent. PENDING SME sign-off."
+            }
+          ]
+        },
+        {
+          "code": "further-evaluation-necessary",
+          "display": "Further evaluation of risk is necessary",
+          "target": [
+            {
+              "code": "high",
+              "display": "High risk",
+              "equivalence": "relatedto",
+              "comment": "Elevated but not imminent; safety plan + mental health referral within ~72 hours. Mapped to high; relatedto because the single disposition cannot distinguish high from moderate. PENDING SME sign-off."
+            }
+          ]
+        },
+        {
+          "code": "non-urgent-followup",
+          "display": "Non-urgent mental health follow-up",
+          "target": [
+            {
+              "code": "moderate",
+              "display": "Moderate risk",
+              "equivalence": "relatedto",
+              "comment": "May benefit from non-urgent follow-up; safety plan + referral. Mapped to moderate; SME to confirm whether some cases are low rather than moderate. PENDING SME sign-off."
+            }
+          ]
+        },
+        {
+          "code": "no-intervention",
+          "display": "No further intervention necessary at this time",
+          "target": [
+            {
+              "code": "no-risk",
+              "display": "No risk identified",
+              "equivalence": "equivalent",
+              "comment": "No ongoing concern warranting further intervention. Maps cleanly to no-risk."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -169,15 +169,6 @@ Description: "SPiER-local Consent.category marking a consent record as governing
 * #suicide-safety-sharing "Suicide-safety information sharing" "Consent governing whether suicide-safety information may be shared with another provider, team, or support person."
 
 
-ValueSet: ConsentCategory
-Id: spier-consent-category-vs
-Title: "Suicide-Safety Consent Category"
-Description: "Consent categories for suicide-safety information sharing."
-* ^status = #draft
-* ^experimental = true
-* include codes from system ConsentCategoryCodes
-
-
 // ─── TL-009 — Suicide-Safety Handoff / Transition Checklist ──
 
 Profile: SPiERSafetyHandoff

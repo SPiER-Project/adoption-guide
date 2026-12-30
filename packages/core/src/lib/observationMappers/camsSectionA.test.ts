@@ -55,7 +55,7 @@ describe('mapCAMSSectionA', () => {
     const riskObs = r.observations.find(o => o.code?.coding?.[0]?.code === '93374-7')
     // ⚠️ Coded, not `valueInteger` — see the table in camsSectionA.ts. An
     // integer here is what left CAMS with no route into the concept layer
-    // (#436), because the published crosswalk translates codes.
+    // (#436), because the draft crosswalk translates codes.
     expect(riskObs?.valueInteger).toBeUndefined()
     expect(riskObs?.valueCodeableConcept?.coding?.[0]).toEqual({
       system: CAMS_OVERALL_RISK_SYSTEM,
@@ -74,7 +74,7 @@ describe('mapCAMSSectionA', () => {
     expect(vital?.valueCodeableConcept).toBeUndefined()
   })
 
-  it('the coded value reaches the shared tier through the PUBLISHED crosswalk', () => {
+  it('the coded value reaches the shared tier through the draft crosswalk', () => {
     // The point of the change: `ConceptMap/CAMSOverallRiskToRiskTier` was
     // published with nothing to translate. This is the end-to-end join.
     for (const [rating, tier] of [[1, 'low'], [3, 'moderate'], [5, 'high']] as const) {

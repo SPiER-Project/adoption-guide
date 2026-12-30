@@ -25,12 +25,12 @@ The artifacts fall into three steps that build on each other:
 | Step | What it holds | FHIR artifacts | Coding / fidelity |
 |---|---|---|---|
 | **Capture** (per instrument) | Every question and answer | `Questionnaire` / `QuestionnaireResponse`, instrument profiles | Instrument LOINC / SNOMED, local item codes: high fidelity |
-| **Translate** (harmonized) | "Positive screen, this severity tier, this date" | derived `Observation`, `ConceptMap` / `StructureMap` | One common suicide-risk tier on generic LOINC `93374-7`: lower, universally consumable |
+| **Translate** (harmonized) | "Positive screen, this severity tier, this date" | derived `Observation` | One common suicide-risk tier on generic LOINC `93374-7`: lower, universally consumable |
 | **Act** (response) | "Given that tier, recommend this next step" | `PlanDefinition`, `ActivityDefinition`, CDS Hooks | Encodes already-settled protocol; recommends, does not decide |
 
 The Translate layer is **derived from** the Capture layer and linked back via
-`Observation.derivedFrom`; it never replaces it. Which instruments cross into
-the harmonized tier by ConceptMap and which by StructureMap is listed under
+`Observation.derivedFrom`; it never replaces it. SPiER publishes the tier but
+not yet which tier each instrument's result means; see
 [Harmonization status](harmonization-and-limitations.html#harmonization-status). The derived
 concept is a **screening-level, unconfirmed** signal. It flags a need for
 follow-up, not a diagnosis. The pattern follows the HL7

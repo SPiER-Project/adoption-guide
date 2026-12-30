@@ -42,7 +42,7 @@ Key Gravity decisions worth copying:
   `Observation.code = 93374-7` valued `high` cannot currently tell those apart.
 
   ⚠️ **#436 was answered, and only its narrow half.** The CAMS mapper now emits
-  the overall-risk rating as a `cams-ssf-overall-risk` code, so the published
+  the overall-risk rating as a `cams-ssf-overall-risk` code, so the
   `CAMSOverallRiskToRiskTier` map finally has something to translate — before
   that, a CAMS patient's chart could state no risk tier at all and the pathway
   could not say what they were owed. What that did **not** do is settle the
@@ -104,6 +104,9 @@ SPiER is partway there. The ASQ mapper (`packages/core/src/lib/observationMapper
 6. **VSAC publication** of the tier ValueSet + a grouping ValueSet.
 
 ## 5. The HL7 contribution path
+
+> **2026-12-30:** the instrument → tier maps are drafts in [`ig/drafts/`](../../ig/drafts/README.md) until a
+> clinician signs them off. The IG publishes the tier, not the translation into it.
 
 The harmonization assets are also SPiER's most contributable standards artifact. The pragmatic sequence:
 

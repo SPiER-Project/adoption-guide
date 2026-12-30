@@ -56,8 +56,9 @@ cardinality, so a source system is never forced to strip data out.
 A system can claim the Screening-Source EHR role with **one instrument and
 the risk concept**. It SHALL:
 
-1. capture at least one screening or assessment instrument whose result maps
-   into the harmonized tier (see [Harmonization status](harmonization-and-limitations.html#harmonization-status)),
+1. capture at least one screening or assessment instrument whose result
+   you translate into the harmonized tier, or that records it directly (see
+   [Harmonization status](harmonization-and-limitations.html#harmonization-status)),
    as a `QuestionnaireResponse` to the Questionnaire SPiER publishes for it;
 2. write that instrument's result to its profile; and
 3. write the [SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html)
@@ -218,6 +219,6 @@ clinician-identified problem and carries the `problem-list-item` category.
 
 ### Status and known limits
 
-Which crosswalks are published, their sign-off status, and the limitations of
-the shared result code are on
+What SPiER publishes about the shared tier, what it leaves to you, and the
+limitations of the shared result code are on
 [Harmonization and Limitations](harmonization-and-limitations.html).
