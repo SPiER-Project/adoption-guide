@@ -1,21 +1,21 @@
 import { routePrecision, tierRoute, type RoutePrecision } from '@spier/core/lib/conceptCrosswalk'
-import { conceptMapHref, type Binding } from '@spier/core/data/catalog'
+import type { Binding } from '@spier/core/data/catalog'
 import { Disclosure } from '@spier/ui/Disclosure'
 import { Pill, type PillTone } from '@spier/ui/Pill'
 
 /**
  * How far a route into a shared concept can be trusted, on two axes (#264).
  *
- * **Precision** comes from the published crosswalk: its rows' equivalences,
+ * **Precision** comes from the draft crosswalk: its rows' equivalences,
  * summarized by the lossiest one, and the inexact rows named in a closed
  * drawer — the row that is inexact is the thing a reader has to know before
  * acting on a tier. **Status** is the crosswalk's own: a draft map is a
- * proposal still waiting on clinical sign-off, and says so for as long as the
- * IG does. **Who asserts it** is the binding's `assertedBy`, because no
- * ConceptMap can say whether it is translating a clinician's determination or
+ * proposal still waiting on clinical sign-off, and says so until its status
+ * changes. The IG does not publish these, so nothing here links to it.
+ * **Who asserts it** is the binding's `assertedBy`, because no ConceptMap can say whether it is translating a clinician's determination or
  * the patient's own rating.
  *
- * ⚠️ None of the three is written on this page. A crosswalk signed off in FSH
+ * ⚠️ None of the three is written on this page. A crosswalk signed off
  * loses its marker here with no edit to this file, and a route nothing
  * translates renders as untranslated rather than borrowing a neighbour's word.
  */
@@ -55,7 +55,6 @@ export function RouteFidelity({ binding }: { binding: Binding }) {
   if (!route) return <span className="dd-fidelity-none">Not translated</span>
   const { precision, inexact } = routePrecision(route)
   const shown = PRECISION[precision]
-  const mapHref = route.kind === 'crosswalk' ? conceptMapHref(route.url) : undefined
   return (
     <div className="dd-fidelity">
       <span className="dd-fidelity-pills">
@@ -70,9 +69,8 @@ export function RouteFidelity({ binding }: { binding: Binding }) {
       {route.kind === 'crosswalk' && inexact.length > 0 && (
         <Disclosure variant="quiet" summary={`${inexact.length} of ${route.rows.length} not exact`}>
           {/*
-            ⚠️ The pairs only, with each row's reasoning on hover and in full on
-            the crosswalk's own page. Printed in the cell, the five CAMS comments
-            stood 40 lines tall in a column a fifth of the table wide.
+            ⚠️ The pairs only, with each row's reasoning on hover. Printed in
+            the cell, the five CAMS comments stood 40 lines tall in a column a fifth of the table wide.
           */}
           <ul className="dd-fidelity-rows">
             {inexact.map(row => (
@@ -83,11 +81,6 @@ export function RouteFidelity({ binding }: { binding: Binding }) {
               </li>
             ))}
           </ul>
-          {mapHref && (
-            <a className="dd-code-link dd-fidelity-map" href={mapHref} title={route.url}>
-              Why, row by row
-            </a>
-          )}
         </Disclosure>
       )}
     </div>

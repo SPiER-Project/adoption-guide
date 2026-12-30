@@ -58,13 +58,7 @@
     {
       "system": "http://thespierproject.org/fhir/CodeSystem/pss3-panel",
       "code": "pss3",
-      "display": "Patient Safety Screener 3 (PSS-3) panel",
-      "extension": [
-        {
-          "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-          "valueCode": "no-standard-binding"
-        }
-      ]
+      "display": "Patient Safety Screener 3 (PSS-3) panel"
     }
   ],
   "item": [
@@ -82,10 +76,7 @@
         {
           "system": "http://thespierproject.org/fhir/CodeSystem/pss3-item",
           "code": "depression-2wk",
-          "display": "Depression in the past two weeks",
-          "extension": [
-            { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-          ]
+          "display": "Depression in the past two weeks"
         }
       ],
       "answerOption": [
@@ -107,10 +98,7 @@
         {
           "system": "http://thespierproject.org/fhir/CodeSystem/pss3-item",
           "code": "active-ideation-2wk",
-          "display": "Active suicidal ideation in the past two weeks",
-          "extension": [
-            { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-          ]
+          "display": "Active suicidal ideation in the past two weeks"
         }
       ],
       "answerOption": [
@@ -132,10 +120,7 @@
         {
           "system": "http://thespierproject.org/fhir/CodeSystem/pss3-item",
           "code": "lifetime-attempt",
-          "display": "Lifetime suicide attempt",
-          "extension": [
-            { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-          ]
+          "display": "Lifetime suicide attempt"
         }
       ],
       "answerOption": [
@@ -188,10 +173,7 @@
         {
           "system": "http://loinc.org",
           "code": "93374-7",
-          "display": "Suicide risk level",
-          "extension": [
-            { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "verified" }
-          ]
+          "display": "Suicide risk level"
         }
       ],
       "answerOption": [

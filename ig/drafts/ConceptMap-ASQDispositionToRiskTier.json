@@ -1,0 +1,59 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "ASQDispositionToRiskTier",
+  "url": "http://thespierproject.org/fhir/ConceptMap/ASQDispositionToRiskTier",
+  "title": "ASQ Disposition → SPiER Suicide Risk Tier",
+  "description": "Maps the three ASQ screening dispositions (negative / non-acute-positive / acute-positive) to the common SPiER suicide-risk tiers. Proposed crosswalk pending clinical sign-off.",
+  "version": "0.1.0",
+  "name": "ASQDispositionToRiskTier",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "SPiER",
+  "purpose": "Translate the SPiER-local ASQ disposition vocabulary into the instrument-agnostic suicide-risk-tier ValueSet so partner systems can consume an ASQ result without understanding the ASQ.",
+  "sourceCanonical": "http://thespierproject.org/fhir/ValueSet/asq-result",
+  "targetCanonical": "http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs",
+  "group": [
+    {
+      "source": "http://thespierproject.org/fhir/CodeSystem/asq-screening-result",
+      "target": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier",
+      "element": [
+        {
+          "code": "negative",
+          "display": "Negative Screen",
+          "target": [
+            {
+              "code": "no-risk",
+              "display": "No risk identified",
+              "equivalence": "equivalent",
+              "comment": "All ASQ items 1–4 'no'; no screening signal. Maps cleanly to no-risk."
+            }
+          ]
+        },
+        {
+          "code": "non-acute-positive",
+          "display": "Non-Acute Positive Screen",
+          "target": [
+            {
+              "code": "moderate",
+              "display": "Moderate risk",
+              "equivalence": "relatedto",
+              "comment": "Any of items 1–4 'yes' AND item 5 'no': ideation/history without acute features; brief safety assessment indicated. Mapped to moderate; relatedto rather than equivalent because the single ASQ disposition cannot distinguish low vs. moderate vs. high. PENDING SME sign-off."
+            }
+          ]
+        },
+        {
+          "code": "acute-positive",
+          "display": "Acute Positive Screen",
+          "target": [
+            {
+              "code": "imminent",
+              "display": "Imminent risk",
+              "equivalence": "relatedto",
+              "comment": "Item 5 'yes': active suicidal ideation right now; do-not-leave-alone / emergency safety procedures. Mapped to imminent; SME to confirm whether some acute-positive cases belong in high rather than imminent. PENDING SME sign-off."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

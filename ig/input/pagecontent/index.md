@@ -50,9 +50,9 @@ Everything here is `draft` / `experimental` and may change before Trial-Use;
 the version stays `0.1.0` as the content changes, so if you implement now,
 keep the copy of the package you built against and follow the
 [Change Log](change-log.html#versions). Two things to know before relying
-on it: the risk-tier harmonization is a **proposed reference model** that
-suicide-prevention subject-matter experts have not yet reviewed, so validate
-the tier assignments against your own clinical protocols; and seven
+on it: SPiER defines a shared risk tier but **does not yet say which tier each
+instrument's result means**, so your site decides that under its own clinical
+review; and seven
 instruments' results share the harmonized tier's LOINC code, so a search on
 that code alone mixes them. Both are explained on
 [Harmonization and Limitations](harmonization-and-limitations.html).

@@ -103,10 +103,7 @@
         {
           "system": "http://loinc.org",
           "code": "93374-7",
-          "display": "Suicide risk level",
-          "extension": [
-            { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "verified" }
-          ]
+          "display": "Suicide risk level"
         }
       ],
       "answerOption": [

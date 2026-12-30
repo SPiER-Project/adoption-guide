@@ -51,10 +51,7 @@
     {
       "system": "http://thespierproject.org/fhir/CodeSystem/safet-panel",
       "code": "safet",
-      "display": "Suicide Assessment Five-Step Evaluation and Triage (SAFE-T) panel",
-      "extension": [
-        { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-      ]
+      "display": "Suicide Assessment Five-Step Evaluation and Triage (SAFE-T) panel"
     }
   ],
   "item": [
@@ -182,10 +179,7 @@
             {
               "system": "http://loinc.org",
               "code": "93374-7",
-              "display": "Suicide risk level",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "verified" }
-              ]
+              "display": "Suicide risk level"
             }
           ],
           "answerOption": [

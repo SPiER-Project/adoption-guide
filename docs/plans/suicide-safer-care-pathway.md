@@ -144,7 +144,7 @@ the retrospective review is still owed.
 - Update the mapper tests — they build responses via `__fixtures__/nativeQr.ts`
   (post-#327 discipline), so the change is to expected tiers, not fixture
   shape.
-- Update [`crosswalk-cssrs.fsh`](../../ig/input/fsh/crosswalk-cssrs.fsh):
+- Update `crosswalk-cssrs.fsh` (since 2026-12-30 [a draft](../../ig/drafts/README.md)):
   the `moderate` element's comment says "items 3–4" and would become "item 3";
   the `high` comment's item list changes too. The mapping *targets* likely
   don't move (native low/moderate/high → SPiER tiers stays 1:1); the comments

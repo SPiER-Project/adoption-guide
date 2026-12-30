@@ -25,7 +25,7 @@ NIMH-funded **ED-SAFE** study (Boudreaux et al.).
 Everything else is defined in the IG and rendered there:
 
 - [`ig/input/fsh/pss3.fsh`](../../../ig/input/fsh/pss3.fsh) — the panel, item, answer, recency and result CodeSystems. The result concepts carry the exact positive-screen definition, including that item 1 is a depression lead-in not counted toward the suicide-risk result, and that an attempt within roughly six months is positive. Also the `SPiERPSS3Result` profile, the `AdministerPSS3` ActivityDefinition, and the examples.
-- [`ig/input/fsh/crosswalk-pss3.fsh`](../../../ig/input/fsh/crosswalk-pss3.fsh) — the ConceptMap onto the common suicide-risk tier. ⚠️ The positive mapping is `relatedto` rather than `equivalent`, because a positive PSS-3 is a screen-level signal that does not resolve finer severity — the tool itself calls for a secondary stratifier — and it is **pending SME sign-off**.
+- [`ig/drafts/ConceptMap-PSS3ResultToRiskTier.json`](../../../ig/drafts/ConceptMap-PSS3ResultToRiskTier.json) — the draft ConceptMap, which the IG does not publish, onto the common suicide-risk tier. ⚠️ The positive mapping is `relatedto` rather than `equivalent`, because a positive PSS-3 is a screen-level signal that does not resolve finer severity — the tool itself calls for a secondary stratifier — and it is **pending SME sign-off**.
 - [`ig/input/fsh/suicide-safer-care-pathway.fsh`](../../../ig/input/fsh/suicide-safer-care-pathway.fsh) — the `positiveScreenConcept` trigger on the pathway's assess-risk step, which is how any positive screen advances the patient.
 
 The PSS-3 has no published panel or per-item LOINC codes, so those bindings are

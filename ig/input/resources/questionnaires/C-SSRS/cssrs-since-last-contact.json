@@ -38,10 +38,7 @@
             {
               "system": "http://thespierproject.org/fhir/CodeSystem/cssrs-interval-item",
               "code": "wish-to-be-dead",
-              "display": "Wish to be dead (since last contact)",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-              ]
+              "display": "Wish to be dead (since last contact)"
             }
           ],
           "extension": [
@@ -61,10 +58,7 @@
             {
               "system": "http://thespierproject.org/fhir/CodeSystem/cssrs-interval-item",
               "code": "non-specific-active-thoughts",
-              "display": "Non-specific active suicidal thoughts (since last contact)",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-              ]
+              "display": "Non-specific active suicidal thoughts (since last contact)"
             }
           ],
           "extension": [
@@ -84,10 +78,7 @@
             {
               "system": "http://thespierproject.org/fhir/CodeSystem/cssrs-interval-item",
               "code": "active-ideation-any-methods",
-              "display": "Active suicidal ideation with any methods, without intent to act (since last contact)",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-              ]
+              "display": "Active suicidal ideation with any methods, without intent to act (since last contact)"
             }
           ],
           "enableWhen": [
@@ -110,10 +101,7 @@
             {
               "system": "http://thespierproject.org/fhir/CodeSystem/cssrs-interval-item",
               "code": "active-ideation-some-intent",
-              "display": "Active suicidal ideation with some intent to act, without specific plan (since last contact)",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-              ]
+              "display": "Active suicidal ideation with some intent to act, without specific plan (since last contact)"
             }
           ],
           "enableWhen": [
@@ -136,10 +124,7 @@
             {
               "system": "http://thespierproject.org/fhir/CodeSystem/cssrs-interval-item",
               "code": "active-ideation-plan-and-intent",
-              "display": "Active suicidal ideation with specific plan and intent (since last contact)",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-              ]
+              "display": "Active suicidal ideation with specific plan and intent (since last contact)"
             }
           ],
           "enableWhen": [
@@ -172,10 +157,7 @@
             {
               "system": "http://thespierproject.org/fhir/CodeSystem/cssrs-interval-item",
               "code": "suicidal-behavior",
-              "display": "Suicidal behavior (since last contact)",
-              "extension": [
-                { "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status", "valueCode": "no-standard-binding" }
-              ]
+              "display": "Suicidal behavior (since last contact)"
             }
           ],
           "extension": [

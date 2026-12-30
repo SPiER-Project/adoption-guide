@@ -76,9 +76,8 @@ const root = resolve(here, '..')
 /** Published maps — compiled by the IG Publisher, so these must always be green. */
 const MAPS_DIR = join(root, 'ig/input/resources/maps')
 /**
- * Unpromoted drafts. Empty today; kept scanned so a map parked here while it is
- * being written is still gated, which is the whole point of having a drafts
- * folder rather than an unwatched scratch directory.
+ * Unpublished drafts: the four instrument → risk-tier maps, since 2026-12-30.
+ * Compiled here so a draft is still gated; `check-risk-maps.mjs` runs them.
  */
 const DRAFTS_DIR = join(root, 'ig/drafts')
 

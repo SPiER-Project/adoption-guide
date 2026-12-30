@@ -12,13 +12,14 @@
 // that already knows the instrument, which defeats the layer.
 //
 // ⚠️ EVERY instrument-result → tier crosswalk is a clinical-equivalence claim
-// and NONE has SME sign-off. The examples here are illustrative only.
+// and NONE has SME sign-off, so none is published: they are drafts in ig/drafts/
+// that only the apps read (2026-12-30). The examples here are illustrative only.
 
 
 CodeSystem: SPiERSuicideRiskTier
 Id: spier-suicide-risk-tier
 Title: "SPiER Suicide Risk Tier"
-Description: "Instrument-agnostic suicide-risk severity tiers. Every SPiER screening/assessment instrument maps its native result or disposition into exactly this set, so downstream systems consume one common, ordered concept regardless of which tool was administered. Lower-fidelity instruments map to the widest defensible tier (recorded as a 'wider' equivalence in the per-instrument ConceptMap); the layer never fabricates precision the instrument cannot support."
+Description: "Instrument-agnostic suicide-risk severity tiers. An instrument's native result is translated into this set, so downstream systems consume one common, ordered concept regardless of which tool was administered. SPiER does not publish which tier each instrument's result means: an adopting site decides, under its own clinical review, and claims no precision the instrument cannot support."
 * ^status = #draft
 * ^experimental = true
 * ^caseSensitive = true
@@ -63,15 +64,6 @@ Description: "Domain categories for SPiER harmonized concept Observations, used 
 * ^content = #complete
 
 * #suicide-risk "Suicide risk" "The Observation expresses an instrument-agnostic suicide-risk concept. It indicates the domain addressed; it does not by itself confirm a clinical finding."
-
-
-ValueSet: SPiERConceptDomainVS
-Id: spier-concept-domain-vs
-Title: "SPiER Concept Domain Value Set"
-Description: "Bindable set of SPiER concept-domain categories."
-* ^status = #draft
-* ^experimental = true
-* include codes from system SPiERConceptDomain
 
 
 // --- How a tier is arrived at -------------------------------------
@@ -355,7 +347,7 @@ Description: "The instrument-agnostic suicide-risk concept derived from a comple
 Instance: ExampleSuicideRiskConceptFromASQ
 InstanceOf: SPiERSuicideRiskConcept
 Title: "Example: Suicide Risk Concept derived from a non-acute positive ASQ"
-Description: "Illustrative harmonized concept Observation: a non-acute positive ASQ screen mapped to the moderate tier, derived from the ASQ result Observation. Crosswalk pending clinical sign-off."
+Description: "Harmonized concept Observation derived from an ASQ result Observation. The tier shows the shape of the resource; it is not a recommended translation of a non-acute positive ASQ."
 Usage: #example
 * status = #final
 * category[suicideRisk] = SPiERConceptDomain#suicide-risk
@@ -366,13 +358,12 @@ Usage: #example
 * derivedFrom[+] = Reference(ExampleASQResultNonAcutePositive)
 * valueCodeableConcept = SPiERSuicideRiskTier#moderate "Moderate risk"
 * interpretation[+] = http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation#POS "Positive"
-* interpretation[=].text = "Non-acute positive ASQ screen mapped to the moderate tier (wider: ASQ cannot resolve finer severity). Illustrative; pending clinical sign-off."
 
 
 Instance: ExampleSuicideRiskConceptFromCSSRS
 InstanceOf: SPiERSuicideRiskConcept
 Title: "Example: Suicide Risk Concept derived from a high-risk C-SSRS"
-Description: "Harmonized concept Observation: a high-risk C-SSRS screener mapped to the high tier, derived from the C-SSRS risk-level Observation. Illustrative; pending clinical sign-off."
+Description: "Harmonized concept Observation derived from a C-SSRS risk-level Observation. The tier shows the shape of the resource; it is not a recommended translation."
 Usage: #example
 * status = #final
 * category[suicideRisk] = SPiERConceptDomain#suicide-risk
@@ -388,7 +379,7 @@ Usage: #example
 Instance: ExampleSuicideRiskConceptFromPHQ9
 InstanceOf: SPiERSuicideRiskConcept
 Title: "Example: Suicide Risk Concept derived from PHQ-9 Item 9"
-Description: "Harmonized concept Observation: a PHQ-9 Item 9 score of 2 mapped to the moderate tier, derived from the PHQ-9 Item 9 Observation. Illustrative; pending clinical sign-off."
+Description: "Harmonized concept Observation derived from a PHQ-9 Item 9 Observation. The tier shows the shape of the resource; it is not a recommended translation of a score of 2."
 Usage: #example
 * status = #final
 * category[suicideRisk] = SPiERConceptDomain#suicide-risk
@@ -404,7 +395,7 @@ Usage: #example
 Instance: ExampleSuicideRiskConceptFromSBQR
 InstanceOf: SPiERSuicideRiskConcept
 Title: "Example: Suicide Risk Concept derived from SBQ-R"
-Description: "Harmonized concept Observation: an SBQ-R total of 9 (above the inpatient cutoff) mapped to the high tier, derived from the SBQ-R total-score Observation. Illustrative; pending clinical sign-off."
+Description: "Harmonized concept Observation derived from an SBQ-R total-score Observation. The tier shows the shape of the resource; it is not a recommended translation of a total of 9."
 Usage: #example
 * status = #final
 * category[suicideRisk] = SPiERConceptDomain#suicide-risk

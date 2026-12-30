@@ -30,7 +30,7 @@ uses "http://thespierproject.org/fhir/StructureDefinition/spier-suicide-risk-con
 // built IG, so repo mechanics belong here rather than there.
 //
 // Runtime counterpart: packages/core/src/lib/observationMappers/asq.ts.
-// Crosswalk under clinical review: ig/input/fsh/crosswalk-asq.fsh (#77 / #93).
+// Crosswalk under clinical review: ConceptMap-ASQDispositionToRiskTier.json (#77 / #93).
 // Design background: docs/best-practices/concept-harmonization.md.
 //
 // There is deliberately no `imports` for the ConceptMap. `StructureMap.import`

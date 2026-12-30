@@ -81,7 +81,7 @@ system can conform to both from the same capture event:
 | Concern | US Behavioral Health Profiles | SPiER |
 |---|---|---|
 | PHQ-9, C-SSRS and other instruments | included as **examples** (unconstrained) | **profiled** Observations with Must-Support, plus the capture Questionnaires |
-| Cross-instrument suicide-risk concept | names `us-core-observation-screening-assessment` for its "Suicide Risk Assessment" element, but ships no such Observation | the harmonized risk tier (LOINC `93374-7`) plus per-instrument ConceptMaps, in a profile that satisfies the named US Core one |
+| Cross-instrument suicide-risk concept | names `us-core-observation-screening-assessment` for its "Suicide Risk Assessment" element, but ships no such Observation | the harmonized risk tier (LOINC `93374-7`), in a profile that satisfies the named US Core one |
 | Workflow / "Act" | not addressed | PlanDefinition / ActivityDefinition per pathway stage |
 | Conformance | data-element layer (draft) | per-role CapabilityStatements |
 

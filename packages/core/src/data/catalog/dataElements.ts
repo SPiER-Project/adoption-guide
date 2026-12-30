@@ -202,19 +202,6 @@ export function valueSetHref(canonical: string): string | undefined {
   return undefined
 }
 
-const SPIER_CM_PREFIX = 'http://thespierproject.org/fhir/ConceptMap/'
-
-/**
- * A SPiER crosswalk's page in the IG we publish — where its per-row comments,
- * which the dictionary only summarizes, are printed in full (#264). The same
- * `<ResourceType>-<id>.html` shape as `valueSetHref`; the canonical comes from
- * the generated ConceptMap itself, so it names a map that exists.
- */
-export function conceptMapHref(canonical: string | undefined): string | undefined {
-  if (!canonical?.startsWith(SPIER_CM_PREFIX)) return undefined
-  return `${import.meta.env.BASE_URL}ig/ConceptMap-${canonical.slice(SPIER_CM_PREFIX.length)}.html`
-}
-
 /**
  * Short label for a ValueSet canonical — its id, which is what a reader scans
  * for. The full canonical stays in the `title`, exactly as `systemLabel` does
@@ -383,7 +370,7 @@ export const BINDINGS: Binding[] = [
      * it by its OWN route, which is `cams-overall-risk-level` below.
      */
     usedBy: [...TOOLS_CSSRS, 'TL-019', 'TL-027'],
-    description: 'Derived risk level, per the published C-SSRS Screener with Triage Points: Low (Q1–2), Moderate (Q3, or Q6 lifetime-only), High (Q4, Q5, or Q6 within the past three months). Shared by the C-SSRS Screener, Full, Since Last Visit, and Pediatric versions. Value = SPiER-local cssrs-risk-level tier; crosswalked to the common suicide-risk tier.',
+    description: 'Derived risk level, per the published C-SSRS Screener with Triage Points: Low (Q1–2), Moderate (Q3, or Q6 lifetime-only), High (Q4, Q5, or Q6 within the past three months). Shared by the C-SSRS Screener, Full, Since Last Visit, and Pediatric versions. Value = SPiER-local cssrs-risk-level tier; translated to the common suicide-risk tier.',
   },
   {
     id: 'cssrs-actual-lethality',
@@ -634,7 +621,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueCodeableConcept',
     usedBy: ['TL-001'],
-    description: 'Three-tier risk stratification: Negative Screen, Non-Acute Positive (potential risk), Acute Positive (imminent risk). The Observation is coded with the generic LOINC suicide-risk-level concept; the value is a SPiER-local http://thespierproject.org/fhir/CodeSystem/asq-screening-result code, crosswalked to the common suicide-risk tier.',
+    description: 'Three-tier risk stratification: Negative Screen, Non-Acute Positive (potential risk), Acute Positive (imminent risk). The Observation is coded with the generic LOINC suicide-risk-level concept; the value is a SPiER-local http://thespierproject.org/fhir/CodeSystem/asq-screening-result code, translated to the common suicide-risk tier.',
   },
 
   // ── BSSA (Brief Suicide Safety Assessment) ──
@@ -648,7 +635,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueCodeableConcept',
     usedBy: ['TL-005'],
-    description: 'Clinician-selected BSSA disposition (emergency psychiatric evaluation / further evaluation necessary / non-urgent follow-up / no intervention). Value = SPiER-local bssa-disposition tier; crosswalked to the common suicide-risk tier.',
+    description: 'Clinician-selected BSSA disposition (emergency psychiatric evaluation / further evaluation necessary / non-urgent follow-up / no intervention). Value = SPiER-local bssa-disposition tier; translated to the common suicide-risk tier.',
   },
   {
     id: 'bssa-current-ideation',
@@ -707,7 +694,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueCodeableConcept',
     usedBy: ['TL-011'],
-    description: 'Binary PSS-3 suicide-risk result. Positive if active ideation in the past two weeks (item 2) or a suicide attempt within the last six months (item 3a); a positive result triggers Clarify Risk. Value = SPiER-local pss3-result; crosswalked to the common suicide-risk tier.',
+    description: 'Binary PSS-3 suicide-risk result. Positive if active ideation in the past two weeks (item 2) or a suicide attempt within the last six months (item 3a); a positive result triggers Clarify Risk. Value = SPiER-local pss3-result; translated to the common suicide-risk tier.',
   },
   {
     id: 'pss3-depression',
@@ -895,7 +882,7 @@ export const BINDINGS: Binding[] = [
     fhirResource: 'Observation',
     fhirPath: 'Observation.valueCodeableConcept',
     usedBy: TOOLS_CAMS_SSF,
-    description: 'The SSF overall-risk rating re-coded onto LOINC 93374-7 as an ordinal 1–5 code, which is CAMS\u2019s route into the shared suicide-risk tier via ConceptMap/CAMSOverallRiskToRiskTier. The rating beside it stays an integer, because SPiERCAMSSSFVital requires one. Every row of the CAMS map is `wider`, the lossiest of the six routes, and it reaches no imminent tier.',
+    description: 'The SSF overall-risk rating re-coded onto LOINC 93374-7 as an ordinal 1–5 code, which is CAMS\u2019s route into the shared suicide-risk tier through SPiER\u2019s proposed translation. The rating beside it stays an integer, because SPiERCAMSSSFVital requires one. Every row of the CAMS map is `wider`, the lossiest of the six routes, and it reaches no imminent tier.',
   },
 
   // ── CAMS Section B - Drivers ──

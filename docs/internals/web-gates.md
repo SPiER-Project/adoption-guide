@@ -161,7 +161,7 @@ npm run check:crosswalk  # concept-crosswalk validation. A–C: ConceptMaps vs t
                          # system is in that CodeSystem, and every code the map translates is
                          # emitted by some mapper.
                          # ⚠️ Until 2026-10-06 D/E globbed `ig/drafts/`, emptied when the maps were
-                         # promoted to `ig/input/resources/maps/` (a `'severe'` tier passed), and F
+                         # promoted to `ig/input/resources/maps/` (they went back 2026-12-30; a `'severe'` tier passed), and F
                          # grepped the mapper source for each code as a quoted literal (`asq.ts`
                          # emitting `'acute-pos'` passed — the right spelling was still in a
                          # comparison). ig.yml runs it `--static` (A–E): it builds no node_modules
@@ -614,7 +614,7 @@ reasoning for each rule is in that file and in `floors.mjs`:
 
 ⚠️ **A floor's `source` label must name the directory the gate actually reads.**
 `check:crosswalk`'s was first written as `fhir-artifacts/generated` — the tree the
-other artifact gates read — when it in fact reads `ig/fsh-generated/resources`.
+other artifact gates read — when it in fact reads `ig/fsh-generated/resources` (and, since 2026-12-30, `ig/drafts`).
 Thinning the labelled tree to one file left the gate reporting six and passing.
 A floor whose label names the wrong tree is worse than no floor, because the next
 person reads the label rather than the `genDir` twenty lines above it.

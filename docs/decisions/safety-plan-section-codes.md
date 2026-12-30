@@ -42,9 +42,9 @@ would reasonably propose:
   contacts rather than free text. That is a real future opportunity. It is not
   a section code.
 
-Every use of these codes carries SPiER's coding-verification-status extension
-as `no-standard-binding` — the terminal state meaning *no published code exists
-for this concept*, as distinct from *not yet checked*.
+This is settled, not *not yet checked*: no published code exists for these
+concepts. (Each use carried a `coding-verification-status` extension saying so
+until 2026-12-30, when that authoring marker left the IG.)
 
 Six earlier LOINC codes for these sections were fabricated or misused (#220):
 six did not exist in LOINC, and `81344-4` resolved to healthcare-agent

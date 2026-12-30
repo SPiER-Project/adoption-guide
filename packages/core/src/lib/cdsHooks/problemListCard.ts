@@ -117,7 +117,7 @@ export interface RiskConceptTier {
  * this function translates nothing itself: an instrument-native result
  * (`asq-screening-result`, `cssrs-risk-level`, `cams-ssf-overall-risk`) reaches
  * it through the concept Observation SPiER derives from that result through the
- * published maps (`riskConcept.ts`). Until that derivation existed only SAFE-T,
+ * draft maps (`riskConcept.ts`). Until that derivation existed only SAFE-T,
  * PSS-Full and documented risk statuses carried a tier, and the card stayed
  * silent for a CAMS patient whose own chart said moderate risk.
  *

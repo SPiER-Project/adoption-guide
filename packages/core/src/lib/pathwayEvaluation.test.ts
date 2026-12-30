@@ -56,7 +56,7 @@ function cssrsScreener(at: string, tier: 'moderate' | 'no-risk') {
   } as unknown as QuestionnaireResponseResource
   // The result the mapper derives: LOINC 93374-7 valued in the C-SSRS's OWN
   // vocabulary. The tier the evaluator reads is the concept Observation the
-  // dispatch derives from it through the published crosswalk — built here by the
+  // dispatch derives from it through the draft crosswalk — built here by the
   // same function, so this helper records exactly what a submission records.
   const observation: ObservationResource = {
     resourceType: 'Observation',
@@ -335,9 +335,9 @@ describe('what a tier owes, and what retires it', () => {
     expect([primary, ...alsoDue].map(o => o?.kind)).not.toContain('safety-plan')
   })
 
-  it('reads the tier through the PUBLISHED crosswalk, never an instrument-native result', () => {
+  it('reads the tier through the draft crosswalk, never an instrument-native result', () => {
     // A C-SSRS records `cssrs-risk-level#moderate` on LOINC 93374-7; the tier
-    // comes from ConceptMap/CSSRSRiskLevelToRiskTier.
+    // comes from ig/drafts/ConceptMap-CSSRSRiskLevelToRiskTier.json.
     expect(evaluate(sarahPlusCssrs('moderate')).tier?.code).toBe('moderate')
   })
 
@@ -418,7 +418,7 @@ describe('what a tier owes, and what retires it', () => {
   it('reads a CAMS chart through the CAMS crosswalk', () => {
     // ⚠️ **This case read `tier: null` until the CAMS mapper was fixed.** Her
     // SSF overall-risk rating sat on LOINC 93374-7 as a bare integer, so
-    // `ConceptMap/CAMSOverallRiskToRiskTier` — published, and translating
+    // `CAMSOverallRiskToRiskTier` — and translating
     // codes — had nothing to translate, and a documented CAMS patient's chart
     // could state no tier at all.
     const { primary, alsoDue, tier } = evaluate(recordFor('patient-006'))

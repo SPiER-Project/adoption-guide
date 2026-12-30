@@ -39,7 +39,7 @@ InstanceOf: PlanDefinition
 Title: "Stage 1 Menu: Identify Possible Risk"
 Description: "Stage 1 of 8: find a suicide-risk signal and determine whether more review is needed. ASQ, PHQ-9 Item 9, SBQ-R, PSS-3 and the pediatric C-SSRS are alternatives. This is a menu: a site enables the activities it uses. What a patient is due comes from the Suicide Safer Care Pathway."
 Usage: #definition
-* purpose = "The C-SSRS Screener with Triage Points belongs to the Clarify Risk stage as the pathway's demonstrated realization of assessing after a positive screen; its result also crosswalks into the concept layer, so a site that leads with it satisfies this stage too."
+* purpose = "The C-SSRS Screener with Triage Points belongs to the Clarify Risk stage as the pathway's demonstrated realization of assessing after a positive screen; its result can also be translated into the shared risk tier, so a site that leads with it satisfies this stage too."
 * url = "http://thespierproject.org/fhir/PlanDefinition/SPiERIdentifyPossibleRiskStage"
 * name = "SPiERIdentifyPossibleRiskStage"
 * version = "0.1.0"
@@ -197,7 +197,7 @@ Usage: #definition
 * action[+]
   * id = "administer-bssa"
   * title = "Administer NIMH Brief Suicide Safety Assessment (BSSA)"
-  * description = "Disposition-oriented assessment after a positive ASQ. Yields a disposition Observation (SPiERBSSADispositionResult) crosswalked to the common suicide-risk tier."
+  * description = "Disposition-oriented assessment after a positive ASQ. Yields a disposition Observation (SPiERBSSADispositionResult) that a site translates into the common suicide-risk tier."
   * requiredBehavior = #could
   * definitionCanonical = "http://thespierproject.org/fhir/ActivityDefinition/AdministerBSSA"
   // Added 2026-09-17 by the first run of `check:outputs`. BSSA was the ONE

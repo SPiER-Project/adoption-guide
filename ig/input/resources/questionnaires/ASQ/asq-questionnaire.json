@@ -68,13 +68,7 @@
     {
       "system": "http://loinc.org",
       "code": "115564-7",
-      "display": "Ask Suicide-Screening Questions Tool [ASQ]",
-      "extension": [
-        {
-          "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-          "valueCode": "verified"
-        }
-      ]
+      "display": "Ask Suicide-Screening Questions Tool [ASQ]"
     }
   ],
   "item": [
@@ -108,13 +102,7 @@
             {
               "system": "http://loinc.org",
               "code": "115566-2",
-              "display": "In the past few weeks have you wished you were dead",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "verified"
-                }
-              ]
+              "display": "In the past few weeks have you wished you were dead"
             }
           ],
           "extension": [
@@ -149,13 +137,7 @@
             {
               "system": "http://loinc.org",
               "code": "115567-0",
-              "display": "In the past few weeks have you felt that you or your family would be better off if you were dead",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "verified"
-                }
-              ]
+              "display": "In the past few weeks have you felt that you or your family would be better off if you were dead"
             }
           ],
           "extension": [
@@ -190,13 +172,7 @@
             {
               "system": "http://loinc.org",
               "code": "115568-8",
-              "display": "In the past week have you been having thoughts about killing yourself",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "verified"
-                }
-              ]
+              "display": "In the past week have you been having thoughts about killing yourself"
             }
           ],
           "extension": [
@@ -231,13 +207,7 @@
             {
               "system": "http://loinc.org",
               "code": "115569-6",
-              "display": "Have you ever tried to kill yourself",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "verified"
-                }
-              ]
+              "display": "Have you ever tried to kill yourself"
             }
           ],
           "extension": [
@@ -297,13 +267,7 @@
             {
               "system": "http://loinc.org",
               "code": "115570-4",
-              "display": "If yes when was the most recent attempt",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "verified"
-                }
-              ]
+              "display": "If yes when was the most recent attempt"
             }
           ]
         }
@@ -378,13 +342,7 @@
             {
               "system": "http://loinc.org",
               "code": "115571-2",
-              "display": "Are you having thoughts of killing yourself right now",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "verified"
-                }
-              ]
+              "display": "Are you having thoughts of killing yourself right now"
             }
           ],
           "extension": [
@@ -415,13 +373,7 @@
             {
               "system": "http://loinc.org",
               "code": "115572-0",
-              "display": "If yes describe briefly",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "verified"
-                }
-              ]
+              "display": "If yes describe briefly"
             }
           ]
         }
@@ -441,13 +393,7 @@
             {
               "system": "http://loinc.org",
               "code": "93374-7",
-              "display": "Suicide risk level",
-              "extension": [
-                {
-                  "url": "http://thespierproject.org/fhir/StructureDefinition/coding-verification-status",
-                  "valueCode": "verified"
-                }
-              ]
+              "display": "Suicide risk level"
             }
           ],
           "answerOption": [

@@ -71,7 +71,7 @@ export const DEMO_STORIES: Record<string, DemoStory> = {
   // ⚠️ "High risk" until 2026-09-21, and it was reading the wrong number. The
   // SSF-5's elevated VITALS (pain and hopelessness at 4/5) drive the risk
   // ALERT to high; the patient's own OVERALL risk rating is 3/5, which the
-  // published CAMS crosswalk maps to the moderate tier — and the tier is what
+  // draft CAMS crosswalk maps to the moderate tier — and the tier is what
   // the pathway branches on. Both numbers are on this chart and they are not
   // the same measurement, so the line names which one it means.
   'patient-006': {

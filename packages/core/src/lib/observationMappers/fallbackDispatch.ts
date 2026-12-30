@@ -172,9 +172,7 @@ export interface InstrumentSignature {
  *
  * ⚠️ **ASQ was deliberately absent from #230 until LOINC 2.83, and the reason it
  * is here now is a change in LOINC, not a change of mind.** It had no per-item
- * codes: its items carried SPiER-local `asq-item` codes, and the panel code
- * carried a `coding-verification-status` of `no-standard-binding` saying exactly
- * that. The only LOINC on the form was `93374-7` on the *result*, which ASQ
+ * codes: its items and its panel carried SPiER-local codes. The only LOINC on the form was `93374-7` on the *result*, which ASQ
  * shares with the C-SSRS forms and every other harmonized tier Observation —
  * recognizing an instrument from it would identify the wrong one about as often
  * as the right one, which is why `q-result` is still excluded below. Inventing

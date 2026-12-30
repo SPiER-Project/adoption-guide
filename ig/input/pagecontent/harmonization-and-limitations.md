@@ -1,33 +1,36 @@
-What is settled and what is not: which crosswalks into the shared risk tier
-are published, that none has clinical sign-off yet, and what the shared result
-code means for anyone querying SPiER data. The rules a system conforms to are
-on [Conformance](conformance.html).
+SPiER defines a shared risk tier, but not yet how each instrument's result
+translates into it. This page says what that leaves to an adopter, and what the
+shared result code means for anyone querying SPiER data. The rules a system
+conforms to are on [Conformance](conformance.html).
 
 ### Harmonization status {#harmonization-status}
 
-Every crosswalk is a published, machine-readable artifact; **none has clinical
-sign-off yet**. Those are two different facts, and only the first is complete.
+**Published:** the [risk tier](CodeSystem-spier-suicide-risk-tier.html) and the
+[SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html)
+that carries it. The pathway, the reassessment schedule and the measures read
+these.
 
-| Instrument | Tier-mapping artifact | Kind | Status |
-|---|---|---|---|
-| ASQ | [ConceptMap: ASQ Disposition → Risk Tier](ConceptMap-ASQDispositionToRiskTier.html) · [StructureMap: ASQ Result → Concept](StructureMap-ASQResultToSuicideRiskConcept.html) | Coded disposition | Published, pending clinical sign-off |
-| PSS-3 | [ConceptMap: PSS-3 Result → Risk Tier](ConceptMap-PSS3ResultToRiskTier.html) | Coded disposition | Published, pending clinical sign-off |
-| C-SSRS | [ConceptMap: C-SSRS Risk Level → Risk Tier](ConceptMap-CSSRSRiskLevelToRiskTier.html) · [StructureMap: C-SSRS Risk Level → Concept](StructureMap-CSSRSRiskLevelToSuicideRiskConcept.html) | Coded disposition | Published, pending clinical sign-off |
-| BSSA | [ConceptMap: BSSA Disposition → Risk Tier](ConceptMap-BSSADispositionToRiskTier.html) | Coded disposition | Published, pending clinical sign-off |
-| CAMS (SSF overall risk) | [ConceptMap: CAMS SSF Overall Risk → Risk Tier](ConceptMap-CAMSOverallRiskToRiskTier.html) | Coded disposition | Published, pending clinical sign-off; clinician-overridable |
-| PHQ-9 (Item 9) | [StructureMap: PHQ-9 Item 9 → Concept](StructureMap-PHQ9Item9ToSuicideRiskConcept.html) | Ordinal threshold | Published, pending clinical sign-off |
-| SBQ-R (total score) | [StructureMap: SBQ-R Total Score → Concept](StructureMap-SBQRTotalScoreToSuicideRiskConcept.html) | Numeric cutoff | Published, pending clinical sign-off |
+**Not published:** which tier each result of each instrument means. Those are
+clinical decisions, and suicide-prevention subject-matter experts have not
+reviewed SPiER's proposals. SPiER is still developing them.
 
-A coded disposition maps code to code, hence a ConceptMap; an ordinal or
-numeric result is keyed on the value, hence a StructureMap; the ASQ and C-SSRS
-carry both because deriving the Observation also shapes the resource
-(`derivedFrom`, categories, interpretation) around the `translate()` call. All
-are `status = draft`, `experimental = true`.
+Two instruments need no translation. In
+[SAFE-T](StructureDefinition-spier-safet-risk-level.html) and
+[PSS-Full](StructureDefinition-spier-pss-full-risk-level.html) the clinician
+chooses the tier directly.
 
-CAMS is a collaborative therapeutic process, not a predictive screener, and no
-published stratification of the SSF Overall Risk rating exists: its map is
-clinician-overridable decision support, every row carries a `wider`
-equivalence, and **no rating maps to `imminent`**.
+For every other instrument, an adopter that writes the risk concept SHALL decide
+which tier each result means, under its own clinical review, before using the
+tier to drive care decisions. When you do:
+
+- **Cover every result** the instrument can produce, including a negative one.
+- **Do not claim more than the instrument says.** A screen that is only positive
+  or negative cannot tell moderate risk from high.
+- **Keep the source.** Link the concept to the original result with
+  `derivedFrom`.
+
+The tiers on this guide's example risk concepts show the shape of the resource.
+They are not recommended translations.
 
 **Declared transformation.**
 [Stanley-Brown QuestionnaireResponse → CarePlan](StructureMap-StanleyBrownQRToCarePlan.html)
@@ -42,12 +45,7 @@ expecting the LOINC-coded value can read a SPiER concept without the local
 vocabulary. Two steps are lossy: `imminent` collapses onto LOINC `High`, so a
 consumer reading only the LOINC value SHOULD read the SPiER tier alongside it
 where the distinction matters; and `no-risk` is omitted, having no LOINC
-equivalent.
-
-Until sign-off by suicide-prevention subject-matter experts, every tier
-assignment above is **illustrative reference logic**. Adopters SHALL validate
-tier assignments against their own clinical protocols before using the
-harmonized tier to drive care decisions.
+equivalent. This map is a draft awaiting the same clinical review.
 
 ### Why the tier is an Observation {#why-observation}
 
@@ -61,7 +59,7 @@ for a single risk. SPiER uses an Observation on purpose:
 - **US Core profiles the Observation.** The tier conforms to US Core Observation
   Screening Assessment. US Core has no RiskAssessment profile.
 
-RiskAssessment would not remove the need for the crosswalks above. A system
+RiskAssessment would not remove the need to translate each result. A system
 MAY use one for a clinician's overall judgment drawn from several sources, but
 SPiER does not profile it, and it does not replace the
 [SPiER Suicide Risk Concept](StructureDefinition-spier-suicide-risk-concept.html).
@@ -86,5 +84,4 @@ developers'.** LOINC publishes `93374-7` as part of its C-SSRS content. SPiER us
 other instruments' results so that every result can be found and compared in
 one place, but the ASQ, BSSA, CAMS, PSS-3, PSS-Full and SAFE-T developers have
 not reviewed or agreed to their results being normalized onto it. Until they
-have, treat the `93374-7` coding of those results, and the tier crosswalks
-above, as SPiER's proposal.
+have, treat the `93374-7` coding of those results as SPiER's proposal.

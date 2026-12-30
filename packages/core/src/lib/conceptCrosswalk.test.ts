@@ -4,7 +4,7 @@ import { RISK_TIER_SYSTEM } from './riskEpisode'
 
 const CS = 'http://thespierproject.org/fhir/CodeSystem'
 
-describe('conceptCrosswalk — the published ConceptMaps, read as data', () => {
+describe('conceptCrosswalk — the draft ConceptMaps, read as data', () => {
   it('reads a real set of maps, so nothing below passes vacuously', () => {
     // ⚠️ A reader whose glob stops matching returns an empty index and every
     // lookup below then yields `undefined` — which reads as "this instrument
@@ -17,8 +17,8 @@ describe('conceptCrosswalk — the published ConceptMaps, read as data', () => {
   })
 
   it('translates each instrument’s own result into the harmonized tier', () => {
-    // These are the rows crosswalk-*.fsh publishes; nothing is written in
-    // TypeScript, so a row changed in FSH changes this answer.
+    // These are the rows of ig/drafts/ConceptMap-*.json; nothing is written in
+    // TypeScript, so a row changed there changes this answer.
     expect(tierForCoding({ system: `${CS}/cssrs-risk-level`, code: 'moderate' })).toBe('moderate')
     expect(tierForCoding({ system: `${CS}/cssrs-risk-level`, code: 'none' })).toBe('no-risk')
     expect(tierForCoding({ system: `${CS}/asq-screening-result`, code: 'acute-positive' })).toBe('imminent')
@@ -41,7 +41,7 @@ describe('conceptCrosswalk — the published ConceptMaps, read as data', () => {
     expect(tierForCoding({ system: 'http://loinc.org', code: 'LA9194-7' })).toBeUndefined()
   })
 
-  it('yields nothing for a vocabulary no published map covers', () => {
+  it('yields nothing for a vocabulary no map covers', () => {
     expect(tierForCoding({ system: 'http://example.org/made-up', code: 'severe' })).toBeUndefined()
     expect(tierForCoding({ code: 'high' })).toBeUndefined()
     expect(tierForCoding(undefined)).toBeUndefined()

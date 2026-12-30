@@ -13,7 +13,7 @@ ig/
 │   ├── resources/maps/         # FHIR Mapping Language (.fml) → published StructureMaps
 │   ├── resources/questionnaires/<tool>/   # hand-authored Questionnaire JSON, published as-is
 │   └── pagecontent/            # Narrative IG pages (Markdown)
-├── drafts/                     # NOT in the build — see that folder's README
+├── drafts/                     # NOT in the build: the draft risk-tier translations
 └── README.md                   # This file
 ```
 

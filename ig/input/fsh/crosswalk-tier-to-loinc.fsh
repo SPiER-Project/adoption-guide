@@ -8,8 +8,7 @@
 // which states both lossy steps and what a consumer should do about them.
 //
 // ⚠️ The imminent → High collapse is a clinical-equivalence claim, not a
-// terminology fact, and no SME has signed it off. Same boundary as
-// crosswalk-cssrs.fsh. Do not promote either past #draft without that review.
+// terminology fact, and no SME has signed it off. Do not promote it past #draft without that review.
 
 Instance: SPiERRiskTierToLOINC
 InstanceOf: ConceptMap

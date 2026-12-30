@@ -106,15 +106,6 @@ Description: "SPiER-local per-item codes for the C-SSRS Since Last Visit / Since
 * #suicidal-behavior "Suicidal behavior (since last contact)" "Item 6: did anything, started to do anything, or prepared to do anything to end one's life, during the interval since the patient's last visit or contact. Covers the composite of actual, interrupted and aborted attempts and preparatory acts, as the screener's item 6 does."
 
 
-ValueSet: CSSRSIntervalItem
-Id: cssrs-interval-item
-Title: "C-SSRS Interval-Scoped Item"
-Description: "The six C-SSRS Since Last Visit / Since Last Contact items, as used in Questionnaire.item.code and the extracted per-item Observation.code."
-* ^status = #draft
-* ^experimental = true
-* include codes from system CSSRSIntervalItemCodes
-
-
 // ─── Shared Observation profile ──────────────────────────────
 
 Profile: SPiERCSSRSRiskLevel
@@ -169,7 +160,7 @@ Usage: #definition
 * experimental = true
 * publisher = "SPiER"
 * description = "Capture a 6-item C-SSRS screener (items 1–5 for ideation, item 6 for behavior) and derive a suicide-risk-level Observation."
-* purpose = "Assess suicide risk after a positive screen, at the Clarify Risk stage: the 6-item screener with its published triage points yields the harmonized suicide-risk tier the pathway branches on. Its result also crosswalks into the concept layer, so it can serve as the screen itself where a site leads with it."
+* purpose = "Assess suicide risk after a positive screen, at the Clarify Risk stage: the 6-item screener with its published triage points yields the harmonized suicide-risk tier the pathway branches on. Its result can also be translated into the shared risk tier, so it can serve as the screen itself where a site leads with it."
 * kind = #ServiceRequest
 * topic[+] = http://snomed.info/sct#225337009 "Suicide risk assessment (procedure)"
 * code = http://loinc.org#93374-7 "Suicide risk level"

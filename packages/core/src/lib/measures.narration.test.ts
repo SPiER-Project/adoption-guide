@@ -145,7 +145,7 @@ const EXPLAINED_MISSES: Array<{ patientId: string; group: string; because: strin
     // no assessment documented in this ED. That is the realistic failure mode
     // this course exists to show, so it stays a miss. Do not "fix" it by adding
     // a `clarify-risk` Observation: choosing its tier would rest on the ASQ
-    // crosswalk row the IG still marks pending clinical sign-off.
+    // crosswalk row still pending clinical sign-off.
     because: 'the acute positive screen went to precautions and transfer with no assessment documented in the ED',
   },
 ]

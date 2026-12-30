@@ -2,6 +2,7 @@
 /**
  * RUN the four instrument → risk-tier StructureMaps over every value their
  * instrument can produce, and hold the output to what SPiER's runtime derives.
+ * The maps are drafts (`ig/drafts/`); the IG stopped publishing them 2026-12-30.
  *
  * ─── Why this exists ────────────────────────────────────────────────────────
  *
@@ -25,7 +26,7 @@
  * ─── What it cannot see ─────────────────────────────────────────────────────
  *
  *   - Another engine. This is the HL7 one; matchbox was run by hand (see
- *     ig/input/resources/maps/README.md).
+ *     ig/drafts/README.md).
  *   - Whether a tier is clinically right. It proves the map and the app agree.
  *   - A source the maps should refuse (retracted, unscored, unknown code). That
  *     behaviour is undecided and listed in the same README.
@@ -46,18 +47,18 @@ import { FHIR_VERSION, VALIDATOR_PACKAGE_DEPS, resolveValidatorJar } from './lib
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const RESOURCES = join(root, 'ig/fsh-generated/resources')
-const MAPS = join(root, 'ig/input/resources/maps')
+const MAPS = join(root, 'ig/drafts')
 const tx = argValue('--tx') ?? process.env.SPIER_FHIR_TX ?? 'https://tx.fhir.org'
 const STARTUP_MS = 120_000
 
 if (!existsSync(RESOURCES)) die('ig/fsh-generated/resources does not exist — run `npm run copy-fhir` first.')
-const resource = name => JSON.parse(readFileSync(join(RESOURCES, `${name}.json`), 'utf8'))
+const resource = (name, dir = RESOURCES) => JSON.parse(readFileSync(join(dir, `${name}.json`), 'utf8'))
 
 // --- Cases -----------------------------------------------------------------
 const integers = (from, to) =>
   Array.from({ length: to - from + 1 }, (_, i) => ({ label: String(from + i), value: { valueInteger: from + i } }))
 const conceptMapRows = id =>
-  resource(`ConceptMap-${id}`).group.flatMap(g =>
+  resource(`ConceptMap-${id}`, MAPS).group.flatMap(g =>
     g.element.map(e => ({
       label: e.code,
       value: { valueCodeableConcept: { coding: [{ system: g.source, code: e.code }] } },
@@ -76,7 +77,7 @@ function casesFor({ map, example, values, count }) {
   if (values.length < count) die(`${map}: ${values.length} value(s) to run, expected at least ${count}`)
   const base = resource(`Observation-${example}`)
   const cases = values.map(({ label, value }) => ({ label, source: { ...base, id: `case-${label}`, ...value } }))
-  // The published example as it stands: the C-SSRS one carries a second, LOINC
+  // The published example Observation as it stands: the C-SSRS one carries a second, LOINC
   // coding that its ConceptMap does not cover.
   cases.push({ label: 'published example', source: base })
   const codings = base.valueCodeableConcept?.coding

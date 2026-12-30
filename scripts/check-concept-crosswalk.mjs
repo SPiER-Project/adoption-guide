@@ -7,11 +7,16 @@
  * Two crosswalk shapes feed it:
  *   - coded dispositions  -> ConceptMap   (ASQ, BSSA, PSS-3, C-SSRS, CAMS)
  *   - numeric thresholds   -> StructureMap (PHQ-9 Item 9, SBQ-R), the published
- *     `.fml` maps in ig/input/resources/maps/ (and any draft in ig/drafts/)
+ *     `.fml` maps
+ *
+ * ⚠️ **Both are DRAFTS, in `ig/drafts/`, since 2026-12-30.** The IG published
+ * them until then with no clinical sign-off; it now publishes the tier and only
+ * the egress map, tier → LOINC. The apps still derive a tier from the drafts, so
+ * they are gated exactly as before.
  *
  * These can silently drift from (a) the tier vocabulary, (b) the
  * per-instrument disposition CodeSystems, and (c) the TypeScript runtime
- * mappers. This script asserts, against the SUSHI-generated resources:
+ * mappers. This script asserts, against the drafts and the SUSHI-generated CodeSystems:
  *
  *   A. every ConceptMap target code is a real tier code
  *   B. every ConceptMap source code exists in its source CodeSystem
@@ -52,7 +57,8 @@ import { reportFloors } from './lib/floors.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '..') // repo root
 const genDir = join(root, 'ig/fsh-generated/resources')
-const fmlDirs = [join(root, 'ig/input/resources/maps'), join(root, 'ig/drafts')]
+const draftsDir = join(root, 'ig/drafts')
+const fmlDirs = [join(root, 'ig/input/resources/maps'), draftsDir]
 const STATIC_ONLY = process.argv.includes('--static')
 
 const TIER_URL = 'http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier'
@@ -81,7 +87,10 @@ if (!existsSync(genDir)) {
   process.exit(1)
 }
 
-// ---- load generated resources -------------------------------------------
+let failures = 0
+const fail = (msg) => { console.error(`✗ ${msg}`); failures++ }
+
+// ---- load the resources -------------------------------------------
 const codeSystems = new Map() // url -> Set(codes)
 const conceptMaps = [] // { id, resource }
 const conceptMapUrls = new Set()
@@ -93,23 +102,28 @@ function collectConceptCodes(concepts, set) {
   }
 }
 
-for (const file of readdirSync(genDir)) {
+let draftMaps = 0
+const sources = [genDir, draftsDir].flatMap(dir => readdirSync(dir).map(file => ({ dir, file })))
+for (const { dir, file } of sources) {
   if (!file.endsWith('.json')) continue
   let res
-  try { res = JSON.parse(readFileSync(join(genDir, file), 'utf8')) } catch { continue }
+  try { res = JSON.parse(readFileSync(join(dir, file), 'utf8')) } catch (err) {
+    // SUSHI wrote the generated tree; a draft is edited by hand.
+    if (dir === draftsDir) fail(`ig/drafts/${file} is not readable JSON — ${err.message}`)
+    continue
+  }
   if (res.resourceType === 'CodeSystem' && res.url) {
     const set = new Set()
     collectConceptCodes(res.concept, set)
     codeSystems.set(res.url, set)
   } else if (res.resourceType === 'ConceptMap') {
+    if (dir === draftsDir) draftMaps++
     conceptMaps.push({ id: res.id || res.name || file, resource: res })
     if (res.url) conceptMapUrls.add(res.url)
   }
 }
 
 const tierCodes = codeSystems.get(TIER_URL)
-let failures = 0
-const fail = (msg) => { console.error(`✗ ${msg}`); failures++ }
 
 if (!tierCodes || tierCodes.size === 0) {
   fail(`tier CodeSystem ${TIER_URL} not found or empty in generated resources`)
@@ -281,15 +295,13 @@ if (STATIC_ONLY) {
   }
 }
 
-// The ConceptMaps themselves are read from SUSHI's output, and a narrowed glob
-// there leaves every remaining map checked and every dropped one unmentioned.
-//
-// ⚠️ The source is `ig/fsh-generated/resources`, NOT
-// `packages/fhir-artifacts/generated`. This floor was first written with the
-// latter label, and thinning that tree to one file left this gate still
-// reporting six. A floor whose label names the wrong tree is worse than none.
+// Two trees, two floors: a narrowed glob over either leaves every remaining map
+// checked and every dropped one unmentioned. ⚠️ The published source is
+// `ig/fsh-generated/resources`, NOT `packages/fhir-artifacts/generated`; a floor
+// whose label names the wrong tree is worse than none.
 const floors = [
-  { source: 'ig/fsh-generated/resources', dimension: 'ConceptMap(s)', actual: conceptMaps.length, floor: 3 },
+  { source: 'ig/fsh-generated/resources', dimension: 'ConceptMap(s)', actual: conceptMaps.length - draftMaps, floor: 1 },
+  { source: 'ig/drafts', dimension: 'draft ConceptMap(s)', actual: draftMaps, floor: 5 },
   // Five maps, seven tier literals and two translate() calls today. The `.fml`
   // floors are what would have caught D/E reading an emptied directory.
   { source: 'ig/input/resources/maps + ig/drafts', dimension: '.fml map(s)', actual: fmlFiles, floor: 2 },

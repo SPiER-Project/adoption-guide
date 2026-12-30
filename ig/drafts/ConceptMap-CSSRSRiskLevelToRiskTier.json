@@ -1,0 +1,71 @@
+{
+  "resourceType": "ConceptMap",
+  "id": "CSSRSRiskLevelToRiskTier",
+  "url": "http://thespierproject.org/fhir/ConceptMap/CSSRSRiskLevelToRiskTier",
+  "title": "C-SSRS Risk Level → SPiER Suicide Risk Tier",
+  "description": "Maps the four C-SSRS derived risk levels (none/low/moderate/high) to the common SPiER suicide-risk tiers. Proposed crosswalk pending clinical sign-off.",
+  "version": "0.1.0",
+  "name": "CSSRSRiskLevelToRiskTier",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "SPiER",
+  "purpose": "Translate the SPiER-local C-SSRS risk-level vocabulary into the instrument-agnostic suicide-risk-tier ValueSet so partner systems can consume a C-SSRS result without understanding the C-SSRS.",
+  "sourceCanonical": "http://thespierproject.org/fhir/ValueSet/cssrs-risk-level",
+  "targetCanonical": "http://thespierproject.org/fhir/ValueSet/spier-suicide-risk-tier-vs",
+  "group": [
+    {
+      "source": "http://thespierproject.org/fhir/CodeSystem/cssrs-risk-level",
+      "target": "http://thespierproject.org/fhir/CodeSystem/spier-suicide-risk-tier",
+      "element": [
+        {
+          "code": "none",
+          "display": "None",
+          "target": [
+            {
+              "code": "no-risk",
+              "display": "No risk identified",
+              "equivalence": "equivalent",
+              "comment": "No C-SSRS items endorsed."
+            }
+          ]
+        },
+        {
+          "code": "low",
+          "display": "Low",
+          "target": [
+            {
+              "code": "low",
+              "display": "Low risk",
+              "equivalence": "equivalent",
+              "comment": "C-SSRS items 1–2 (wish to be dead / non-specific active ideation) without method, intent, plan, or behavior. This matches the low tier definition."
+            }
+          ]
+        },
+        {
+          "code": "moderate",
+          "display": "Moderate",
+          "target": [
+            {
+              "code": "moderate",
+              "display": "Moderate risk",
+              "equivalence": "equivalent",
+              "comment": "C-SSRS item 3 (active ideation with a method, no intent), or item 6 suicidal behavior that is lifetime-only, i.e. not within the past three months. Both sit in the published instrument's orange band. SME to confirm equivalence to the moderate tier."
+            }
+          ]
+        },
+        {
+          "code": "high",
+          "display": "High",
+          "target": [
+            {
+              "code": "high",
+              "display": "High risk",
+              "equivalence": "relatedto",
+              "comment": "C-SSRS item 4 (some intent to act) or item 5 (specific plan with intent), and/or item 6 suicidal behavior within the past three months. Items 4, 5 and recent-6 are the published instrument's red band; lifetime-only behavior is NOT high (it maps to moderate above). Mapped to high; `relatedto` rather than `equivalent` because cases with active intent + means may warrant escalation to the `imminent` tier. That is a clinical judgment the C-SSRS risk level does not itself encode. PENDING SME sign-off on the high/imminent boundary."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

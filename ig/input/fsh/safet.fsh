@@ -71,24 +71,6 @@ Description: "SPiER-local codes for the SAFE-T Step 2 protective factors (those 
 
 // ─── ValueSets ────────────────────────────────────────────────
 
-ValueSet: SAFETRiskFactor
-Id: safet-risk-factor-vs
-Title: "SAFE-T Risk Factors"
-Description: "The SAFE-T Step 1 risk-factor checklist options."
-* ^status = #draft
-* ^experimental = true
-* include codes from system SAFETRiskFactorCodes
-
-
-ValueSet: SAFETProtectiveFactor
-Id: safet-protective-factor-vs
-Title: "SAFE-T Protective Factors"
-Description: "The SAFE-T Step 2 protective-factor checklist options."
-* ^status = #draft
-* ^experimental = true
-* include codes from system SAFETProtectiveFactorCodes
-
-
 // ─── Observation profile ─────────────────────────────────────
 // SPiER SAFE-T Risk Level — the structured outcome derived from a
 // SAFE-T formulation. Unlike the ASQ/PSS-3 result profiles (which
@@ -101,7 +83,7 @@ Profile: SPiERSAFETRiskLevel
 Parent: USCoreObservationScreeningAssessmentProfile
 Id: spier-safet-risk-level
 Title: "SPiER SAFE-T Risk Level Observation"
-Description: "An Observation representing the clinician-determined suicide-risk level from a SAFE-T formulation. The value is a common suicide-risk tier (low / moderate / high) bound directly to the shared SPiER Suicide Risk Tier ValueSet, so SAFE-T lands on the concept layer without a per-instrument crosswalk."
+Description: "An Observation representing the clinician-determined suicide-risk level from a SAFE-T formulation. The value is a common suicide-risk tier (low / moderate / high) bound directly to the shared SPiER Suicide Risk Tier ValueSet, so SAFE-T lands on the concept layer without a translation step."
 * ^status = #draft
 * ^experimental = true
 * status from SPiERResultStatus (required)

@@ -18,7 +18,6 @@ acuity question, administered in roughly 20 seconds.
 | File | What it is |
 |---|---|
 | `asq-questionnaire.json` | The FHIR R4 Questionnaire the app loads at runtime — `enableWhen` conditional logic, published LOINC panel and per-item codes, `observationExtract` on q1–q5, SNOMED-bound Yes/No answers |
-| `yes-no.json` | The SNOMED-bound Yes/No answer ValueSet, published for systems that resolve `answerValueSet` against a terminology server. The Questionnaire also carries the codings inline, because not every renderer ships value-set resolution |
 | `licensing/MEMO.md` | The licensing audit and its open items |
 
 Everything else about the ASQ is defined in [`ig/input/fsh/asq.fsh`](../../../ig/input/fsh/asq.fsh)
@@ -68,15 +67,11 @@ collision shows up the same way.
 
 ## Pilot status
 
-`status: draft` / `experimental: true`. Every coding carries the SPiER
-`coding-verification-status` extension, so the open items are readable off the
-artifact rather than out of this file.
-
-All eleven LOINC codings read `verified` — checked against Regenstrief's own
-`fhir.loinc.org` on 2026-09-08, which is also what confirmed the release is
-LOINC 2.83. The single `no-standard-binding` left is the result-category item,
-whose disposition tiers LOINC still does not publish. Nothing reads
-`unverified`, so the Questionnaire is eligible to flip to `active`.
+`status: draft` / `experimental: true`. All eleven LOINC codings were checked
+against Regenstrief's own `fhir.loinc.org` on 2026-09-08, which is also what
+confirmed the release is LOINC 2.83. The one SPiER-local code left is the
+result-category item, whose disposition tiers LOINC still does not publish. No
+coding is unchecked, so the Questionnaire is eligible to flip to `active`.
 
 ⚠️ **The first pass had all eight displays wrong, and it is worth knowing why.**
 The codes were taken from NLM's LOINC-derived Questionnaire, which puts the

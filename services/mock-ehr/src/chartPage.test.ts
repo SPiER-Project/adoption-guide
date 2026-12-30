@@ -439,7 +439,7 @@ describe('the chart shows what this server holds about the patient', () => {
     expect(results).toHaveLength(3)
     // The harmonized concept Observations DO share a profile, so they are one
     // tile — the cross-instrument risk level, which is what the concept layer is
-    // for. Since SPiER derives a concept from every result a published map
+    // for. Since SPiER derives a concept from every result a draft map
     // covers, that tile's history starts at her ASQ screen (moderate) and the
     // tile trends against it, not against the unchanged C-SSRS reassessment.
     const risk = results.find(r => r.value === 'High risk')!

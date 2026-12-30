@@ -10,7 +10,7 @@ import { BSSA_DISPOSITION_SYSTEM, isBssaDispositionCode, type BssaDispositionCod
 // anti-drift check scripts/check-observation-extract.mjs holds this mapper to by running it.
 const BSSA_ITEM_SYSTEM = 'http://thespierproject.org/fhir/CodeSystem/bssa-item'
 
-// Disposition → risk-alert level. Mirrors the crosswalk-bssa.fsh tier mapping
+// Disposition → risk-alert level. Mirrors the ig/drafts/ConceptMap-BSSADispositionToRiskTier.json tier mapping
 // (imminent/high/moderate/no-risk) collapsed onto the RiskAlert level scale.
 // Keyed by the generated union, so a disposition the CodeSystem gains is a
 // missing key here and a renamed one a stale key — both compile errors.

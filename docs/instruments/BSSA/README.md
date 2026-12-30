@@ -32,7 +32,7 @@ social-support items kept in the QuestionnaireResponse as context only.
 Everything else is defined in the IG and rendered there:
 
 - [`ig/input/fsh/bssa.fsh`](../../../ig/input/fsh/bssa.fsh) — the panel, item, symptom and disposition CodeSystems (each concept's definition carries the criteria and the next steps the worksheet prescribes), the ValueSets, the disposition Observation profile, the `AdministerBSSA` ActivityDefinition with its stage membership and licensing, and the example instances.
-- [`ig/input/fsh/crosswalk-bssa.fsh`](../../../ig/input/fsh/crosswalk-bssa.fsh) — the ConceptMap from BSSA disposition onto the common SPiER suicide-risk tier, so a partner system can consume the result without understanding the BSSA. ⚠️ **That crosswalk is a clinical-equivalence claim and is pending SME sign-off** — see the IG's [Harmonization status](../../../ig/input/pagecontent/conformance.md).
+- [`ig/drafts/ConceptMap-BSSADispositionToRiskTier.json`](../../../ig/drafts/ConceptMap-BSSADispositionToRiskTier.json) — the draft ConceptMap, which the IG does not publish, from BSSA disposition onto the common SPiER suicide-risk tier, so a partner system can consume the result without understanding the BSSA. ⚠️ **That crosswalk is a clinical-equivalence claim and is pending SME sign-off** — see the IG's [Harmonization status](../../../ig/input/pagecontent/conformance.md).
 
 The BSSA has no published panel or per-item LOINC codes, so those bindings are
 SPiER-local and marked `no-standard-binding`. The one verified binding is on the

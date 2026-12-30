@@ -240,7 +240,7 @@ different classes of problem, and a clean SUSHI run implies none of the others:
 | `node scripts/validate-fhir.mjs` | resource-level conformance: cardinality, extension context, required items, `display` vs CodeSystem, QR structure against its Questionnaire | `ig.yml` (`validate` job) |
 | IG Publisher | FHIRPath invariants, narrative link integrity, **everything about the StructureMaps** (element names, FHIRPath typeability, `import` target types), **and CQL→ELM translation** of `ig/input/cql` (gated on `path-binary` — see below) | `ig-publish.yml`, and the same gates in `deploy.yml` on every push to main |
 | `node scripts/check-fml.mjs` | FML syntax + the Stanley-Brown map still producing the CarePlan the runtime produces | `fml-validate.yml` |
-| `node scripts/check-risk-maps.mjs` | the four risk maps, RUN over every score: they execute, agree with `riskConceptFor`, and conform to the risk concept | `fml-validate.yml` |
+| `node scripts/check-risk-maps.mjs` | the four draft risk maps, RUN over every score: they execute, agree with `riskConceptFor`, and conform to the risk concept | `fml-validate.yml` |
 | `check:codings` + `validate-fhir --tx` | **external** terminology: LOINC, SNOMED and terminology.hl7.org codes that don't exist, and displays that don't match the publishing authority — including codings written in TypeScript, which no other gate reads | `terminology.yml` (weekly, every terminology-authoring PR, + `workflow_dispatch`) |
 
 ⚠️ **`check-fml.mjs` is a parser, not a profile checker.** It catches FML syntax
@@ -251,6 +251,7 @@ were all invisible to it and all fatal to `ig-publish.yml`. After touching an
 `.fml`, a green `fml-validate` is necessary and not sufficient — let the
 publisher run. And neither one RUNS the risk maps: two of the four threw in every
 engine for ten weeks with both green, which is why `check-risk-maps.mjs` exists.
+They have been unpublished drafts in `ig/drafts/` since 2026-12-30.
 `ig/input/resources/maps/README.md` has the specifics, including
 the two FHIRPath spellings (`repeat()` and `answer.valueString`) that execute
 correctly but fail the publisher's static analyser.
@@ -270,7 +271,7 @@ code+display literals in `packages/core/src/lib/*Mappers/`, even though those la
 since #473, by the IG Publisher: the tree is picked up through the single
 `path-resource: input/resources/questionnaires/*` entry in `sushi-config.yaml`,
 the ordinary mechanism for a resource authored as JSON, so the 18
-Questionnaires, the two CarePlan templates and the ASQ yes/no ValueSet are
+Questionnaires and the two CarePlan templates are
 loaded, validated and rendered as IG artifacts. The app imports the same files
 at runtime through `packages/core/src/data/questionnaires.ts`, the single owner
 of those import paths.

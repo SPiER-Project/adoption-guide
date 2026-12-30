@@ -14,7 +14,7 @@
 // (canonical: http://thespierproject.org/fhir/Questionnaire/PSS-3).
 //
 // The result -> common suicide-risk-tier crosswalk lives in
-// ig/input/fsh/crosswalk-pss3.fsh (pending clinical sign-off).
+// ig/drafts/ConceptMap-PSS3ResultToRiskTier.json (pending clinical sign-off).
 // =============================================================
 
 
@@ -103,24 +103,6 @@ Description: "Both possible outcomes of a PSS-3 screen."
 * ^status = #draft
 * ^experimental = true
 * include codes from system PSS3ResultCodes
-
-
-ValueSet: PSS3ResultPositive
-Id: pss3-result-positive
-Title: "PSS-3 Positive Result"
-Description: "The PSS-3 outcome that should trigger advancement to the Clarify Risk stage."
-* ^status = #draft
-* ^experimental = true
-* PSS3ResultCodes#positive
-
-
-ValueSet: PSS3AttemptRecency
-Id: pss3-attempt-recency-vs
-Title: "PSS-3 Attempt Recency"
-Description: "The PSS-3 item 3a recency answer options."
-* ^status = #draft
-* ^experimental = true
-* include codes from system PSS3AttemptRecencyCodes
 
 
 // ─── Observation profile ─────────────────────────────────────

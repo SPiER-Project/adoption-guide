@@ -273,7 +273,7 @@ describe('problem-list guidance card (pathway Phase 5)', () => {
   it('surfaces guidance off a tier SPiER derived through a crosswalk', () => {
     // Decided 2026-10-06: the card fires on ANY harmonized tier. patient-001's
     // results are ASQ- and CAMS-native; the concept Observations derived from
-    // them through the published ConceptMaps put her at moderate risk.
+    // them through the draft ConceptMaps put her at moderate risk.
     expect(guidanceCard('patient-001')?.indicator).toBe('warning')
   })
 

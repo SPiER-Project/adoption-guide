@@ -15,7 +15,7 @@
 // (canonical: http://thespierproject.org/fhir/Questionnaire/BSSA).
 //
 // The disposition -> common suicide-risk-tier crosswalk lives in
-// ig/input/fsh/crosswalk-bssa.fsh (pending clinical sign-off).
+// ig/drafts/ConceptMap-BSSADispositionToRiskTier.json (pending clinical sign-off).
 // =============================================================
 
 
@@ -110,26 +110,6 @@ Description: "All four possible BSSA dispositions."
 * ^status = #draft
 * ^experimental = true
 * include codes from system BSSADispositionCodes
-
-
-ValueSet: BSSADispositionElevated
-Id: bssa-disposition-elevated
-Title: "BSSA Elevated Disposition"
-Description: "The three BSSA dispositions that warrant continued safety action (excludes 'no-intervention'): emergency evaluation, further evaluation, and non-urgent follow-up."
-* ^status = #draft
-* ^experimental = true
-* BSSADispositionCodes#emergency-psychiatric-evaluation
-* BSSADispositionCodes#further-evaluation-necessary
-* BSSADispositionCodes#non-urgent-followup
-
-
-ValueSet: BSSASymptom
-Id: bssa-symptom-vs
-Title: "BSSA Symptom Checklist"
-Description: "The BSSA symptom checklist answer options."
-* ^status = #draft
-* ^experimental = true
-* include codes from system BSSASymptomCodes
 
 
 // ─── Observation profile ─────────────────────────────────────

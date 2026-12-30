@@ -38,7 +38,7 @@
  * ⚠️ **The latest harmonized tier wins, whatever stage recorded it** — and
  * whether that is right is a question for a clinician, not settled here. Since
  * 2026-10-06 every screen writes a concept Observation (PHQ-9 item 9 and the
- * SBQ-R through their published threshold maps, ASQ through its crosswalk), so
+ * SBQ-R through their draft threshold maps, ASQ through its crosswalk), so
  * a NEGATIVE re-screen recorded after a moderate C-SSRS makes the latest tier
  * `no-risk` and the walk below answers "Nothing is due" — the patient leaves
  * the pathway on a screen, and the reassessment clock restarts from it. A
@@ -759,7 +759,7 @@ function walkPathway(
    * pathway unable to say what is owed. Falling through to the row below would
    * print "no risk identified" about a patient nobody said that about. The demo
    * reaches this today: the CAMS Section A mapper records its overall risk as a
-   * bare integer on LOINC 93374-7, so the published CAMS crosswalk — which is
+   * bare integer on LOINC 93374-7, so the draft CAMS crosswalk — which is
    * keyed on a coded rating — has nothing to translate.
    *
    * ⚠️ **A screen needs a stated negative too** (2026-12-22). This row covered

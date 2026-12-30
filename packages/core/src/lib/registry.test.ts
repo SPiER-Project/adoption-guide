@@ -465,7 +465,7 @@ describe('a row’s risk level is the harmonized tier, not the loudest alert', (
 
   it('reads Sarah’s PHQ-9 concept as her tier once SPiER has derived it', () => {
     // The other half: the same screen, with the concept SPiER writes, has a
-    // tier — and it is the published map's, not the instrument alert's.
+    // tier — and it is the draft map's, not the instrument alert's.
     expect(highestRiskLevel(POPULATION_SCENARIOS['patient-003'].riskAlerts)).toBe('moderate')
     expect(rowFor('patient-003').currentRiskLevel).toBe('low')
   })

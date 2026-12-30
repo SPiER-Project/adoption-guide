@@ -35,11 +35,12 @@ coded choice carrying an ordinal weight of 0 to 3.
 - **Item 9.** The Questionnaire declares no extraction for item 9, so the
   source writes this Observation: LOINC `44260-8`, an integer value equal to
   the answer's weight, and `derivedFrom` the response.
-- **Risk concept.** Apply
-  [PHQ-9 Item 9 → Concept](StructureMap-PHQ9Item9ToSuicideRiskConcept.html):
-  0 is `no-risk` (interpretation `NEG`); 1 is `low`, 2 is `moderate` and 3 is
-  `high` (all `POS`). The concept is `derivedFrom` the item 9 Observation.
-  Only item 9 maps; the total score measures depression severity and does not.
+- **Risk concept.** Translate the item 9 score into the shared tier. SPiER does
+  not publish which tier each score means, so your site decides
+  ([Harmonization status](harmonization-and-limitations.html#harmonization-status)).
+  Set the interpretation to `NEG` for a score of 0 and `POS` for 1 or more. The
+  concept is `derivedFrom` the item 9 Observation. Use item 9 only; the total
+  score measures depression severity.
 
 Item 9 at 1 or more is the positive screen that leads to Step 2.
 
@@ -69,11 +70,9 @@ boolean.
   `moderate` and `high`, so a response with no positive item leaves it
   unanswered. The example also carries the matching LOINC answer code as a
   second coding.
-- **Risk concept.** Translate the risk level with
-  [C-SSRS Risk Level → Risk Tier](ConceptMap-CSSRSRiskLevelToRiskTier.html):
-  `none` becomes `no-risk`, and `low`, `moderate` and `high` keep their names.
-  [C-SSRS Risk Level → Concept](StructureMap-CSSRSRiskLevelToSuicideRiskConcept.html)
-  shapes the Observation, which is `derivedFrom` the risk-level Observation.
+- **Risk concept.** Translate the risk level into the shared tier. The names are
+  close, but which tier each level means is your site's decision here too. The
+  concept is `derivedFrom` the risk-level Observation.
 
 The patient now has two risk concepts, one per instrument. The pathway reads
 the most recent.
@@ -139,8 +138,8 @@ cohort.
   ([PHQ-9](ActivityDefinition-AdministerPHQ9.html),
   [C-SSRS Screener](ActivityDefinition-AdministerCSSRSScreener.html)) and
   [Licensing](index.html#licensing) before deploying either.
-- **Tier assignments are illustrative.** No crosswalk has clinical sign-off;
-  validate both against your own protocol
+- **Tier assignments.** Have a clinical lead approve how your site translates
+  both instruments into the tier
   ([Harmonization status](harmonization-and-limitations.html#harmonization-status)).
 - **Validate what you write.** [Getting Started](getting-started.html) has the
   validator command; run it against each profile above.
